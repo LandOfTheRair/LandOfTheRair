@@ -3,6 +3,7 @@ import { LoggerTimer } from 'logger-timer';
 
 import { Mrpas } from 'mrpas';
 import * as Pathfinder from 'pathfinding';
+import { ReusablePathGrid } from './pathgrid';
 
 import {
   coreSettings,
@@ -22,7 +23,7 @@ import type {
 import { MapLayer, ObjectType, TilesWithNoFOVUpdate } from '@lotr/interfaces';
 
 export class WorldMap implements IWorldMap {
-  private densityMap!: Pathfinder.Grid;
+  private densityMap!: ReusablePathGrid;
   private planner: any;
   private fov!: Mrpas;
   private formattedJson: any;
@@ -238,7 +239,7 @@ export class WorldMap implements IWorldMap {
   }
 
   private createPlanner() {
-    const densityMap = new Pathfinder.Grid(this.width, this.height);
+    const densityMap = new ReusablePathGrid(this.width, this.height);
 
     for (let dx = 0; dx < this.width; dx++) {
       for (let dy = 0; dy < this.height; dy++) {
@@ -556,17 +557,20 @@ export class WorldMap implements IWorldMap {
       return;
     }
 
-    const grid = this.densityMap.clone();
-
-    // doing this allows us to click on walls and move towards them
-    grid.setWalkableAt(endX, endY, true);
-
-    const path = this.planner.findPath(startX, startY, endX, endY, grid);
+    // forcing the end walkable allows us to click on walls and move towards them
+    const path = this.densityMap.findPath(
+      this.planner,
+      startX,
+      startY,
+      endX,
+      endY,
+      true,
+    );
 
     const steps = path.map(([newX, newY]: [number, number], idx: number) => {
       if (idx === 0) return { x: 0, y: 0 };
 
-      const [prevX, prevY] = path[idx - 1];
+      const [prevX, prevY] = path[idx - 1]!;
       return { x: newX - prevX, y: newY - prevY };
     });
 
@@ -596,14 +600,18 @@ export class WorldMap implements IWorldMap {
       return;
     }
 
-    const grid = this.densityMap.clone();
-
-    const path = this.planner.findPath(startX, startY, endX, endY, grid);
+    const path = this.densityMap.findPath(
+      this.planner,
+      startX,
+      startY,
+      endX,
+      endY,
+    );
 
     const steps = path.map(([newX, newY]: [number, number], idx: number) => {
       if (idx === 0) return { x: 0, y: 0 };
 
-      const [prevX, prevY] = path[idx - 1];
+      const [prevX, prevY] = path[idx - 1]!;
       return { x: newX - prevX, y: newY - prevY };
     });
 
