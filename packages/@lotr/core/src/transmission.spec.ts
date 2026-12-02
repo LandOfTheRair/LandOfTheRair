@@ -13,6 +13,7 @@ import {
   transmissionFOVPatchSend,
   transmissionMovementPatchSend,
   transmissionPlayerPatchGenerateQueue,
+  transmissionPlayerPatchMarkDirty,
   transmissionPlayerPatchTryAuto,
   transmissionResponseSendPlayer,
   transmissionSendResponseToAccount,
@@ -291,6 +292,62 @@ describe('transmission', () => {
 
       expect(patchShouldSend).toHaveBeenCalledWith(mockPatches[0]);
       expect(patchShouldSend).toHaveBeenCalledWith(mockPatches[1]);
+    });
+  });
+
+  describe('transmissionPlayerPatchMarkDirty', () => {
+    it('should defer and coalesce the player diff until the next send', () => {
+      transmissionStartWatching(mockPlayer, mockPlayerState);
+
+      transmissionPlayerPatchMarkDirty(mockPlayer);
+      transmissionPlayerPatchMarkDirty(mockPlayer);
+      transmissionPlayerPatchMarkDirty(mockPlayer);
+      expect(generate).not.toHaveBeenCalled();
+
+      // one diff for the player, one for the state
+      transmissionPlayerPatchTryAuto(mockPlayer);
+      expect(generate).toHaveBeenCalledTimes(2);
+
+      // nothing marked since the last send, so only the state is diffed
+      vi.mocked(generate).mockClear();
+      transmissionPlayerPatchTryAuto(mockPlayer);
+      expect(generate).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not diff again at send time after an immediate diff', () => {
+      transmissionStartWatching(mockPlayer, mockPlayerState);
+
+      transmissionPlayerPatchMarkDirty(mockPlayer);
+      transmissionPlayerPatchGenerateQueue(mockPlayer);
+      expect(generate).toHaveBeenCalledTimes(1);
+
+      // only the state is diffed
+      transmissionPlayerPatchTryAuto(mockPlayer);
+      expect(generate).toHaveBeenCalledTimes(2);
+    });
+
+    it('should ignore players that are not watched', () => {
+      const freshPlayer = {
+        ...mockPlayer,
+        username: 'unwatcheduser',
+      } as unknown as IPlayer;
+
+      transmissionPlayerPatchMarkDirty(freshPlayer);
+      transmissionPlayerPatchTryAuto(freshPlayer);
+
+      expect(generate).not.toHaveBeenCalled();
+    });
+
+    it('should forget the mark when watching stops', () => {
+      transmissionStartWatching(mockPlayer, mockPlayerState);
+      transmissionPlayerPatchMarkDirty(mockPlayer);
+      transmissionStopWatching(mockPlayer);
+
+      transmissionStartWatching(mockPlayer, mockPlayerState);
+      transmissionPlayerPatchTryAuto(mockPlayer);
+
+      // only the state is diffed
+      expect(generate).toHaveBeenCalledTimes(1);
     });
   });
 

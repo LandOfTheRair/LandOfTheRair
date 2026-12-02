@@ -29,6 +29,7 @@ const playerPatchQueue: Record<
   string,
   { patches: Operation[]; player: Partial<IPlayer> }
 > = {};
+const playerPatchDirty: Record<string, boolean> = {};
 
 // queue data to be sent to a player during their next patch
 function transmissionPlayerPatchQueue(player: IPlayer, patch: PlayerPatchSet) {
@@ -107,6 +108,7 @@ export function transmissionStartWatching(
   playerPatchWatchers[player.username] = observe(player);
   playerStateWatchers[player.username] = observe(state);
   playerPatchQueue[player.username] = { patches: [], player: {} };
+  delete playerPatchDirty[player.username];
 }
 
 // stop watching a players changes
@@ -117,11 +119,14 @@ export function transmissionStopWatching(player: IPlayer) {
   unobserve(player, patchWatcher);
   delete playerPatchWatchers[player.username];
   delete playerPatchQueue[player.username];
+  delete playerPatchDirty[player.username];
 }
 
 // generate and queue player object patches
 export function transmissionPlayerPatchGenerateQueue(player: IPlayer) {
   if (!playerPatchWatchers[player.username]) return;
+
+  delete playerPatchDirty[player.username];
 
   // we twiddle the fov here because it creates a bunch of unnecessary patches
   // hell yeah micro optimizations
@@ -133,6 +138,19 @@ export function transmissionPlayerPatchGenerateQueue(player: IPlayer) {
   // reset the fov because we do still need it
   // player.fov = fov;
   transmissionPlayerPatchQueue(player, { patches });
+}
+
+// diffing the whole player is expensive, so frequent callers mark it and the diff runs once before the next send
+export function transmissionPlayerPatchMarkDirty(player: IPlayer) {
+  if (!playerPatchWatchers[player.username]) return;
+
+  playerPatchDirty[player.username] = true;
+}
+
+function transmissionPlayerPatchFlush(player: IPlayer) {
+  if (!playerPatchDirty[player.username]) return;
+
+  transmissionPlayerPatchGenerateQueue(player);
 }
 
 // send a specific patch for player FOV
@@ -193,6 +211,7 @@ function transmissionPlayerPatchSendAndReset(player: IPlayer) {
 
 // auto patch a player. just calls patch player for now
 export function transmissionPlayerPatchTryAuto(player: IPlayer) {
+  transmissionPlayerPatchFlush(player);
   transmissionPlayerPatchSendAndReset(player);
   transmissionPlayerStatePatch(player);
 }

@@ -29,7 +29,7 @@ import {
   Hostility,
 } from '@lotr/interfaces';
 import { Spawner } from './spawner';
-import { transmissionPlayerPatchGenerateQueue } from './transmission';
+import { transmissionPlayerPatchMarkDirty } from './transmission';
 import { worldCharacterAdd, worldCharacterRemove } from './worldstate';
 
 const PLAYER_KEYS = [
@@ -631,7 +631,7 @@ export class MapState implements IMapState {
 
   // update only player related stuff
   private onlyUpdatePlayer(player: IPlayer) {
-    transmissionPlayerPatchGenerateQueue(player);
+    transmissionPlayerPatchMarkDirty(player);
   }
 
   // update the entire gamestate for the players fov
