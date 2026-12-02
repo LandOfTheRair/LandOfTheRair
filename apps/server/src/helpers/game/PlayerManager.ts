@@ -2,6 +2,7 @@ import { Injectable } from 'injection-js';
 
 import { settingGameGet } from '@lotr/content';
 import {
+  tickProfiler,
   transmissionActionSendAccount,
   transmissionPlayerPatchTryAuto,
   transmissionStartWatching,
@@ -133,7 +134,7 @@ export class PlayerManager extends BaseService {
 
     this.currentSlowTick++;
     if (this.currentSlowTick % this.saveTicks === 0) {
-      this.saveAllPlayers();
+      tickProfiler.time('slowTick.saveAllPlayers', () => this.saveAllPlayers());
     }
   }
 }

@@ -8,3 +8,5 @@ dist/
 packages/**/*.js
 .ignored*
 coverage
+
+.claude

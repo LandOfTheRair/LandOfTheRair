@@ -4,7 +4,9 @@ import { parentPort } from 'worker_threads';
 
 import { GameServerResponse } from '@lotr/interfaces';
 import { consoleError, consoleLog } from '@lotr/logger';
+import { tickProfiler } from '@lotr/core';
 import { once } from 'events';
+import { performance } from 'perf_hooks';
 import { WebsocketCommandHandler } from '../helpers';
 import { GameEvent } from '../interfaces';
 
@@ -35,6 +37,11 @@ export class GameloopWorker {
     this.wsCommands = new WebsocketCommandHandler();
     this.wsCommands.init((id, data) => this.emit(id, data));
 
+    // forward periodic tick profiles to the networking worker for /debug/ticks
+    this.wsCommands.game.onTickProfile((summary) => {
+      parentPort?.postMessage({ target: 'networking', __tickProfile: summary });
+    });
+
     await once((this.wsCommands.game as any).gameEvents, GameEvent.GameStarted);
     parentPort?.postMessage({ target: 'networking', __ready: true });
   }
@@ -51,7 +58,12 @@ export class GameloopWorker {
     }
 
     try {
-      await this.wsCommands.doAction(type, args, socketId);
+      // only the synchronous portion blocks the game thread, so that's what we time
+      const start = performance.now();
+      const action = this.wsCommands.doAction(type, args, socketId);
+      tickProfiler.recordMessage(type, performance.now() - start);
+
+      await action;
     } catch (e) {
       const blacklistedErrors = ['Not logged in.', 'Not in game.'];
 

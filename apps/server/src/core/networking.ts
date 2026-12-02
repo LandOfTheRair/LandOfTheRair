@@ -19,6 +19,9 @@ export class WebsocketWorker {
 
   private wsServer: WebSocket.Server;
 
+  // most recent tick profile summary posted by the game loop worker
+  private lastTickProfile: any = null;
+
   async start() {
     consoleLog('NET:Init', 'Starting network handler...');
 
@@ -27,6 +30,11 @@ export class WebsocketWorker {
       if (msg.__ready) {
         consoleLog('NET:Init', 'Starting API server...');
         this.setup();
+        return;
+      }
+
+      if (msg.__tickProfile) {
+        this.lastTickProfile = msg.__tickProfile;
         return;
       }
 
@@ -69,6 +77,7 @@ export class WebsocketWorker {
           database,
           broadcast: (data) => this.broadcast(data),
           sendToGame: (data) => this.sendInternalToGame(data),
+          getTickProfile: () => this.lastTickProfile,
         }),
     );
 

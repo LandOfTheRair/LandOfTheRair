@@ -4,7 +4,13 @@ import { Injectable } from 'injection-js';
 import { LoggerTimer } from 'logger-timer';
 
 import { settingIsAIActive } from '@lotr/content';
-import { wsSetHandler } from '@lotr/core';
+import {
+  tickProfiler,
+  tickProfilerFormat,
+  worldMapStateGet,
+  wsSetHandler,
+  type TickProfilerSummary,
+} from '@lotr/core';
 import type { IServerGame } from '@lotr/interfaces';
 import { consoleError, consoleLog, consoleWarn } from '@lotr/logger';
 import { darknessCheckAll } from '@lotr/visibility';
@@ -83,6 +89,16 @@ export class Game implements IServerGame {
   }
 
   private readonly gameEvents = new EventEmitter();
+
+  // how often (ms) to log/emit an aggregated tick profile. 0 disables reporting.
+  private readonly tickProfileReportMs =
+    (process.env.TICK_PROFILE_SECONDS !== undefined
+      ? +process.env.TICK_PROFILE_SECONDS
+      : 60) * 1000 || 0;
+
+  private readonly tickProfileListeners: Array<
+    (summary: TickProfilerSummary) => void
+  > = [];
 
   constructor(
     public loggerInitializer: LoggerInitializer,
@@ -338,6 +354,9 @@ export class Game implements IServerGame {
     this.isReady = true;
 
     this.worldManager.initAllMaps();
+
+    // don't let startup time count towards the first profile window
+    tickProfiler.reset();
     this.loop();
   }
 
@@ -401,68 +420,58 @@ export class Game implements IServerGame {
 
     const now = Date.now();
 
+    // time a section with both the slow-tick dumper and the aggregate profiler
+    const section = (name: string, fn: () => void) => {
+      timer.startTimer(`${name}-${now}`);
+      tickProfiler.time(name, fn);
+      timer.stopTimer(`${name}-${now}`);
+    };
+
+    tickProfiler.tickStart();
     timer.startTimer(`gameloop-${now}`);
 
     // fast tick actions
     if (this.ticksElapsed % 2 === 0) {
-      timer.startTimer(`fastTick-${now}`);
-      this.playerManager.fastTick(timer, trueTick);
-      timer.stopTimer(`fastTick-${now}`);
+      section('fastTick', () => this.playerManager.fastTick(timer, trueTick));
     }
 
     // slow tick actions
     if (this.ticksElapsed % 10 === 0) {
-      timer.startTimer(`slowTick-${now}`);
-      this.playerManager.slowTick(timer, trueTick);
-      this.groundManager.tick(timer);
-      this.partyManager.tick(timer);
-      timer.stopTimer(`slowTick-${now}`);
+      section('slowTick', () => this.playerManager.slowTick(timer, trueTick));
+      section('groundTick', () => this.groundManager.tick(timer));
+      section('partyTick', () => this.partyManager.tick(timer));
     }
 
     // spawner tick - manage/generate spawners
     if (this.ticksElapsed % 5 === 0) {
-      timer.startTimer(`spawnerTick-${now}`);
-      this.worldManager.spawnerTick(timer);
-      timer.stopTimer(`spawnerTick-${now}`);
+      section('spawnerTick', () => this.worldManager.spawnerTick(timer));
     }
 
     // world steady tick actions
     if (this.ticksElapsed % 10 === 0) {
-      timer.startTimer(`steadyTick-${now}`);
-      this.worldManager.steadyTick(timer);
-      timer.stopTimer(`steadyTick-${now}`);
+      section('steadyTick', () => this.worldManager.steadyTick(timer));
     }
 
     // map ticks (npcs)
     if (this.ticksElapsed % 20 === 0 && settingIsAIActive()) {
-      timer.startTimer(`npcTick-${now}`);
-      this.worldManager.npcTick(timer);
-      timer.stopTimer(`npcTick-${now}`);
+      section('npcTick', () => this.worldManager.npcTick(timer));
     }
 
     // map ticks (corpses) & event tick
     if (this.ticksElapsed % 50 === 0) {
-      timer.startTimer(`corpseTick-${now}`);
-      this.corpseManager.tick(timer);
-      timer.stopTimer(`corpseTick-${now}`);
-
-      timer.startTimer(`darknessTick-${now}`);
-      darknessCheckAll();
-      timer.stopTimer(`darknessTick-${now}`);
-
-      timer.startTimer(`dynamicEventTick-${now}`);
-      this.dynamicEventHelper.tick(timer);
-      timer.stopTimer(`dynamicEventTick-${now}`);
-
-      timer.startTimer(`rngDungeonTick-${now}`);
-      this.rngDungeonManager.tick(timer);
-      timer.stopTimer(`rngDungeonTick-${now}`);
+      section('corpseTick', () => this.corpseManager.tick(timer));
+      section('darknessTick', () => darknessCheckAll());
+      section('dynamicEventTick', () => this.dynamicEventHelper.tick(timer));
+      section('rngDungeonTick', () => this.rngDungeonManager.tick(timer));
     }
 
     timer.stopTimer(`gameloop-${now}`);
     timer.dumpTimers((str) => {
       this.logsDB.addLogEntry(str);
     });
+
+    tickProfiler.tickEnd();
+    this.tryReportTickProfile();
 
     this.ticksElapsed++;
     setTimeout(() => {
@@ -473,5 +482,40 @@ export class Game implements IServerGame {
         this.loop();
       }
     }, 100);
+  }
+
+  // register a listener for periodic tick profile summaries
+  public onTickProfile(callback: (summary: TickProfilerSummary) => void) {
+    this.tickProfileListeners.push(callback);
+  }
+
+  private tryReportTickProfile() {
+    if (this.tickProfileReportMs <= 0) return;
+    if (tickProfiler.windowElapsedMs < this.tickProfileReportMs) return;
+
+    try {
+      const activeMaps = this.worldManager.currentlyActiveMaps;
+      const npcs = activeMaps.reduce(
+        (acc, map) => acc + (worldMapStateGet(map)?.allNPCS.length ?? 0),
+        0,
+      );
+
+      const mem = process.memoryUsage();
+
+      const summary = tickProfiler.snapshot({
+        playersOnline: this.playerManager.numPlayersOnline(),
+        activeMaps: activeMaps.length,
+        activeMapNPCs: npcs,
+        heapUsedMB: Math.round(mem.heapUsed / 1024 / 1024),
+        rssMB: Math.round(mem.rss / 1024 / 1024),
+      });
+
+      consoleLog('Game:TickProfile', tickProfilerFormat(summary));
+      this.tickProfileListeners.forEach((cb) => cb(summary));
+    } catch (e) {
+      consoleError('Game:TickProfile', e as Error);
+    } finally {
+      tickProfiler.reset();
+    }
   }
 }
