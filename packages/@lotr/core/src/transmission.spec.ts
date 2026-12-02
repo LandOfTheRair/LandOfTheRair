@@ -15,6 +15,7 @@ import {
   transmissionPlayerPatchGenerateQueue,
   transmissionPlayerPatchMarkDirty,
   transmissionPlayerPatchTryAuto,
+  transmissionPlayerStateMarkDirty,
   transmissionResponseSendPlayer,
   transmissionSendResponseToAccount,
   transmissionStartWatching,
@@ -32,6 +33,10 @@ vi.mock('./transmission.patch', () => ({
   playerPatchModify: vi.fn((patch) => patch),
 }));
 
+vi.mock('./worldstate', () => ({
+  worldMapStateGet: vi.fn(),
+}));
+
 vi.mock('fast-json-patch', () => ({
   generate: vi.fn(),
   observe: vi.fn(),
@@ -43,6 +48,7 @@ import {
   playerPatchModify,
   playerPatchShouldSend,
 } from './transmission.patch';
+import { worldMapStateGet } from './worldstate';
 import { wsSendToSocket } from './ws';
 
 describe('transmission', () => {
@@ -348,6 +354,82 @@ describe('transmission', () => {
 
       // only the state is diffed
       expect(generate).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('transmissionPlayerStateMarkDirty', () => {
+    let mapState: { updateStateForPlayer: ReturnType<typeof vi.fn> };
+
+    beforeEach(() => {
+      mapState = { updateStateForPlayer: vi.fn() };
+      vi.mocked(worldMapStateGet).mockReturnValue(
+        mapState as unknown as ReturnType<typeof worldMapStateGet>,
+      );
+      mockPlayer.map = 'Tutorial';
+    });
+
+    it('should rebuild state once for many marks, before the state diff', () => {
+      transmissionStartWatching(mockPlayer, mockPlayerState);
+      const order: string[] = [];
+      mapState.updateStateForPlayer.mockImplementation(() =>
+        order.push('rebuild'),
+      );
+      vi.mocked(generate).mockImplementation(() => {
+        order.push('diff');
+        return [];
+      });
+
+      transmissionPlayerStateMarkDirty(mockPlayer);
+      transmissionPlayerStateMarkDirty(mockPlayer);
+      transmissionPlayerStateMarkDirty(mockPlayer);
+      transmissionPlayerPatchTryAuto(mockPlayer);
+
+      expect(worldMapStateGet).toHaveBeenCalledWith('Tutorial');
+      expect(mapState.updateStateForPlayer).toHaveBeenCalledTimes(1);
+      expect(mapState.updateStateForPlayer).toHaveBeenCalledWith(mockPlayer);
+      expect(order).toEqual(['rebuild', 'diff']);
+    });
+
+    it('should not rebuild again until marked again', () => {
+      transmissionStartWatching(mockPlayer, mockPlayerState);
+      transmissionPlayerStateMarkDirty(mockPlayer);
+      transmissionPlayerPatchTryAuto(mockPlayer);
+      transmissionPlayerPatchTryAuto(mockPlayer);
+
+      expect(mapState.updateStateForPlayer).toHaveBeenCalledTimes(1);
+    });
+
+    it('should rebuild on the map the player is on when flushed', () => {
+      transmissionStartWatching(mockPlayer, mockPlayerState);
+      transmissionPlayerStateMarkDirty(mockPlayer);
+      mockPlayer.map = 'Rylt';
+      transmissionPlayerPatchTryAuto(mockPlayer);
+
+      expect(worldMapStateGet).toHaveBeenCalledWith('Rylt');
+    });
+
+    it('should ignore players that are not watched', () => {
+      transmissionPlayerStateMarkDirty({
+        ...mockPlayer,
+        username: 'nobody',
+      } as IPlayer);
+      transmissionPlayerPatchTryAuto({
+        ...mockPlayer,
+        username: 'nobody',
+      } as IPlayer);
+
+      expect(mapState.updateStateForPlayer).not.toHaveBeenCalled();
+    });
+
+    it('should forget the mark when watching stops', () => {
+      transmissionStartWatching(mockPlayer, mockPlayerState);
+      transmissionPlayerStateMarkDirty(mockPlayer);
+      transmissionStopWatching(mockPlayer);
+
+      transmissionStartWatching(mockPlayer, mockPlayerState);
+      transmissionPlayerPatchTryAuto(mockPlayer);
+
+      expect(mapState.updateStateForPlayer).not.toHaveBeenCalled();
     });
   });
 

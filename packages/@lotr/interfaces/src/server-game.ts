@@ -113,6 +113,7 @@ export interface IMapState {
     triggeringPlayer?: IPlayer,
   ): void;
   triggerFullUpdateForPlayer(player: IPlayer): void;
+  updateStateForPlayer(player: IPlayer): void;
   addPlayer(player: IPlayer): void;
   removePlayer(player: IPlayer): void;
   addNPC(npc: INPC, spawner: ISpawner): void;

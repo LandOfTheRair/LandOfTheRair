@@ -29,7 +29,10 @@ import {
   Hostility,
 } from '@lotr/interfaces';
 import { Spawner } from './spawner';
-import { transmissionPlayerPatchMarkDirty } from './transmission';
+import {
+  transmissionPlayerPatchMarkDirty,
+  transmissionPlayerStateMarkDirty,
+} from './transmission';
 import { worldCharacterAdd, worldCharacterRemove } from './worldstate';
 
 const PLAYER_KEYS = [
@@ -625,7 +628,7 @@ export class MapState implements IMapState {
 
   // trigger a full update for a particular player
   public triggerFullUpdateForPlayer(player: IPlayer) {
-    this.updateStateForPlayer(player);
+    transmissionPlayerStateMarkDirty(player);
     this.onlyUpdatePlayer(player);
   }
 
@@ -635,7 +638,7 @@ export class MapState implements IMapState {
   }
 
   // update the entire gamestate for the players fov
-  private updateStateForPlayer(player: IPlayer) {
+  public updateStateForPlayer(player: IPlayer) {
     const state = this.game.playerManager.getPlayerState(player);
     if (!state) return;
 

@@ -17,6 +17,7 @@ import {
   playerPatchModify,
   playerPatchShouldSend,
 } from './transmission.patch';
+import { worldMapStateGet } from './worldstate';
 import { wsSendToSocket } from './ws';
 
 interface PlayerPatchSet {
@@ -30,6 +31,7 @@ const playerPatchQueue: Record<
   { patches: Operation[]; player: Partial<IPlayer> }
 > = {};
 const playerPatchDirty: Record<string, boolean> = {};
+const playerStateDirty: Record<string, boolean> = {};
 
 // queue data to be sent to a player during their next patch
 function transmissionPlayerPatchQueue(player: IPlayer, patch: PlayerPatchSet) {
@@ -109,6 +111,7 @@ export function transmissionStartWatching(
   playerStateWatchers[player.username] = observe(state);
   playerPatchQueue[player.username] = { patches: [], player: {} };
   delete playerPatchDirty[player.username];
+  delete playerStateDirty[player.username];
 }
 
 // stop watching a players changes
@@ -120,6 +123,7 @@ export function transmissionStopWatching(player: IPlayer) {
   delete playerPatchWatchers[player.username];
   delete playerPatchQueue[player.username];
   delete playerPatchDirty[player.username];
+  delete playerStateDirty[player.username];
 }
 
 // generate and queue player object patches
@@ -151,6 +155,20 @@ function transmissionPlayerPatchFlush(player: IPlayer) {
   if (!playerPatchDirty[player.username]) return;
 
   transmissionPlayerPatchGenerateQueue(player);
+}
+
+// rebuilding nearby state is expensive, so every nearby move marks it and it rebuilds once before the next state diff
+export function transmissionPlayerStateMarkDirty(player: IPlayer) {
+  if (!playerPatchWatchers[player.username]) return;
+
+  playerStateDirty[player.username] = true;
+}
+
+function transmissionPlayerStateFlush(player: IPlayer) {
+  if (!playerStateDirty[player.username]) return;
+
+  delete playerStateDirty[player.username];
+  worldMapStateGet(player.map)?.updateStateForPlayer(player);
 }
 
 // send a specific patch for player FOV
@@ -213,5 +231,6 @@ function transmissionPlayerPatchSendAndReset(player: IPlayer) {
 export function transmissionPlayerPatchTryAuto(player: IPlayer) {
   transmissionPlayerPatchFlush(player);
   transmissionPlayerPatchSendAndReset(player);
+  transmissionPlayerStateFlush(player);
   transmissionPlayerStatePatch(player);
 }
