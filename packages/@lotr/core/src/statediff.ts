@@ -83,22 +83,75 @@ export function stateWatcherCreate(state: object): StateWatcher {
   return { state, mirror: deepClone(state), seen: { players: {}, npcs: {} } };
 }
 
-// object fields unchanged since the last diff are swapped for the mirror's own object, which the diff skips by identity
+// tracks whether every key of a view resolves to the mirror's own value, in which case the diff has no ops for it
+interface MirrorMatch {
+  same: boolean;
+  covered: number;
+}
+
+function mirrorMatchKey(
+  match: MirrorMatch,
+  mirror: Entries,
+  key: string,
+  value: unknown,
+): void {
+  if (hasOwn(mirror, key)) {
+    match.covered++;
+    if (value !== mirror[key]) match.same = false;
+  } else if (value !== undefined) {
+    match.same = false;
+  }
+}
+
+// a mirror key the view lacks would be removed
+function mirrorMatchDone(match: MirrorMatch, mirror: Entries): boolean {
+  return match.same && match.covered === Object.keys(mirror).length;
+}
+
+// an object field whose json matches the last diff and that the mirror still has
+function fieldKept(
+  key: string,
+  mirrorEntry: Entries,
+  seen: Record<string, string>,
+  nextSeen: Record<string, string>,
+): boolean {
+  return nextSeen[key] === seen[key] && hasOwn(mirrorEntry, key);
+}
+
+// records every object field's json, and whether the entry resolves to the mirror's own entry
+function entryMatchesMirror(
+  live: Entries,
+  mirrorEntry: Entries,
+  seen: Record<string, string>,
+  nextSeen: Record<string, string>,
+): boolean {
+  const match = { same: true, covered: 0 };
+  Object.keys(live).forEach((key) => {
+    let value = live[key];
+    if (typeof value === 'object' && value !== null) {
+      nextSeen[key] = fieldJson(value);
+      if (fieldKept(key, mirrorEntry, seen, nextSeen)) value = mirrorEntry[key];
+    }
+
+    mirrorMatchKey(match, mirrorEntry, key, value);
+  });
+
+  return mirrorMatchDone(match, mirrorEntry);
+}
+
+// kept object fields are swapped for the mirror's own object, which the diff skips by identity
 function entryView(
   live: Entries,
   mirror: unknown,
   seen: Record<string, string>,
   nextSeen: Record<string, string>,
-): Entries {
+): unknown {
   const mirrorEntry = isEntries(mirror) ? mirror : {};
-  const view: Entries = { ...live };
-  Object.keys(live).forEach((key) => {
-    const value = live[key];
-    if (typeof value !== 'object' || value === null) return;
+  if (entryMatchesMirror(live, mirrorEntry, seen, nextSeen)) return mirrorEntry;
 
-    const json = fieldJson(value);
-    nextSeen[key] = json;
-    if (json === seen[key] && hasOwn(mirrorEntry, key)) {
+  const view: Entries = { ...live };
+  Object.keys(nextSeen).forEach((key) => {
+    if (fieldKept(key, mirrorEntry, seen, nextSeen)) {
       view[key] = mirrorEntry[key];
     }
   });
@@ -113,25 +166,25 @@ function entriesView(
   nextSeen: Seen,
 ): Entries {
   const mirrorEntries = isEntries(mirror) ? mirror : {};
+  const match = { same: true, covered: 0 };
   const view: Entries = {};
   Object.keys(live).forEach((uuid) => {
     const entry = live[uuid];
-    if (!isEntries(entry)) {
+    const mirrorEntry = hasOwn(mirrorEntries, uuid)
+      ? mirrorEntries[uuid]
+      : undefined;
+    if (isEntries(entry)) {
+      const entrySeen: Record<string, string> = {};
+      nextSeen[uuid] = entrySeen;
+      view[uuid] = entryView(entry, mirrorEntry, seen[uuid] ?? {}, entrySeen);
+    } else {
       view[uuid] = entry;
-      return;
     }
 
-    const entrySeen: Record<string, string> = {};
-    nextSeen[uuid] = entrySeen;
-    view[uuid] = entryView(
-      entry,
-      hasOwn(mirrorEntries, uuid) ? mirrorEntries[uuid] : undefined,
-      seen[uuid] ?? {},
-      entrySeen,
-    );
+    mirrorMatchKey(match, mirrorEntries, uuid, view[uuid]);
   });
 
-  return view;
+  return mirrorMatchDone(match, mirrorEntries) ? mirrorEntries : view;
 }
 
 // same ops as fast-json-patch observe/generate, without walking fields that haven't changed
