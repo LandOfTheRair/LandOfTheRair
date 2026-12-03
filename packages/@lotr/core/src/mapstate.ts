@@ -1,7 +1,7 @@
 import { LoggerTimer } from 'logger-timer';
 import RBush from 'rbush';
 
-import { cloneDeep, extend, get, keyBy, pick, setWith, unset } from 'lodash';
+import { cloneDeep, extend, get, keyBy, setWith, unset } from 'lodash';
 
 import type {
   IMapState,
@@ -33,9 +33,10 @@ import {
   transmissionPlayerPatchMarkDirty,
   transmissionPlayerStateMarkDirty,
 } from './transmission';
+import { pickPaths, pickPathsCompile } from './pickpaths';
 import { worldCharacterAdd, worldCharacterRemove } from './worldstate';
 
-const PLAYER_KEYS = [
+const PLAYER_KEYS = pickPathsCompile([
   'dir',
   'swimLevel',
   'uuid',
@@ -59,9 +60,9 @@ const PLAYER_KEYS = [
   'effects',
   'totalStats.stealth',
   'totalStats.perception',
-];
+]);
 
-const NPC_KEYS = [
+const NPC_KEYS = pickPathsCompile([
   'dir',
   'uuid',
   'name',
@@ -91,7 +92,7 @@ const NPC_KEYS = [
   'totalStats.perception',
   'totalStats.wil',
   'totalStats.cha',
-];
+]);
 
 interface RBushCharacter {
   minX: number;
@@ -677,7 +678,7 @@ export class MapState implements IMapState {
           this.playersByUUID[p.uuid]!,
         ),
       )
-      .map(({ uuid }: any) => pick(this.playersByUUID[uuid], PLAYER_KEYS))
+      .map(({ uuid }: any) => pickPaths(this.playersByUUID[uuid], PLAYER_KEYS))
       .filter(Boolean);
 
     state.players = keyBy(nearbyPlayers, 'uuid');
@@ -704,7 +705,7 @@ export class MapState implements IMapState {
           this.npcsByUUID[p.uuid]!,
         ),
       )
-      .map(({ uuid }: any) => pick(this.npcsByUUID[uuid], NPC_KEYS))
+      .map(({ uuid }: any) => pickPaths(this.npcsByUUID[uuid], NPC_KEYS))
       .filter(Boolean);
 
     state.npcs = keyBy(nearbyNPCs, 'uuid');
