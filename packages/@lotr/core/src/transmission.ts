@@ -121,6 +121,7 @@ export function transmissionStopWatching(player: IPlayer) {
 
   unobserve(player, patchWatcher);
   delete playerPatchWatchers[player.username];
+  delete playerStateWatchers[player.username];
   delete playerPatchQueue[player.username];
   delete playerPatchDirty[player.username];
   delete playerStateDirty[player.username];
