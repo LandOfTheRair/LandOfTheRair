@@ -110,6 +110,11 @@ export class WebsocketWorker {
     // set up WS
     const wsServer = new WebSocket.Server({
       server: app.server,
+      // a small zlib window and buffer keep each socket's compression state near 0.25 MB
+      perMessageDeflate: {
+        serverMaxWindowBits: 12,
+        zlibDeflateOptions: { memLevel: 5 },
+      },
     });
     app.ready().then(() => {
       consoleLog('NET:Ready', 'WS server is ready for connections.');
