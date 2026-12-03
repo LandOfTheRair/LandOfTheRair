@@ -9,3 +9,4 @@ export * from './worldmap';
 export * from './worldstate';
 export * from './ws';
 export * from './tickprofiler';
+export { stateScopeRun } from './statediff';

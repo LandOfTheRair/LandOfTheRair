@@ -2,6 +2,7 @@ import { Injectable } from 'injection-js';
 
 import { settingGameGet } from '@lotr/content';
 import {
+  stateScopeRun,
   tickProfiler,
   transmissionActionSendAccount,
   transmissionPlayerPatchTryAuto,
@@ -10,6 +11,7 @@ import {
 } from '@lotr/core';
 import type { ICharacter, IPlayer } from '@lotr/interfaces';
 import { GameAction } from '@lotr/interfaces';
+import { consoleError } from '@lotr/logger';
 import type { Account, Player } from '../../models';
 import { PlayerState } from '../../models';
 import { BaseService } from '../../models/BaseService';
@@ -88,6 +90,14 @@ export class PlayerManager extends BaseService {
   }
 
   private tick(timer, type: 'slow' | 'fast', tick: number) {
+    try {
+      this.actAll(timer, type, tick);
+    } finally {
+      if (type === 'fast') this.patchAll(timer);
+    }
+  }
+
+  private actAll(timer, type: 'slow' | 'fast', tick: number) {
     const now = Date.now();
 
     Object.values(this.inGamePlayers).forEach((player) => {
@@ -100,14 +110,27 @@ export class PlayerManager extends BaseService {
 
       // tick the rest of the player aspects
       this.game.playerHelper.tick(player, type, tick);
-
-      // not sure if this will be a good idea or not, we'll see
-      if (type === 'fast') {
-        timer.startTimer(`fast-- ${player.username}/${player.name}`);
-        transmissionPlayerPatchTryAuto(player);
-        timer.stopTimer(`fast-- ${player.username}/${player.name}`);
-      }
     });
+  }
+
+  // patches go out after everyone has acted, so every viewer diffs the same unchanging world in one scope
+  private patchAll(timer) {
+    stateScopeRun(() => {
+      Object.values(this.inGamePlayers).forEach((player) => {
+        timer.startTimer(`fast-- ${player.username}/${player.name}`);
+        this.tryPatch(player);
+        timer.stopTimer(`fast-- ${player.username}/${player.name}`);
+      });
+    });
+  }
+
+  // a throw here would restart the tick and make everyone act twice, and would hide any action error
+  private tryPatch(player: Player) {
+    try {
+      transmissionPlayerPatchTryAuto(player);
+    } catch (e) {
+      consoleError('PlayerManager:Patch', e as Error);
+    }
   }
 
   // save a single player

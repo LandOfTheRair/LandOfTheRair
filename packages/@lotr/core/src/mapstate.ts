@@ -33,7 +33,8 @@ import {
   transmissionPlayerPatchMarkDirty,
   transmissionPlayerStateMarkDirty,
 } from './transmission';
-import { pickPaths, pickPathsCompile } from './pickpaths';
+import { pickPathsCompile } from './pickpaths';
+import { stateScopePick } from './statediff';
 import { worldCharacterAdd, worldCharacterRemove } from './worldstate';
 
 const PLAYER_KEYS = pickPathsCompile([
@@ -678,7 +679,9 @@ export class MapState implements IMapState {
           this.playersByUUID[p.uuid]!,
         ),
       )
-      .map(({ uuid }: any) => pickPaths(this.playersByUUID[uuid], PLAYER_KEYS))
+      .map(({ uuid }: any) =>
+        stateScopePick(this.playersByUUID[uuid], PLAYER_KEYS),
+      )
       .filter(Boolean);
 
     state.players = keyBy(nearbyPlayers, 'uuid');
@@ -705,7 +708,7 @@ export class MapState implements IMapState {
           this.npcsByUUID[p.uuid]!,
         ),
       )
-      .map(({ uuid }: any) => pickPaths(this.npcsByUUID[uuid], NPC_KEYS))
+      .map(({ uuid }: any) => stateScopePick(this.npcsByUUID[uuid], NPC_KEYS))
       .filter(Boolean);
 
     state.npcs = keyBy(nearbyNPCs, 'uuid');

@@ -43,6 +43,15 @@ vi.mock('fast-json-patch', () => ({
   unobserve: vi.fn(),
 }));
 
+// state diffs route through the same mocks; statediff.spec covers the real diff
+vi.mock('./statediff', async () => {
+  const fjp = await import('fast-json-patch');
+  return {
+    stateWatcherCreate: (state: object) => fjp.observe(state),
+    stateWatcherDiff: (watcher: any) => fjp.generate(watcher),
+  };
+});
+
 import {
   patchShouldSend,
   playerPatchModify,

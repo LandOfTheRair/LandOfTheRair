@@ -1,6 +1,6 @@
 const MISSING = Symbol('missing');
 
-interface CompiledPath {
+export interface CompiledPath {
   path: string[];
   parents: string[];
   leaf: string;

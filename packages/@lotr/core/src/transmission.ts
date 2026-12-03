@@ -13,6 +13,11 @@ import {
   type Operation,
 } from 'fast-json-patch';
 import {
+  stateWatcherCreate,
+  stateWatcherDiff,
+  type StateWatcher,
+} from './statediff';
+import {
   patchShouldSend,
   playerPatchModify,
   playerPatchShouldSend,
@@ -25,7 +30,7 @@ interface PlayerPatchSet {
 }
 
 const playerPatchWatchers: Record<string, Observer<IPlayer>> = {};
-const playerStateWatchers: Record<string, Observer<IPlayerState>> = {};
+const playerStateWatchers: Record<string, StateWatcher> = {};
 const playerPatchQueue: Record<
   string,
   { patches: Operation[]; player: Partial<IPlayer> }
@@ -88,7 +93,7 @@ function transmissionPlayerStatePatch(player: IPlayer) {
   const patchWatcher = playerStateWatchers[player.username];
   if (!patchWatcher) return;
 
-  const patches = generate(patchWatcher)
+  const patches = stateWatcherDiff(patchWatcher)
     .filter((p) => playerPatchShouldSend(p))
     .map((p) => playerPatchModify(p));
   if (patches.length === 0) return;
@@ -108,7 +113,7 @@ export function transmissionStartWatching(
   state: IPlayerState,
 ) {
   playerPatchWatchers[player.username] = observe(player);
-  playerStateWatchers[player.username] = observe(state);
+  playerStateWatchers[player.username] = stateWatcherCreate(state);
   playerPatchQueue[player.username] = { patches: [], player: {} };
   delete playerPatchDirty[player.username];
   delete playerStateDirty[player.username];
