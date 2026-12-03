@@ -57,6 +57,7 @@ const createMockCallbacks = () => ({
   broadcast: vi.fn(),
   emit: vi.fn(),
   register: vi.fn(),
+  unregister: vi.fn(),
 });
 
 // Create mock account data
@@ -267,6 +268,37 @@ describe('LoginAction', () => {
       expect(mockGame.lobbyManager.joinLobby).toHaveBeenCalledWith(
         mockRealAccount,
       );
+    });
+
+    it('should log out the other session before logging in', async () => {
+      const { data } = setupSuccessfulLogin();
+
+      await loginAction.act(mockGame as any, mockCallbacks, {
+        ...data,
+        replacesSession: true,
+      });
+
+      expect(mockCallbacks.unregister).toHaveBeenCalledWith('testuser');
+      expect(mockCallbacks.broadcast.mock.calls[0][0]).toEqual({
+        action: GameAction.ChatRemoveUser,
+        username: 'testuser',
+      });
+      expect(mockCallbacks.unregister.mock.invocationCallOrder[0]).toBeLessThan(
+        mockCallbacks.register.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('should not log out the other session on a wrong password', async () => {
+      const { data } = setupSuccessfulLogin();
+      mockGame.accountDB.checkPassword.mockReturnValue(false);
+
+      await loginAction.act(mockGame as any, mockCallbacks, {
+        ...data,
+        replacesSession: true,
+      });
+
+      expect(mockCallbacks.unregister).not.toHaveBeenCalled();
+      expect(mockCallbacks.broadcast).not.toHaveBeenCalled();
     });
 
     it('should broadcast user addition to chat', async () => {

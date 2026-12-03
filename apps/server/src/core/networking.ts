@@ -8,11 +8,20 @@ import fastify from 'fastify';
 
 import uuid from 'uuid/v4';
 
-import { GameAction, GameServerEvent } from '@lotr/interfaces';
+import {
+  GameAction,
+  GameServerEvent,
+  GameServerResponse,
+} from '@lotr/interfaces';
 import { consoleError, consoleLog } from '@lotr/logger';
 import * as WebSocket from 'ws';
 import { Database } from '../helpers';
 import * as HTTPRoutes from '../http';
+
+// login and register carry the username being claimed, everything else acts as the socket's own account
+function isAuthAttempt(type: GameServerEvent): boolean {
+  return type === GameServerEvent.Login || type === GameServerEvent.Register;
+}
 
 export class WebsocketWorker {
   private sockets: Record<string, any> = {};
@@ -187,10 +196,6 @@ export class WebsocketWorker {
 
   // send to game loop
   private emit(socket, data) {
-    if (data.type === GameServerEvent.Register && socket.username) {
-      return;
-    }
-
     // do some rate limiting so people don't spam the server
     if (
       data.type === GameServerEvent.DoCommand ||
@@ -220,37 +225,47 @@ export class WebsocketWorker {
       return;
     }
 
-    if (data.type === GameServerEvent.Register && data.username) {
-      socket.username = data.username;
+    // one attempt at a time, the same as when the socket was tagged on arrival
+    if (isAuthAttempt(data.type)) {
+      if (socket.username || socket.authPending) return;
+      if (data.username) socket.authPending = true;
     }
 
     if (data.type === GameServerEvent.Login && data.username) {
-      if (socket.username) return;
-
-      // if we are already logged in somewhere else, we kick them
-      const oldSocket = this.sockets[data.username];
-      if (oldSocket) {
-        this.sendToSocket(oldSocket, {
-          action: GameAction.Logout,
-          manualDisconnect: true,
-          kick: true,
-        });
-        this.sendToGame(oldSocket, {
-          type: GameServerEvent.Logout,
-          username: data.username,
-        });
-
-        oldSocket.username = null;
-        delete this.sockets[data.username];
-
-        oldSocket.close(1008, 'disconnected from another login location');
-      }
-
-      socket.username = data.username;
-      this.sockets[data.username] = socket;
+      // the game logs out the other session only once the password checks out
+      data.replacesSession = !!this.sockets[data.username];
     }
 
     this.sendToGame(socket, data);
+  }
+
+  // called when the game confirms a login, so a failed attempt can't claim a username or kick anyone
+  private claimUsername(socket, username: string) {
+    const oldSocket = this.sockets[username];
+    if (oldSocket && oldSocket !== socket) {
+      this.sendToSocket(oldSocket, {
+        action: GameAction.Logout,
+        manualDisconnect: true,
+        kick: true,
+      });
+
+      oldSocket.username = null;
+      oldSocket.close(1008, 'disconnected from another login location');
+    }
+
+    socket.username = username;
+    this.sockets[username] = socket;
+  }
+
+  // a socket that closed mid-login had no username to log out on close, so the game would keep a ghost session
+  private logoutClosedLogin(socketId: string, data) {
+    const username = data.account?.username;
+    if (data.type !== GameServerResponse.Login || !username) return;
+
+    this.sendToGame(
+      { uuid: socketId, username },
+      { type: GameServerEvent.Logout },
+    );
   }
 
   private sendInternalToGame(data) {
@@ -263,13 +278,14 @@ export class WebsocketWorker {
     });
   }
 
+  // the game trusts these fields, so they come last where client data can't override them
   private sendToGame(socket, data) {
     parentPort?.postMessage({
+      ...data,
       target: 'gameloop',
       socketId: socket.uuid,
       socketIp: socket.ip,
-      username: socket.username,
-      ...data,
+      username: isAuthAttempt(data.type) ? data.username : socket.username,
     });
   }
 
@@ -308,7 +324,21 @@ export class WebsocketWorker {
 
     // look up the socket by id or username
     const socket = this.sockets[socketId];
-    if (!socket) return;
+    if (!socket) {
+      this.logoutClosedLogin(socketId, data);
+      return;
+    }
+
+    if (data.type === GameServerResponse.Login && data.account?.username) {
+      this.claimUsername(socket, data.account.username);
+    }
+
+    if (
+      data.type === GameServerResponse.Login ||
+      data.type === GameServerResponse.Error
+    ) {
+      delete socket.authPending;
+    }
 
     this.sendToSocket(socket, data);
   }

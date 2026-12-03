@@ -61,6 +61,16 @@ export class WebsocketCommandHandler implements IWebsocketCommandHandler {
       return;
     }
 
+    // a socket that lost its account to a newer login can't log that newer session out
+    const registeredSocketId = this.accountSocketIds[data.username];
+    if (
+      type === GameServerEvent.Logout &&
+      registeredSocketId &&
+      registeredSocketId !== socketId
+    ) {
+      return;
+    }
+
     const broadcast = (args) => this.emitCallback(null, args);
     const emit = (args) => this.emitCallback(socketId, args);
     const register = (username) =>

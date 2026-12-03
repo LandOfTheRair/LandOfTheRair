@@ -9,13 +9,18 @@ import * as meta from '../../../content/_output/meta.json';
 import { coreCharSelect, currentHoliday } from '@lotr/content';
 import { consoleError, consoleLog } from '@lotr/logger';
 import { ServerAction } from '../../models/ServerAction';
+import { LogoutAction } from './logout';
 
 export class LoginAction extends ServerAction {
   override type = GameServerEvent.Login;
   override requiredKeys = ['username', 'password'];
   override requiresLoggedIn = false;
 
-  override async act(game: IServerGame, { broadcast, emit, register }, data) {
+  override async act(
+    game: IServerGame,
+    { broadcast, emit, register, unregister },
+    data,
+  ) {
     if (!data.username) {
       return { wasSuccess: false, message: 'No username specified.' };
     }
@@ -44,6 +49,15 @@ export class LoginAction extends ServerAction {
 
     if (account.isBanned) {
       return { wasSuccess: false, message: 'You are banned.' };
+    }
+
+    // the other session is logged out only after the password check, so a failed login can't kick anyone
+    if (data.replacesSession) {
+      await new LogoutAction().act(
+        game,
+        { broadcast, unregister },
+        { username: data.username },
+      );
     }
 
     try {
