@@ -122,9 +122,10 @@ export class NPCCreator extends BaseService {
   private coalesceChallengeDataForCR(
     npcDef: INPCDefinition,
   ): Partial<StatBlock> {
-    const challengeData = cloneDeep(coreChallenge());
+    const challengeData = coreChallenge();
     const cr = clamp(npcDef.cr ?? 0, -10, 10);
-    const base = challengeData.global.cr[cr] ?? {};
+    // content is frozen and every cr value is a number, so a shallow copy is enough
+    const base = { ...(challengeData.global.cr[cr] ?? {}) };
 
     if (npcDef.baseClass) {
       const classData = challengeData.byClass[npcDef.baseClass]?.cr[cr] ?? {};
@@ -150,7 +151,7 @@ export class NPCCreator extends BaseService {
     npcDef: INPCDefinition,
     multKey: keyof IChallengeMeta,
   ): number {
-    const challengeData = cloneDeep(coreChallenge());
+    const challengeData = coreChallenge();
 
     let classMult = 1;
     let typeMult = 1;
