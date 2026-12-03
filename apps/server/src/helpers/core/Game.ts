@@ -452,8 +452,8 @@ export class Game implements IServerGame {
       section('steadyTick', () => this.worldManager.steadyTick(timer));
     }
 
-    // map ticks (npcs)
-    if (this.ticksElapsed % 20 === 0 && settingIsAIActive()) {
+    // map ticks (npcs), one tick after the steady tick so the heaviest sections don't stack on one tick
+    if (this.ticksElapsed % 20 === 1 && settingIsAIActive()) {
       section('npcTick', () => this.worldManager.npcTick(timer));
     }
 
