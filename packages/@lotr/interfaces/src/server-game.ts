@@ -512,6 +512,7 @@ export interface ICorpseManager extends IGameService {
   tick(timer: any): void;
   addCorpse(map: string, corpse: ISimpleItem, x: number, y: number): void;
   removeCorpse(corpse: ISimpleItem): void;
+  removeCorpsesFromMap(map: string): void;
   removePlayerCorpse(username: string): void;
   searchCorpses(uuids: string[]): void;
   getCorpseRef(search: string): ISimpleItem | undefined;

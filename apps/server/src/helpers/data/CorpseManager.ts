@@ -75,6 +75,14 @@ export class CorpseManager extends BaseService {
     delete this.corpsePlayers[corpse.mods?.corpseUsername ?? ''];
   }
 
+  // a regenerated map must not get old corpse loot dropped at stale coordinates
+  public removeCorpsesFromMap(map: string): void {
+    Object.keys(this.corpsePositions).forEach((uuid) => {
+      if (this.corpsePositions[uuid].map !== map) return;
+      this.removeCorpse(this.corpseRefs[uuid]);
+    });
+  }
+
   // remove a player corpse - requires a call at a special time so it isn't just removed while players are holding it
   public removePlayerCorpse(username: string): void {
     const corpse = this.playerCorpseRefs[username];

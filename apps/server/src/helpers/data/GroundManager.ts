@@ -445,6 +445,7 @@ export class GroundManager extends BaseService {
     this.ground[mapName] = {};
     this.saveableGround[mapName] = {};
     this.loadedSpawners[mapName] = [];
+    this.game.corpseManager.removeCorpsesFromMap(mapName);
 
     this.groundEntities[mapName] = new Ground();
     this.groundEntities[mapName]._id = new ObjectId();
