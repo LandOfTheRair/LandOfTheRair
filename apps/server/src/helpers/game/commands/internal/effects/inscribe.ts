@@ -2,6 +2,9 @@ import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { cleanNumber } from '@lotr/shared';
 
+// matches the slot count in the client's rune codex
+const RUNE_SLOTS = 10;
+
 export class InscribeCommand extends MacroCommand {
   override aliases = ['inscribe'];
 
@@ -13,8 +16,18 @@ export class InscribeCommand extends MacroCommand {
 
     const [slot, ...scroll] = args.arrayArgs;
 
-    const slotNum = cleanNumber(+slot);
+    const slotNum = cleanNumber(+slot, -1);
     const scrollName = scroll.join(' ');
+
+    if (!Number.isInteger(slotNum) || slotNum < 0 || slotNum >= RUNE_SLOTS) {
+      this.sendMessage(player, 'That is not a valid rune slot!');
+      return;
+    }
+
+    if (!player.learnedRunes.includes(scrollName)) {
+      this.sendMessage(player, 'You have not learned that rune!');
+      return;
+    }
 
     const levelReq = 5 + 5 * slotNum;
     if (player.level < levelReq) {

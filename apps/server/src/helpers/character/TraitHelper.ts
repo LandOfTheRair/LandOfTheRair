@@ -8,6 +8,7 @@ import type {
   ITraitTreeTrait,
 } from '@lotr/interfaces';
 
+import { traitRunesLearnedOnly } from '@lotr/characters';
 import { traitGet, traitLevel, traitTreeGet } from '@lotr/content';
 import { BaseService } from '../../models/BaseService';
 
@@ -140,7 +141,7 @@ export class TraitHelper extends BaseService {
     });
 
     if (loadBuild.runes) {
-      player.runes = loadBuild.runes;
+      player.runes = traitRunesLearnedOnly(player, loadBuild.runes);
     }
 
     this.game.characterHelper.recalculateEverything(player);

@@ -1,4 +1,5 @@
-import { effectExists, itemExists, itemGet, traitGet } from '@lotr/content';
+import { traitRunesLearnedOnly } from '@lotr/characters';
+import { effectExists, itemGet, traitGet } from '@lotr/content';
 import { wsSendToSocket } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import { initializePlayer } from '@lotr/initializers';
@@ -88,19 +89,8 @@ export class MigrationHelper extends BaseService {
       );
     }
 
-    // clean up invalid runes
-    if (player.runes.length > 0) {
-      const remove: string[] = [];
-
-      player.runes.forEach((rune) => {
-        const runeItem = itemExists(rune);
-        if (runeItem) return;
-
-        remove.push(rune);
-      });
-
-      player.runes = player.runes.filter((x) => !remove.includes(x));
-    }
+    // learned runes were validated above, so this also drops runes that no longer exist
+    player.runes = traitRunesLearnedOnly(player, player.runes);
 
     // clean up invalid effects
     Object.keys(player.effects).forEach((buffType) => {
