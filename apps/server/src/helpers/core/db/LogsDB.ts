@@ -9,8 +9,11 @@ export class LogsDB extends BaseService {
   public async init() {
     const coll = this.game.db.getCollection(LogEntry);
 
+    // old TTL index on a string field, which never expired anything
+    coll.dropIndex('message_1').catch(() => {});
+
     // logs last for 3 days
-    coll.createIndex({ message: 1 }, { expireAfterSeconds: 259200 });
+    coll.createIndex({ createdAt: 1 }, { expireAfterSeconds: 259200 });
   }
 
   public async addLogEntry(message: string, extraData = {}) {
