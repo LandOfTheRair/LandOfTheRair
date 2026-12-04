@@ -245,6 +245,8 @@ export class MapComponent {
         height: 9 * 64,
       },
       banner: false,
+      // hidden tabs never fire requestAnimationFrame, so the map would not load until viewed
+      fps: { forceSetTimeOut: document.hidden },
       pixelArt: true,
       pipeline: { OutlinePipeline, GrayPostFXPipeline },
     };

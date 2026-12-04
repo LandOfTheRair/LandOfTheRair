@@ -38,5 +38,16 @@ export class MapRenderGame extends Phaser.Game {
   ) {
     super(config);
     (window as any).__PHASER_GAME__ = this;
+    this.events.on(Phaser.Core.Events.RESUME, this.useAnimationFrame, this);
+  }
+
+  // the loop starts on setTimeout when booted in a hidden tab; swap back to rAF once visible
+  private useAnimationFrame() {
+    const raf = this.loop.raf;
+    if (!raf.isRunning || !raf.isSetTimeOut) return;
+
+    const step = raf.callback;
+    raf.stop();
+    raf.start(step, false, raf.target);
   }
 }
