@@ -1,5 +1,13 @@
 import { Injectable } from 'injection-js';
-import { cloneDeep, get, isEqual, setWith, sortBy, updateWith } from 'lodash';
+import {
+  cloneDeep,
+  get,
+  isEqual,
+  mapValues,
+  setWith,
+  sortBy,
+  updateWith,
+} from 'lodash';
 import { ObjectId } from 'mongodb';
 
 import { itemPropertiesGet, settingGameGet } from '@lotr/content';
@@ -97,10 +105,19 @@ export class GroundManager extends BaseService {
       this.groundEntities[groundEntity.map].treasureChests =
         groundEntity.treasureChests || {};
 
-      this.saveableGround[groundEntity.map] = cloneDeep(groundEntity.ground);
       this.ground[groundEntity.map] = cloneDeep(groundEntity.ground);
+      this.saveableGround[groundEntity.map] = this.shareGroundStacks(
+        this.ground[groundEntity.map],
+      );
       this.loadedSpawners[groundEntity.map] = cloneDeep(groundEntity.spawners);
     });
+  }
+
+  // saveable ground holds the same stack objects as ground, so stacking and partial removal stay in sync
+  private shareGroundStacks(ground: IGround): IGround {
+    return mapValues(ground, (column) =>
+      mapValues(column, (tile) => mapValues(tile, (stacks) => [...stacks])),
+    );
   }
 
   // save a single ground area
@@ -301,21 +318,25 @@ export class GroundManager extends BaseService {
       } else {
         matchingItem.count++;
 
-        // reset expiresAt so a stack doesn't just go poof
-        matchingItem.expiresAt = expiresAt;
+        // reset expiresAt so a stack doesn't just go poof, but never shorten a saved stack
+        matchingItem.expiresAt = Math.max(matchingItem.expiresAt, expiresAt);
       }
     } else {
       container.push(cloneGroundItem);
-      if (itemClass === ItemClass.Corpse) return;
-      if (item.mods.owner || forceSave) {
-        updateWith(
-          this.saveableGround,
-          [mapName, x, y, itemClass],
-          (old) => old ?? [cloneGroundItem],
-          Object,
-        );
-      }
     }
+
+    if (itemClass === ItemClass.Corpse) return;
+    if (!item.mods.owner && !forceSave) return;
+
+    // a saved item can merge into a stack that was never saved
+    const stack = matchingItem ?? cloneGroundItem;
+    updateWith(
+      this.saveableGround,
+      [mapName, x, y, itemClass],
+      (old: IGroundItem[] | undefined) =>
+        old?.includes(stack) ? old : [...(old ?? []), stack],
+      Object,
+    );
   }
 
   public getEntireGround(
@@ -433,7 +454,7 @@ export class GroundManager extends BaseService {
     uuid: string,
     count = 1,
   ): void {
-    this.removeItemFromSpecificGround(
+    const groundItem = this.removeItemFromSpecificGround(
       this.ground[mapName] || {},
       x,
       y,
@@ -441,13 +462,17 @@ export class GroundManager extends BaseService {
       uuid,
       count,
     );
+
+    // the shared stack is already decremented, so saveable ground only drops it once empty
+    if (!groundItem || groundItem.count > 0) return;
+
     this.removeItemFromSpecificGround(
       this.saveableGround[mapName] || {},
       x,
       y,
       itemClass,
       uuid,
-      count,
+      0,
     );
   }
 
@@ -458,7 +483,7 @@ export class GroundManager extends BaseService {
     itemClass: ItemClass,
     uuid: string,
     count = 1,
-  ): void {
+  ): IGroundItem | undefined {
     const groundItems = get(
       ground,
       [x, y, itemClass],
@@ -467,7 +492,7 @@ export class GroundManager extends BaseService {
 
     // find a ground item with the specified uuid
     const groundItem = groundItems.find((i) => i.item.uuid === uuid);
-    if (!groundItem) return;
+    if (!groundItem) return undefined;
 
     // make sure we don't remove too much
     const maxStackSize = Math.min(groundItem.count, count);
@@ -486,6 +511,8 @@ export class GroundManager extends BaseService {
     if (itemClass === ItemClass.Corpse) {
       this.game.corpseManager.removeCorpse(groundItem.item);
     }
+
+    return groundItem;
   }
 
   // check these maps for expiration!
