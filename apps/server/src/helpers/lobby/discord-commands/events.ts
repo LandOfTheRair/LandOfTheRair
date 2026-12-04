@@ -21,12 +21,12 @@ export class EventsCommand implements IDiscordCommand {
 
     if (hasRole) {
       game.discordHelper.removeRole(member, watcherRole);
-      interaction.reply(
+      return interaction.reply(
         'You are **no longer watching** events. You will no longer receive event notifications.',
       );
     } else {
       game.discordHelper.addRole(member, watcherRole);
-      interaction.reply(
+      return interaction.reply(
         'You have been assigned the role "Event Watcher". You will be notified when something cool happens.',
       );
     }

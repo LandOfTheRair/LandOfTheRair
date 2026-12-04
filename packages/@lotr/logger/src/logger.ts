@@ -33,7 +33,6 @@ export function initializeRollbar(token: string) {
   rollbar = new Rollbar({
     accessToken: token,
     captureUncaught: true,
-    captureUnhandledRejections: true,
   });
 }
 

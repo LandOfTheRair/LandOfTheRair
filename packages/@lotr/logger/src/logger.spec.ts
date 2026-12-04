@@ -124,7 +124,6 @@ describe('Logger', () => {
       expect(Rollbar).toHaveBeenCalledWith({
         accessToken: token,
         captureUncaught: true,
-        captureUnhandledRejections: true,
       });
     });
 

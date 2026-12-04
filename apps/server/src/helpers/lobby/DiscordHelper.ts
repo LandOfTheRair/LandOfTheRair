@@ -17,7 +17,7 @@ import {
   lobbyInGamePlayerCount,
   lobbyUserCount,
 } from '@lotr/lobby';
-import { consoleError, consoleLog } from '@lotr/logger';
+import { consoleError, consoleLog, consoleWarn } from '@lotr/logger';
 import { isSubscribed } from '@lotr/premium';
 import type { IDiscordCommand } from '../../interfaces';
 import * as commands from './discord-commands';
@@ -56,24 +56,8 @@ export class DiscordHelper extends BaseService {
       intents: [Discord.GatewayIntentBits.Guilds],
     });
 
-    this.discord.on(Discord.Events.ClientReady, async () => {
-      consoleLog('Discord', 'Ready!');
-
-      this.discordGuild = await this.discord.guilds.fetch(this.discordServer);
-      if (!this.discordGuild) {
-        consoleError(
-          'Discord',
-          new Error(
-            `Could not find guild with ID ${process.env.DISCORD_GUILD_ID}.`,
-          ),
-        );
-        return;
-      }
-
-      await this.extractChannels();
-      this.updateLobbyChannel();
-      this.watchChat();
-      this.initCommands();
+    this.discord.on(Discord.Events.ClientReady, () => {
+      this.onReady().catch((e) => consoleError('Discord', e));
     });
 
     try {
@@ -87,6 +71,36 @@ export class DiscordHelper extends BaseService {
     this.discord.on(Discord.Events.Error, (error) => {
       consoleError('Discord', error);
     });
+  }
+
+  private async onReady() {
+    consoleLog('Discord', 'Ready!');
+
+    this.discordGuild = await this.discord.guilds.fetch(this.discordServer);
+    if (!this.discordGuild) {
+      consoleError(
+        'Discord',
+        new Error(
+          `Could not find guild with ID ${process.env.DISCORD_GUILD_ID}.`,
+        ),
+      );
+      return;
+    }
+
+    await this.extractChannels();
+    this.updateLobbyChannel();
+    this.watchChat();
+    this.initCommands();
+  }
+
+  // discord being unreachable is expected now and then, so timeouts are not reported
+  private logFailure(error: Error) {
+    if (error.name === 'ConnectTimeoutError') {
+      consoleWarn('Discord', error.message);
+      return;
+    }
+
+    consoleError('Discord', error);
   }
 
   private async extractChannels() {
@@ -244,7 +258,7 @@ export class DiscordHelper extends BaseService {
     user: Discord.GuildMember,
     role: Discord.Role,
   ): Promise<void> {
-    await user.roles.add(role);
+    await user.roles.add(role).catch((e) => this.logFailure(e));
   }
 
   // remove a role
@@ -252,7 +266,7 @@ export class DiscordHelper extends BaseService {
     user: Discord.GuildMember,
     role: Discord.Role,
   ): Promise<void> {
-    await user.roles.remove(role);
+    await user.roles.remove(role).catch((e) => this.logFailure(e));
   }
 
   // get a role by name
@@ -267,9 +281,9 @@ export class DiscordHelper extends BaseService {
     const online = lobbyUserCount();
     const inGame = lobbyInGamePlayerCount();
 
-    await this.discordChannel.setTopic(
-      `${online} user(s) connected, ${inGame} player(s) in game`,
-    );
+    await this.discordChannel
+      .setTopic(`${online} user(s) connected, ${inGame} player(s) in game`)
+      .catch((e) => this.logFailure(e));
   }
 
   // broadcast a system message
@@ -279,7 +293,9 @@ export class DiscordHelper extends BaseService {
 
   // send a chat message
   public async chatMessage(from: string, message: string) {
-    this.discordChannel?.send(`<${from}> ${message}`);
+    this.discordChannel
+      ?.send(`<${from}> ${message}`)
+      .catch((e) => this.logFailure(e));
   }
 
   // send a marketplace update
@@ -288,9 +304,11 @@ export class DiscordHelper extends BaseService {
     sellItem: ISimpleItem,
     price: number,
   ) {
-    this.discordMarketplaceChannel?.send({
-      embeds: [this.createMarketplaceEmbed(player, sellItem, price)],
-    });
+    this.discordMarketplaceChannel
+      ?.send({
+        embeds: [this.createMarketplaceEmbed(player, sellItem, price)],
+      })
+      .catch((e) => this.logFailure(e));
   }
 
   public createMarketplaceEmbed(
@@ -449,15 +467,19 @@ export class DiscordHelper extends BaseService {
       },
     );
 
-    const newMessage = await this.discordBugReportsChannel?.send({
-      content: '**New Bug Report!**',
-      embeds: [embed],
-      files: [pJsonAttachment, pStateJsonAttachment],
-    });
+    try {
+      const newMessage = await this.discordBugReportsChannel?.send({
+        content: '**New Bug Report!**',
+        embeds: [embed],
+        files: [pJsonAttachment, pStateJsonAttachment],
+      });
 
-    newMessage?.startThread({
-      name: `Bug Discussion: ${player.name} - ${embedData.report.substring(0, 50)}`,
-    });
+      await newMessage?.startThread({
+        name: `Bug Discussion: ${player.name} - ${embedData.report.substring(0, 50)}`,
+      });
+    } catch (e) {
+      this.logFailure(e as Error);
+    }
   }
 
   // watch for incoming chat messages
@@ -520,7 +542,7 @@ export class DiscordHelper extends BaseService {
 
       consoleLog('Discord', `Successfully reloaded application (/) commands.`);
     } catch (e) {
-      consoleError('Discord', e as Error);
+      this.logFailure(e as Error);
     }
   }
 
@@ -551,19 +573,17 @@ export class DiscordHelper extends BaseService {
       try {
         await command.do(interaction, this.game);
       } catch (error) {
-        consoleError('Discord:Interaction', error as Error);
+        this.logFailure(error as Error);
 
-        if (interaction.replied || interaction.deferred) {
-          await interaction.followUp({
-            content: 'There was an error while executing this command!',
-            ephemeral: true,
-          });
-        } else {
-          await interaction.reply({
-            content: 'There was an error while executing this command!',
-            ephemeral: true,
-          });
-        }
+        const reply = {
+          content: 'There was an error while executing this command!',
+          ephemeral: true,
+        };
+        const sent =
+          interaction.replied || interaction.deferred
+            ? interaction.followUp(reply)
+            : interaction.reply(reply);
+        await sent.catch((e) => this.logFailure(e));
       }
     });
   }
