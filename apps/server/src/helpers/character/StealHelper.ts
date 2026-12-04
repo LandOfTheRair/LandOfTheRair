@@ -126,7 +126,7 @@ export class StealHelper extends BaseService {
         1,
         Math.min(
           targetGold,
-          nimbleFingersLevelValue * mySkill * 100 * stealMod,
+          Math.max(1, nimbleFingersLevelValue) * mySkill * 100 * stealMod,
           Math.max(5, Math.floor(targetGold * (fuzzedSkill / 100))),
         ),
       );
