@@ -27,7 +27,7 @@ export class PrivateSay extends MacroCommand {
       return;
     }
 
-    const msg = truncateMessage(cleanMessage(aargs[1]));
+    const msg = truncateMessage(cleanMessage(aargs.slice(1).join(', ')));
     this.game.messageHelper.sendPrivateMessage(player, target, msg);
   }
 }
