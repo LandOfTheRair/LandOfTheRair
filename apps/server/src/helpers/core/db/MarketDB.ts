@@ -20,12 +20,16 @@ export class MarketDB extends BaseService {
   public async init() {}
 
   public async getListingById(id: string): Promise<MarketListing | null> {
+    if (!ObjectId.isValid(id)) return null;
+
     return this.game.db.findSingle<MarketListing>(MarketListing, {
       _id: new ObjectId(id),
     });
   }
 
   public async getPickupById(id: string): Promise<MarketPickup | null> {
+    if (!ObjectId.isValid(id)) return null;
+
     return this.game.db.findSingle<MarketPickup>(MarketPickup, {
       _id: new ObjectId(id),
     });
