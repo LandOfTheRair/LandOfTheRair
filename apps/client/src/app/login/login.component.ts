@@ -17,6 +17,7 @@ import {
 import { AnnouncementService } from '../services/announcement.service';
 import { APIService } from '../services/api.service';
 import { AssetService } from '../services/asset.service';
+import { BrowserCredentialService } from '../services/browser-credential.service';
 import { GameService } from '../services/game.service';
 import { ModalService } from '../services/modal.service';
 import { OptionsService } from '../services/options.service';
@@ -63,6 +64,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   public optionsService = inject(OptionsService);
   public api = inject(APIService);
   private assetService = inject(AssetService);
+  private browserCredentialService = inject(BrowserCredentialService);
   private modalService = inject(ModalService);
   private store = inject(Store);
   private http = inject(HttpClient);
@@ -93,6 +95,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.loadURLAccount();
     this.tryAutoconnect();
+    this.fillFromBrowserCredential();
 
     this.socketService.wsConnected$.subscribe((is) => {
       this.isConnected = is;
@@ -121,6 +124,16 @@ export class LoginComponent implements OnInit, OnDestroy {
 
     this.newAccount = Object.assign({}, acc);
     this.login();
+  }
+
+  private async fillFromBrowserCredential() {
+    if (this.autologin()) return;
+
+    const credential = await this.browserCredentialService.load();
+    if (!credential || this.newAccount.username || this.isActing) return;
+
+    this.newAccount.username = credential.username;
+    this.newAccount.password = credential.password;
   }
 
   public registerMode() {
@@ -199,6 +212,17 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   private setAccount(accountData: any) {
     this.isActing = false;
+    // autologin runs on every load and reconnect, which would re-prompt the browser's save bubble
+    const auto = this.autologin();
+    const isAutologin =
+      auto?.username === this.newAccount.username &&
+      auto?.password === this.newAccount.password;
+    if (!isAutologin) {
+      this.browserCredentialService.save(
+        this.newAccount.username,
+        this.newAccount.password,
+      );
+    }
     this.store.dispatch(
       new AddAccount(
         this.newAccount.username,

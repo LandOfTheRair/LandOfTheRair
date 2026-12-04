@@ -41,7 +41,7 @@
             matInput
             type="text"
             name="username"
-            autocomplete="text"
+            autocomplete="username"
             placeholder="Username"
             [(ngModel)]="newAccount.username"
             [disabled]="isActing"
@@ -88,7 +88,10 @@
             matInput
             type="password"
             placeholder="Password"
-            autocomplete="password"
+            name="password"
+            [attr.autocomplete]="
+              isRegistering ? 'new-password' : 'current-password'
+            "
             [(ngModel)]="newAccount.password"
             [disabled]="isActing"
             [ngModelOptions]="{ standalone: true }"
