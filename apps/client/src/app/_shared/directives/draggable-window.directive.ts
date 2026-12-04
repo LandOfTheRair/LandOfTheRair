@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { select, Store } from '@ngxs/store';
 import { fromEvent, merge, Subject } from 'rxjs';
-import { debounceTime, filter, map, takeUntil } from 'rxjs/operators';
+import { debounceTime, filter, map, take, takeUntil } from 'rxjs/operators';
 import { SettingsState, UpdateWindowPosition } from '../../../stores';
 import { OptionsService } from '../../services/options.service';
 
@@ -162,7 +162,7 @@ export class DraggableDirective implements OnInit, OnDestroy {
       const windowCoords = this.getNativeCoords();
       const startCoord = this.diff(windowCoords, start);
 
-      endmove$.pipe(takeUntil(this.destroy$)).subscribe((endmove) => {
+      endmove$.pipe(take(1), takeUntil(this.destroy$)).subscribe((endmove) => {
         this.isMouseDown.set(false);
         endmove.event.preventDefault();
         endmove.event.stopPropagation();
