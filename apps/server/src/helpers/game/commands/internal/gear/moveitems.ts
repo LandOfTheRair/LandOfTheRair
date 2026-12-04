@@ -2348,6 +2348,10 @@ export class MoveItems extends MacroCommand {
       return this.sendMessage(player, 'Invalid item move destination.');
     }
 
+    if (!this.game.lockerHelper.hasLockerFromString(player, origSlot)) {
+      return this.sendMessage(player, 'Invalid item move origin.');
+    }
+
     const origLocker = this.game.lockerHelper.getLockerFromString(
       player,
       origSlot,

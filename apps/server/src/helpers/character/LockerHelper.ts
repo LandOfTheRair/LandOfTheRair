@@ -1,4 +1,5 @@
 import { Injectable } from 'injection-js';
+import { has } from 'lodash';
 
 import { coreMaterialStorage } from '@lotr/content';
 import { wsSendToSocket } from '@lotr/core';
@@ -59,18 +60,25 @@ export class LockerHelper extends BaseService {
   }
 
   public hasLockerFromString(player: IPlayer, lockerString: string): boolean {
-    return !!this.getLockerFromString(player, lockerString);
+    const [, locker = ''] = lockerString.split(':');
+
+    // own keys only, so names like __proto__ don't resolve to prototypes
+    const lockers = this.lockersFor(player, locker);
+    return has(lockers, [locker]) && !!lockers[locker];
   }
 
   public getLockerFromString(
     player: IPlayer,
     lockerString: string,
   ): IItemContainer {
-    const [w, locker] = lockerString.split(':');
-    if (locker.includes('Shared')) {
-      return player.accountLockers.lockers?.[locker];
-    }
-    return player.lockers.lockers?.[locker];
+    const [, locker = ''] = lockerString.split(':');
+    return this.lockersFor(player, locker)?.[locker];
+  }
+
+  private lockersFor(player: IPlayer, locker: string) {
+    return locker.includes('Shared')
+      ? player.accountLockers.lockers
+      : player.lockers.lockers;
   }
 
   private ensureLockerExists(player: IPlayer, lockerId: string): void {
