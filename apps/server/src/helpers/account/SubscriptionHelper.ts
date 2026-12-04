@@ -188,10 +188,9 @@ export class SubscriptionHelper extends BaseService {
     expirationDays = 30,
     tier = SubscriptionTier.Trial,
   ): Promise<void> {
-    let date = new Date();
-    if (account.premium.subscriptionEnds > 0) {
-      date = new Date(account.premium.subscriptionEnds);
-    }
+    const date = new Date(
+      Math.max(Date.now(), account.premium.subscriptionEnds ?? 0),
+    );
 
     date.setDate(date.getDate() + expirationDays);
     account.premium.subscriptionEnds = date.getTime();
