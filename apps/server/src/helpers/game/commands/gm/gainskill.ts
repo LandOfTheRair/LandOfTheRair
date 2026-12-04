@@ -3,7 +3,7 @@ import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { Skill } from '@lotr/interfaces';
 
 export class GMGainSkill extends MacroCommand {
-  override aliases = ['@gainskill', '@skill', '@s'];
+  override aliases = ['@gainskill', '@skill'];
   override isGMCommand = true;
   override canBeInstant = false;
   override canBeFast = false;

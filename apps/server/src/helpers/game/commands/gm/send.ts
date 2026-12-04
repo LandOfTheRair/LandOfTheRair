@@ -4,7 +4,7 @@ import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import type { Player } from '../../../../models';
 
 export class GMSend extends MacroCommand {
-  override aliases = ['@send', '@s'];
+  override aliases = ['@send'];
   override isGMCommand = true;
   override canBeInstant = false;
   override canBeFast = false;
