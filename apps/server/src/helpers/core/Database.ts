@@ -56,7 +56,7 @@ export class Database extends BaseService {
       }
     }
 
-    this.db = this.client.db('landoftherair2');
+    this.db = this.client.db(process.env.DATABASE_NAME ?? 'landoftherair2');
   }
 
   public getCollection(entity): Collection {
