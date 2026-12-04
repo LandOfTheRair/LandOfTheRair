@@ -66,7 +66,9 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
   public takeItemFromEitherHand(char: ICharacter, item: string): void {
     if (hasHeldItem(char, item, 'left')) {
       this.setEquipmentSlot(char, ItemSlot.LeftHand, undefined);
+      return;
     }
+
     if (hasHeldItem(char, item, 'right')) {
       this.setEquipmentSlot(char, ItemSlot.RightHand, undefined);
     }
