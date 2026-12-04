@@ -4,6 +4,9 @@ import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass, Skill, Stat } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
 
+// missiles can't carry the reflect flag, so two wizards would retaliate forever
+const retaliatingUUIDs = new Set<string>();
+
 export class WizardStance extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
     this.game.messageHelper.sendLogMessageToRadius(char, 4, {
@@ -57,9 +60,17 @@ export class WizardStance extends Effect {
       return currentDamage;
     }
     if (isDead(attacker)) return currentDamage;
+    if (retaliatingUUIDs.has(attacker.uuid)) return currentDamage;
 
     if (hasEffect(char, 'ImbueEnergy') && hasLearned(char, 'MagicMissile')) {
-      this.game.commandHandler.getSkillRef('MagicMissile').use(char, attacker);
+      retaliatingUUIDs.add(char.uuid);
+      try {
+        this.game.commandHandler
+          .getSkillRef('MagicMissile')
+          .use(char, attacker);
+      } finally {
+        retaliatingUUIDs.delete(char.uuid);
+      }
     } else {
       this.game.damageHelperMagic.magicalAttack(char, attacker, {
         atkMsg: 'You unleash energetic fury on %0!',

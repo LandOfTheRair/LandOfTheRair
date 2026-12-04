@@ -69,7 +69,7 @@ export class DamageHelperMagic extends BaseService {
     const damage = this.game.combatHelper.modifyDamage(attacker, defender, {
       damage: startDamage,
       damageClass: args.damageClass || DamageClass.Physical,
-      hasbeenReflected: args.hasBeenReflected,
+      hasBeenReflected: args.hasBeenReflected,
     });
 
     // and, do the damage
