@@ -1,35 +1,53 @@
 name: Manual Deploy
 
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: 'What to deploy'
+        type: choice
+        options:
+          - all
+          - server
+          - client
+          - reboot
+        default: all
+      dry_run:
+        description: 'Build and test only (no reboot, Caprover or Netlify calls)'
+        type: boolean
+        default: false
 
 jobs:
-  build:
-    name: Manual Deploy
+  deploy:
+    name: Deploy (${{ inputs.target }})
+    if: inputs.target != 'reboot'
+    runs-on: ubuntu-latest
 
-    runs-on: ${{ matrix.os }}
-
-    strategy:
-      matrix:
-        # os: [macos-latest, ubuntu-latest, windows-latest]
-        os: [ubuntu-latest]
-        node-version: [20.x.x]
+    env:
+      TARGET: ${{ inputs.target }}
+      # The app a partial deploy leaves out of setup.
+      OTHER: ${{ inputs.target == 'server' && 'client' || 'server' }}
+      HAS_SERVER: ${{ inputs.target != 'client' }}
+      HAS_CLIENT: ${{ inputs.target != 'server' }}
+      LIVE: ${{ !inputs.dry_run }}
 
     steps:
       - name: Reboot Notification
+        if: env.HAS_SERVER == 'true' && env.LIVE == 'true'
         uses: fjogeleit/http-request-action@master
         with:
-          url: "https://server.rair.land/reboot/start"
-          method: "POST"
+          url: 'https://server.rair.land/reboot/start'
+          method: 'POST'
           data: '{ "secret": "${{ secrets.WEBHOOK_SECRET }}" }'
-          preventFailureOnNoResponse: "true"
-          ignoreStatusCodes: "404,502"
+          preventFailureOnNoResponse: 'true'
+          ignoreStatusCodes: '404,502'
 
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
-      - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v1
+      - name: Use Node.js 20
+        uses: actions/setup-node@v4
         with:
-          node-version: ${{ matrix.node-version }}
+          node-version: 20.x
 
       - name: Install global deps
         run: npm install -g caprover turbo
@@ -38,38 +56,48 @@ jobs:
 
       - run: turbo run build --filter='!client' --filter='!server'
 
-      - run: npm run setup
+      - name: Setup
+        run: |
+          if [ "$TARGET" = all ]; then npm run setup; else turbo run setup --filter="!$OTHER"; fi
 
-      - run: npm run lint
+      - name: Lint
+        run: |
+          if [ "$TARGET" = all ]; then npm run lint; else cd "apps/$TARGET" && npm run lint; fi
 
-      - run: npm run test
+      - name: Test
+        if: env.HAS_SERVER == 'true'
+        run: npm run test
 
-      - run: npm run build
+      - name: Build
+        run: |
+          if [ "$TARGET" = all ]; then npm run build; else cd "apps/$TARGET" && npm run build; fi
 
       - name: Kick And Save Players
+        if: env.HAS_SERVER == 'true' && env.LIVE == 'true'
         uses: fjogeleit/http-request-action@master
         with:
-          url: "https://server.rair.land/reboot/lockgame"
-          method: "POST"
+          url: 'https://server.rair.land/reboot/lockgame'
+          method: 'POST'
           data: '{ "secret": "${{ secrets.WEBHOOK_SECRET }}" }'
-          preventFailureOnNoResponse: "true"
-          ignoreStatusCodes: "404,502"
+          preventFailureOnNoResponse: 'true'
+          ignoreStatusCodes: '404,502'
 
       - name: Wait 30 seconds
-        uses: jakejarvis/wait-action@master
-        with:
-          time: "30s"
+        if: env.HAS_SERVER == 'true' && env.LIVE == 'true'
+        run: sleep 30
 
       - name: Caprover Deploy
+        if: env.HAS_SERVER == 'true' && env.LIVE == 'true'
         run: caprover deploy -h 'https://captain.server.rair.land' -p '${{ secrets.CAPROVER_PASSWORD }}' -b 'master' -a 'game'
 
       - name: Deploy to Netlify
+        if: env.HAS_CLIENT == 'true' && env.LIVE == 'true'
         uses: nwtgck/actions-netlify@v1.1
         with:
-          publish-dir: "./apps/client/dist/browser"
+          publish-dir: './apps/client/dist/browser'
           production-branch: master
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          deploy-message: "Deploy from GitHub Actions"
+          deploy-message: 'Deploy from GitHub Actions'
           enable-pull-request-comment: false
           enable-commit-comment: true
           overwrites-pull-request-comment: true
@@ -78,14 +106,40 @@ jobs:
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
 
       - name: Wait 30 seconds
-        uses: jakejarvis/wait-action@master
+        if: env.HAS_SERVER == 'true' && env.LIVE == 'true'
+        run: sleep 30
+
+      - name: Reboot Done
+        if: env.HAS_SERVER == 'true' && env.LIVE == 'true'
+        uses: fjogeleit/http-request-action@master
         with:
-          time: "30s"
+          url: 'https://server.rair.land/reboot/done'
+          method: 'POST'
+          data: '{ "secret": "${{ secrets.WEBHOOK_SECRET }}" }'
+          preventFailureOnNoResponse: 'true'
+
+  reboot:
+    name: Force Reboot
+    if: inputs.target == 'reboot' && !inputs.dry_run
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Reboot Server
+        uses: fjogeleit/http-request-action@master
+        with:
+          url: 'https://server.rair.land/reboot/force'
+          method: 'POST'
+          data: '{ "secret": "${{ secrets.WEBHOOK_SECRET }}" }'
+          preventFailureOnNoResponse: 'true'
+          ignoreStatusCodes: '404,502'
+
+      - name: Wait 60 seconds
+        run: sleep 60
 
       - name: Reboot Done
         uses: fjogeleit/http-request-action@master
         with:
-          url: "https://server.rair.land/reboot/done"
-          method: "POST"
+          url: 'https://server.rair.land/reboot/done'
+          method: 'POST'
           data: '{ "secret": "${{ secrets.WEBHOOK_SECRET }}" }'
-          preventFailureOnNoResponse: "true"
+          preventFailureOnNoResponse: 'true'
