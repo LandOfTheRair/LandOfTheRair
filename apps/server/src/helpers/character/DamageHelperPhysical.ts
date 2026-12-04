@@ -768,6 +768,9 @@ export class DamageHelperPhysical extends BaseService {
 
       mirrorImageEffect.effectInfo.charges ??= 0;
       mirrorImageEffect.effectInfo.charges--;
+      if (mirrorImageEffect.effectInfo.charges <= 0) {
+        this.game.effectHelper.removeEffect(defender, mirrorImageEffect);
+      }
     }
 
     if (forceMiss || dodgeRoll < 0 || attackDistance < distBetween) {
