@@ -840,6 +840,7 @@ export class MapState implements IMapState {
 
   public removeNPC(npc: INPC) {
     delete this.npcsByUUID[npc.uuid];
+    delete this.npcsBySpawner[npc.uuid];
     worldCharacterRemove(npc);
 
     const rbushNPC = this.bushStorage[npc.uuid];
