@@ -408,7 +408,6 @@ export class MoveItems extends MacroCommand {
     if (amount <= 0) return;
 
     const srcItem = this.game.itemCreator.getGold(amount);
-    loseCurrency(player, amount, Currency.Gold);
 
     switch (dest) {
       case 'R': {
@@ -478,6 +477,9 @@ export class MoveItems extends MacroCommand {
         );
       }
     }
+
+    // every failed placement returns above, so this only charges for a move that happened
+    loseCurrency(player, amount, Currency.Gold);
   }
 
   // handle L as an origin
@@ -2234,8 +2236,6 @@ export class MoveItems extends MacroCommand {
       return;
     }
 
-    loseCurrency(player, srcItem.mods.buybackValue ?? 0, Currency.Gold);
-
     switch (dest) {
       case 'R': {
         // OtR
@@ -2325,6 +2325,9 @@ export class MoveItems extends MacroCommand {
         );
       }
     }
+
+    // every failed placement returns above, so this only charges for a move that happened
+    loseCurrency(player, srcItem.mods.buybackValue ?? 0, Currency.Gold);
   }
 
   // handle W as an origin
@@ -2553,8 +2556,6 @@ export class MoveItems extends MacroCommand {
       srcItem.mods.ounces = totalToTake;
     }
 
-    this.game.inventoryHelper.removeMaterial(player, source, totalToTake);
-
     switch (dest) {
       case 'R': {
         // KtR
@@ -2643,6 +2644,9 @@ export class MoveItems extends MacroCommand {
         );
       }
     }
+
+    // every failed placement returns above, so this only charges for a move that happened
+    this.game.inventoryHelper.removeMaterial(player, source, totalToTake);
   }
 
   // handle D as an origin
