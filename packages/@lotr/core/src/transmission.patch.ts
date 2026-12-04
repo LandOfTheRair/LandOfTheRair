@@ -1,5 +1,6 @@
 import type { IGroundItem, ISimpleItem } from '@lotr/interfaces';
 import type { Operation } from 'fast-json-patch';
+import { deepClone } from 'fast-json-patch';
 
 export function patchShouldSend(patch: Operation): boolean {
   if (patch.path.includes('/effects/_hash')) return true;
@@ -118,16 +119,18 @@ export function playerPatchShouldSend(patch: Operation): boolean {
   return true;
 }
 
+// strips a copy, since the patch value is the same object the state mirror now holds
 export function playerPatchModify(patch: Operation): Operation {
   if (
     patch.op === 'add' &&
     patch.path.includes('/ground') &&
     Object.keys(patch.value).some((k) => patch.value[k].Corpse)
   ) {
-    Object.keys(patch.value).forEach((key) => {
-      if (!patch.value[key].Corpse) return;
+    const value = deepClone(patch.value);
+    Object.keys(value).forEach((key) => {
+      if (!value[key].Corpse) return;
 
-      patch.value[key].Corpse.forEach((corpse: IGroundItem) => {
+      value[key].Corpse.forEach((corpse: IGroundItem) => {
         delete corpse.item.mods.tansFor;
         delete corpse.item.mods.corpseLevel;
         delete corpse.item.mods.playersHeardDeath;
@@ -137,6 +140,8 @@ export function playerPatchModify(patch: Operation): Operation {
         }
       });
     });
+
+    return { ...patch, value };
   }
 
   return patch;

@@ -1,4 +1,4 @@
-import { generate, observe } from 'fast-json-patch';
+import { compare, deepClone, generate, observe } from 'fast-json-patch';
 import { describe, expect, it } from 'vitest';
 import { pickPathsCompile } from './pickpaths';
 import {
@@ -7,6 +7,7 @@ import {
   stateWatcherCreate,
   stateWatcherDiff,
 } from './statediff';
+import { playerPatchModify, playerPatchShouldSend } from './transmission.patch';
 
 function seededRandom(seed: number) {
   let s = seed;
@@ -60,8 +61,60 @@ function mutateShared(rand: Rand, shared: Entry) {
   else if (roll < 0.8) equipment.rightHand = { name: 'axe' };
 }
 
+function makeCorpse(rand: Rand): Entry {
+  const searchItems = [{ name: 'a' }, { name: 'b' }, { name: 'c' }];
+  return {
+    expiresAt: Math.floor(rand() * 100),
+    item: {
+      name: 'corpse',
+      mods: { tansFor: 'x', corpseLevel: 1, searchItems },
+    },
+  };
+}
+
+// live ground tiles by absolute x,y, shared by every viewer that can see them
+function makeTiles(rand: Rand): Record<string, Entry> {
+  const tiles: Record<string, Entry> = {};
+  for (let i = 0; i < 6; i++) {
+    tiles[`${i % 3},${Math.floor(i / 3)}`] =
+      rand() < 0.5
+        ? { Corpse: [makeCorpse(rand)] }
+        : { Box: [{ item: { name: 'box', mods: { c: 1 } } }] };
+  }
+  return tiles;
+}
+
+// changes a live tile in place, the way the ground manager does
+function mutateTile(rand: Rand, tile: Entry) {
+  const roll = rand();
+  const list: Entry[] = tile.Corpse ?? tile.Box;
+  if (roll < 0.25) list.push(makeCorpse(rand));
+  else if (roll < 0.4) list.pop();
+  else if (roll < 0.6 && list[0]) list[0].expiresAt = Math.floor(rand() * 100);
+  else if (roll < 0.8 && tile.Corpse?.[0]) {
+    tile.Corpse[0].item.mods.searchItems.pop();
+  } else tile.Coin = [{ item: { name: 'gold', mods: { value: 1 } } }];
+}
+
+// rebuilds ground the way getGroundAround does: new column maps over the live tiles
+function rebuildGround(rand: Rand, tiles: Record<string, Entry>): Entry {
+  const ground: Entry = {};
+  Object.keys(tiles).forEach((key) => {
+    if (rand() < 0.3) return;
+    const [x, y] = key.split(',') as [string, string];
+    ground[x] ??= {};
+    ground[x][y] = tiles[key];
+  });
+  return ground;
+}
+
 // rebuilds players/npcs the way mapstate does: new maps, some entries kept, added, removed or reordered
-function rebuild(rand: Rand, state: Entry, shared: Record<string, Entry>) {
+function rebuild(
+  rand: Rand,
+  state: Entry,
+  shared: Record<string, Entry>,
+  tiles: Record<string, Entry>,
+) {
   ['players', 'npcs'].forEach((key) => {
     if (rand() < 0.5) return;
 
@@ -72,7 +125,7 @@ function rebuild(rand: Rand, state: Entry, shared: Record<string, Entry>) {
     );
   });
 
-  if (rand() < 0.3) state.ground = { [Math.floor(rand() * 3)]: { x: [1] } };
+  if (rand() < 0.4) state.ground = rebuildGround(rand, tiles);
   if (rand() < 0.2) state.openDoors = { 1: rand() < 0.5 };
 }
 
@@ -82,6 +135,7 @@ function checkAgainstGenerate(seed: number, viewers: number, scoped: boolean) {
   for (let run = 0; run < 30; run++) {
     const shared: Record<string, Entry> = {};
     for (let i = 0; i < 6; i++) shared[`u${i}`] = makeShared(rand);
+    const tiles = makeTiles(rand);
 
     // a fresh PlayerState has no keys until its first rebuild
     const states: Entry[] = Array.from({ length: viewers }, () => ({}));
@@ -90,10 +144,11 @@ function checkAgainstGenerate(seed: number, viewers: number, scoped: boolean) {
 
     for (let step = 0; step < 50; step++) {
       states.forEach((state) => {
-        if (step > 0 && rand() < 0.4) rebuild(rand, state, shared);
+        if (step > 0 && rand() < 0.4) rebuild(rand, state, shared, tiles);
       });
       for (let m = 0; m < 3; m++) {
         mutateShared(rand, pick(rand, Object.values(shared)));
+        mutateTile(rand, pick(rand, Object.values(tiles)));
       }
 
       const diffAll = () =>
@@ -128,6 +183,31 @@ describe('stateWatcherDiff', () => {
       { op: 'replace', path: '/players/a/x', value: 2 },
     ]);
     expect((watcher.mirror.players as any).a.items).toBe(mirrorItems);
+  });
+
+  it('keeps the mirror equal to live through the real patch pipeline', () => {
+    const corpse = makeCorpse(() => 0.5);
+    const state: Entry = { ground: {} };
+    const watcher = stateWatcherCreate(state);
+    stateWatcherDiff(watcher);
+    const live = () => JSON.parse(JSON.stringify(state));
+    const send = () =>
+      stateWatcherDiff(watcher)
+        .filter((op) => playerPatchShouldSend(op))
+        .map((op) => playerPatchModify(op));
+
+    state.ground = { 5: { 6: { Corpse: [corpse] } } };
+    const [added] = send();
+    expect(added!.value[6].Corpse[0].item.mods.searchItems).toEqual([1]);
+    expect(watcher.mirror).toEqual(live());
+
+    expect(send()).toEqual([]);
+    expect(watcher.mirror).toEqual(live());
+
+    corpse.item.mods.searchItems.pop();
+    const before = deepClone(watcher.mirror);
+    expect(stateWatcherDiff(watcher)).toEqual(compare(before, live()));
+    expect(watcher.mirror).toEqual(live());
   });
 
   it('re-sends a field the mirror lost instead of trusting the stored json', () => {
