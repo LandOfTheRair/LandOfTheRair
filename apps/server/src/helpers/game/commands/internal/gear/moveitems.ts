@@ -2540,7 +2540,7 @@ export class MoveItems extends MacroCommand {
     const totalTakeable = player.accountLockers.materials[source] ?? 0;
 
     const totalToTake = Math.min(numTaken, totalTakeable);
-    if (totalToTake === 0) {
+    if (totalToTake <= 0) {
       return this.sendMessage(player, 'You cannot take that many items!');
     }
 
