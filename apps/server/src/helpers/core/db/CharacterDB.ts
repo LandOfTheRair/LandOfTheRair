@@ -289,6 +289,9 @@ export class CharacterDB extends BaseService {
     const achievementsOp = achievementsColl.initializeUnorderedBulkOp();
 
     players.forEach((player) => {
+      this.game.playerHelper.reformatPlayerBeforeSave(player);
+      syncBaseStatistics(player);
+
       playerOp
         .find({ _id: player._id })
         .upsert()
