@@ -101,16 +101,31 @@ export class PlayerManager extends BaseService {
     const now = Date.now();
 
     Object.values(this.inGamePlayers).forEach((player) => {
-      // effects tick at most once per second
-      if (type === 'slow') {
-        timer.startTimer(`slow-- ${player.username}/${player.name} --${now}`);
-        this.game.effectHelper.tickEffects(player);
-        timer.stopTimer(`slow-- ${player.username}/${player.name} --${now}`);
+      // one bad player shouldn't freeze everyone after them or skip the autosave
+      try {
+        this.act(timer, type, tick, now, player);
+      } catch (e) {
+        consoleError('PlayerManager:Act', e as Error);
       }
-
-      // tick the rest of the player aspects
-      this.game.playerHelper.tick(player, type, tick);
     });
+  }
+
+  private act(
+    timer,
+    type: 'slow' | 'fast',
+    tick: number,
+    now: number,
+    player: Player,
+  ) {
+    // effects tick at most once per second
+    if (type === 'slow') {
+      timer.startTimer(`slow-- ${player.username}/${player.name} --${now}`);
+      this.game.effectHelper.tickEffects(player);
+      timer.stopTimer(`slow-- ${player.username}/${player.name} --${now}`);
+    }
+
+    // tick the rest of the player aspects
+    this.game.playerHelper.tick(player, type, tick);
   }
 
   // patches go out after everyone has acted, so every viewer diffs the same unchanging world in one scope
@@ -124,7 +139,7 @@ export class PlayerManager extends BaseService {
     });
   }
 
-  // a throw here would restart the tick and make everyone act twice, and would hide any action error
+  // a throw here would skip everyone else's patch and hide any action error
   private tryPatch(player: Player) {
     try {
       transmissionPlayerPatchTryAuto(player);

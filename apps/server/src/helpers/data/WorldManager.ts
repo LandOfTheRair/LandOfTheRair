@@ -486,18 +486,23 @@ export class WorldManager extends BaseService implements IWorldManager {
     );
 
     nextSpawners.forEach((spawner) => {
-      const oldSpawners = this.game.groundManager.getMapSpawners(
-        spawner.mapName,
-      );
-      const spawnerRef = oldSpawners.find(
-        (s) =>
-          spawner.pos.x === s.x &&
-          spawner.pos.y === s.y &&
-          spawner.spawnerName === s.name,
-      );
+      try {
+        const oldSpawners = this.game.groundManager.getMapSpawners(
+          spawner.mapName,
+        );
+        const spawnerRef = oldSpawners.find(
+          (s) =>
+            spawner.pos.x === s.x &&
+            spawner.pos.y === s.y &&
+            spawner.spawnerName === s.name,
+        );
 
-      spawner.setTick(spawnerRef?.currentTick ?? 0);
-      spawner.tryInitialSpawn();
+        spawner.setTick(spawnerRef?.currentTick ?? 0);
+        spawner.tryInitialSpawn();
+      } catch (e) {
+        // a bad spawner shouldn't stall the rest of the queue
+        consoleError('WorldManager:SpawnerInit', e as Error);
+      }
     });
 
     this.uninitializedSpawners = this.uninitializedSpawners.slice(25);

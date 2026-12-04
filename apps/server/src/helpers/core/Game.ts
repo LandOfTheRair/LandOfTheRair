@@ -405,65 +405,67 @@ export class Game implements IServerGame {
     // time a section with both the slow-tick dumper and the aggregate profiler
     const section = (name: string, fn: () => void) => {
       timer.startTimer(`${name}-${now}`);
-      tickProfiler.time(name, fn);
-      timer.stopTimer(`${name}-${now}`);
+      try {
+        tickProfiler.time(name, fn);
+      } catch (e) {
+        // one failing system shouldn't skip the rest of the tick
+        consoleError(`CrashRecovery:${name}`, e as Error);
+      } finally {
+        timer.stopTimer(`${name}-${now}`);
+      }
     };
 
-    tickProfiler.tickStart();
-    timer.startTimer(`gameloop-${now}`);
+    try {
+      tickProfiler.tickStart();
+      timer.startTimer(`gameloop-${now}`);
 
-    // fast tick actions
-    if (this.ticksElapsed % 2 === 0) {
-      section('fastTick', () => this.playerManager.fastTick(timer, trueTick));
-    }
-
-    // slow tick actions
-    if (this.ticksElapsed % 10 === 0) {
-      section('slowTick', () => this.playerManager.slowTick(timer, trueTick));
-      section('groundTick', () => this.groundManager.tick(timer));
-      section('partyTick', () => this.partyManager.tick(timer));
-    }
-
-    // spawner tick - manage/generate spawners
-    if (this.ticksElapsed % 5 === 0) {
-      section('spawnerTick', () => this.worldManager.spawnerTick(timer));
-    }
-
-    // world steady tick actions
-    if (this.ticksElapsed % 10 === 0) {
-      section('steadyTick', () => this.worldManager.steadyTick(timer));
-    }
-
-    // map ticks (npcs), one tick after the steady tick so the heaviest sections don't stack on one tick
-    if (this.ticksElapsed % 20 === 1 && settingIsAIActive()) {
-      section('npcTick', () => this.worldManager.npcTick(timer));
-    }
-
-    // map ticks (corpses) & event tick
-    if (this.ticksElapsed % 50 === 0) {
-      section('corpseTick', () => this.corpseManager.tick(timer));
-      section('darknessTick', () => darknessCheckAll());
-      section('dynamicEventTick', () => this.dynamicEventHelper.tick(timer));
-      section('rngDungeonTick', () => this.rngDungeonManager.tick(timer));
-    }
-
-    timer.stopTimer(`gameloop-${now}`);
-    timer.dumpTimers((str) => {
-      this.logsDB.addLogEntry(str);
-    });
-
-    tickProfiler.tickEnd();
-    this.tryReportTickProfile();
-
-    this.ticksElapsed++;
-    setTimeout(() => {
-      try {
-        this.loop();
-      } catch (e) {
-        consoleError('CrashRecovery', e as Error);
-        this.loop();
+      // fast tick actions
+      if (this.ticksElapsed % 2 === 0) {
+        section('fastTick', () => this.playerManager.fastTick(timer, trueTick));
       }
-    }, 100);
+
+      // slow tick actions
+      if (this.ticksElapsed % 10 === 0) {
+        section('slowTick', () => this.playerManager.slowTick(timer, trueTick));
+        section('groundTick', () => this.groundManager.tick(timer));
+        section('partyTick', () => this.partyManager.tick(timer));
+      }
+
+      // spawner tick - manage/generate spawners
+      if (this.ticksElapsed % 5 === 0) {
+        section('spawnerTick', () => this.worldManager.spawnerTick(timer));
+      }
+
+      // world steady tick actions
+      if (this.ticksElapsed % 10 === 0) {
+        section('steadyTick', () => this.worldManager.steadyTick(timer));
+      }
+
+      // map ticks (npcs), one tick after the steady tick so the heaviest sections don't stack on one tick
+      if (this.ticksElapsed % 20 === 1 && settingIsAIActive()) {
+        section('npcTick', () => this.worldManager.npcTick(timer));
+      }
+
+      // map ticks (corpses) & event tick
+      if (this.ticksElapsed % 50 === 0) {
+        section('corpseTick', () => this.corpseManager.tick(timer));
+        section('darknessTick', () => darknessCheckAll());
+        section('dynamicEventTick', () => this.dynamicEventHelper.tick(timer));
+        section('rngDungeonTick', () => this.rngDungeonManager.tick(timer));
+      }
+
+      timer.stopTimer(`gameloop-${now}`);
+      timer.dumpTimers((str) => {
+        this.logsDB.addLogEntry(str);
+      });
+
+      tickProfiler.tickEnd();
+      this.tryReportTickProfile();
+    } finally {
+      // always move on to the next tick; rerunning this one would make everything act twice
+      this.ticksElapsed++;
+      setTimeout(() => this.loop(), 100);
+    }
   }
 
   // register a listener for periodic tick profile summaries
