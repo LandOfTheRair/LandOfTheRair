@@ -197,7 +197,7 @@ export function transmissionMovementPatchSend(
   }
 
   transmissionActionSendAccount(player.username, GameAction.GamePatchPlayer, {
-    player: { fov: player.fov, x: player.x, y: player.y, dir: player.dir },
+    player: { fov, x: player.x, y: player.y, dir: player.dir },
   });
 }
 
