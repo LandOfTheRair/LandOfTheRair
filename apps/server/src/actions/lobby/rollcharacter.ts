@@ -13,6 +13,10 @@ export class RollCharacterAction extends ServerAction {
     const { gender, allegiance, baseclass, weapons, account } = data;
     let { slot, name } = data;
 
+    if (game.lobbyManager.hasJoinedGame(data.username)) {
+      return { message: 'You cannot create a character while in game.' };
+    }
+
     slot = Math.round(slot);
 
     const charCreateData = coreCharSelect();
@@ -31,7 +35,9 @@ export class RollCharacterAction extends ServerAction {
     if (!['male', 'female'].find((x) => x === gender)) {
       return { message: 'Bad gender.' };
     }
-    if (slot < 0 || slot > maxCharacters - 1) return { message: 'Bad slot.' };
+    if (!Number.isInteger(slot) || slot < 0 || slot > maxCharacters - 1) {
+      return { message: 'Bad slot.' };
+    }
 
     name = name.slice(0, 1).toUpperCase() + name.slice(1).toLowerCase();
     name = name.replace(/[^a-zA-Z]/g, '');
