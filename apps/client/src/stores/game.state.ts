@@ -393,7 +393,10 @@ export class GameState {
           cloneDeep(copyState.player),
           patches,
         ).newDocument;
-      } catch {}
+      } catch (e) {
+        console.error({ patches });
+        console.error('FAILED PATCHES', e);
+      }
     }
 
     ctx.patchState(copyState);
