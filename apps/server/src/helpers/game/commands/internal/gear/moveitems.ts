@@ -2062,7 +2062,9 @@ export class MoveItems extends MacroCommand {
       subtype === 'v'
         ? vendorBehavior.vendorItems
         : vendorBehavior.vendorDailyItems;
-    const item = vitems[+subslot];
+    const item = vitems?.[+subslot];
+    if (!item) return this.sendMessage(player, 'Invalid item move origin.');
+
     const cost = item.mods.value ?? 0;
     const isDaily = dailyItemIsDaily(item);
 
