@@ -20,7 +20,7 @@ export class DepositAllCommand extends MacroCommand {
         player,
         materialRef,
       );
-      if (materialSpaceLeft < 0) return;
+      if (materialSpaceLeft <= 0) return;
 
       depositedByName[item.name] ??= 0;
 
@@ -61,7 +61,7 @@ export class DepositAllCommand extends MacroCommand {
         if (!materialRef) return;
 
         const deposited = depositedByName[itemName];
-        const totalInStorage = this.game.inventoryHelper.materialSpaceLeft(
+        const totalInStorage = this.game.inventoryHelper.materialSpaceUsed(
           player,
           materialRef,
         );
