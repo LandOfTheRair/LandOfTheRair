@@ -21,7 +21,7 @@ import {
 } from '@lotr/content';
 import {
   transmissionMovementPatchSend,
-  transmissionPlayerPatchGenerateQueue,
+  transmissionPlayerPatchMarkDirty,
   worldGetMapAndState,
 } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
@@ -129,7 +129,7 @@ export class PlayerHelper extends BaseService {
   public tick(player: Player, type: 'fast' | 'slow', tick: number): void {
     if (type === 'slow') {
       this.game.characterHelper.tick(player, tick);
-      transmissionPlayerPatchGenerateQueue(player);
+      transmissionPlayerPatchMarkDirty(player);
 
       if (player.skillTicks > 0) {
         player.skillTicks--;
