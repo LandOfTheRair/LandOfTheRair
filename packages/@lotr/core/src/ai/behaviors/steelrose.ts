@@ -155,7 +155,9 @@ export class SteelroseBehavior implements IAIBehavior {
         if (distanceFrom(player, npc) > 2) return 'Please come closer.';
 
         const pickupRef = await game.marketDB.getPickupById(pickup);
-        if (!pickupRef) return 'That pickup is no longer valid!';
+        if (!pickupRef || pickupRef.username !== player.username) {
+          return 'That pickup is no longer valid!';
+        }
 
         if (pickupRef.itemInfo && player.items.equipment[ItemSlot.RightHand]) {
           return 'Empty your right hand to pick that up!';
