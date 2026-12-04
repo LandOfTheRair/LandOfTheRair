@@ -22,7 +22,7 @@ export class GMSend extends MacroCommand {
     );
     if (!target) return this.youDontSeeThatPerson(player, targetName);
 
-    if (!isPlayer(player)) {
+    if (!isPlayer(target)) {
       return this.sendMessage(player, 'That is not a player.');
     }
 
