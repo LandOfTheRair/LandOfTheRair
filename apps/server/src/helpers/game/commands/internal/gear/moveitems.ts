@@ -2127,7 +2127,7 @@ export class MoveItems extends MacroCommand {
         }
 
         if (leftHand && !rightHand) {
-          this.game.characterHelper.setRightHand(player, rightHand);
+          this.game.characterHelper.setRightHand(player, leftHand);
           this.game.characterHelper.setLeftHand(player, createdItem);
         } else if (!leftHand) {
           this.game.characterHelper.setLeftHand(player, createdItem);
