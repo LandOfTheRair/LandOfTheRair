@@ -57,11 +57,14 @@ export class SteelroseBehavior implements IAIBehavior {
         if (!listingRef) return 'That listing is no longer valid!';
 
         if (listingRef.listingInfo.seller === player.username) {
+          if (!(await game.marketDB.removeListingById(listing))) {
+            return 'That listing is no longer valid!';
+          }
+
           await game.marketDB.createPickupFromItemInfo(
             player.username,
             listingRef.itemInfo,
           );
-          await game.marketDB.removeListingById(listing);
           return "I've cancelled your listing!";
         }
 
@@ -69,6 +72,11 @@ export class SteelroseBehavior implements IAIBehavior {
           return 'You do not have enough gold!';
         }
         loseCurrency(player, listingRef.listingInfo.price, Currency.Gold);
+
+        if (!(await game.marketDB.removeListingById(listing))) {
+          gainCurrency(player, listingRef.listingInfo.price, Currency.Gold);
+          return 'That listing is no longer valid!';
+        }
 
         await game.marketDB.createPickupFromItemInfo(
           player.username,
@@ -78,7 +86,6 @@ export class SteelroseBehavior implements IAIBehavior {
           listingRef.listingInfo.seller,
           listingRef.listingInfo.price,
         );
-        await game.marketDB.removeListingById(listing);
 
         return 'The item was purchased successfully!';
       });
@@ -153,7 +160,9 @@ export class SteelroseBehavior implements IAIBehavior {
         if (pickupRef.itemInfo && player.items.equipment[ItemSlot.RightHand]) {
           return 'Empty your right hand to pick that up!';
         }
-        await game.marketDB.removePickupById(pickup);
+        if (!(await game.marketDB.removePickupById(pickup))) {
+          return 'That pickup is no longer valid!';
+        }
 
         gainCurrency(player, pickupRef.gold ?? 0, Currency.Gold);
 

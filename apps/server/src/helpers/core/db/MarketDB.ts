@@ -31,16 +31,20 @@ export class MarketDB extends BaseService {
     });
   }
 
-  public async removeListingById(id: string): Promise<any> {
-    return this.game.db.removeSingle<MarketListing>(MarketListing, {
-      _id: new ObjectId(id),
-    });
+  // false if a concurrent request already removed it
+  public async removeListingById(id: string): Promise<boolean> {
+    const result = await this.game.db.removeSingle<MarketListing>(
+      MarketListing,
+      { _id: new ObjectId(id) },
+    );
+    return result.deletedCount === 1;
   }
 
-  public async removePickupById(id: string): Promise<any> {
-    return this.game.db.removeSingle<MarketPickup>(MarketPickup, {
+  public async removePickupById(id: string): Promise<boolean> {
+    const result = await this.game.db.removeSingle<MarketPickup>(MarketPickup, {
       _id: new ObjectId(id),
     });
+    return result.deletedCount === 1;
   }
 
   public async numberOfListings(username: string): Promise<number> {
