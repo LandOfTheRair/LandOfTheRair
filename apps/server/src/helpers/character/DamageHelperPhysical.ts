@@ -1058,7 +1058,7 @@ export class DamageHelperPhysical extends BaseService {
     const acRoll = random(attackerShieldBlockRoll, defenderShieldBlockRoll);
     const canDefenderUseShield = itemIsOwnedAndUnbroken(
       defender,
-      defenderScope.blocker,
+      defenderScope.shield,
     );
 
     if (acRoll < 0 && canDefenderUseShield) {
