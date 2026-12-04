@@ -172,7 +172,7 @@ export class CombatHelper extends BaseService {
 
       // boost healing
     } else if (attacker) {
-      totalDamage -= Math.floor(
+      totalDamage += Math.floor(
         (totalDamage * getStat(attacker, Stat.HealingBoostPercent)) / 100,
       );
     }
