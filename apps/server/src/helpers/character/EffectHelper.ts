@@ -98,6 +98,9 @@ export class EffectHelper extends BaseService {
         });
         serenityBuff.effectInfo.charges =
           (serenityBuff.effectInfo.charges || 0) - 1;
+        if (serenityBuff.effectInfo.charges <= 0) {
+          this.removeEffect(character, serenityBuff);
+        }
         return;
       }
     }
