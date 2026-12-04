@@ -499,6 +499,9 @@ export class WorldManager extends BaseService implements IWorldManager {
 
         spawner.setTick(spawnerRef?.currentTick ?? 0);
         spawner.tryInitialSpawn();
+
+        // after the initial spawn, which needs tick 0
+        if (!spawnerRef) spawner.desyncRespawnTimer();
       } catch (e) {
         // a bad spawner shouldn't stall the rest of the queue
         consoleError('WorldManager:SpawnerInit', e as Error);

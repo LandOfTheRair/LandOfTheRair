@@ -1,4 +1,5 @@
 import type { INPC } from '@lotr/interfaces';
+import { sortBy } from 'lodash';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Spawner } from './spawner';
 
@@ -238,5 +239,62 @@ describe('Spawner deferred respawn', () => {
 
     expect(npcsOf(spawner)).toHaveLength(1);
     expect(internals(spawner).deferredSpawns).toBe(0);
+  });
+});
+
+describe('Spawner respawn timer desync', () => {
+  const spawnTicks = (spawner: Spawner, ticks: number): number[] => {
+    const at: number[] = [];
+    for (let tick = 1; tick <= ticks; tick++) {
+      const before = npcsOf(spawner).length;
+      tickMap([spawner]);
+      if (npcsOf(spawner).length > before) at.push(tick);
+    }
+    return at;
+  };
+
+  it('starts somewhere in the respawn timer and leaves the elite tick alone', () => {
+    const spawner = makeSpawner({ respawnRate: 10 });
+    spawner.desyncRespawnTimer();
+
+    expect(internals(spawner).currentTick).toBeGreaterThanOrEqual(0);
+    expect(internals(spawner).currentTick).toBeLessThanOrEqual(10);
+    expect(internals(spawner).currentEliteTick).toBe(0);
+  });
+
+  it.each([
+    ['no respawn rate', { respawnRate: 0 }],
+    ['requireDeadToRespawn', { requireDeadToRespawn: true }],
+    ['requireEvent', { requireEvent: 'Event' }],
+    ['an initial spawn that fills it', { initialSpawn: 5, maxCreatures: 5 }],
+  ])('keeps its timer at 0 with %s', (_, opts) => {
+    const spawner = makeSpawner({ respawnRate: 10, ...(opts as SpawnerOpts) });
+    spawner.desyncRespawnTimer();
+
+    expect(internals(spawner).currentTick).toBe(0);
+  });
+
+  it('spawns first after the rest of its timer, then on the usual cadence', () => {
+    for (let i = 0; i < 20; i++) {
+      const spawner = makeSpawner({ respawnRate: 4, maxCreatures: 100 });
+      spawner.desyncRespawnTimer();
+      const start = internals(spawner).currentTick;
+
+      expect(spawnTicks(spawner, 20)).toEqual(
+        [0, 1, 2, 3].map((n) => 5 - start + n * 5).filter((t) => t <= 20),
+      );
+    }
+  });
+
+  it('spreads spawners with the same rate over several ticks', () => {
+    const spawners = Array.from({ length: 100 }, () =>
+      makeSpawner({ respawnRate: 7, maxCreatures: 100 }),
+    );
+    spawners.forEach((s) => s.desyncRespawnTimer());
+
+    const firstTicks = spawners.map((s) => spawnTicks(s, 8)[0]);
+
+    // 100 draws over 8 first ticks miss one about 0.0002% of the time
+    expect(sortBy([...new Set(firstTicks)])).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
   });
 });

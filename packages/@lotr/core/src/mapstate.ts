@@ -286,6 +286,7 @@ export class MapState implements IMapState {
         this,
         spawnerData as Partial<Spawner>,
       );
+      createdSpawner.desyncRespawnTimer();
       this.addSpawner(createdSpawner);
     });
   }

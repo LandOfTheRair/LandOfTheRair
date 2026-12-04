@@ -68,6 +68,16 @@ import {
 import { worldMapStateGet } from './worldstate';
 import { wsSendToSocket } from './ws';
 
+// every tile within 4 of the player, all hidden
+const blankFOV = () => {
+  const fov: Record<number, Record<number, boolean>> = {};
+  for (let x = -4; x <= 4; x++) {
+    fov[x] = {};
+    for (let y = -4; y <= 4; y++) fov[x]![y] = false;
+  }
+  return fov;
+};
+
 describe('transmission', () => {
   let mockPlayer: IPlayer;
   let mockPlayerState: IPlayerState;
@@ -492,12 +502,14 @@ describe('transmission', () => {
     });
 
     it('should send movement patch with blank FOV when blankFOV is true', () => {
+      const fov = mockPlayer.fov;
       transmissionMovementPatchSend(mockPlayer, true);
 
+      expect(mockPlayer.fov).toBe(fov);
       expect(wsSendToSocket).toHaveBeenCalledWith('testuser', {
         action: GameAction.GamePatchPlayer,
         player: {
-          fov: mockPlayer.fov, // Note: the function uses player.fov, not the blank one
+          fov: blankFOV(),
           x: mockPlayer.x,
           y: mockPlayer.y,
           dir: mockPlayer.dir,
@@ -789,10 +801,11 @@ describe('transmission', () => {
 
       transmissionMovementPatchSend(playerWithMinimalFOV, true);
 
+      expect(playerWithMinimalFOV.fov).toEqual({});
       expect(wsSendToSocket).toHaveBeenCalledWith('testuser', {
         action: GameAction.GamePatchPlayer,
         player: {
-          fov: playerWithMinimalFOV.fov, // Uses player.fov in the actual call
+          fov: blankFOV(),
           x: playerWithMinimalFOV.x,
           y: playerWithMinimalFOV.y,
           dir: playerWithMinimalFOV.dir,

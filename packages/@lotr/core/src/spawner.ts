@@ -229,6 +229,21 @@ export class Spawner implements ISpawner {
     }
   }
 
+  private get canDesyncRespawnTimer(): boolean {
+    return (
+      this.respawnRate > 0 &&
+      !this.requireDeadToRespawn &&
+      !this.requireEvent &&
+      this.initialSpawn < this.maxCreatures
+    );
+  }
+
+  // spawners that start together would all respawn in the same second
+  public desyncRespawnTimer(): void {
+    if (!this.canDesyncRespawnTimer) return;
+    this.currentTick = random(0, this.respawnRate);
+  }
+
   public setTick(tick: number): void {
     this.currentTick = tick;
     this.currentEliteTick = tick;

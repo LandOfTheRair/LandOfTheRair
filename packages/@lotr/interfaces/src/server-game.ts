@@ -209,6 +209,7 @@ export interface ISpawner {
   }): INPC | null;
   getRandomPath(): string;
   increaseTick(by?: number): void;
+  desyncRespawnTimer(): void;
 }
 
 // WorldMap interface for map management
