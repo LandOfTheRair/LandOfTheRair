@@ -1,4 +1,4 @@
-import { extend, isArray, random, sample } from 'lodash';
+import { extend, isArray, isEmpty, random, sample } from 'lodash';
 import uuid from 'uuid/v4';
 
 import type {
@@ -16,6 +16,10 @@ import { isHoliday } from '@lotr/content';
 import { consoleError } from '@lotr/logger';
 import { rollInOneHundred } from '@lotr/rng';
 import { AllAIBehaviors } from './ai';
+
+// the knowledge radius is 8, the rest is lead so a walking player finds the area refilled
+const DORMANT_WAKE_RANGE = 18;
+const MAX_OWED_SPAWNS_PER_MAP_TICK = 3;
 
 export class Spawner implements ISpawner {
   public readonly id = uuid();
@@ -70,6 +74,9 @@ export class Spawner implements ISpawner {
   private npcAI: Record<string, IAI> = {}; // the ai for each npc on this spawner
   private replaceNPCTicks: Record<string, number> = {}; // the number of ticks before we replace a dead (probably green) NPC
   private replaceNPCDefs: Record<string, INPCDefinition> = {};
+  private sleepingNPCs = new Set<string>(); // npcs whose effects were skipped because nobody is near
+  private deferredSpawns = 0; // spawns that came due while nobody was near
+  private hasFilled = false; // whether the spawner has reached maxCreatures since startup
 
   private get tickRate() {
     return (
@@ -143,6 +150,39 @@ export class Spawner implements ISpawner {
     return this.canRespawn && this.isUnderNPCCap && this.isAbleToSpawn;
   }
 
+  private get isSpawnDue(): boolean {
+    return (
+      this.canRespawn &&
+      this.isAbleToSpawn &&
+      this.npcs.length + this.deferredSpawns < this.maxCreatures
+    );
+  }
+
+  // watched spawners always spawn on time, and every spawner fills once first so areas hold today's population
+  private get isDormantSpawner(): boolean {
+    return (
+      this.hasFilled &&
+      this.respectKnowledge &&
+      !this.alwaysSpawn &&
+      !this.shouldSerialize &&
+      !this.requireEvent &&
+      !this.requireHoliday &&
+      !this.requireDeadToRespawn &&
+      !this.hasPaths &&
+      !this.removeWhenNoNPCs &&
+      !this.npcCreateCallback
+    );
+  }
+
+  private get isPlayerNear(): boolean {
+    return (
+      this.mapState.getAllPlayersInRange(
+        this.pos,
+        this.spawnRadius + DORMANT_WAKE_RANGE,
+      ).length > 0
+    );
+  }
+
   public get respectsKnowledge(): boolean {
     return this.respectKnowledge;
   }
@@ -204,12 +244,51 @@ export class Spawner implements ISpawner {
       this.increaseTick();
     }
 
-    if (this.canISpawnAnNPCRightNow) {
+    if (this.isDormantSpawner) {
+      this.dormantRespawnTick();
+    } else if (this.canISpawnAnNPCRightNow) {
       this.currentTick = 0;
       this.createNPC();
     }
 
+    if (!this.isUnderNPCCap) this.hasFilled = true;
+
     this.buffTick();
+  }
+
+  // a spawn nobody is near to see is owed instead, and paid out once a player comes close
+  private dormantRespawnTick(): void {
+    const isDue = this.isSpawnDue;
+    if (!isDue && this.deferredSpawns === 0) return;
+    if (isDue) this.currentTick = 0;
+    if (!isDue && this.isOwedBudgetSpent) return;
+
+    const isNear = this.isPlayerNear;
+    if (isDue && isNear && this.deferredSpawns === 0) {
+      this.createNPC();
+      return;
+    }
+
+    if (isDue) this.deferredSpawns++;
+    if (isNear) this.payOwedSpawn();
+  }
+
+  // the map budget spreads a big refill over several ticks
+  private get isOwedBudgetSpent(): boolean {
+    return this.mapState.owedSpawnsThisTick >= MAX_OWED_SPAWNS_PER_MAP_TICK;
+  }
+
+  private payOwedSpawn(): void {
+    if (this.isOwedBudgetSpent) return;
+
+    if (!this.isUnderNPCCap) {
+      this.deferredSpawns = 0;
+      return;
+    }
+
+    this.mapState.owedSpawnsThisTick++;
+    this.deferredSpawns--;
+    this.createNPC();
   }
 
   // triggers on world slow ticks
@@ -247,11 +326,11 @@ export class Spawner implements ISpawner {
       }
 
       // if the spawner respects player knowledge (generally, monsters do), then we don't trigger unless a player is nearby
-      if (
-        this.respectKnowledge &&
-        !this.mapState.isThereAnyKnowledgeForXY(npc.x, npc.y)
-      ) {
-        return;
+      if (this.isNPCUnseen(npc)) return;
+
+      // expired effects come off before the ai acts on an npc that slept
+      if (this.sleepingNPCs.delete(npc.uuid)) {
+        this.game.effectHelper.tickEffects(npc);
       }
 
       this.npcAI[npc.uuid]!.tick();
@@ -278,9 +357,24 @@ export class Spawner implements ISpawner {
     return this.createNPC(opts);
   }
 
-  // triggers every second, for clearing buffs
+  private isNPCUnseen(npc: INPC): boolean {
+    return (
+      this.respectKnowledge &&
+      !this.mapState.isThereAnyKnowledgeForXY(npc.x, npc.y)
+    );
+  }
+
+  // triggers every second, for clearing buffs. agro keeps player-applied effects ticking after they leave
   private buffTick(): void {
-    this.npcs.forEach((npc) => this.game.effectHelper.tickEffects(npc));
+    this.npcs.forEach((npc) => {
+      if (this.isNPCUnseen(npc) && isEmpty(npc.agro)) {
+        this.sleepingNPCs.add(npc.uuid);
+        return;
+      }
+
+      this.sleepingNPCs.delete(npc.uuid);
+      this.game.effectHelper.tickEffects(npc);
+    });
   }
 
   private doInitialSpawn() {
@@ -468,6 +562,7 @@ export class Spawner implements ISpawner {
   private removeNPC(npc: INPC): void {
     this.npcs = this.npcs.filter((c) => c.uuid !== npc.uuid);
     delete this.npcAI[npc.uuid];
+    this.sleepingNPCs.delete(npc.uuid);
     this.propagateRemoveNPC(npc);
 
     delete this.replaceNPCTicks[npc.uuid];

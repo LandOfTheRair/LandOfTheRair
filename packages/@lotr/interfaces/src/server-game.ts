@@ -41,6 +41,7 @@ export interface IMapState {
   readonly allNPCS: INPC[];
   readonly allPlayers: IPlayer[];
   readonly allSpawners: ISpawner[];
+  owedSpawnsThisTick: number;
   init(): void;
   addSpawner(spawner: ISpawner): void;
   removeSpawner(spawner: ISpawner): void;

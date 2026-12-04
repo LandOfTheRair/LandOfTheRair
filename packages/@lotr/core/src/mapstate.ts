@@ -121,6 +121,8 @@ export class MapState implements IMapState {
 
   private openDoors: Record<number, boolean> = {};
 
+  public owedSpawnsThisTick = 0;
+
   public get allNPCS(): INPC[] {
     return Object.values(this.npcsByUUID);
   }
@@ -346,6 +348,7 @@ export class MapState implements IMapState {
 
   // tick spawners (respawn, buffs, etc)
   public steadyTick() {
+    this.owedSpawnsThisTick = 0;
     this.spawners.forEach((s, i) => {
       s.steadyTick();
     });

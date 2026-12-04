@@ -1,0 +1,242 @@
+import type { INPC } from '@lotr/interfaces';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Spawner } from './spawner';
+
+type SpawnerOpts = ConstructorParameters<typeof Spawner>[3];
+
+interface World {
+  seen: Set<string>;
+  players: number;
+  tickEffects: ReturnType<typeof vi.fn>;
+  aiTick: ReturnType<typeof vi.fn>;
+  mapState: { owedSpawnsThisTick: number } & Record<string, unknown>;
+}
+
+let world: World;
+let npcCount = 0;
+
+function makeNPC(x = 0, y = 0, agro: Record<string, number> = {}): INPC {
+  return { uuid: `npc${npcCount++}`, x, y, agro, hp: { current: 10 } } as any;
+}
+
+function makeSpawner(opts: SpawnerOpts = {}): Spawner {
+  const game = {
+    effectHelper: { tickEffects: world.tickEffects },
+    dynamicEventHelper: { getStat: () => 0, isEventActive: () => true },
+  };
+  const mapRef = { canSpawnCreatures: true, disableCreatureRespawn: false };
+
+  const spawner = new Spawner(
+    game as any,
+    mapRef as any,
+    world.mapState as any,
+    {
+      x: 50,
+      y: 50,
+      respawnRate: 2,
+      maxCreatures: 5,
+      ...opts,
+    },
+  );
+
+  vi.spyOn(spawner as any, 'createNPC').mockImplementation(() => {
+    const npc = makeNPC();
+    (spawner as any).npcs.push(npc);
+    return npc;
+  });
+
+  return spawner;
+}
+
+const internals = (spawner: Spawner) => spawner as any;
+
+// a spawner that has reached maxCreatures once, as every spawner does after startup
+function makeFilledSpawner(opts: SpawnerOpts = {}): Spawner {
+  const spawner = makeSpawner(opts);
+  internals(spawner).hasFilled = true;
+  return spawner;
+}
+const npcsOf = (spawner: Spawner): INPC[] => internals(spawner).npcs;
+
+function addNPC(spawner: Spawner, npc: INPC): void {
+  internals(spawner).npcs.push(npc);
+  internals(spawner).npcAI[npc.uuid] = {
+    tick: world.aiTick,
+    mechanicTick: () => {},
+  };
+}
+
+// a map steadyTick resets the owed spawn budget before its spawners tick
+function tickMap(spawners: Spawner[], times = 1): void {
+  for (let i = 0; i < times; i++) {
+    world.mapState.owedSpawnsThisTick = 0;
+    spawners.forEach((s) => s.steadyTick());
+  }
+}
+
+beforeEach(() => {
+  world = {
+    seen: new Set(),
+    players: 0,
+    tickEffects: vi.fn(),
+    aiTick: vi.fn(),
+    mapState: {
+      owedSpawnsThisTick: 0,
+      isThereAnyKnowledgeForXY: (x: number, y: number) =>
+        world.seen.has(`${x},${y}`),
+      getAllPlayersInRange: () => Array(world.players).fill({}),
+    },
+  };
+});
+
+describe('Spawner effect sleep', () => {
+  it('skips effects only for unseen npcs with no agro', () => {
+    const spawner = makeSpawner({ maxCreatures: 0 });
+    const unseen = makeNPC(1, 1);
+    const seen = makeNPC(2, 2);
+    const hunted = makeNPC(3, 3, { player: 5 });
+    world.seen.add('2,2');
+    [unseen, seen, hunted].forEach((npc) => addNPC(spawner, npc));
+
+    spawner.steadyTick();
+
+    expect(world.tickEffects.mock.calls.map(([npc]) => npc)).toEqual([
+      seen,
+      hunted,
+    ]);
+  });
+
+  it('ticks every npc of a spawner that ignores knowledge', () => {
+    const spawner = makeSpawner({ maxCreatures: 0, respectKnowledge: false });
+    addNPC(spawner, makeNPC(1, 1));
+    addNPC(spawner, makeNPC(2, 2));
+
+    spawner.steadyTick();
+
+    expect(world.tickEffects).toHaveBeenCalledTimes(2);
+  });
+
+  it('ticks effects of a sleeping npc before its ai once it is seen', () => {
+    const spawner = makeSpawner({ maxCreatures: 0 });
+    const npc = makeNPC(1, 1);
+    addNPC(spawner, npc);
+    spawner.steadyTick();
+    expect(world.tickEffects).not.toHaveBeenCalled();
+
+    world.seen.add('1,1');
+    world.aiTick.mockImplementation(() =>
+      expect(world.tickEffects).toHaveBeenCalledTimes(1),
+    );
+    spawner.npcTick();
+    spawner.npcTick();
+
+    expect(world.aiTick).toHaveBeenCalledTimes(2);
+    expect(world.tickEffects).toHaveBeenCalledTimes(1);
+  });
+
+  it('forgets a sleeping npc when it is removed', () => {
+    const spawner = makeSpawner({ maxCreatures: 0 });
+    const npc = makeNPC(1, 1);
+    addNPC(spawner, npc);
+    spawner.steadyTick();
+
+    internals(spawner).propagateRemoveNPC = () => {};
+    internals(spawner).removeNPC(npc);
+
+    expect(internals(spawner).sleepingNPCs.size).toBe(0);
+  });
+});
+
+describe('Spawner deferred respawn', () => {
+  it('fills to max on time with nobody near, then defers', () => {
+    const spawner = makeSpawner({ respawnRate: 2, maxCreatures: 2 });
+
+    tickMap([spawner], 6);
+    expect(npcsOf(spawner)).toHaveLength(2);
+    npcsOf(spawner).pop();
+    tickMap([spawner], 3);
+
+    expect(npcsOf(spawner)).toHaveLength(1);
+    expect(internals(spawner).deferredSpawns).toBe(1);
+  });
+
+  it('owes spawns at the normal pace while nobody is near, up to the cap', () => {
+    const spawner = makeFilledSpawner({ respawnRate: 2, maxCreatures: 3 });
+
+    tickMap([spawner], 3);
+    expect(internals(spawner).deferredSpawns).toBe(1);
+    tickMap([spawner], 3);
+    expect(internals(spawner).deferredSpawns).toBe(2);
+    tickMap([spawner], 30);
+
+    expect(internals(spawner).deferredSpawns).toBe(3);
+    expect(npcsOf(spawner)).toHaveLength(0);
+  });
+
+  it('pays one owed spawn per tick once a player is near', () => {
+    const spawner = makeFilledSpawner({ respawnRate: 2, maxCreatures: 3 });
+    tickMap([spawner], 30);
+
+    world.players = 1;
+    tickMap([spawner]);
+    expect(npcsOf(spawner)).toHaveLength(1);
+    tickMap([spawner], 2);
+
+    expect(npcsOf(spawner)).toHaveLength(3);
+    expect(internals(spawner).deferredSpawns).toBe(0);
+  });
+
+  it('pays at most three owed spawns per map tick', () => {
+    const spawners = [1, 2, 3, 4, 5].map(() => makeFilledSpawner());
+    tickMap(spawners, 30);
+
+    world.players = 1;
+    tickMap(spawners);
+
+    expect(spawners.map((s) => npcsOf(s).length)).toEqual([1, 1, 1, 0, 0]);
+  });
+
+  it('spawns on time with a player near and nothing owed', () => {
+    const spawner = makeFilledSpawner({ respawnRate: 2 });
+    world.players = 1;
+
+    tickMap([spawner], 3);
+
+    expect(npcsOf(spawner)).toHaveLength(1);
+    expect(internals(spawner).deferredSpawns).toBe(0);
+  });
+
+  it('drops owed spawns once the spawner is full', () => {
+    const spawner = makeFilledSpawner({ respawnRate: 2, maxCreatures: 2 });
+    tickMap([spawner], 30);
+    addNPC(spawner, makeNPC());
+    addNPC(spawner, makeNPC());
+
+    world.players = 1;
+    tickMap([spawner]);
+
+    expect(npcsOf(spawner)).toHaveLength(2);
+    expect(internals(spawner).deferredSpawns).toBe(0);
+  });
+
+  it.each([
+    ['alwaysSpawn', { alwaysSpawn: true }],
+    ['shouldSerialize', { shouldSerialize: true }],
+    ['requireDeadToRespawn', { requireDeadToRespawn: true }],
+    ['paths', { paths: ['a'] }],
+    ['removeWhenNoNPCs', { removeWhenNoNPCs: true }],
+    ['npcCreateCallback', { npcCreateCallback: () => {} }],
+    ['respectKnowledge false', { respectKnowledge: false }],
+    ['requireEvent', { requireEvent: 'Event' }],
+  ])('spawns on time with nobody near when it has %s', (_, opts) => {
+    const spawner = makeFilledSpawner({
+      respawnRate: 2,
+      ...(opts as SpawnerOpts),
+    });
+
+    tickMap([spawner], 3);
+
+    expect(npcsOf(spawner)).toHaveLength(1);
+    expect(internals(spawner).deferredSpawns).toBe(0);
+  });
+});
