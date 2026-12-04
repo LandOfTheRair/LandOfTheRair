@@ -5,13 +5,12 @@ import type {
   IPlayerState,
 } from '@lotr/interfaces';
 import { GameAction } from '@lotr/interfaces';
+import type { Operation } from 'fast-json-patch';
 import {
-  generate,
-  observe,
-  unobserve,
-  type Observer,
-  type Operation,
-} from 'fast-json-patch';
+  playerMirrorCreate,
+  playerMirrorDiff,
+  type PlayerMirror,
+} from './playermirror';
 import {
   stateWatcherCreate,
   stateWatcherDiff,
@@ -29,7 +28,7 @@ interface PlayerPatchSet {
   patches?: Operation[];
 }
 
-const playerPatchWatchers: Record<string, Observer<IPlayer>> = {};
+const playerPatchWatchers: Record<string, PlayerMirror> = {};
 const playerStateWatchers: Record<string, StateWatcher> = {};
 const playerPatchQueue: Record<
   string,
@@ -112,7 +111,7 @@ export function transmissionStartWatching(
   player: IPlayer,
   state: IPlayerState,
 ) {
-  playerPatchWatchers[player.username] = observe(player);
+  playerPatchWatchers[player.username] = playerMirrorCreate(player);
   playerStateWatchers[player.username] = stateWatcherCreate(state);
   playerPatchQueue[player.username] = { patches: [], player: {} };
   delete playerPatchDirty[player.username];
@@ -121,10 +120,8 @@ export function transmissionStartWatching(
 
 // stop watching a players changes
 export function transmissionStopWatching(player: IPlayer) {
-  const patchWatcher = playerPatchWatchers[player.username];
-  if (!patchWatcher) return;
+  if (!playerPatchWatchers[player.username]) return;
 
-  unobserve(player, patchWatcher);
   delete playerPatchWatchers[player.username];
   delete playerStateWatchers[player.username];
   delete playerPatchQueue[player.username];
@@ -143,7 +140,7 @@ export function transmissionPlayerPatchGenerateQueue(player: IPlayer) {
   // const fov = player.fov;
   // delete (player as any).fov;
 
-  const patches = generate(playerPatchWatchers[player.username]!);
+  const patches = playerMirrorDiff(playerPatchWatchers[player.username]!);
 
   // reset the fov because we do still need it
   // player.fov = fov;

@@ -5,7 +5,7 @@ import {
   type IPlayer,
   type IPlayerState,
 } from '@lotr/interfaces';
-import { generate, observe, unobserve } from 'fast-json-patch';
+import { generate, observe } from 'fast-json-patch';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   transmissionActionSendAccount,
@@ -40,7 +40,6 @@ vi.mock('./worldstate', () => ({
 vi.mock('fast-json-patch', () => ({
   generate: vi.fn(),
   observe: vi.fn(),
-  unobserve: vi.fn(),
 }));
 
 // state diffs route through the same mocks; statediff.spec covers the real diff
@@ -49,6 +48,15 @@ vi.mock('./statediff', async () => {
   return {
     stateWatcherCreate: (state: object) => fjp.observe(state),
     stateWatcherDiff: (watcher: any) => fjp.generate(watcher),
+  };
+});
+
+// player diffs route through the same mocks; playermirror.spec covers the real diff
+vi.mock('./playermirror', async () => {
+  const fjp = await import('fast-json-patch');
+  return {
+    playerMirrorCreate: (player: object) => fjp.observe(player),
+    playerMirrorDiff: (mirror: any) => fjp.generate(mirror),
   };
 });
 
@@ -242,14 +250,13 @@ describe('transmission', () => {
 
       // Now stop watching
       transmissionStopWatching(mockPlayer);
+      transmissionPlayerPatchGenerateQueue(mockPlayer);
 
-      expect(unobserve).toHaveBeenCalledWith(mockPlayer, mockObserver);
+      expect(generate).not.toHaveBeenCalled();
     });
 
     it('should handle stopping watch when no watcher exists', () => {
-      transmissionStopWatching(mockPlayer);
-
-      expect(unobserve).not.toHaveBeenCalled();
+      expect(() => transmissionStopWatching(mockPlayer)).not.toThrow();
     });
 
     it('should clean up patch queue after stopping watching', () => {
@@ -610,8 +617,11 @@ describe('transmission', () => {
       transmissionStopWatching(mockPlayer);
 
       expect(observe).toHaveBeenCalledTimes(2);
-      expect(unobserve).toHaveBeenCalledTimes(1);
       expect(wsSendToSocket).toHaveBeenCalled();
+
+      vi.mocked(generate).mockClear();
+      transmissionPlayerPatchGenerateQueue(mockPlayer);
+      expect(generate).not.toHaveBeenCalled();
     });
 
     it('should handle multiple players simultaneously', () => {
