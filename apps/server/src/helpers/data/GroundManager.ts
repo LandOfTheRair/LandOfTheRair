@@ -317,10 +317,10 @@ export class GroundManager extends BaseService {
           (matchingItem.item.mods.value || 0) + (item.mods.value || 0);
       } else {
         matchingItem.count++;
-
-        // reset expiresAt so a stack doesn't just go poof, but never shorten a saved stack
-        matchingItem.expiresAt = Math.max(matchingItem.expiresAt, expiresAt);
       }
+
+      // reset expiresAt so a stack or coin pile doesn't just go poof, but never shorten a saved one
+      matchingItem.expiresAt = Math.max(matchingItem.expiresAt, expiresAt);
     } else {
       container.push(cloneGroundItem);
     }
@@ -380,10 +380,15 @@ export class GroundManager extends BaseService {
     if (!ground) return [];
 
     let potentialItems: IGroundItem[] = [];
+    // own keys only, since the class can come from a client command
     if (itemClass) {
-      potentialItems = ground[itemClass] ?? [];
+      potentialItems = Object.prototype.hasOwnProperty.call(ground, itemClass)
+        ? ground[itemClass]
+        : [];
     } else {
       Object.keys(ground).forEach((itemClassKey) => {
+        if (itemClassKey === ItemClass.TrapSet && !allowTraps) return;
+
         (ground[itemClassKey] || []).forEach((item: IGroundItem) => {
           potentialItems.push(item);
         });
@@ -521,7 +526,8 @@ export class GroundManager extends BaseService {
       Object.keys(this.ground[map] || {}).forEach((x) => {
         Object.keys(this.ground[map][x] || {}).forEach((y) => {
           Object.keys(this.ground[map][x][y] || {}).forEach((itemClass) => {
-            (this.ground[map][x][y][itemClass] || []).forEach(
+            // a copy, since removing a stack splices the live array
+            [...(this.ground[map][x][y][itemClass] || [])].forEach(
               (item: IGroundItem) => {
                 if (Date.now() < item.expiresAt) return;
 

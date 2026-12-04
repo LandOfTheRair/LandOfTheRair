@@ -323,7 +323,12 @@ export class MoveItems extends MacroCommand {
     if (dest === 'D') {
       if (!premiumHasPouch(player)) return false;
 
-      if (srcItem.name.includes('Conjured') || succorInfo) {
+      if (
+        srcItem.name.includes('Conjured') ||
+        succorInfo ||
+        itemClass === ItemClass.Corpse ||
+        itemClass === ItemClass.Coin
+      ) {
         this.sendMessage(player, 'That item cannot fit in your pouch!');
         return false;
       }
@@ -1569,6 +1574,11 @@ export class MoveItems extends MacroCommand {
     }
 
     const [itemClass, uuid] = origSlot.split(':');
+
+    // without a class the lookup searches every class, but removal is keyed on it, so nothing would leave the ground
+    if (!itemClass) {
+      return this.sendMessage(player, 'Invalid item move origin.');
+    }
 
     const state = worldGetMapAndState(player.map)?.state;
     if (!state) return;
