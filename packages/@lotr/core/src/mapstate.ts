@@ -915,8 +915,8 @@ export class MapState implements IMapState {
     });
 
     // if player knowledge x/y, update ground
-    for (let x = center.x - radius; x < center.x + radius; x++) {
-      for (let y = center.y - radius; y < center.y + radius; y++) {
+    for (let x = center.x - radius; x <= center.x + radius; x++) {
+      for (let y = center.y - radius; y <= center.y + radius; y++) {
         this.triggerGroundUpdateInRadius(x, y);
       }
     }
