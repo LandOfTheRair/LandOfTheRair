@@ -1694,7 +1694,7 @@ export class MoveItems extends MacroCommand {
         // GtS
 
         const spaceLeft = this.game.inventoryHelper.sackSpaceLeft(player);
-        const addItems: ISimpleItem[] = [];
+        const addItems: Array<{ sourceUUID: string; item: ISimpleItem }> = [];
         const uuidRemoveCounts: Record<string, number> = {};
 
         items.forEach((item) => {
@@ -1726,19 +1726,20 @@ export class MoveItems extends MacroCommand {
               break;
             }
 
-            uuidRemoveCounts[item.item.uuid] =
-              uuidRemoveCounts[item.item.uuid] || 0;
-            uuidRemoveCounts[item.item.uuid]++;
-
-            addItems.push(this.game.itemCreator.rerollItem(item.item, false));
+            addItems.push({
+              sourceUUID: item.item.uuid,
+              item: this.game.itemCreator.rerollItem(item.item, false),
+            });
           }
         });
 
-        addItems.forEach((item) => {
+        addItems.forEach(({ sourceUUID, item }) => {
           if (!this.game.inventoryHelper.canAddItemToSack(player, item)) {
             return this.sendMessage(player, 'Your sack is full.');
           }
           this.game.inventoryHelper.addItemToSack(player, item);
+          uuidRemoveCounts[sourceUUID] =
+            (uuidRemoveCounts[sourceUUID] ?? 0) + 1;
         });
 
         Object.keys(uuidRemoveCounts).forEach((removeUUID) => {
@@ -1758,7 +1759,7 @@ export class MoveItems extends MacroCommand {
         // GtD
 
         const spaceLeft = this.game.inventoryHelper.pouchSpaceLeft(player);
-        const addItems: ISimpleItem[] = [];
+        const addItems: Array<{ sourceUUID: string; item: ISimpleItem }> = [];
         const uuidRemoveCounts: Record<string, number> = {};
 
         items.forEach((item) => {
@@ -1779,19 +1780,20 @@ export class MoveItems extends MacroCommand {
           for (let i = 0; i < item.count; i++) {
             if (addItems.length >= spaceLeft) break;
 
-            uuidRemoveCounts[item.item.uuid] =
-              uuidRemoveCounts[item.item.uuid] || 0;
-            uuidRemoveCounts[item.item.uuid]++;
-
-            addItems.push(this.game.itemCreator.rerollItem(item.item, false));
+            addItems.push({
+              sourceUUID: item.item.uuid,
+              item: this.game.itemCreator.rerollItem(item.item, false),
+            });
           }
         });
 
-        addItems.forEach((item) => {
+        addItems.forEach(({ sourceUUID, item }) => {
           if (!this.game.inventoryHelper.canAddItemToPouch(player, item)) {
             return this.sendMessage(player, 'Your pouch is full.');
           }
           this.game.inventoryHelper.addItemToPouch(player, item);
+          uuidRemoveCounts[sourceUUID] =
+            (uuidRemoveCounts[sourceUUID] ?? 0) + 1;
         });
 
         Object.keys(uuidRemoveCounts).forEach((removeUUID) => {
@@ -1811,7 +1813,7 @@ export class MoveItems extends MacroCommand {
         // GtB
 
         const spaceLeft = this.game.inventoryHelper.beltSpaceLeft(player);
-        const addItems: ISimpleItem[] = [];
+        const addItems: Array<{ sourceUUID: string; item: ISimpleItem }> = [];
         const uuidRemoveCounts: Record<string, number> = {};
 
         items.forEach((item) => {
@@ -1832,19 +1834,20 @@ export class MoveItems extends MacroCommand {
           for (let i = 0; i < item.count; i++) {
             if (addItems.length >= spaceLeft) break;
 
-            uuidRemoveCounts[item.item.uuid] =
-              uuidRemoveCounts[item.item.uuid] || 0;
-            uuidRemoveCounts[item.item.uuid]++;
-
-            addItems.push(this.game.itemCreator.rerollItem(item.item, false));
+            addItems.push({
+              sourceUUID: item.item.uuid,
+              item: this.game.itemCreator.rerollItem(item.item, false),
+            });
           }
         });
 
-        addItems.forEach((item) => {
+        addItems.forEach(({ sourceUUID, item }) => {
           if (!this.game.inventoryHelper.canAddItemToBelt(player, item)) {
             return this.sendMessage(player, 'Your belt is full.');
           }
           this.game.inventoryHelper.addItemToBelt(player, item);
+          uuidRemoveCounts[sourceUUID] =
+            (uuidRemoveCounts[sourceUUID] ?? 0) + 1;
         });
 
         Object.keys(uuidRemoveCounts).forEach((removeUUID) => {
@@ -1872,7 +1875,7 @@ export class MoveItems extends MacroCommand {
           destLocker,
         );
 
-        const addItems: ISimpleItem[] = [];
+        const addItems: Array<{ sourceUUID: string; item: ISimpleItem }> = [];
         const uuidRemoveCounts: Record<string, number> = {};
 
         items.forEach((item) => {
@@ -1893,15 +1896,14 @@ export class MoveItems extends MacroCommand {
           for (let i = 0; i < item.count; i++) {
             if (addItems.length >= spaceLeft) break;
 
-            uuidRemoveCounts[item.item.uuid] =
-              uuidRemoveCounts[item.item.uuid] || 0;
-            uuidRemoveCounts[item.item.uuid]++;
-
-            addItems.push(this.game.itemCreator.rerollItem(item.item, false));
+            addItems.push({
+              sourceUUID: item.item.uuid,
+              item: this.game.itemCreator.rerollItem(item.item, false),
+            });
           }
         });
 
-        addItems.forEach((item) => {
+        addItems.forEach(({ sourceUUID, item }) => {
           if (
             !this.game.inventoryHelper.canAddItemToLocker(
               player,
@@ -1913,6 +1915,8 @@ export class MoveItems extends MacroCommand {
           }
 
           this.game.inventoryHelper.addItemToLocker(player, item, destLocker);
+          uuidRemoveCounts[sourceUUID] =
+            (uuidRemoveCounts[sourceUUID] ?? 0) + 1;
         });
 
         Object.keys(uuidRemoveCounts).forEach((removeUUID) => {
