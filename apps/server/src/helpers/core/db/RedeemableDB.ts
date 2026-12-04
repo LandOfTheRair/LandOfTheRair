@@ -94,15 +94,48 @@ export class RedeemableDB extends BaseService {
       throw new Error('You have already claimed this code.');
     }
 
-    await this.game.marketDB.createPickupFromRedeemable(
-      claimingAccount,
-      redeemable,
-    );
+    if (!(await this.reserveClaim(redeemable, claimingAccount))) {
+      throw new Error('This code could not be claimed.');
+    }
 
     redeemable.claimedBy.push(claimingAccount);
 
-    await this.game.db.save(redeemable);
+    try {
+      await this.game.marketDB.createPickupFromRedeemable(
+        claimingAccount,
+        redeemable,
+      );
+    } catch (e) {
+      await this.game.db
+        .getCollection(Redeemable)
+        .updateOne(
+          { _id: redeemable._id },
+          { $pull: { claimedBy: claimingAccount } },
+        );
+      throw e;
+    }
 
     return redeemable;
+  }
+
+  // atomic so concurrent claims can't exceed maxUses or double-claim
+  private async reserveClaim(
+    redeemable: Redeemable,
+    claimingAccount: string,
+  ): Promise<boolean> {
+    const filter: Record<string, unknown> = {
+      _id: redeemable._id,
+      claimedBy: { $ne: claimingAccount },
+    };
+
+    if (redeemable.maxUses && redeemable.maxUses !== -1) {
+      filter[`claimedBy.${redeemable.maxUses - 1}`] = { $exists: false };
+    }
+
+    const result = await this.game.db
+      .getCollection(Redeemable)
+      .updateOne(filter, { $push: { claimedBy: claimingAccount } });
+
+    return result.modifiedCount === 1;
   }
 }
