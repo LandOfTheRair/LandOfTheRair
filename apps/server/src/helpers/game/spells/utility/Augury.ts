@@ -74,7 +74,7 @@ export class Augury extends Spell {
 
     let baseString = `The birds have found a creature called ${foundNPC.name}.`;
     baseString = `${baseString} ${foundNPC.name} is ${distance}.`;
-    baseString = `${baseString} ${foundNPC.name} ${this.healthToMeasurement(target)}.`;
+    baseString = `${baseString} ${foundNPC.name} ${this.healthToMeasurement(foundNPC)}.`;
 
     this.sendMessage(caster, { message: baseString });
   }
@@ -87,7 +87,7 @@ export class Augury extends Spell {
     return 'very far away from you';
   }
 
-  private healthToMeasurement(target): string {
+  private healthToMeasurement(target: ICharacter): string {
     if (target.hp.current <= 0) return 'has passed from this world';
     if (target.hp.current === target.hp.maximum) return 'is unscathed';
     if (target.hp.current <= target.hp.maximum * 0.05) {
