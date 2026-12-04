@@ -51,7 +51,7 @@ export class DamageHelperMagic extends BaseService {
     }
 
     // try to do a WIL save if possible, default is a 20/30 save
-    if (args.spellData) {
+    if (args.spellData && startDamage > 0) {
       const { willSaveThreshold, willSavePercent } = args.spellData;
       const defWIL = getStat(defender, Stat.WIL);
 
