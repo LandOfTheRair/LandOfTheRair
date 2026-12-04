@@ -371,35 +371,17 @@ export class Game implements IServerGame {
       consoleLog('Game:Exit', 'Game is dying');
       console.log(`About to exit with code: ${code}`);
     });
+  }
 
-    [
-      'SIGHUP',
-      'SIGINT',
-      'SIGQUIT',
-      'SIGTRAP',
-      'SIGABRT',
-      'SIGBUS',
-      'SIGFPE',
-      'SIGUSR1',
-      'SIGSEGV',
-      'SIGUSR2',
-      'SIGTERM',
-    ].forEach((sig) => {
-      process.on(sig as any, async () => {
-        consoleLog(
-          `Game:Exit:${sig}`,
-          'Beginning save of players and ground...',
-        );
-        await Promise.all([
-          this.playerManager.saveAllPlayers(),
-          this.groundManager.saveAllGround(),
-          this.worldDB.saveStopped(),
-        ]).then(() => {
-          consoleLog('Game:Exit', 'Finished save of players and ground.');
-          process.exit(0);
-        });
-      });
-    });
+  // signals only reach the main thread, which asks this worker to save before exiting
+  public async saveBeforeShutdown(): Promise<void> {
+    consoleLog('Game:Exit', 'Beginning save of players and ground...');
+    await Promise.all([
+      this.playerManager.saveAllPlayers(),
+      this.groundManager.saveAllGround(),
+      this.worldDB.saveStopped(),
+    ]);
+    consoleLog('Game:Exit', 'Finished save of players and ground.');
   }
 
   public addGameEvent(event: GameEvent, callback: () => void): void {

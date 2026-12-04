@@ -85,4 +85,26 @@ if (isMainThread) {
 
   createWorker('networking', 'WebsocketWorker');
   createWorker('gameloop', 'GameloopWorker');
+
+  let isShuttingDown = false;
+
+  // a second signal skips the save, so a hung save can still be killed
+  const saveAndExit = (signal: string) => {
+    const gameloop = workers.gameloop;
+    if (isShuttingDown || !gameloop) {
+      kill();
+      return;
+    }
+
+    isShuttingDown = true;
+    consoleLog('Master:Shutdown', `Got ${signal}, saving before exit...`);
+
+    gameloop.once('exit', kill);
+    setTimeout(kill, 30_000);
+    gameloop.postMessage({ __shutdown: true });
+  };
+
+  ['SIGINT', 'SIGTERM', 'SIGHUP'].forEach((signal) => {
+    process.on(signal, () => saveAndExit(signal));
+  });
 }

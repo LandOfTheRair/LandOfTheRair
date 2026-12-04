@@ -48,6 +48,11 @@ export class GameloopWorker {
 
   // parse / send to the appropriate API command
   private async handleMessage(msg) {
+    if (msg.__shutdown) {
+      await this.wsCommands?.game.saveBeforeShutdown();
+      process.exit(0);
+    }
+
     const { socketId, type, ...args } = msg;
     if (!type) {
       this.emit(socketId, {

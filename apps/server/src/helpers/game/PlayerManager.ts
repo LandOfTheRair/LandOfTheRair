@@ -134,16 +134,16 @@ export class PlayerManager extends BaseService {
   }
 
   // save a single player
-  public savePlayer(player: Player) {
-    this.game.characterDB.savePlayer(player);
+  public savePlayer(player: Player): Promise<void> {
+    return this.game.characterDB.savePlayer(player);
   }
 
   // save all players
-  public saveAllPlayers() {
+  public async saveAllPlayers(): Promise<void> {
     const players = Object.values(this.inGamePlayers);
     if (players.length === 0) return;
 
-    this.game.characterDB.saveAllPlayers(players);
+    await this.game.characterDB.saveAllPlayers(players);
   }
 
   // do a fast tick (200ms by default)
