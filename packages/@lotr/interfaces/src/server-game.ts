@@ -1317,8 +1317,6 @@ export interface IDiscordHelper extends IGameService {
 export interface IRNGDungeonGenerator extends IGameService {
   generateDungeon(map: IRNGDungeonMetaConfig, seed?: number): any;
   getSpoilerLog(mapName: string): ISpoilerLog[];
-  hasClaimed(mapName: string, playerUUID: string): boolean;
-  claim(mapName: string, playerUUID: string): void;
   getRandomItemFromMap(
     mapName: string,
     type: 'weapon' | 'armor' | 'jewelry' | 'gem',

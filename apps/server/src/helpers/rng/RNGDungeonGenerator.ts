@@ -33,7 +33,6 @@ import { MapGenerator } from './helpers/MapGenerator';
 @Injectable()
 export class RNGDungeonGenerator extends BaseService {
   private spoilerLogs: Record<string, ISpoilerLog[]> = {};
-  private playersClaimedToday: Record<string, Record<string, boolean>> = {};
 
   public init() {}
 
@@ -103,7 +102,6 @@ export class RNGDungeonGenerator extends BaseService {
 
     await this.game.groundManager.removeGround(mapName);
     this.game.worldManager.createOrReplaceMap(mapName, mapJSON);
-    this.playersClaimedToday[mapName] = {};
   }
 
   private updateMapDroptable(mapName: string, droptable: Rollable[]) {
@@ -134,16 +132,6 @@ export class RNGDungeonGenerator extends BaseService {
 
   public getSpoilerLog(mapName: string): ISpoilerLog[] {
     return this.spoilerLogs[mapName];
-  }
-
-  // player daily treasure claims
-  public hasClaimed(mapName: string, playerUUID: string): boolean {
-    return this.playersClaimedToday[mapName]?.[playerUUID];
-  }
-
-  public claim(mapName: string, playerUUID: string): void {
-    this.playersClaimedToday[mapName] = this.playersClaimedToday[mapName] ?? {};
-    this.playersClaimedToday[mapName][playerUUID] = true;
   }
 
   public getRandomItemFromMap(

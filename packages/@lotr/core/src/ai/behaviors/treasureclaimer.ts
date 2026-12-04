@@ -9,6 +9,7 @@ import type {
   ISimpleItem,
   ITreasureClaimer,
 } from '@lotr/interfaces';
+import { dailyQuestCanDo, dailyQuestFinish } from '@lotr/content';
 import { GameServerResponse, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 import { transmissionSendResponseToAccount } from '../../transmission';
@@ -21,6 +22,7 @@ export class TreasureClaimerBehavior implements IAIBehavior {
     behavior: ITreasureClaimer,
   ) {
     const { treasureMap, teleportMap, teleportX, teleportY } = behavior;
+    const claimKey = `RNGTreasure:${treasureMap}`;
 
     parser
       .addCommand('hello')
@@ -35,7 +37,7 @@ export class TreasureClaimerBehavior implements IAIBehavior {
 
         if (!treasureMap) return '[The pylon is misconfigured.]';
 
-        if (game.rngDungeonGenerator.hasClaimed(treasureMap, player.uuid)) {
+        if (!dailyQuestCanDo(player, claimKey)) {
           return '[The pylon is dim towards you.]';
         }
 
@@ -82,7 +84,7 @@ export class TreasureClaimerBehavior implements IAIBehavior {
 
         if (!treasureMap) return '[The pylon is misconfigured.]';
 
-        if (game.rngDungeonGenerator.hasClaimed(treasureMap, player.uuid)) {
+        if (!dailyQuestCanDo(player, claimKey)) {
           return '[The pylon is dim towards you.]';
         }
 
@@ -110,7 +112,7 @@ export class TreasureClaimerBehavior implements IAIBehavior {
         );
         game.characterHelper.setRightHand(player, item);
 
-        game.rngDungeonGenerator.claim(treasureMap, player.uuid);
+        dailyQuestFinish(player, claimKey);
 
         game.teleportHelper.teleport(player as IPlayer, {
           map: teleportMap,
