@@ -123,8 +123,6 @@ export class UpgraderBehavior implements IAIBehavior {
           return 'That item cannot be used as an upgrade!';
         }
 
-        game.itemHelper.upgradeItem(rightHand, leftHand.name, true);
-
         const leftRequirements = itemPropertyGet(leftHand, 'requirements');
         const rightRequirements =
           itemPropertyGet(rightHand, 'requirements') ?? {};
@@ -136,6 +134,8 @@ export class UpgraderBehavior implements IAIBehavior {
         ) {
           return 'These items are not compatible!';
         }
+
+        game.itemHelper.upgradeItem(rightHand, leftHand.name, true);
 
         itemPropertySet(
           rightHand,
