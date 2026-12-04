@@ -10,7 +10,7 @@ import type {
 import { Currency, GameServerResponse } from '@lotr/interfaces';
 import { cleanNumber, distanceFrom } from '@lotr/shared';
 
-import { gainCurrency, getCurrency, loseCurrency } from '@lotr/currency';
+import { getCurrency } from '@lotr/currency';
 import { transmissionSendResponseToAccount } from '../../transmission';
 
 export class GuildClerkBehavior implements IAIBehavior {
@@ -148,8 +148,8 @@ export class GuildClerkBehavior implements IAIBehavior {
         amount = Math.min(amount, getCurrency(player, Currency.Gold));
         if (amount <= 0) return 'You cannot deposit that much.';
 
-        game.guildManager.addToTreasury(player, amount);
-        loseCurrency(player, amount, Currency.Gold);
+        const added = await game.guildManager.addToTreasury(player, amount);
+        if (!added) return 'I could not add that to your treasury.';
 
         return `I've added ${amount.toLocaleString()} gold to your guild treasury!`;
       });
@@ -208,8 +208,11 @@ export class GuildClerkBehavior implements IAIBehavior {
         amount = Math.min(amount, guildRef.treasury);
         if (amount <= 0) return 'You cannot take that much.';
 
-        game.guildManager.removeFromTreasury(player, amount);
-        gainCurrency(player, amount, Currency.Gold);
+        const taken = await game.guildManager.removeFromTreasury(
+          player,
+          amount,
+        );
+        if (!taken) return 'I could not take that from your treasury.';
 
         return `I've given ${amount.toLocaleString()} to you from your treasury!`;
       });

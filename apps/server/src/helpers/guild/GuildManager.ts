@@ -621,9 +621,9 @@ export class GuildManager extends BaseService {
   }
 
   // add gold to the guild treasury
-  public async addToTreasury(actor: Player, amount: number) {
+  public async addToTreasury(actor: Player, amount: number): Promise<boolean> {
     const guild = this.getGuildForPlayer(actor);
-    if (!guild) return;
+    if (!guild) return false;
 
     amount = cleanNumber(amount, 0, {
       floor: true,
@@ -634,7 +634,7 @@ export class GuildManager extends BaseService {
         actor,
         'Not enough to add to treasury!',
       );
-      return;
+      return false;
     }
 
     if (!hasCurrency(actor, amount, Currency.Gold)) {
@@ -642,7 +642,7 @@ export class GuildManager extends BaseService {
         actor,
         'Not enough to add to treasury!',
       );
-      return;
+      return false;
     }
 
     loseCurrency(actor, amount, Currency.Gold);
@@ -654,12 +654,16 @@ export class GuildManager extends BaseService {
     );
 
     this.saveGuild(guild);
+    return true;
   }
 
   // remove gold from the treasury
-  public async removeFromTreasury(actor: Player, amount: number) {
+  public async removeFromTreasury(
+    actor: Player,
+    amount: number,
+  ): Promise<boolean> {
     const guild = this.getGuildForPlayer(actor);
-    if (!guild) return;
+    if (!guild) return false;
 
     amount = cleanNumber(amount, 0, {
       floor: true,
@@ -670,7 +674,7 @@ export class GuildManager extends BaseService {
         actor,
         'Not enough to take from treasury!',
       );
-      return;
+      return false;
     }
 
     if (!this.canMemberDoAction(actor, GuildRole.Administrator)) {
@@ -678,7 +682,7 @@ export class GuildManager extends BaseService {
         actor,
         'You do not have permission to do that!',
       );
-      return;
+      return false;
     }
 
     gainCurrency(actor, amount, Currency.Gold);
@@ -690,6 +694,7 @@ export class GuildManager extends BaseService {
     );
 
     this.saveGuild(guild);
+    return true;
   }
 
   // update the MOTD for the guild

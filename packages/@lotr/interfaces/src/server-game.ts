@@ -1358,8 +1358,8 @@ export interface IGuildManager extends IGameService {
   removeMember(actor: IPlayer, target: string): Promise<void>;
   promoteMember(actor: IPlayer, target: string): Promise<void>;
   demoteMember(actor: IPlayer, target: string): Promise<void>;
-  addToTreasury(actor: IPlayer, amount: number): Promise<void>;
-  removeFromTreasury(actor: IPlayer, amount: number): Promise<void>;
+  addToTreasury(actor: IPlayer, amount: number): Promise<boolean>;
+  removeFromTreasury(actor: IPlayer, amount: number): Promise<boolean>;
   updateMOTD(actor: IPlayer, newMOTD: string): Promise<void>;
   getAuditLog(actor: IPlayer): Promise<void>;
   guildMessage(guild: IGuild, message: string): void;
