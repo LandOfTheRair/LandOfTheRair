@@ -129,8 +129,12 @@ export class TeleportHelper extends BaseService {
       transmissionMovementPatchSend(player, true);
 
       // then we update their x/y to the new x/y
+      const oldPos = { oldX: player.x, oldY: player.y };
       player.x = x;
       player.y = y;
+
+      // joinMap placed them at their old map's coordinates
+      mapData.state.moveNPCOrPlayer(player, oldPos);
 
       // then we send them the new map
       transmissionDataSendPlayer(player, GameAction.GameSetMap, {

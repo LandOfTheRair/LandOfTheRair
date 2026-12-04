@@ -399,31 +399,40 @@ export class WorldManager extends BaseService implements IWorldManager {
   public leaveMap(player: Player, kickToRespawnPointIfInDungeon = false) {
     if (this.isLeavingMap[player.username]) return;
 
+    const startMap = this.playersInMaps[player.username];
+    if (!startMap) return;
+
+    // before any revive, so a dead tutorial player respawns at the default point
+    if (startMap === 'Tutorial') {
+      this.game.playerHelper.resetSpawnPointToDefault(player);
+    }
+
+    // dead people leaving get auto-respawned; a respawn on another map rejoins there, so we leave wherever they end up
+    if (isDead(player)) {
+      player.isBeingForciblyRespawned = true;
+      this.game.deathHelper.restore(player);
+      player.isBeingForciblyRespawned = false;
+    }
+
     const oldMap = this.playersInMaps[player.username];
     if (!oldMap) return;
 
     this.isLeavingMap[player.username] = true;
 
-    if (oldMap === 'Tutorial') {
-      this.game.playerHelper.resetSpawnPointToDefault(player);
-    }
+    // knowledge is keyed by position, so leave before any kick below moves the player
+    worldCharacterRemove(player);
+    worldMapStateGet(oldMap)?.removePlayer(player);
 
-    const mapData = worldGetMapAndState(player.map);
+    const mapData = worldGetMapAndState(oldMap);
 
-    // dead people leaving get auto-respawned
-    if (isDead(player)) {
-      player.isBeingForciblyRespawned = true;
-      this.game.deathHelper.restore(player);
-      player.isBeingForciblyRespawned = false;
-
-      // people leaving dungeons (via slam) get banished to respawn
-    } else if (kickToRespawnPointIfInDungeon && this.isDungeon(oldMap)) {
+    // people leaving dungeons (via slam) get banished to respawn
+    if (kickToRespawnPointIfInDungeon && this.isDungeon(oldMap)) {
       player.map = player.respawnPoint.map;
       player.x = player.respawnPoint.x;
       player.y = player.respawnPoint.y;
 
-      // if the map has a respawn kick set, we will also try to force to there
-    } else if (mapData.map?.properties.respawnKick) {
+      // if the map has a respawn kick set, we will also try to force to there (unless a teleport already picked a new map)
+    } else if (player.map === oldMap && mapData.map?.properties.respawnKick) {
       player.map = mapData.map.properties.respawnMap;
       player.x = mapData.map.properties.respawnX;
       player.y = mapData.map.properties.respawnY;
@@ -448,9 +457,6 @@ export class WorldManager extends BaseService implements IWorldManager {
         this.mapsInactiveSince[oldMap] = Date.now();
       }
     }
-
-    worldCharacterRemove(player);
-    worldMapStateGet(oldMap)?.removePlayer(player);
 
     if (this.mapPlayerCounts[oldMap] === 0) {
       this.game.groundManager.saveSingleGround(oldMap);
