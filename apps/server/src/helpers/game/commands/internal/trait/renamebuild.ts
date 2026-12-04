@@ -14,7 +14,7 @@ export class RenameBuild extends MacroCommand {
     const maxSlots = premiumBuildSlots(player);
     const name = cleanMessage(newName);
 
-    if (isNaN(slot) || slot < 0 || slot > maxSlots) {
+    if (!Number.isInteger(slot) || slot < 0 || slot >= maxSlots) {
       return this.sendMessage(player, 'Invalid build slot.');
     }
 

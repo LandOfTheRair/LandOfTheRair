@@ -12,7 +12,7 @@ export class SaveBuild extends MacroCommand {
     const slot = cleanNumber(+args.stringArgs, 0);
     const maxSlots = premiumBuildSlots(player);
 
-    if (isNaN(slot) || slot < 0 || slot > maxSlots) {
+    if (!Number.isInteger(slot) || slot < 0 || slot >= maxSlots) {
       return this.sendMessage(player, 'Invalid build slot.');
     }
 
