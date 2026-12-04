@@ -107,6 +107,9 @@ export function playerPatchShouldSend(patch: Operation): boolean {
     return false;
   }
 
+  // the client holds a number in place of each search item, so ops inside one have nothing to apply to
+  if (/\/ground\/.*\/searchItems\/\d+\//.test(patch.path)) return false;
+
   if (
     (patch.op === 'replace' || patch.op === 'add') &&
     patch.path.includes('/currentTick')
@@ -119,30 +122,53 @@ export function playerPatchShouldSend(patch: Operation): boolean {
   return true;
 }
 
-// strips a copy, since the patch value is the same object the state mirror now holds
-export function playerPatchModify(patch: Operation): Operation {
-  if (
-    patch.op === 'add' &&
-    patch.path.includes('/ground') &&
-    Object.keys(patch.value).some((k) => patch.value[k].Corpse)
-  ) {
-    const value = deepClone(patch.value);
-    Object.keys(value).forEach((key) => {
-      if (!value[key].Corpse) return;
+function corpseStrip(corpse: IGroundItem): void {
+  delete corpse.item.mods.tansFor;
+  delete corpse.item.mods.corpseLevel;
+  delete corpse.item.mods.playersHeardDeath;
 
-      value[key].Corpse.forEach((corpse: IGroundItem) => {
-        delete corpse.item.mods.tansFor;
-        delete corpse.item.mods.corpseLevel;
-        delete corpse.item.mods.playersHeardDeath;
+  if ((corpse.item.mods.searchItems?.length ?? 0) > 0) {
+    corpse.item.mods.searchItems = [1 as unknown as ISimpleItem];
+  }
+}
 
-        if ((corpse.item.mods.searchItems?.length ?? 0) > 0) {
-          corpse.item.mods.searchItems = [1 as unknown as ISimpleItem];
-        }
-      });
-    });
-
-    return { ...patch, value };
+// parts is the path below /ground: [], [x], [x, y], [x, y, itemClass] or [x, y, itemClass, index]
+function groundAddCorpses(parts: string[], value: unknown): IGroundItem[] {
+  if (parts.length > 2) {
+    if (parts[2] !== 'Corpse') return [];
+    if (parts.length === 3) return value as IGroundItem[];
+    return parts.length === 4 ? [value as IGroundItem] : [];
   }
 
-  return patch;
+  let levels = [value];
+  for (let depth = parts.length; depth < 2; depth++) {
+    levels = levels.flatMap((level) => Object.values(level as object));
+  }
+
+  const tiles = levels as Partial<Record<string, IGroundItem[]>>[];
+  return tiles.flatMap((tile) => tile.Corpse ?? []);
+}
+
+// corpses are diffed by position, so a corpse shifting down a slot sends its loot from here
+function searchItemsStub(parts: string[], value: unknown): unknown {
+  if (parts.length > 7) return 1;
+
+  return Array.isArray(value) && value.length > 0 ? [1] : [];
+}
+
+// strips a copy, since the patch value is the same object the state mirror now holds
+export function playerPatchModify(patch: Operation): Operation {
+  if (patch.op !== 'add' || !patch.path.startsWith('/ground')) return patch;
+
+  const parts = patch.path.split('/').slice(2);
+  if (parts[2] === 'Corpse' && parts[6] === 'searchItems') {
+    return { ...patch, value: searchItemsStub(parts, patch.value) };
+  }
+
+  if (groundAddCorpses(parts, patch.value).length === 0) return patch;
+
+  const value = deepClone(patch.value);
+  groundAddCorpses(parts, value).forEach(corpseStrip);
+
+  return { ...patch, value };
 }
