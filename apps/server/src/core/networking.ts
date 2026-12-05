@@ -144,8 +144,7 @@ export class WebsocketWorker {
         try {
           this.emit(socket, JSON.parse(msg as string));
         } catch (e) {
-          consoleError('NET:JSONParse', msg);
-          consoleError('NET:JSONParse', e as Error);
+          consoleError('NET:JSONParse', e as Error, msg.toString());
         }
       });
 

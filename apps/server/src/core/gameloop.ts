@@ -3,7 +3,7 @@ import 'reflect-metadata';
 import { parentPort } from 'worker_threads';
 
 import { GameServerResponse } from '@lotr/interfaces';
-import { consoleError, consoleLog } from '@lotr/logger';
+import { consoleError, consoleLog, redactSecrets } from '@lotr/logger';
 import { tickProfiler } from '@lotr/core';
 import { once } from 'events';
 import { performance } from 'perf_hooks';
@@ -73,8 +73,7 @@ export class GameloopWorker {
       const blacklistedErrors = ['Not logged in.', 'Not in game.'];
 
       if (!blacklistedErrors.includes((e as Error).message)) {
-        consoleError('GAME:ERROR:CMD', e as Error);
-        consoleError('GAME:ERROR:DATA', msg);
+        consoleError('GAME:ERROR:CMD', e as Error, redactSecrets(msg));
 
         if (process.env.NODE_ENV !== 'production') {
           this.emit(socketId, {

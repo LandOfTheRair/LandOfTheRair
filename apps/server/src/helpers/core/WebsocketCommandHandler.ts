@@ -1,7 +1,7 @@
 import type { IServerAction } from '@lotr/interfaces';
 import { GameServerEvent, GameServerResponse } from '@lotr/interfaces';
 import { lobbyGetAccount } from '@lotr/lobby';
-import { consoleError, consoleLog } from '@lotr/logger';
+import { consoleError, consoleLog, redactSecrets } from '@lotr/logger';
 import { ReflectiveInjector, resolveDependencies } from 'injection-js';
 import * as Actions from '../../actions';
 import type { IWebsocketCommandHandler } from '../../interfaces';
@@ -55,7 +55,7 @@ export class WebsocketCommandHandler implements IWebsocketCommandHandler {
       consoleError(
         'WSCmdHandler',
         new Error(
-          `Action type ${type} is not valid with keys ${JSON.stringify(data)}.`,
+          `Action type ${type} is not valid with keys ${JSON.stringify(redactSecrets(data))}.`,
         ),
       );
       return;
