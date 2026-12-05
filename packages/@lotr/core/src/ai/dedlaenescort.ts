@@ -63,8 +63,7 @@ export class DedlaenEscortAI extends DefaultAIBehavior {
     const distFrom = distanceFrom(npc, startPos);
     if (!this.following && distFrom > 5 && this.notFollowingTicks > 10) {
       this.sendLeashMessage();
-      npc.x = startPos.x;
-      npc.y = startPos.y;
+      this.relocate(startPos.x, startPos.y);
     }
   }
 }

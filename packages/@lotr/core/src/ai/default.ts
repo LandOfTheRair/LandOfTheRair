@@ -442,8 +442,7 @@ export class DefaultAIBehavior implements IAI {
     if (npc.owner && (npc.stats[Stat.Move] ?? 0) > 0) {
       const distFrom = distanceFrom(npc, npc.owner);
       if (distFrom > 4) {
-        npc.x = npc.owner.x;
-        npc.y = npc.owner.y;
+        this.relocate(npc.owner.x, npc.owner.y);
       }
     } else {
       // check if should leash
@@ -465,8 +464,7 @@ export class DefaultAIBehavior implements IAI {
         this.sendLeashMessage();
 
         // go back to the NPCs original location or spawner if needed
-        npc.x = startPos.x;
-        npc.y = startPos.y;
+        this.relocate(startPos.x, startPos.y);
 
         // chasing a player, probably - leash, fix hp, fix agro
         if (distFrom > this.leashRadius + 4) {
@@ -505,6 +503,14 @@ export class DefaultAIBehavior implements IAI {
       message: `You hear ${sample(messages)}.`,
       sfx: chosenSfx,
     });
+  }
+
+  protected relocate(x: number, y: number) {
+    const oldX = this.npc.x;
+    const oldY = this.npc.y;
+    this.npc.x = x;
+    this.npc.y = y;
+    this.mapState.moveNPCOrPlayer(this.npc, { oldX, oldY });
   }
 
   public sendLeashMessage() {
