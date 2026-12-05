@@ -8,6 +8,9 @@ import { lobbyBlockingGame } from '@lotr/lobby';
 import type { Player } from '../../models';
 import { ServerAction } from '../../models/ServerAction';
 
+// joining waits on the database, so a second request could pass the in-game check meanwhile
+const joiningUsernames = new Set<string>();
+
 export class PlayAction extends ServerAction {
   override type = GameServerEvent.PlayCharacter;
   override requiredKeys = ['charSlot'];
@@ -33,7 +36,10 @@ export class PlayAction extends ServerAction {
       return {};
     }
 
-    if (game.lobbyManager.hasJoinedGame(data.username)) {
+    if (
+      game.lobbyManager.hasJoinedGame(data.username) ||
+      joiningUsernames.has(data.username)
+    ) {
       return { message: 'Already in game.' };
     }
 
@@ -85,7 +91,12 @@ export class PlayAction extends ServerAction {
       player.y = respawnY;
     }
 
-    await game.lobbyManager.joinGame(data.account, player);
+    joiningUsernames.add(data.username);
+    try {
+      await game.lobbyManager.joinGame(data.account, player);
+    } finally {
+      joiningUsernames.delete(data.username);
+    }
 
     emit({
       action: GameAction.GamePlay,
