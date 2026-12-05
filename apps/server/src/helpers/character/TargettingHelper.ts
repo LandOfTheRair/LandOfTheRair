@@ -84,6 +84,14 @@ export class TargettingHelper extends BaseService {
       return true;
     }
 
+    // a good enough disguise wins over the enemy rules below
+    if (
+      hasEffect(target, 'Disguise') &&
+      getStat(me, Stat.WIL) < getStat(target, Stat.CHA)
+    ) {
+      return false;
+    }
+
     // pet logic is more limited, so we start with this
     if (amIAPet && myOwner) {
       //  I can't target my owner
@@ -145,14 +153,6 @@ export class TargettingHelper extends BaseService {
       if (isSomeoneHostileAlways && areTargetsDifferentGroups) {
         return true;
       }
-    }
-
-    // if the target is disguised, I'm not going to be hostile if it's good enough
-    if (
-      hasEffect(target, 'Disguise') &&
-      getStat(me, Stat.WIL) < getStat(target, Stat.CHA)
-    ) {
-      return false;
     }
 
     // if we're the same allegiance, barring extenuating circumstances, we're not hostile
