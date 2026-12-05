@@ -148,8 +148,15 @@ export class WebsocketWorker {
         }
       });
 
-      socket.on('close', () => {
+      socket.on('close', (code: number, reason: Buffer) => {
         delete this.sockets[socket.uuid];
+
+        if (code !== 1000 && code !== 1001) {
+          consoleLog(
+            'NET:SocketClose',
+            `${socket.username ?? socket.uuid} closed with ${code} ${reason.toString()}`,
+          );
+        }
 
         if (socket.username) {
           this.emit(socket, {
@@ -161,12 +168,6 @@ export class WebsocketWorker {
             username: socket.username,
           });
         }
-
-        /* not sure if I care about any of these at all, really
-        if (code !== 1001 && code !== 1000 && code !== 5000) {
-          console.info('[Socket DC]', code, reason);
-        }
-        */
       });
 
       socket.on('error', (err) => {
