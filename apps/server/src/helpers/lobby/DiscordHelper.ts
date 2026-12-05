@@ -53,7 +53,11 @@ export class DiscordHelper extends BaseService {
     if (!this.discordSecret || !this.discordServer) return;
 
     this.discord = new Discord.Client({
-      intents: [Discord.GatewayIntentBits.Guilds],
+      intents: [
+        Discord.GatewayIntentBits.Guilds,
+        Discord.GatewayIntentBits.GuildMessages,
+        Discord.GatewayIntentBits.MessageContent,
+      ],
     });
 
     this.discord.on(Discord.Events.ClientReady, () => {
@@ -484,7 +488,7 @@ export class DiscordHelper extends BaseService {
 
   // watch for incoming chat messages
   private watchChat() {
-    this.discord.on('message', (message) => {
+    this.discord.on(Discord.Events.MessageCreate, (message) => {
       const { cleanContent, channel, author, member } = message;
 
       if (
@@ -509,11 +513,11 @@ export class DiscordHelper extends BaseService {
       }
     });
 
-    this.discord.on('presenceUpdate', () => {
+    this.discord.on(Discord.Events.PresenceUpdate, () => {
       const allOnline = (this.discordGuild?.members.cache as any).filter((x) =>
         x.roles.cache.some((r) => r.name === 'Online In Lobby'),
       );
-      lobbyDiscordUserCountSet(allOnline.array().length);
+      lobbyDiscordUserCountSet(allOnline.size);
     });
   }
 
