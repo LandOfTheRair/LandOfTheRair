@@ -5,6 +5,7 @@ import { MacroCommand } from '@lotr/core';
 import type {
   ICharacter,
   IMacroCommandArgs,
+  IPlayer,
   ISimpleItem,
 } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
@@ -56,7 +57,11 @@ export class Take extends MacroCommand {
         return this.sendMessage(char, 'Invalid container.');
       }
 
-      const containerItems = char.items[container].items;
+      // the pouch is shared by the account, so it is not with the character's items
+      const containerItems: ISimpleItem[] =
+        container === 'pouch'
+          ? ((char as IPlayer).accountLockers?.pouch.items ?? [])
+          : char.items[container].items;
       let takeItemSlot = -1;
 
       for (let i = containerItems.length; i >= 0; i--) {
@@ -82,7 +87,7 @@ export class Take extends MacroCommand {
         return this.sendMessage(char, 'Item was not found.');
       }
 
-      item = char.items[container].items[takeItemSlot];
+      item = containerItems[takeItemSlot];
       if (!item) return;
 
       this.game.inventoryHelper[`removeItemFrom${capitalize(container)}`](
