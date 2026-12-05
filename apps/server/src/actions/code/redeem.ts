@@ -1,3 +1,5 @@
+import { isString } from 'lodash';
+
 import type { IServerGame } from '@lotr/interfaces';
 import { GameServerEvent } from '@lotr/interfaces';
 
@@ -9,6 +11,11 @@ export class RedeemCodeAction extends ServerAction {
   override requiredKeys = ['code'];
 
   override async act(game: IServerGame, { emit }, data) {
+    // an object here would be read as a query operator and match any code
+    if (!isString(data.code)) {
+      return { message: 'Code is not valid.', wasSuccess: false };
+    }
+
     consoleLog('Code:Redeem', `${data.username} redeeming ${data.code}.`);
 
     try {
