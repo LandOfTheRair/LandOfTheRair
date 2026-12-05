@@ -6,7 +6,7 @@ import { Effect } from '../../../../models';
 
 export class PermanentDEX extends Effect {
   override apply(char: ICharacter, effect: IStatusEffect) {
-    const max = settingGetPotionStats()[effect.effectInfo.tier as string];
+    const max = settingGetPotionStats()[effect.effectInfo.tier as string] ?? 13;
     if (getBaseStat(char, Stat.DEX) >= max) {
       return this.sendMessage(char, { message: 'The fluid was tasteless.' });
     }
