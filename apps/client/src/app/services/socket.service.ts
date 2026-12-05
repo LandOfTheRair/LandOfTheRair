@@ -58,6 +58,7 @@ export class SocketService {
   } = {};
 
   private commandQueue = [];
+  private commandQueueSender: Subscription;
 
   private store = inject(Store);
   private logger = inject(LoggerService);
@@ -157,7 +158,10 @@ export class SocketService {
   }
 
   startMessageQueueAutomaticSender() {
-    interval(100).subscribe(() => {
+    // init runs again on every logout, and each extra sender would drain the queue faster
+    if (this.commandQueueSender) return;
+
+    this.commandQueueSender = interval(100).subscribe(() => {
       const sendCommands = [];
       for (let i = 0; i < 5; i++) {
         sendCommands.push(this.commandQueue.shift());
