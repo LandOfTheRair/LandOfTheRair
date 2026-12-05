@@ -65,7 +65,8 @@ export class FindFamiliar extends Effect {
         'castSkill',
       );
 
-      const skillBoost = char.skills[castSkill];
+      // classes without a cast skill give no boost
+      const skillBoost = char.skills[castSkill] ?? 0;
 
       Object.keys(npc.skills).forEach((skillName) => {
         npc.skills[skillName] += skillBoost;
