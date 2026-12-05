@@ -9,8 +9,6 @@ export class ForgotPasswordAction extends ServerAction {
   override requiresLoggedIn = false;
 
   override async act(game: IServerGame, callbacks, data) {
-    const email = data.email;
-
     try {
       await game.emailHelper.requestTemporaryPassword(data.email);
     } catch (e: any) {
@@ -19,7 +17,8 @@ export class ForgotPasswordAction extends ServerAction {
 
     return {
       wasSuccess: true,
-      message: `A temporary password has been sent to ${email}!`,
+      message:
+        'If that account exists, a temporary password has been sent to its email.',
     };
   }
 }

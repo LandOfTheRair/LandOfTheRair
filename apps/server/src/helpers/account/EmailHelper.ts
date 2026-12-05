@@ -72,23 +72,18 @@ export class EmailHelper extends BaseService implements IEmailHelper {
 
     if (!email) {
       const account = await this.game.accountDB.getAccount(emailOrUsername);
-      if (!account) {
-        throw new Error('Account username specified, but not found.');
-      }
+      // stay quiet so the reply can't reveal which accounts exist
+      if (!account) return;
       email = account.email;
     }
 
     const finalAccountUsername =
       await this.game.accountDB.getAccountUsernameForEmail(email);
-    if (!finalAccountUsername) {
-      throw new Error(
-        'That email does not have an account associated with it.',
-      );
-    }
+    if (!finalAccountUsername) return;
 
     const code = uuid().split('-').join('');
 
-    this.game.accountDB.setTemporaryPassword(email, code);
+    await this.game.accountDB.setTemporaryPassword(email, code);
 
     if (!this.transport) {
       throw new Error(
