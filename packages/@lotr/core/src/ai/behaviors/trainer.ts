@@ -29,6 +29,22 @@ import { distanceFrom } from '@lotr/shared';
 import { transmissionSendResponseToAccount } from '../../transmission';
 import { worldGetMapAndState } from '../../worldstate';
 
+function cantTrainReason(
+  player: IPlayer,
+  npc: INPC,
+  behavior: ITrainerBehavior,
+): string | undefined {
+  if (distanceFrom(player, npc) > 0) return 'Please come closer.';
+  if (
+    player.baseClass !== BaseClass.Traveller &&
+    !behavior.trainClass.includes(player.baseClass)
+  ) {
+    return 'I cannot train you.';
+  }
+
+  return undefined;
+}
+
 export class TrainerBehavior implements IAIBehavior {
   private canRevive = false;
   private hasGuild = false;
@@ -170,6 +186,10 @@ export class TrainerBehavior implements IAIBehavior {
       .setSyntax(['assess <string:skill*>'])
       .setLogic(async ({ env, args }) => {
         const player = env?.player;
+
+        const cantTrain = cantTrainReason(player, npc, behavior);
+        if (cantTrain) return cantTrain;
+
         const skill = args['skill*'].toLowerCase();
 
         const checkSkill = Object.values(Skill).includes(skill);
@@ -207,6 +227,10 @@ export class TrainerBehavior implements IAIBehavior {
       .setSyntax(['trainskill <string:skill*>'])
       .setLogic(async ({ env, args }) => {
         const player = env?.player;
+
+        const cantTrain = cantTrainReason(player, npc, behavior);
+        if (cantTrain) return cantTrain;
+
         const skill = args['skill*'].toLowerCase();
 
         const checkSkill = Object.values(Skill).includes(skill);
@@ -282,13 +306,8 @@ export class TrainerBehavior implements IAIBehavior {
       .setLogic(async ({ env }) => {
         const player: IPlayer = env?.player;
 
-        if (distanceFrom(player, npc) > 0) return 'Please come closer.';
-        if (
-          player.baseClass !== BaseClass.Traveller &&
-          !behavior.trainClass.includes(player.baseClass)
-        ) {
-          return 'I cannot train you.';
-        }
+        const cantTrain = cantTrainReason(player, npc, behavior);
+        if (cantTrain) return cantTrain;
         if (player.gainingAXP) {
           return 'You seem to be training with the ancient arts at present.';
         }
@@ -322,13 +341,8 @@ export class TrainerBehavior implements IAIBehavior {
       .setLogic(async ({ env }) => {
         const player: IPlayer = env?.player;
 
-        if (distanceFrom(player, npc) > 0) return 'Please come closer.';
-        if (
-          player.baseClass !== BaseClass.Traveller &&
-          !behavior.trainClass.includes(player.baseClass)
-        ) {
-          return 'I cannot train you.';
-        }
+        const cantTrain = cantTrainReason(player, npc, behavior);
+        if (cantTrain) return cantTrain;
         if (!player.gainingAXP) {
           return 'You do not seem to be training with the ancient arts at present.';
         }
@@ -358,6 +372,7 @@ export class TrainerBehavior implements IAIBehavior {
         .setSyntax(['cleanse'])
         .setLogic(async ({ env }) => {
           const player = env?.player;
+          if (distanceFrom(player, npc) > 0) return 'Please come closer.';
 
           game.commandHandler.getSkillRef('Cleanse').use(undefined, player);
 
@@ -376,6 +391,7 @@ export class TrainerBehavior implements IAIBehavior {
         .setSyntax(['recall'])
         .setLogic(async ({ env }) => {
           const player = env?.player;
+          if (distanceFrom(player, npc) > 0) return 'Please come closer.';
 
           const mapData = worldGetMapAndState(npc.map);
           const recallDisabled = mapData.map?.properties.respawnKick;
@@ -410,6 +426,9 @@ export class TrainerBehavior implements IAIBehavior {
         .setSyntax(['guildteleport'])
         .setLogic(async ({ env }) => {
           const player = env?.player;
+
+          const cantTrain = cantTrainReason(player, npc, behavior);
+          if (cantTrain) return cantTrain;
 
           const mapData = worldGetMapAndState(npc.map);
           const teleDisabled = mapData.map?.properties.respawnKick;
