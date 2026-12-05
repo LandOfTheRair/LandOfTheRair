@@ -621,7 +621,7 @@ export class NPCCreator extends BaseService {
       settingGameGet('npcgen', 'eliteLevelBonusDivisor') ?? 10;
     const eliteMult = settingGameGet('npcgen', 'eliteMult') ?? 4;
 
-    npc.level += Math.min(1, Math.floor(npc.level / eliteLevelBonusDivisor));
+    npc.level += Math.max(1, Math.floor(npc.level / eliteLevelBonusDivisor));
     npc.skillOnKill *= eliteMult;
     npc.currency[Currency.Gold] =
       (npc.currency[Currency.Gold] || 0) * eliteMult;
