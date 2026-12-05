@@ -145,7 +145,6 @@ export class StealHelper extends BaseService {
         `You stole ${stolenGold} gold from ${target.name}!`,
         true,
       );
-      return;
     } else if (target.items.sack.items.length > 0) {
       const difficulty = itemStealDifficulty;
 
