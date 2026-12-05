@@ -92,7 +92,7 @@ export class HPDocBehavior implements IAIBehavior {
 
         const playerBaseHp = getBaseStat(player, Stat.HP);
         const maxHpForTier = hpTiers[tier] ?? 0;
-        if (playerBaseHp > maxHpForTier) return 'Too powerful! No help!';
+        if (playerBaseHp >= maxHpForTier) return 'Too powerful! No help!';
 
         const rightHand = player.items.equipment[ItemSlot.RightHand];
         if (!rightHand || rightHand.name !== 'Gold Coin') {

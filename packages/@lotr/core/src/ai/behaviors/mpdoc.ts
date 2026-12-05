@@ -92,7 +92,7 @@ export class MPDocBehavior implements IAIBehavior {
 
         const playerBaseMp = getBaseStat(player, Stat.MP);
         const maxMpForTier = mpTiers[tier] ?? 0;
-        if (playerBaseMp > maxMpForTier) return 'Too powerful! No help!';
+        if (playerBaseMp >= maxMpForTier) return 'Too powerful! No help!';
 
         const rightHand = player.items.equipment[ItemSlot.RightHand];
         if (!rightHand || rightHand.name !== 'Gold Coin') {
