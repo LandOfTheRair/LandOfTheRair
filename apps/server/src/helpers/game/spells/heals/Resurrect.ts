@@ -58,7 +58,7 @@ export class Resurrect extends Spell {
     if (!mapData) return;
 
     const npcCreateCallback = (npc: INPC) => {
-      npc.allegianceReputation = caster.allegianceReputation;
+      npc.allegianceReputation = { ...caster.allegianceReputation };
       npc.allegiance = caster.allegiance;
       npc.alignment = caster.alignment;
       npc.level = caster.level;

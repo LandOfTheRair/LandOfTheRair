@@ -37,7 +37,7 @@ export class FindFamiliar extends Effect {
     };
 
     const npcCreateCallback = (npc: INPC) => {
-      npc.allegianceReputation = char.allegianceReputation;
+      npc.allegianceReputation = { ...char.allegianceReputation };
       npc.allegiance = char.allegiance;
       npc.alignment = char.alignment;
       npc.level = char.level;
