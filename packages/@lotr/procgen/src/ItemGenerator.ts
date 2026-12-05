@@ -45,12 +45,12 @@ export class RNGDungeonItemGenerator {
         ),
       );
 
-      if (chosenItemType && chosenTheme) {
-        themes[chosenItemType] = chosenTheme;
-      }
+      if (!chosenTheme) continue;
+
+      themes[chosenItemType] = chosenTheme;
 
       this.addSpoilerLog(
-        `Item Scenario "${chosenTheme!.name ?? 'unknown'}" applied to "${chosenItemType}" items.`,
+        `Item Scenario "${chosenTheme.name}" applied to "${chosenItemType}" items.`,
       );
     }
 

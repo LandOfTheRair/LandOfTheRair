@@ -196,6 +196,8 @@ export class MapGenerator {
           return;
         }
 
+        this.tilemapGenerator.claimSpace(possibleSpaces, portal);
+
         this.addTiledObject(MapLayer.Interactables, {
           name: 'Tagged Entry',
           type: 'TaggedEntry',
@@ -209,7 +211,7 @@ export class MapGenerator {
         });
 
         this.addSpoilerLog(
-          `Entry space added at ${portal.x}, ${portal.y + 1}.`,
+          `Entry space added at ${portal.x}, ${portal.y}.`,
           true,
         );
       }
@@ -306,7 +308,7 @@ export class MapGenerator {
         });
 
         this.addSpoilerLog(
-          `Exit portal added at ${portal.x}, ${portal.y + 1}.`,
+          `Exit portal added at ${portal.x}, ${portal.y}.`,
           true,
         );
       }
@@ -767,11 +769,13 @@ export class MapGenerator {
       this.genHeight - this.gutter,
     );
 
-    this.addPortalEntries(possibleSpacesForPlacements.slice());
+    // floor placements share one list so each takes a different tile
+    const floorSpaces = possibleSpacesForPlacements.slice();
+    this.addPortalEntries(floorSpaces);
     this.addPortalExits(possibleSpacesForPlacements.slice());
-    this.addStairs(possibleSpacesForPlacements.slice());
-    this.addNPCs(possibleSpacesForPlacements.slice());
-    this.addNaturalResources(possibleSpacesForPlacements.slice());
+    this.addStairs(floorSpaces);
+    this.addNPCs(floorSpaces);
+    this.addNaturalResources(floorSpaces);
 
     this.items = this.getItems();
     this.mapDroptable = this.getMapDroptable();
@@ -871,7 +875,7 @@ export class MapGenerator {
             filterValidSpaceNearTile(legendarySpawnerTile);
 
             this.addSpoilerLog(
-              `Legendary spawner added at ${legendarySpawnerTile.x}, ${legendarySpawnerTile.y + 1}.`,
+              `Legendary spawner added at ${legendarySpawnerTile.x}, ${legendarySpawnerTile.y}.`,
               true,
             );
           }

@@ -387,6 +387,11 @@ export class RNGDungeonTilemapGenerator {
     });
   }
 
+  // a placed object takes its tile so later placements can't stack on it
+  claimSpace(spaces: IGeneratorMapNode[], space: IGeneratorMapNode): void {
+    spaces.splice(spaces.indexOf(space), 1);
+  }
+
   addNPCs(possibleSpaces: IGeneratorMapNode[]): void {
     const addedNPCs: string[] = [];
 
@@ -412,6 +417,7 @@ export class RNGDungeonTilemapGenerator {
       }
 
       const { x, y } = space;
+      this.claimSpace(possibleSpaces, space);
 
       const npc = this.rng.getItem(
         this.mapMeta.npcProps.validNPCs.filter(
@@ -473,6 +479,7 @@ export class RNGDungeonTilemapGenerator {
       }
 
       const { x, y } = space;
+      this.claimSpace(possibleSpaces, space);
 
       const resource = this.rng.getItem(validResources);
 
@@ -509,6 +516,7 @@ export class RNGDungeonTilemapGenerator {
     }
 
     const { x, y } = space;
+    this.claimSpace(possibleSpaces, space);
 
     // stairs out = 1777
     const obj = {
@@ -524,7 +532,7 @@ export class RNGDungeonTilemapGenerator {
       },
     };
 
-    this.addSpoilerLog(`Stairs added at ${x}, ${y + 1}.`, true);
+    this.addSpoilerLog(`Stairs added at ${x}, ${y}.`, true);
 
     this.addTiledObject(MapLayer.Interactables, obj);
   }
