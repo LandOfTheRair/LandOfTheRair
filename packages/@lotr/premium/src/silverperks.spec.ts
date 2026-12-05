@@ -343,7 +343,7 @@ describe('Silver Perks Functions', () => {
       const result = premiumXpGained(mockPlayer, 100);
 
       expect(mockSettingGameGet).toHaveBeenCalledWith('subscriber', 'xpGain');
-      expect(result).toBe(101.5); // 100 + (1 + 5 * 0.1) = 101.5
+      expect(result).toBe(150); // 100 * (1 + 5 * 0.1) = 150
     });
 
     it('should use default base value when not provided', () => {
@@ -352,7 +352,7 @@ describe('Silver Perks Functions', () => {
 
       const result = premiumXpGained(mockPlayer);
 
-      expect(result).toBe(2.16); // 1 + (1 + 2 * 0.08) = 2.16
+      expect(result).toBe(1.16); // 1 * (1 + 2 * 0.08) = 1.16
     });
 
     it('should handle zero subscription tier', () => {
@@ -361,7 +361,7 @@ describe('Silver Perks Functions', () => {
 
       const result = premiumXpGained(mockPlayer, 25);
 
-      expect(result).toBe(26); // 25 + (1 + 0 * 0.1) = 26
+      expect(result).toBe(25); // 25 * (1 + 0 * 0.1) = 25
     });
   });
 
@@ -376,7 +376,7 @@ describe('Silver Perks Functions', () => {
         'subscriber',
         'skillGain',
       );
-      expect(result).toBe(11.2); // 10 + (1 + 2 * 0.1) = 11.2
+      expect(result).toBe(12); // 10 * (1 + 2 * 0.1) = 12
     });
 
     it('should use default base value when not provided', () => {
@@ -385,7 +385,14 @@ describe('Silver Perks Functions', () => {
 
       const result = premiumSkillGained(mockPlayer);
 
-      expect(result).toBe(2.4); // 1 + (1 + 5 * 0.08) = 2.4
+      expect(result).toBe(1.4); // 1 * (1 + 5 * 0.08) = 1.4
+    });
+
+    it('should not boost skill loss', () => {
+      mockSettingGameGet.mockReturnValue(0.1);
+      mockPlayer.subscriptionTier = SubscriptionTier.Basic;
+
+      expect(premiumSkillGained(mockPlayer, -10)).toBe(-10);
     });
   });
 
@@ -536,8 +543,8 @@ describe('Silver Perks Functions', () => {
       expect(docReduction).toBe(80); // Reduced by 20%
       expect(smithMax).toBe(14000); // Increased by 4000
       expect(smithCost).toBe(840); // Reduced by 16%
-      expect(xpGain).toBe(51.1); // Increased by 10%
-      expect(skillGain).toBe(26.1); // Increased by 10%
+      expect(xpGain).toBeCloseTo(55); // Increased by 10%
+      expect(skillGain).toBeCloseTo(27.5); // Increased by 10%
     });
   });
 });

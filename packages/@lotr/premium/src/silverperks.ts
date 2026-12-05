@@ -55,12 +55,15 @@ export function premiumAxpGained(player: IPlayer, baseValue = 1): number {
 
 export function premiumXpGained(player: IPlayer, baseValue = 1): number {
   const mult = settingGameGet('subscriber', 'xpGain') ?? 0.05;
-  return baseValue + (1 + player.subscriptionTier * mult);
+  return baseValue * (1 + player.subscriptionTier * mult);
 }
 
 export function premiumSkillGained(player: IPlayer, baseValue = 1): number {
+  // skill loss also comes through here and shouldn't be boosted
+  if (baseValue <= 0) return baseValue;
+
   const mult = settingGameGet('subscriber', 'skillGain') ?? 0.05;
-  return baseValue + (1 + player.subscriptionTier * mult);
+  return baseValue * (1 + player.subscriptionTier * mult);
 }
 
 export function premiumBuildSlots(player: IPlayer, baseValue = 3): number {
