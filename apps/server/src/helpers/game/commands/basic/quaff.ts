@@ -14,6 +14,7 @@ export class Quaff extends MacroCommand {
         player,
         'You have a bit too much going on for that right now!',
       );
+      return;
     }
 
     const fillable = worldGetMapAndState(
