@@ -2374,6 +2374,13 @@ export class MoveItems extends MacroCommand {
     switch (dest) {
       case 'R': {
         // WtR
+        const rightHand = player.items.equipment[ItemSlot.RightHand];
+        const leftHand = player.items.equipment[ItemSlot.LeftHand];
+
+        if (rightHand && leftHand) {
+          return this.sendMessage(player, 'Your hands are full.');
+        }
+
         const didTake = this.game.inventoryHelper.removeItemFromLocker(
           player,
           +origLockerSlot,
@@ -2381,13 +2388,6 @@ export class MoveItems extends MacroCommand {
         );
         if (!didTake) {
           return this.sendMessage(player, 'Could not take item from locker.');
-        }
-
-        const rightHand = player.items.equipment[ItemSlot.RightHand];
-        const leftHand = player.items.equipment[ItemSlot.LeftHand];
-
-        if (rightHand && leftHand) {
-          return this.sendMessage(player, 'Your hands are full.');
         }
 
         if (rightHand && !leftHand) {
@@ -2402,6 +2402,13 @@ export class MoveItems extends MacroCommand {
 
       case 'L': {
         // WtL
+        const rightHand = player.items.equipment[ItemSlot.RightHand];
+        const leftHand = player.items.equipment[ItemSlot.LeftHand];
+
+        if (leftHand && rightHand) {
+          return this.sendMessage(player, 'Your hands are full.');
+        }
+
         const didTake = this.game.inventoryHelper.removeItemFromLocker(
           player,
           +origLockerSlot,
@@ -2409,13 +2416,6 @@ export class MoveItems extends MacroCommand {
         );
         if (!didTake) {
           return this.sendMessage(player, 'Could not take item from locker.');
-        }
-
-        const rightHand = player.items.equipment[ItemSlot.RightHand];
-        const leftHand = player.items.equipment[ItemSlot.LeftHand];
-
-        if (leftHand && rightHand) {
-          return this.sendMessage(player, 'Your hands are full.');
         }
 
         if (leftHand && !rightHand) {
