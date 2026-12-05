@@ -40,7 +40,12 @@ import {
   worldMapStateSet,
 } from '@lotr/core';
 import type { IWorldManager } from '@lotr/interfaces';
-import { consoleDebug, consoleError, consoleLog } from '@lotr/logger';
+import {
+  consoleDebug,
+  consoleError,
+  consoleLog,
+  logCrashContextEntry,
+} from '@lotr/logger';
 import * as MapScripts from '../../models/world/mapscripts';
 
 @Injectable()
@@ -373,6 +378,10 @@ export class WorldManager extends BaseService implements IWorldManager {
     this.leaveMap(player);
 
     const mapName = player.map;
+    logCrashContextEntry(
+      player,
+      `${player.username}#${player.name}: join map ${mapName}`,
+    );
 
     this.playersInMaps[player.username] = mapName;
     this.mapPlayerCounts[mapName] = this.mapPlayerCounts[mapName] || 0;
@@ -401,6 +410,11 @@ export class WorldManager extends BaseService implements IWorldManager {
 
     const startMap = this.playersInMaps[player.username];
     if (!startMap) return;
+
+    logCrashContextEntry(
+      player,
+      `${player.username}#${player.name}: leave map ${startMap}`,
+    );
 
     // before any revive, so a dead tutorial player respawns at the default point
     if (startMap === 'Tutorial') {

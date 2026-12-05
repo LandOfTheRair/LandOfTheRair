@@ -13,6 +13,7 @@ import {
 } from '@lotr/core';
 import type { ICharacter, IDialogChatAction, IPlayer } from '@lotr/interfaces';
 import { GameAction, GameServerResponse } from '@lotr/interfaces';
+import { logCrashContextEntry } from '@lotr/logger';
 import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
 
@@ -75,6 +76,11 @@ export class TeleportHelper extends BaseService {
     player: Player,
     { x, y, map }: { x: number; y: number; map?: string },
   ): boolean {
+    logCrashContextEntry(
+      player,
+      `${player.username}#${player.name}: teleport to ${map ?? player.map}:${x},${y}`,
+    );
+
     // if we're not changing maps, move on this one
     if (!map || player.map === map) {
       this.setCharXY(player, x, y);
