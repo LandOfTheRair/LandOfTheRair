@@ -59,6 +59,9 @@ export class RNGArtificerBehavior implements IAIBehavior {
           return 'That item is too powerful for me to upgrade!';
         }
 
+        if (!itemIsOwnedBy(player, rightHand)) {
+          return 'That item is not yours to upgrade!';
+        }
         if (!game.itemHelper.isEtherForceItem(name ?? '')) {
           return 'That item does not originate from the twisted ether!';
         }
@@ -97,6 +100,9 @@ export class RNGArtificerBehavior implements IAIBehavior {
           requiredLevel = 45;
         }
 
+        if (!neededItem) {
+          return 'That item is not at a stage I can upgrade!';
+        }
         if (player.level < requiredLevel) {
           return `You need to be level ${requiredLevel} to upgrade this ${itemClass?.toLowerCase()}!`;
         }
@@ -111,21 +117,21 @@ export class RNGArtificerBehavior implements IAIBehavior {
 
         if (requirementsLevel === 20) {
           rightHand.mods.tier = 5;
-          rightHand.mods.requirements = { level: 25 };
+          rightHand.mods.requirements = { ...requirements, level: 25 };
         }
 
         if (requirementsLevel === 25) {
           rightHand.mods.tier = 6;
-          rightHand.mods.requirements = { level: 30 };
+          rightHand.mods.requirements = { ...requirements, level: 30 };
         }
 
         if (requirementsLevel === 30) {
           rightHand.mods.tier = 7;
-          rightHand.mods.requirements = { level: 35 };
+          rightHand.mods.requirements = { ...requirements, level: 35 };
         }
 
         if (requirementsLevel === 35) {
-          rightHand.mods.requirements = { level: 40 };
+          rightHand.mods.requirements = { ...requirements, level: 40 };
 
           Object.keys(rightHand.mods.stats ?? {}).forEach((stat) => {
             rightHand.mods.stats![stat as Stat] =
@@ -135,7 +141,7 @@ export class RNGArtificerBehavior implements IAIBehavior {
 
         if (requirementsLevel === 40) {
           rightHand.mods.tier = 8;
-          rightHand.mods.requirements = { level: 45 };
+          rightHand.mods.requirements = { ...requirements, level: 45 };
         }
 
         game.inventoryHelper.removeItemsFromSackByUUID(
