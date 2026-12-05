@@ -7,6 +7,7 @@ import {
 import * as meta from '../../../content/_output/meta.json';
 
 import { coreCharSelect, currentHoliday } from '@lotr/content';
+import { isString } from 'lodash';
 import { consoleError, consoleLog } from '@lotr/logger';
 import { ServerAction } from '../../models/ServerAction';
 import { LogoutAction } from './logout';
@@ -21,10 +22,11 @@ export class LoginAction extends ServerAction {
     { broadcast, emit, register, unregister },
     data,
   ) {
-    if (!data.username) {
+    // objects here would be read as query operators
+    if (!isString(data.username) || !data.username) {
       return { wasSuccess: false, message: 'No username specified.' };
     }
-    if (!data.password) {
+    if (!isString(data.password) || !data.password) {
       return { wasSuccess: false, message: 'No password specified.' };
     }
 

@@ -10,6 +10,7 @@ import { ServerAction } from '../../models/ServerAction';
 import { coreCharSelect } from '@lotr/content';
 import { consoleError, consoleLog } from '@lotr/logger';
 import { hasProfanity } from '@lotr/shared';
+import { isString } from 'lodash';
 import * as meta from '../../../content/_output/meta.json';
 
 export class RegisterAction extends ServerAction {
@@ -22,7 +23,10 @@ export class RegisterAction extends ServerAction {
       return { message: 'Registrations are not enabled on this server.' };
     }
 
-    if (!data.username) return { message: 'Must specify username.' };
+    // objects here would be read as query operators or stored as-is
+    if (!isString(data.username) || !data.username) {
+      return { message: 'Must specify username.' };
+    }
     if (data.username.length < 2) {
       return { message: 'Username must be >2 characters.' };
     }
@@ -30,7 +34,9 @@ export class RegisterAction extends ServerAction {
       return { message: 'Username must be <20 characters.' };
     }
 
-    if (!data.password) return { message: 'Must specify password.' };
+    if (!isString(data.password) || !data.password) {
+      return { message: 'Must specify password.' };
+    }
     if (data.password.length < 11) {
       return { message: 'Password must be >10 characters.' };
     }
@@ -38,7 +44,9 @@ export class RegisterAction extends ServerAction {
       return { message: 'Password must be less than <256 characters.' };
     }
 
-    if (!data.email) return { message: 'Must specify email.' };
+    if (!isString(data.email) || !data.email) {
+      return { message: 'Must specify email.' };
+    }
     if (!data.email.includes('.') || !data.email.includes('@')) {
       return { message: 'Email must match basic format.' };
     }
