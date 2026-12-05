@@ -10,6 +10,7 @@ enum DarknessStatus {
 
 const darkness: Record<string, Record<number, Record<number, number>>> = {};
 
+// the FOV skip relies on this call
 function updateDarkness(map: string, x: number, y: number): void {
   worldGetMapAndState(map).state?.triggerAndSendUpdateWithFOV(x, y);
 }

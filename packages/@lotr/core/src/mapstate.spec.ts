@@ -1,5 +1,6 @@
 import type { IPlayer } from '@lotr/interfaces';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fovInputsRecord, fovInputsUnchanged } from './fovcache';
 import { groundViewKey, MapState } from './mapstate';
 
 let states: Record<string, { ground?: object }>;
@@ -175,5 +176,32 @@ describe('MapState nearby character effects', () => {
     mapState.updateStateForPlayer(viewer);
 
     expect(entryOf('a', 'npcs', 'n')).not.toHaveProperty('effects');
+  });
+});
+
+describe('MapState FOV sources', () => {
+  const char = { x: 3, y: 3 } as any;
+
+  it('reports a change on triggerAndSendUpdateWithFOV', () => {
+    const mapState = makeMapState();
+    fovInputsRecord(char, mapState, 0);
+
+    mapState.triggerAndSendUpdateWithFOV(3, 3);
+
+    expect(fovInputsUnchanged(char, mapState, 0)).toBe(false);
+  });
+
+  it('reports a change on setDoorState', () => {
+    const door = { x: 64, y: 128 };
+    const mapState = new MapState(
+      {} as any,
+      { findDoorById: () => door } as any,
+    );
+    fovInputsRecord(char, mapState, 0);
+
+    mapState.setDoorState(1, true);
+
+    expect(door).toMatchObject({ density: false, opacity: false });
+    expect(fovInputsUnchanged(char, mapState, 0)).toBe(false);
   });
 });

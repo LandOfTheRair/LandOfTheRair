@@ -29,6 +29,7 @@ import {
   FOVVisibility,
   Hostility,
 } from '@lotr/interfaces';
+import { fovSourcesChanged } from './fovcache';
 import { Spawner } from './spawner';
 import {
   transmissionPlayerPatchMarkDirty,
@@ -355,6 +356,7 @@ export class MapState implements IMapState {
     door.density = !state;
     door.opacity = !state;
 
+    // the FOV skip relies on this call to see opacity changes
     this.triggerAndSendUpdateWithFOV(door.x / 64, door.y / 64 - 1);
   }
 
@@ -634,6 +636,8 @@ export class MapState implements IMapState {
     y: number,
     triggeringPlayer?: IPlayer,
   ) {
+    fovSourcesChanged(this);
+
     const playersToUpdate = this.getPlayersToUpdate(x, y);
     playersToUpdate
       .filter((p) => p !== triggeringPlayer)

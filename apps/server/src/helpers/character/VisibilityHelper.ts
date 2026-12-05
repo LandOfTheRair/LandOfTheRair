@@ -4,7 +4,12 @@ import { get, setWith } from 'lodash';
 
 import { getStat, perceptionGet } from '@lotr/characters';
 import { settingClassConfigGet, traitLevel } from '@lotr/content';
-import { transmissionFOVPatchSend, worldGetMapAndState } from '@lotr/core';
+import {
+  fovInputsRecord,
+  fovInputsUnchanged,
+  transmissionFOVPatchSend,
+  worldGetMapAndState,
+} from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type {
   ICharacter,
@@ -31,8 +36,14 @@ export class VisibilityHelper extends BaseService implements IVisibilityHelper {
 
   // calculate a fov for a character and set it
   calculateFOV(character: ICharacter): void {
-    const map = worldGetMapAndState(character.map)?.map;
+    const { map, state } = worldGetMapAndState(character.map);
     if (!map) return;
+
+    const flags =
+      (hasEffect(character, 'Blind') ? 1 : 0) +
+      (hasEffect(character, 'DarkVision') ? 2 : 0) +
+      (hasEffect(character, 'WallSight') ? 4 : 0);
+    if (state && fovInputsUnchanged(character, state, flags)) return;
 
     const affected = {};
 
@@ -115,6 +126,7 @@ export class VisibilityHelper extends BaseService implements IVisibilityHelper {
     }
 
     character.fov = affected;
+    if (state) fovInputsRecord(character, state, flags);
   }
 
   // whether or not someone can see a spot in their FOV
