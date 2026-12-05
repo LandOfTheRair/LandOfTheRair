@@ -4,7 +4,7 @@ import type { IServerGame, IWorldMap } from '@lotr/interfaces';
 import { GameAction, GameServerEvent } from '@lotr/interfaces';
 
 import { worldGetMapAndState } from '@lotr/core';
-import { lobbyBlockingGame } from '@lotr/lobby';
+import { lobbyBlockingGame, lobbyGetAccount } from '@lotr/lobby';
 import type { Player } from '../../models';
 import { ServerAction } from '../../models/ServerAction';
 
@@ -96,6 +96,12 @@ export class PlayAction extends ServerAction {
       await game.lobbyManager.joinGame(data.account, player);
     } finally {
       joiningUsernames.delete(data.username);
+    }
+
+    // a logout or newer login during the join already ran without seeing this player
+    if (lobbyGetAccount(data.username) !== data.account) {
+      game.lobbyManager.leaveGame(data.username);
+      return {};
     }
 
     emit({
