@@ -70,6 +70,13 @@ export class Fill extends MacroCommand {
       desc = fillable.properties.fillDesc;
     }
 
+    if (!effect) {
+      return this.sendMessage(
+        player,
+        'There is nothing to fill your bottle with here!',
+      );
+    }
+
     item.mods.ounces = 1;
     item.mods.value = 1;
     item.mods.useEffect = {
