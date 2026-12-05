@@ -100,7 +100,13 @@ export class RNGDungeonGenerator extends BaseService {
     const mapData = worldGetMapAndState(mapName);
     mapData?.state?.removeAllNPCs();
 
-    await this.game.groundManager.removeGround(mapName);
+    // replace the map even if the ground wipe fails, or it stays locked until the next reset
+    try {
+      await this.game.groundManager.removeGround(mapName);
+    } catch (e) {
+      consoleError('RNGDungeonGenerator', e as Error);
+    }
+
     this.game.worldManager.createOrReplaceMap(mapName, mapJSON);
   }
 
