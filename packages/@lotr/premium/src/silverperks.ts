@@ -68,7 +68,7 @@ export function premiumSkillGained(player: IPlayer, baseValue = 1): number {
 
 export function premiumBuildSlots(player: IPlayer, baseValue = 3): number {
   const bonusSlots = settingGameGet('subscriber', 'buildSlots') ?? 3;
-  return baseValue + bonusSlots;
+  return baseValue + (player.subscriptionTier > 0 ? bonusSlots : 0);
 }
 
 export function premiumHolidayTokensGained(

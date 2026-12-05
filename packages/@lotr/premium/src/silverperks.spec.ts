@@ -424,6 +424,13 @@ describe('Silver Perks Functions', () => {
 
       expect(result).toBe(8); // 5 + 3 = 8
     });
+
+    it('should not add bonus build slots without a subscription', () => {
+      mockSettingGameGet.mockReturnValue(3);
+      mockPlayer.subscriptionTier = SubscriptionTier.None;
+
+      expect(premiumBuildSlots(mockPlayer)).toBe(3);
+    });
   });
 
   describe('premiumHolidayTokensGained', () => {
