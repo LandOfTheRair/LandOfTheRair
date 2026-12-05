@@ -518,6 +518,15 @@ export class GuildManager extends BaseService {
 
     if (this.isTargetSameAsMember(actor, member)) return;
 
+    const actorMember = this.getGuildMemberForPlayer(guild, actor);
+    if (!actorMember || actorMember.playerRole <= member.playerRole) {
+      this.game.messageHelper.sendSimpleMessage(
+        actor,
+        'You can only kick members below your rank!',
+      );
+      return;
+    }
+
     this.removeGuildMemberById(guild, member.playerId);
     this.logMemberAction(actor, `Removed ${member.playerName} from guild.`);
     this.saveGuild(guild);
