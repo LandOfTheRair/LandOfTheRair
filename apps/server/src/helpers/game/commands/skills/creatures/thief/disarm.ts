@@ -37,7 +37,7 @@ export class Disarm extends SkillCommand {
       return this.sendMessage(player, 'You fail to disarm the trap!');
     }
 
-    this.game.trapHelper.removeTrap(player.map, player.x, player.y, trap);
+    this.game.trapHelper.removeTrap(player.map, target.x, target.y, trap);
     this.game.playerHelper.gainSkill(player, Skill.Thievery, 5);
     this.sendMessage(
       player,
