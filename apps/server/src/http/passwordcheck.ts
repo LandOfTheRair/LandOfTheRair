@@ -1,4 +1,5 @@
 import bcrypt from 'bcrypt';
+import { isString } from 'lodash';
 import type { Database } from '../helpers';
 
 export class PasswordCheckRoute {
@@ -11,10 +12,11 @@ export class PasswordCheckRoute {
       }
 
       const { username, password } = req.body;
-      if (!username) {
+      // objects here would be read as query operators
+      if (!isString(username) || !username) {
         return res.code(400).send({ error: 'Need to specify username.' });
       }
-      if (!password) {
+      if (!isString(password) || !password) {
         return res.code(400).send({ error: 'Need to specify password.' });
       }
       const account = await database.findUser(username);
