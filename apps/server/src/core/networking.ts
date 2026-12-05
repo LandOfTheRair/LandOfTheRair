@@ -174,7 +174,7 @@ export class WebsocketWorker {
 
         if (ignoredMessages.includes(err.message)) return;
 
-        consoleError('NET:Socket', err);
+        consoleError('NET:Socket', err, socket.username ?? socket.uuid);
       });
     });
 
