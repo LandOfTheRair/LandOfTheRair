@@ -9,10 +9,10 @@ export class RenameBuild extends MacroCommand {
   override canBeFast = true;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const [baseSlot, newName] = args.arrayArgs;
+    const [baseSlot, ...nameWords] = args.arrayArgs;
     const slot = cleanNumber(+baseSlot, 0);
     const maxSlots = premiumBuildSlots(player);
-    const name = cleanMessage(newName);
+    const name = cleanMessage(nameWords.join(' ').trim());
 
     if (!Number.isInteger(slot) || slot < 0 || slot >= maxSlots) {
       return this.sendMessage(player, 'Invalid build slot.');
