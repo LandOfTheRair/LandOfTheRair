@@ -31,13 +31,16 @@ export function darknessCreateLight(
   setWith(darkness, [map, x, y], -endsAt, Object);
 }
 
-export function darknessRemoveSingle(map: string, x: number, y: number): void {
-  setWith(darkness, [map, x, y], 0, Object);
-  updateDarkness(map, x, y);
-
+function clearTile(map: string, x: number, y: number): void {
   delete darkness[map]![x]![y];
   if (size(darkness[map]![x]) === 0) delete darkness[map]![x];
   if (size(darkness[map]) === 0) delete darkness[map];
+}
+
+export function darknessRemoveSingle(map: string, x: number, y: number): void {
+  setWith(darkness, [map, x, y], 0, Object);
+  updateDarkness(map, x, y);
+  clearTile(map, x, y);
 }
 
 export function darknessRemove(
@@ -79,6 +82,13 @@ export function darknessCheckAll() {
     Object.keys(darkness[map]!).forEach((x) => {
       Object.keys(darkness[map]![+x]!).forEach((y) => {
         const timestamp = darkness[map]![+x]![+y] ?? 0;
+
+        // lights don't change what is visible when they expire
+        if (timestamp < DarknessStatus.Lightness && now >= -timestamp) {
+          clearTile(map, +x, +y);
+          return;
+        }
+
         if (timestamp < DarknessStatus.Darkness) return;
         if (now < timestamp) return;
 
@@ -117,7 +127,7 @@ export function darknessCreate(
         (existingDarkness && existingDarkness < endsAt)
       ) {
         setDarkness(map, xx, yy, endsAt);
-        updateDarkness(map, x, y);
+        updateDarkness(map, xx, yy);
       }
     }
   }
