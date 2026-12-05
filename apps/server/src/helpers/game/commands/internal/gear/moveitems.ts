@@ -2581,6 +2581,10 @@ export class MoveItems extends MacroCommand {
       srcItem.mods.ounces = totalToTake;
     }
 
+    if (!this.doPrelimChecks(player, srcItem, 'K', origSlot, dest, destSlot)) {
+      return;
+    }
+
     switch (dest) {
       case 'R': {
         // KtR
