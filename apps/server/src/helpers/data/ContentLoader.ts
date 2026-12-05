@@ -1,43 +1,9 @@
 import childProcess from 'child_process';
+import { promisify } from 'util';
 import fs from 'fs-extra';
 import { Injectable } from 'injection-js';
 
 import dl from 'download-github-repo';
-
-import * as allegiancestats from '../../../content/_output/allegiancestats.json';
-import * as attributestats from '../../../content/_output/attributestats.json';
-import * as challenge from '../../../content/_output/challenge.json';
-import * as charselect from '../../../content/_output/charselect.json';
-import * as events from '../../../content/_output/events.json';
-import * as fate from '../../../content/_output/fate.json';
-import * as hidereductions from '../../../content/_output/hidereductions.json';
-import * as holidaydescs from '../../../content/_output/holidaydescs.json';
-import * as materialstorage from '../../../content/_output/materialstorage.json';
-import * as npcnames from '../../../content/_output/npcnames.json';
-import * as premium from '../../../content/_output/premium.json';
-import * as rarespawns from '../../../content/_output/rarespawns.json';
-import * as rngdungeonconfig from '../../../content/_output/rngdungeonconfig.json';
-import * as settings from '../../../content/_output/settings.json';
-import * as skilldescs from '../../../content/_output/skilldescs.json';
-import * as spriteinfo from '../../../content/_output/sprite-data.json';
-import * as statdamagemultipliers from '../../../content/_output/statdamagemultipliers.json';
-import * as statictext from '../../../content/_output/statictext.json';
-import * as weapontiers from '../../../content/_output/weapontiers.json';
-import * as weapontiersnpc from '../../../content/_output/weapontiersnpc.json';
-
-import * as achievements from '../../../content/_output/achievements.json';
-import * as droptablesMaps from '../../../content/_output/droptable-maps.json';
-import * as droptablesRegions from '../../../content/_output/droptable-regions.json';
-import * as effectData from '../../../content/_output/effect-data.json';
-import * as items from '../../../content/_output/items.json';
-import * as npcScripts from '../../../content/_output/npc-scripts.json';
-import * as npcs from '../../../content/_output/npcs.json';
-import * as quests from '../../../content/_output/quests.json';
-import * as recipes from '../../../content/_output/recipes.json';
-import * as spawners from '../../../content/_output/spawners.json';
-import * as spells from '../../../content/_output/spells.json';
-import * as traitTrees from '../../../content/_output/trait-trees.json';
-import * as traits from '../../../content/_output/traits.json';
 
 import {
   achievementsLoadForGame,
@@ -60,22 +26,60 @@ import type {
 import { consoleLog, consoleWarn } from '@lotr/logger';
 import { BaseService } from '../../models/BaseService';
 
-const realJSON = (json) => json.default || json;
-
 @Injectable()
 export class ContentLoader extends BaseService {
-  public async reload() {
-    return new Promise((resolve) => {
-      dl('LandOfTheRair/Content', 'content', async () => {
-        childProcess.exec('cd content && npm install --unsafe-perm');
-        this.init();
+  private pending: Array<() => void> = [];
+  private isReloading = false;
 
-        resolve(null);
+  public async reload() {
+    if (this.isReloading) {
+      throw new Error('A content reload is already running.');
+    }
+
+    this.isReloading = true;
+    try {
+      await new Promise<void>((resolve, reject) => {
+        dl('LandOfTheRair/Content', 'content', (err) =>
+          err ? reject(err) : resolve(),
+        );
       });
-    });
+
+      // the install step rebuilds _output, which init reads
+      await promisify(childProcess.exec)(
+        'cd content && npm install --unsafe-perm',
+      );
+      this.init();
+      this.reinitContentCaches();
+    } finally {
+      this.isReloading = false;
+    }
+  }
+
+  private stage<T extends Parameters<typeof setContentKey>[0]>(
+    key: T,
+    value: Parameters<typeof setContentKey<T>>[1],
+  ) {
+    this.pending.push(() => setContentKey(key, value));
+  }
+
+  // these services copy content or settings into fields during their own init
+  private reinitContentCaches() {
+    [
+      this.game.spellManager,
+      this.game.commandHandler,
+      this.game.inventoryHelper,
+      this.game.damageHelperPhysical,
+      this.game.damageHelperMagic,
+      this.game.itemHelper,
+      this.game.movementHelper,
+      this.game.playerHelper,
+      this.game.playerManager,
+    ].forEach((service) => service.init());
   }
 
   public init() {
+    // parse everything first so a bad file can't leave content half-replaced
+    this.pending = [];
     this.loadCore();
     this.loadMapDroptables();
     this.loadRegionDroptables();
@@ -89,150 +93,84 @@ export class ContentLoader extends BaseService {
     this.loadEffects();
     this.loadSpells();
     this.loadAchievements();
+    this.pending.forEach((commit) => commit());
+
     settingsLoadForGame();
     textLoadForGame();
     holidaysLoadForGame();
     achievementsLoadForGame();
   }
 
-  private chooseConfigFileOrPreset(file: string, preset: any) {
+  private readOutputJSON(file: string) {
+    return fs.readJsonSync(`content/_output/${file}.json`);
+  }
+
+  private loadContentJSON(file: string) {
     if (fs.existsSync(`config/${file}.json`)) {
       consoleLog('ContentManager', `Using custom config file for ${file}...`);
       return fs.readJsonSync(`config/${file}.json`);
     }
 
-    return preset;
+    return this.readOutputJSON(file);
   }
 
   private loadCore() {
-    setContentKey(
-      'allegianceStats',
-      this.chooseConfigFileOrPreset(
-        'allegiancestats',
-        realJSON(allegiancestats),
-      ),
-    );
-    setContentKey(
-      'attributeStats',
-      this.chooseConfigFileOrPreset('attributestats', realJSON(attributestats)),
-    );
-    setContentKey(
-      'challenge',
-      this.chooseConfigFileOrPreset('challenge', realJSON(challenge)),
-    );
-    setContentKey(
-      'charSelect',
-      this.chooseConfigFileOrPreset('charselect', realJSON(charselect)),
-    );
-    setContentKey(
-      'events',
-      this.chooseConfigFileOrPreset('events', realJSON(events)),
-    );
-    setContentKey(
-      'fate',
-      this.chooseConfigFileOrPreset('fate', realJSON(fate)),
-    );
-    setContentKey(
-      'hideReductions',
-      this.chooseConfigFileOrPreset('hidereductions', realJSON(hidereductions)),
-    );
-    setContentKey(
-      'holidayDescs',
-      this.chooseConfigFileOrPreset('holidaydescs', realJSON(holidaydescs)),
-    );
-    setContentKey(
-      'materialStorage',
-      this.chooseConfigFileOrPreset(
-        'materialstorage',
-        realJSON(materialstorage),
-      ),
-    );
-    setContentKey(
-      'npcNames',
-      this.chooseConfigFileOrPreset('npcnames', realJSON(npcnames)),
-    );
-    setContentKey(
-      'premium',
-      this.chooseConfigFileOrPreset('premium', realJSON(premium)),
-    );
-    setContentKey(
-      'rarespawns',
-      this.chooseConfigFileOrPreset('rarespawns', realJSON(rarespawns)),
-    );
-    setContentKey(
-      'settings',
-      this.chooseConfigFileOrPreset('settings', realJSON(settings)),
-    );
-    setContentKey(
-      'skillDescs',
-      this.chooseConfigFileOrPreset('skilldescs', realJSON(skilldescs)),
-    );
-    setContentKey(
+    this.stage('allegianceStats', this.loadContentJSON('allegiancestats'));
+    this.stage('attributeStats', this.loadContentJSON('attributestats'));
+    this.stage('challenge', this.loadContentJSON('challenge'));
+    this.stage('charSelect', this.loadContentJSON('charselect'));
+    this.stage('events', this.loadContentJSON('events'));
+    this.stage('fate', this.loadContentJSON('fate'));
+    this.stage('hideReductions', this.loadContentJSON('hidereductions'));
+    this.stage('holidayDescs', this.loadContentJSON('holidaydescs'));
+    this.stage('materialStorage', this.loadContentJSON('materialstorage'));
+    this.stage('npcNames', this.loadContentJSON('npcnames'));
+    this.stage('premium', this.loadContentJSON('premium'));
+    this.stage('rarespawns', this.loadContentJSON('rarespawns'));
+    this.stage('settings', this.loadContentJSON('settings'));
+    this.stage('skillDescs', this.loadContentJSON('skilldescs'));
+    this.stage(
       'statDamageMultipliers',
-      this.chooseConfigFileOrPreset(
-        'statdamagemultipliers',
-        realJSON(statdamagemultipliers),
-      ),
+      this.loadContentJSON('statdamagemultipliers'),
     );
-    setContentKey(
-      'staticText',
-      this.chooseConfigFileOrPreset('statictext', realJSON(statictext)),
-    );
-    setContentKey(
-      'weaponTiers',
-      this.chooseConfigFileOrPreset('weapontiers', realJSON(weapontiers)),
-    );
-    setContentKey(
-      'weaponTiersNPC',
-      this.chooseConfigFileOrPreset('weapontiersnpc', realJSON(weapontiersnpc)),
-    );
-    setContentKey(
-      'rngDungeonConfig',
-      this.chooseConfigFileOrPreset(
-        'rngdungeonconfig',
-        realJSON(rngdungeonconfig),
-      ),
-    );
-    setContentKey(
-      'spriteinfo',
-      this.chooseConfigFileOrPreset('sprite-data', realJSON(spriteinfo)),
-    );
+    this.stage('staticText', this.loadContentJSON('statictext'));
+    this.stage('weaponTiers', this.loadContentJSON('weapontiers'));
+    this.stage('weaponTiersNPC', this.loadContentJSON('weapontiersnpc'));
+    this.stage('rngDungeonConfig', this.loadContentJSON('rngdungeonconfig'));
+    this.stage('spriteinfo', this.loadContentJSON('sprite-data'));
   }
 
   private loadAchievements() {
-    const achievementData = this.chooseConfigFileOrPreset(
-      'achievements',
-      realJSON(achievements),
-    ) as Record<string, IAchievement>;
+    const achievementData = this.loadContentJSON('achievements') as Record<
+      string,
+      IAchievement
+    >;
 
-    setContentKey('achievements', achievementData);
+    this.stage('achievements', achievementData);
   }
 
   private loadSpells() {
-    const spellData = this.chooseConfigFileOrPreset(
-      'spells',
-      realJSON(spells),
-    ) as Record<string, ISpellData>;
+    const spellData = this.loadContentJSON('spells') as Record<
+      string,
+      ISpellData
+    >;
 
-    setContentKey('spells', spellData);
+    this.stage('spells', spellData);
   }
 
   private loadEffects() {
-    const effects = this.chooseConfigFileOrPreset(
-      'effect-data',
-      realJSON(effectData),
-    ) as Record<string, IStatusEffectData>;
+    const effects = this.loadContentJSON('effect-data') as Record<
+      string,
+      IStatusEffectData
+    >;
 
-    setContentKey('effectData', effects);
+    this.stage('effectData', effects);
   }
 
   private loadTraits() {
     const traitData = {};
 
-    const json = this.chooseConfigFileOrPreset(
-      'traits',
-      realJSON(traits),
-    ) as Record<string, ITrait>;
+    const json = this.loadContentJSON('traits') as Record<string, ITrait>;
 
     Object.keys(json).forEach((traitId) => {
       if (traitData[traitId]) {
@@ -246,23 +184,20 @@ export class ContentLoader extends BaseService {
       traitData[traitId] = json[traitId];
     });
 
-    setContentKey('traits', traitData);
+    this.stage('traits', traitData);
 
-    const traitTreeData = realJSON(traitTrees) as Record<
+    const traitTreeData = this.readOutputJSON('trait-trees') as Record<
       string,
       IClassTraitTree
     >;
 
-    setContentKey('traitTrees', traitTreeData);
+    this.stage('traitTrees', traitTreeData);
   }
 
   private loadQuests() {
     const questData = {};
 
-    const json = this.chooseConfigFileOrPreset(
-      'quests',
-      realJSON(quests),
-    ) as Record<string, IQuest>;
+    const json = this.loadContentJSON('quests') as Record<string, IQuest>;
 
     Object.values(json).forEach((cur) => {
       if (questData[cur.name]) {
@@ -288,16 +223,13 @@ export class ContentLoader extends BaseService {
       questData[quest.name] = quest;
     });
 
-    setContentKey('quests', questData);
+    this.stage('quests', questData);
   }
 
   private loadMapDroptables() {
     const mapDroptables = {};
 
-    this.chooseConfigFileOrPreset(
-      'droptable-maps',
-      realJSON(droptablesMaps),
-    ).forEach((dt) => {
+    this.loadContentJSON('droptable-maps').forEach((dt) => {
       if (mapDroptables[dt.mapName]) {
         consoleWarn(
           'ContentManager:LoadMapDroptables',
@@ -321,16 +253,13 @@ export class ContentLoader extends BaseService {
       mapDroptables[dt.mapName] = dt;
     });
 
-    setContentKey('mapDroptables', mapDroptables);
+    this.stage('mapDroptables', mapDroptables);
   }
 
   private loadRegionDroptables() {
     const regionDroptables = {};
 
-    this.chooseConfigFileOrPreset(
-      'droptable-regions',
-      realJSON(droptablesRegions),
-    ).forEach((dt) => {
+    this.loadContentJSON('droptable-regions').forEach((dt) => {
       if (regionDroptables[dt.regionName]) {
         consoleWarn(
           'ContentManager:LoadRegionDroptables',
@@ -354,13 +283,13 @@ export class ContentLoader extends BaseService {
       regionDroptables[dt.regionName] = dt;
     });
 
-    setContentKey('regionDroptables', regionDroptables);
+    this.stage('regionDroptables', regionDroptables);
   }
 
   private loadItems() {
     const contentItems = {};
 
-    this.chooseConfigFileOrPreset('items', realJSON(items)).forEach((cur) => {
+    this.loadContentJSON('items').forEach((cur) => {
       if (contentItems[cur.name]) {
         consoleWarn(
           'ContentManager:LoadItems',
@@ -384,13 +313,13 @@ export class ContentLoader extends BaseService {
       contentItems[item.name] = item;
     });
 
-    setContentKey('items', contentItems);
+    this.stage('items', contentItems);
   }
 
   private loadNPCs() {
     const npcData: Record<string, INPCDefinition> = {};
 
-    this.chooseConfigFileOrPreset('npcs', realJSON(npcs)).forEach((cur) => {
+    this.loadContentJSON('npcs').forEach((cur) => {
       if (npcData[cur.npcId]) {
         consoleWarn(
           'ContentManager:LoadNPCs',
@@ -414,25 +343,23 @@ export class ContentLoader extends BaseService {
       npcData[npc.npcId] = npc;
     });
 
-    setContentKey('npcs', npcData);
+    this.stage('npcs', npcData);
   }
 
   private loadNPCScripts() {
     const npcScriptData: Record<string, INPCScript> = {};
 
-    this.chooseConfigFileOrPreset('npc-scripts', realJSON(npcScripts)).forEach(
-      (cur) => {
-        if (npcScriptData[cur.tag]) {
-          consoleWarn(
-            'ContentManager:LoadNPCScripts',
-            `Duplicate NPC Script ${cur.tag}, skipping...`,
-          );
-          return;
-        }
+    this.loadContentJSON('npc-scripts').forEach((cur) => {
+      if (npcScriptData[cur.tag]) {
+        consoleWarn(
+          'ContentManager:LoadNPCScripts',
+          `Duplicate NPC Script ${cur.tag}, skipping...`,
+        );
+        return;
+      }
 
-        npcScriptData[cur.tag] = cur;
-      },
-    );
+      npcScriptData[cur.tag] = cur;
+    });
 
     this.game.modkitManager.modNPCScripts.forEach((script) => {
       if (npcScriptData[script.tag]) {
@@ -446,29 +373,27 @@ export class ContentLoader extends BaseService {
       npcScriptData[script.tag] = script;
     });
 
-    setContentKey('npcScripts', npcScriptData);
+    this.stage('npcScripts', npcScriptData);
   }
 
   private loadRecipes() {
     const tradeskillRecipeData: Record<string, IRecipe[]> = {};
     const allRecipeData: Record<string, IRecipe> = {};
 
-    this.chooseConfigFileOrPreset('recipes', realJSON(recipes)).forEach(
-      (recipe) => {
-        if (allRecipeData[recipe.name]) {
-          consoleWarn(
-            'ContentManager:LoadRecipes',
-            `Duplicate recipe ${recipe.name}, skipping...`,
-          );
-          return;
-        }
+    this.loadContentJSON('recipes').forEach((recipe) => {
+      if (allRecipeData[recipe.name]) {
+        consoleWarn(
+          'ContentManager:LoadRecipes',
+          `Duplicate recipe ${recipe.name}, skipping...`,
+        );
+        return;
+      }
 
-        tradeskillRecipeData[recipe.recipeType] ??= [];
-        tradeskillRecipeData[recipe.recipeType].push(recipe as IRecipe);
+      tradeskillRecipeData[recipe.recipeType] ??= [];
+      tradeskillRecipeData[recipe.recipeType].push(recipe as IRecipe);
 
-        allRecipeData[recipe.name] = recipe as IRecipe;
-      },
-    );
+      allRecipeData[recipe.name] = recipe as IRecipe;
+    });
 
     this.game.modkitManager.modRecipes.forEach((recipe) => {
       if (allRecipeData[recipe.name]) {
@@ -486,26 +411,24 @@ export class ContentLoader extends BaseService {
       allRecipeData[recipe.name] = recipe as IRecipe;
     });
 
-    setContentKey('tradeskillRecipes', tradeskillRecipeData);
-    setContentKey('allRecipes', allRecipeData);
+    this.stage('tradeskillRecipes', tradeskillRecipeData);
+    this.stage('allRecipes', allRecipeData);
   }
 
   private loadSpawners() {
     const spawnerData = {};
 
-    this.chooseConfigFileOrPreset('spawners', realJSON(spawners)).forEach(
-      (cur) => {
-        if (spawnerData[cur.tag]) {
-          consoleWarn(
-            'ContentManager:LoadSpawners',
-            `Duplicate spawner ${cur.tag}, skipping...`,
-          );
-          return;
-        }
+    this.loadContentJSON('spawners').forEach((cur) => {
+      if (spawnerData[cur.tag]) {
+        consoleWarn(
+          'ContentManager:LoadSpawners',
+          `Duplicate spawner ${cur.tag}, skipping...`,
+        );
+        return;
+      }
 
-        spawnerData[cur.tag] = cur;
-      },
-    );
+      spawnerData[cur.tag] = cur;
+    });
 
     this.game.modkitManager.modSpawners.forEach((spawner) => {
       if (spawnerData[spawner.tag]) {
@@ -519,6 +442,6 @@ export class ContentLoader extends BaseService {
       spawnerData[spawner.tag] = spawner;
     });
 
-    setContentKey('spawners', spawnerData);
+    this.stage('spawners', spawnerData);
   }
 }
