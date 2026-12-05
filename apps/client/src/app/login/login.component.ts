@@ -1,5 +1,13 @@
 import { HttpClient } from '@angular/common/http';
-import { Component, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  inject,
+  OnDestroy,
+  OnInit,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import {
   GameServerEvent,
@@ -68,6 +76,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   private modalService = inject(ModalService);
   private store = inject(Store);
   private http = inject(HttpClient);
+  private destroyRef = inject(DestroyRef);
 
   constructor() {}
 
@@ -97,12 +106,14 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.tryAutoconnect();
     this.fillFromBrowserCredential();
 
-    this.socketService.wsConnected$.subscribe((is) => {
-      this.isConnected = is;
-      if (!is) return;
+    this.socketService.wsConnected$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((is) => {
+        this.isConnected = is;
+        if (!is) return;
 
-      this.tryAutoconnect();
-    });
+        this.tryAutoconnect();
+      });
   }
 
   ngOnDestroy() {
