@@ -37,7 +37,7 @@ export class RenameBuild extends MacroCommand {
       );
     }
 
-    this.game.traitHelper.renameBuild(player, slot, newName);
+    this.game.traitHelper.renameBuild(player, slot, name);
 
     this.sendMessage(player, `Renamed build slot ${slot + 1} to "${name}".`);
   }
