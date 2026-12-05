@@ -230,6 +230,9 @@ export class DefaultAIBehavior implements IAI {
     const allAgro = Object.keys(this.npc.agro ?? {});
     const currentlyVisibleUUIDs = currentlyVisible.map((x) => x.uuid);
 
+    // the count is for ticks out of sight in a row
+    currentlyVisibleUUIDs.forEach((uuid) => delete this.ticksSinceSeen[uuid]);
+
     const unseenPastAgros = difference(allAgro, currentlyVisibleUUIDs);
     unseenPastAgros.forEach((agro) => {
       this.ticksSinceSeen[agro] ??= 0;
