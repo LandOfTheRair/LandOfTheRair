@@ -142,6 +142,8 @@ export class LobbyState {
 
     const users = [...state.users];
     const firstInst = users.findIndex((x) => x.username === username);
+    if (firstInst === -1) return;
+
     users.splice(firstInst, 1);
 
     ctx.patchState({ users: this.sortUsers(users) });
