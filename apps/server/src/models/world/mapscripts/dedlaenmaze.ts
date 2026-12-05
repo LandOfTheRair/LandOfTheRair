@@ -54,6 +54,8 @@ export class DedlaenMazeScript implements IMapScript {
 
     for (let i = 1; i <= 3; i++) {
       const door = mapRef.map?.findInteractableByName(`Tile Door ${i}`);
+      if (!door) continue;
+
       if (open) mapRef.state?.openDoor(door.id);
       else mapRef.state?.closeDoor(door.id);
     }
