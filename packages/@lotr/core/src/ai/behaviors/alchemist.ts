@@ -12,7 +12,7 @@ import { GameServerResponse, ItemSlot, LearnedSpell } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { forceSpellLearnStatus, hasLearned } from '@lotr/characters';
-import { itemPropertiesGet, itemSetOwner } from '@lotr/content';
+import { itemIsOwnedBy, itemPropertiesGet, itemSetOwner } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { premiumMaxAlchemistOz } from '@lotr/premium';
 import { transmissionSendResponseToAccount } from '../../transmission';
@@ -93,6 +93,9 @@ export class AlchemistBehavior implements IAIBehavior {
         const itemOunces = ounces ?? 0;
 
         if (itemClass !== 'Bottle') return 'You are not holding a bottle.';
+        if (!itemIsOwnedBy(player, rightHand)) {
+          return 'That bottle is not yours!';
+        }
         if (itemOunces >= maxOz) {
           return 'That bottle is already too full for me.';
         }
@@ -107,6 +110,7 @@ export class AlchemistBehavior implements IAIBehavior {
           const checkItemOunces = checkOunces ?? 0;
 
           if (rightHand.name !== item.name) return;
+          if (!itemIsOwnedBy(player, item)) return;
           if (!checkEffect) return;
           if (checkEffect.name !== useEffect.name) return;
           if (checkEffect.potency !== useEffect.potency) return;
