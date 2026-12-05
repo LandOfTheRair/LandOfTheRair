@@ -1,5 +1,6 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { cleanMessage, truncateMessage } from '@lotr/shared';
 
 export class PartySay extends MacroCommand {
   override aliases = ['partysay'];
@@ -21,7 +22,7 @@ export class PartySay extends MacroCommand {
 
     this.game.partyHelper.partyMessage(
       party,
-      `[Party] **${player.name}**: ${args.stringArgs}`,
+      `[Party] **${player.name}**: ${truncateMessage(cleanMessage(args.stringArgs))}`,
     );
   }
 }
