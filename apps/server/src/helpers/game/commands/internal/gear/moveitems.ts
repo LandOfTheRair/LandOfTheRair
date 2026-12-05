@@ -937,7 +937,10 @@ export class MoveItems extends MacroCommand {
     if (!validDestinations.E.includes(dest)) {
       return this.sendMessage(player, 'Invalid item move destination.');
     }
-    const srcItem = player.items.equipment[origSlot];
+    // hands have their own moves; as a source here they would copy the item into the other hand
+    const isHand =
+      origSlot === ItemSlot.RightHand || origSlot === ItemSlot.LeftHand;
+    const srcItem = isHand ? undefined : player.items.equipment[origSlot];
 
     if (!srcItem) {
       return this.sendMessage(
