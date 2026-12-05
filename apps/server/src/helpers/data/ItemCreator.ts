@@ -79,7 +79,7 @@ export class ItemCreator extends BaseService {
 
     const itemDefinition = itemGet(item.name);
     if (rerollStats && itemDefinition) {
-      this.rollStats(item, itemDefinition);
+      this.rollStats(newItem, itemDefinition);
     }
 
     return newItem;
