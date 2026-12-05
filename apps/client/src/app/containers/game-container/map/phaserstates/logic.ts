@@ -220,7 +220,10 @@ export class MapScene extends Phaser.Scene {
     if (!this.isReady) return;
 
     const sprite = this.allPlayerSprites[player.uuid];
-    if (!sprite) {
+
+    // a map change restarts the scene, which destroys sprites still listed here
+    if (!sprite || !sprite.active) {
+      sprite?.destroy();
       this.createPlayerSprite(player);
       return;
     }
