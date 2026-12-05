@@ -338,8 +338,9 @@ export class GameService {
       argsIndex = 2;
     }
 
-    // factor in the space because otherwise indexOf can do funky things.
-    const args = arr.length > argsIndex ? cmd.split(command)[1].trim() : '';
+    // the command is always a prefix; splitting on it would cut args that repeat the command word
+    const args =
+      arr.length > argsIndex ? cmd.substring(command.length).trim() : '';
 
     return [command, args];
   }
