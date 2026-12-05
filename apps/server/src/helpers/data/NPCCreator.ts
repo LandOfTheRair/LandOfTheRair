@@ -93,7 +93,7 @@ import {
 } from '@lotr/content';
 import { calculateSkillXPRequiredForLevel } from '@lotr/exp';
 import { initializeNPC } from '@lotr/initializers';
-import { rollInOneHundred } from '@lotr/rng';
+import { rollInOneHundred, rollInY } from '@lotr/rng';
 
 // functions related to CREATING an NPC
 // not to be confused with NPCHelper which is for HELPER FUNCTIONS that MODIFY NPCs
@@ -642,18 +642,10 @@ export class NPCCreator extends BaseService {
     }
   }
 
-  private shouldLoadContainerItem(itemName: string | any): boolean {
-    if (isString(itemName)) return true;
+  private shouldLoadContainerItem(item: Rollable): boolean {
+    if (item.chance < 0) return true;
 
-    if (itemName.chance && itemName.name) {
-      if (itemName.chance < 0) return true;
-
-      if (rollInOneHundred(itemName.chance)) {
-        return true;
-      }
-    }
-
-    return true;
+    return rollInY(item.chance, item.maxChance ?? 100);
   }
 
   private chooseItem(
