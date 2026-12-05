@@ -14,7 +14,7 @@ export class Song extends SpellCommand {
   }
 
   override canUse(char: ICharacter): boolean {
-    return !hasEffect(char, 'Song');
+    return !hasEffect(char, 'Singing');
   }
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
