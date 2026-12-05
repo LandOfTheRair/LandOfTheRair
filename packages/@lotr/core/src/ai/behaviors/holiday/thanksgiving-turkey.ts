@@ -125,8 +125,8 @@ export class ThanksgivingTurkeyBehavior implements IAIBehavior {
           for (let yy = y - 2; yy <= y + 2; yy++) {
             if (
               checkMap.getWallAt(xx, yy) ||
-              checkMap.getDenseDecorAt(x, y) ||
-              checkMap.getFluidAt(x, y)
+              checkMap.getDenseDecorAt(xx, yy) ||
+              checkMap.getFluidAt(xx, yy)
             ) {
               isValidSpawn = false;
             }
