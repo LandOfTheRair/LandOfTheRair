@@ -131,8 +131,11 @@ export class LobbyState {
   addUser(ctx: StateContext<ILobbyContainer>, { user }: AddUser) {
     const state = ctx.getState();
 
+    // a second login for the same account replaces its row
+    const others = state.users.filter((x) => x.username !== user.username);
+
     ctx.patchState({
-      users: this.sortUsers([this.formatUser(user), ...state.users]),
+      users: this.sortUsers([this.formatUser(user), ...others]),
     });
   }
 
