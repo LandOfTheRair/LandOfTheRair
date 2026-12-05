@@ -20,9 +20,11 @@ export function lobbyGetAccount(username: string): IAccount | undefined {
 }
 
 export function lobbyAddUser(username: string, account: IAccount): void {
+  // a second login for the same account replaces the entry, so it is not counted again
+  if (!lobbyState.userHash[username]) lobbyState.lobbyPlayerCount += 1;
+
   lobbyState.userHash[username] = account;
   lobbyState.discordIDToName[account.discordTag] = username;
-  lobbyState.lobbyPlayerCount += 1;
 }
 
 export function lobbyRemoveUser(username: string): void {
