@@ -1,3 +1,4 @@
+import { has } from 'lodash';
 import { mana, takeDamage } from '@lotr/characters';
 import { worldGetMapAndState } from '@lotr/core';
 import type { ICharacter, IPlayer, SpellCastArgs } from '@lotr/interfaces';
@@ -35,7 +36,10 @@ export class MassTeleport extends Spell {
       return;
     }
 
-    const teleportLocation = (caster as IPlayer).teleportLocations[location];
+    const locations = (caster as IPlayer).teleportLocations;
+    const teleportLocation = has(locations, [location])
+      ? locations[location]
+      : undefined;
     if (!teleportLocation) {
       this.sendMessage(caster, {
         message: 'You do not know a location with that name!',
