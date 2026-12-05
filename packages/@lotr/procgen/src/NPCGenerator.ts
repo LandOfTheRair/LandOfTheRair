@@ -308,7 +308,9 @@ export class RNGDungeonNPCGenerator {
     Object.keys(def.statChanges || {}).forEach((statChange) => {
       if (!def.statChanges?.[statChange as Stat]) return;
 
-      let statValue = def.statChanges[statChange as Stat] ?? 0;
+      let statValue =
+        (npc.stats![statChange as Stat] ?? 0) +
+        (def.statChanges[statChange as Stat] ?? 0);
       statValue +=
         def.statChanges[statChange as Stat] *
         this.mapMeta.creatureProps.statScale;
