@@ -383,6 +383,7 @@ describe('LoginAction', () => {
     it('should handle temporary password', async () => {
       const { data, mockAccount, mockRealAccount } = setupSuccessfulLogin();
       mockAccount.temporaryPassword = 'temp123';
+      data.password = 'temp123';
 
       await loginAction.act(mockGame as any, mockCallbacks, data);
 
@@ -390,6 +391,15 @@ describe('LoginAction', () => {
         mockRealAccount,
         'temp123',
       );
+    });
+
+    it('should not change password when logging in with the real password', async () => {
+      const { data, mockAccount } = setupSuccessfulLogin();
+      mockAccount.temporaryPassword = 'temp123';
+
+      await loginAction.act(mockGame as any, mockCallbacks, data);
+
+      expect(mockGame.accountDB.changePassword).not.toHaveBeenCalled();
     });
 
     it('should not change password if no temporary password', async () => {

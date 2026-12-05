@@ -129,7 +129,10 @@ export class LoginAction extends ServerAction {
       });
 
       // if they manage to log in with a temporary password, change their password to their temporary one so it can be reset
-      if (account.temporaryPassword) {
+      if (
+        account.temporaryPassword &&
+        data.password === account.temporaryPassword
+      ) {
         game.accountDB.changePassword(realAccount, account.temporaryPassword);
       }
     } catch (e) {
