@@ -16,7 +16,7 @@ export class Disease extends Effect {
         const skill = calcSkillLevelForCharacter(caster, Skill.Restoration);
         const statReduction = -Math.floor(skill * mult);
 
-        if (statReduction > 0) {
+        if (statReduction < 0) {
           effect.effectInfo.statChanges = {
             [Stat.CON]: statReduction,
             [Stat.WIL]: statReduction,
