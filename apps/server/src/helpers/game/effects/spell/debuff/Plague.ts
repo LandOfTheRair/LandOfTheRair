@@ -59,6 +59,9 @@ export class Plague extends Effect {
     effect: IStatusEffect,
     caster: ICharacter | undefined,
   ) {
+    // without the caster there is no one to check hostility against
+    if (!caster) return;
+
     const mapState = worldGetMapAndState(char.map)?.state;
     if (!mapState) return;
 
@@ -68,8 +71,7 @@ export class Plague extends Effect {
         (x) =>
           x !== char &&
           !hasEffect(x, 'Plague') &&
-          (!caster ||
-            this.game.targettingHelper.checkTargetForHostility(caster, x)),
+          this.game.targettingHelper.checkTargetForHostility(caster, x),
       );
 
     if (nearby.length === 0) return;
