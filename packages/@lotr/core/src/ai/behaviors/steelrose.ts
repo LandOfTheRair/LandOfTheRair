@@ -15,6 +15,7 @@ import { cleanNumber, distanceFrom, itemListError } from '@lotr/shared';
 import { itemGet, settingGameGet } from '@lotr/content';
 import { gainCurrency, hasCurrency, loseCurrency } from '@lotr/currency';
 import { premiumMarketListingsMax } from '@lotr/premium';
+import { worldMapStateGetForCharacter } from '../../worldstate';
 
 export class SteelroseBehavior implements IAIBehavior {
   init(
@@ -102,12 +103,17 @@ export class SteelroseBehavior implements IAIBehavior {
           floor: true,
         });
 
-        if (distanceFrom(player, npc) > 2) return 'Please come closer.';
-
         if (isNaN(price) || price <= 0) {
           return 'That price does not work in this market!';
         }
         if (price > 1_000_000_000_000) return 'That price is a bit too high!';
+
+        // load this first, so the checks below see the hand as it is after the await
+        const curListings = await game.marketDB.numberOfListings(
+          player.username,
+        );
+
+        if (distanceFrom(player, npc) > 2) return 'Please come closer.';
 
         const sellItem = player.items.equipment[ItemSlot.RightHand];
         if (!sellItem) {
@@ -125,18 +131,30 @@ export class SteelroseBehavior implements IAIBehavior {
         const maxListingSetting =
           settingGameGet('npcscript', 'steelrose.maxListings') ?? 25;
 
-        const curListings = await game.marketDB.numberOfListings(
-          player.username,
-        );
         const maxListings = premiumMarketListingsMax(player, maxListingSetting);
 
         if (curListings >= maxListings) {
           return 'You have too many items on the market board right now!';
         }
 
-        await game.marketDB.listItem(player, sellItem, price);
-
+        // empty the hand before the save, or the item can be moved and kept while it lists
         game.characterHelper.setRightHand(player, undefined);
+
+        try {
+          await game.marketDB.listItem(player, sellItem, price);
+        } catch (e) {
+          if (!player.items.equipment[ItemSlot.RightHand]) {
+            game.characterHelper.setRightHand(player, sellItem);
+          } else {
+            worldMapStateGetForCharacter(player)?.addItemToGround(
+              player.x,
+              player.y,
+              sellItem,
+              true,
+            );
+          }
+          throw e;
+        }
 
         game.discordHelper.sendMarketplaceMessage(player, sellItem, price);
 
@@ -178,6 +196,17 @@ export class SteelroseBehavior implements IAIBehavior {
             (pickupRef.itemInfo.itemOverride as ISimpleItem).mods ?? {};
           item.mods.condition = pickupRef.itemInfo.condition ?? 20000;
           item.uuid = pickupRef.itemInfo.uuid;
+
+          // the hand may have been filled during the await, so don't overwrite it
+          if (player.items.equipment[ItemSlot.RightHand]) {
+            worldMapStateGetForCharacter(player)?.addItemToGround(
+              player.x,
+              player.y,
+              item,
+              true,
+            );
+            return 'Your hands were full, so I put it on the ground!';
+          }
 
           game.characterHelper.setRightHand(player, item);
         }
