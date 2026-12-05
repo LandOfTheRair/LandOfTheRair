@@ -128,3 +128,52 @@ describe('MapState.triggerGroundUpdateAt', () => {
     expect(getGroundAround.mock.calls[0]).toEqual(['Map', 10, 10, 4]);
   });
 });
+
+describe('MapState nearby character effects', () => {
+  const makeEffects = () => ({
+    buff: [{ effectName: 'a' }],
+    debuff: [],
+    incoming: [{ effectName: 'b' }],
+    outgoing: [],
+    _hash: { a: { effectName: 'a' }, b: { effectName: 'b' } },
+  });
+  const entryOf = (viewer: string, group: string, uuid: string) =>
+    (states[viewer] as any)[group][uuid];
+
+  it('sends only _hash of a nearby player, by reference', () => {
+    const mapState = makeMapState();
+    const viewer = addPlayer(mapState, 'a');
+    const other = addPlayer(mapState, 'b', 11, 11);
+    other.effects = makeEffects() as any;
+
+    mapState.updateStateForPlayer(viewer);
+
+    const entry = entryOf('a', 'players', 'b');
+    expect(entry.effects).toEqual({ _hash: other.effects._hash });
+    expect(entry.effects._hash).toBe(other.effects._hash);
+  });
+
+  it('sends only _hash of a nearby npc, by reference', () => {
+    const mapState = makeMapState();
+    const viewer = addPlayer(mapState, 'a');
+    const npc = { uuid: 'n', x: 11, y: 11, effects: makeEffects() } as any;
+    mapState.addNPC(npc, {} as any);
+
+    mapState.updateStateForPlayer(viewer);
+
+    const entry = entryOf('a', 'npcs', 'n');
+    expect(entry.effects).toEqual({ _hash: npc.effects._hash });
+    expect(entry.effects._hash).toBe(npc.effects._hash);
+  });
+
+  it('leaves out effects for a character without _hash', () => {
+    const mapState = makeMapState();
+    const viewer = addPlayer(mapState, 'a');
+    const npc = { uuid: 'n', x: 11, y: 11, effects: { buff: [] } } as any;
+    mapState.addNPC(npc, {} as any);
+
+    mapState.updateStateForPlayer(viewer);
+
+    expect(entryOf('a', 'npcs', 'n')).not.toHaveProperty('effects');
+  });
+});

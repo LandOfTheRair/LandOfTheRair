@@ -59,7 +59,8 @@ const PLAYER_KEYS = pickPathsCompile([
   'x',
   'y',
   'z',
-  'effects',
+  // the client only reads the effect hash of other characters, and the arrays repeat its entries
+  'effects._hash',
   'totalStats.stealth',
   'totalStats.perception',
 ]);
@@ -80,7 +81,8 @@ const NPC_KEYS = pickPathsCompile([
   'x',
   'y',
   'z',
-  'effects',
+  // the client only reads the effect hash of other characters, and the arrays repeat its entries
+  'effects._hash',
   'agro',
   'allegianceReputation',
   'hostility',
