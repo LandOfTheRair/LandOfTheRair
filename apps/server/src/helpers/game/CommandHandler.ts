@@ -16,7 +16,8 @@ const didYouMean = require('didyoumean2').default;
 
 @Injectable()
 export class CommandHandler extends BaseService {
-  private commands: Record<string, MacroCommand> = {};
+  // no prototype, so names like constructor don't resolve to a command
+  private commands: Record<string, MacroCommand> = Object.create(null);
   private commandStrings: string[] = [];
 
   private parseArgs(args: string): string[] {
