@@ -78,8 +78,8 @@ export class Resurrect extends Spell {
       });
 
       npc.stats[Stat.HP] =
-        (npc.stats[Stat.HP] ?? 20000) * 1 +
-        traitLevelValue(caster, 'FamiliarFortitude');
+        (npc.stats[Stat.HP] ?? 20000) *
+        (1 + traitLevelValue(caster, 'FamiliarFortitude'));
       npc.stats[Stat.STR] =
         (npc.stats[Stat.STR] ?? 5) +
         traitLevelValue(caster, 'FamiliarStrength');

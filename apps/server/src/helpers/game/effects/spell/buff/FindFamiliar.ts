@@ -114,8 +114,8 @@ export class FindFamiliar extends Effect {
 
       // familiar stat buffs
       npc.stats[Stat.HP] =
-        (npc.stats[Stat.HP] ?? 20000) * 1 +
-        traitLevelValue(char, 'FamiliarFortitude');
+        (npc.stats[Stat.HP] ?? 20000) *
+        (1 + traitLevelValue(char, 'FamiliarFortitude'));
       npc.stats[Stat.MP] = npc.stats[Stat.HP];
 
       npc.stats[Stat.STR] =
