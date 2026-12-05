@@ -200,26 +200,29 @@ export class CommandLineComponent implements OnInit, OnDestroy {
 
         const shouldBypassOthers = currentCommand.startsWith('#');
 
+        // chat text is sent whole, so a semicolon in it can't start another command
+        const chatText = currentCommand.replace(/;/g, '\\;');
+
         if (!shouldBypassOthers && chatMode === 'say') {
-          this.gameService.sendCommandString(`!say ${currentCommand}`);
+          this.gameService.sendCommandString(`!say ${chatText}`);
           reset();
           return;
         }
 
         if (!shouldBypassOthers && chatMode === 'party') {
-          this.gameService.sendCommandString(`!partysay ${currentCommand}`);
+          this.gameService.sendCommandString(`!partysay ${chatText}`);
           reset();
           return;
         }
 
         if (!shouldBypassOthers && chatMode === 'guild') {
-          this.gameService.sendCommandString(`!guildsay ${currentCommand}`);
+          this.gameService.sendCommandString(`!guildsay ${chatText}`);
           reset();
           return;
         }
 
         if (!shouldBypassOthers && chatMode === 'global') {
-          this.gameService.sendCommandString(`!lobbysay ${currentCommand}`);
+          this.gameService.sendCommandString(`!lobbysay ${chatText}`);
           reset();
           return;
         }
