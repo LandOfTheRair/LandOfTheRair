@@ -150,7 +150,8 @@ export class AdventureLogComponent implements OnInit, AfterViewInit, OnDestroy {
     const ident = (t) => t;
 
     this.renderer.blockquote = ident;
-    this.renderer.html = ident;
+    // the server only sends <br>; any other tag is player-typed text
+    this.renderer.html = (html) => html.replace(/<(?!br\s*\/?>)/gi, '&lt;');
     this.renderer.heading = ident;
     this.renderer.hr = ident;
     this.renderer.list = ident;
@@ -164,7 +165,9 @@ export class AdventureLogComponent implements OnInit, AfterViewInit, OnDestroy {
     this.renderer.del = ident;
     this.renderer.image = ident;
     this.renderer.link = (href, title, text) =>
-      `<a target="_blank" href="${href}">${text}</a>`;
+      /^https?:\/\/[^"<>\s]+$/i.test(href ?? '')
+        ? `<a target="_blank" href="${href}">${text}</a>`
+        : text;
   }
 
   public changeTab(newTab: LogMode) {
