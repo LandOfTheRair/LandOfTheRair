@@ -1,3 +1,4 @@
+import { inspect } from 'node:util';
 import Rollbar from 'rollbar';
 import Winston from 'winston';
 import { currentCrashContext } from './crash-context';
@@ -19,7 +20,10 @@ function _logWithTs(
   }
 
   try {
-    winston?.[type]?.(`[${tag}] ${args}`);
+    const text = args
+      .map((arg) => (typeof arg === 'string' ? arg : inspect(arg)))
+      .join(' ');
+    winston?.[type]?.(`[${tag}] ${text}`);
 
     // who logs the logger?
   } catch {

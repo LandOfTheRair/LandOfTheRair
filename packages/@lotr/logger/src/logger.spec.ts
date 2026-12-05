@@ -174,6 +174,17 @@ describe('Logger', () => {
       expect(consoleSpy.info).not.toHaveBeenCalled();
     });
 
+    it('should inspect non-string args for winston', async () => {
+      const { initializeWinston, consoleLog } = await import('./logger');
+
+      initializeWinston();
+      consoleLog('TEST', 'message', { data: 'object' }, [1, 2]);
+
+      expect(mockWinston.info).toHaveBeenCalledWith(
+        "[TEST] message { data: 'object' } [ 1, 2 ]",
+      );
+    });
+
     it('should fallback to console when winston throws error', async () => {
       const { initializeWinston, consoleLog } = await import('./logger');
 
