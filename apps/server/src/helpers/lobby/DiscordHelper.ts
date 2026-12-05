@@ -124,7 +124,6 @@ export class DiscordHelper extends BaseService {
             `Could not find channel with ID ${process.env.DISCORD_CHANNEL_ID}.`,
           ),
         );
-        return;
       }
     }
 
@@ -140,7 +139,6 @@ export class DiscordHelper extends BaseService {
             `Could not find bot channel with ID ${process.env.DISCORD_BOT_CHANNEL_ID}.`,
           ),
         );
-        return;
       }
     }
 
@@ -156,7 +154,6 @@ export class DiscordHelper extends BaseService {
             `Could not find market channel with ID ${process.env.DISCORD_MARKET_CHANNEL_ID}.`,
           ),
         );
-        return;
       }
     }
 
@@ -172,7 +169,6 @@ export class DiscordHelper extends BaseService {
             `Could not find bug report channel with ID ${process.env.DISCORD_BUGREPORT_CHANNEL_ID}.`,
           ),
         );
-        return;
       }
     }
   }
