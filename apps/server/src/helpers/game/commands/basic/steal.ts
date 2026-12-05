@@ -29,7 +29,7 @@ export class Steal extends SkillCommand {
 
     return (
       distanceFrom(char, target) === 0 &&
-      (getCurrency(char) > 0 || target.items.sack.items.length > 0)
+      (getCurrency(target) > 0 || target.items.sack.items.length > 0)
     );
   }
 
