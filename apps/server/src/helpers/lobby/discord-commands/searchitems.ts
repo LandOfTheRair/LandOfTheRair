@@ -1,4 +1,5 @@
 import * as Discord from 'discord.js';
+import { escapeRegExp } from 'lodash';
 
 import type { IDiscordCommand } from '../../../interfaces';
 
@@ -21,7 +22,7 @@ export class SearchItemsCommand implements IDiscordCommand {
 
     const query = interaction.options.get('itemname')?.value as string;
 
-    const items = searchItems(query);
+    const items = searchItems(escapeRegExp(query));
     const item = items[0];
 
     if (!item) {

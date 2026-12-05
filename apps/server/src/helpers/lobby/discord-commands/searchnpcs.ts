@@ -1,4 +1,5 @@
 import * as Discord from 'discord.js';
+import { escapeRegExp } from 'lodash';
 
 import type { IDiscordCommand } from '../../../interfaces';
 
@@ -21,7 +22,7 @@ export class SearchNPCsCommand implements IDiscordCommand {
 
     const query = interaction.options.get('npcid')?.value as string;
 
-    const npcs = game.npcHelper.searchNPCs(query);
+    const npcs = game.npcHelper.searchNPCs(escapeRegExp(query));
     const npc = npcs[0];
 
     if (!npc) return interaction.reply(`No NPC matches the query "${query}".`);

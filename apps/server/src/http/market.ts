@@ -1,3 +1,5 @@
+import { escapeRegExp } from 'lodash';
+
 import type { Database } from '../helpers';
 
 export class MarketRoute {
@@ -28,7 +30,7 @@ export class MarketRoute {
       const query: any = {};
 
       if (req.query.search) {
-        query.itemId = new RegExp(req.query.search, 'i');
+        query.itemId = new RegExp(escapeRegExp(`${req.query.search}`), 'i');
       }
 
       if (filter.length > 0) {
