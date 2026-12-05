@@ -18,7 +18,7 @@ import type {
 } from '@lotr/interfaces';
 import { Currency, ItemClass, Stat } from '@lotr/interfaces';
 import { consoleError } from '@lotr/logger';
-import { premiumMaxMaterialStorageSpace } from '@lotr/premium';
+import { premiumHasPouch, premiumMaxMaterialStorageSpace } from '@lotr/premium';
 import { Injectable } from 'injection-js';
 import { BaseService } from '../../models/BaseService';
 
@@ -160,8 +160,16 @@ export class InventoryHelper extends BaseService implements IInventoryHelper {
   }
 
   public canAddItemToPouch(player: IPlayer, item: ISimpleItem): boolean {
+    if (!premiumHasPouch(player)) return false;
+
+    // the pouch is shared by the account, so these would reach other characters
     const itemClass = itemPropertyGet(item, 'itemClass');
-    if (itemClass === ItemClass.Corpse || itemClass === ItemClass.Coin) {
+    if (
+      itemClass === ItemClass.Corpse ||
+      itemClass === ItemClass.Coin ||
+      item.name.includes('Conjured') ||
+      itemPropertyGet(item, 'succorInfo')
+    ) {
       return false;
     }
 

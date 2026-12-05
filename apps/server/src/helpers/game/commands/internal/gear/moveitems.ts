@@ -323,11 +323,10 @@ export class MoveItems extends MacroCommand {
     if (dest === 'D') {
       if (!premiumHasPouch(player)) return false;
 
+      // a full pouch is reported by each move itself
       if (
-        srcItem.name.includes('Conjured') ||
-        succorInfo ||
-        itemClass === ItemClass.Corpse ||
-        itemClass === ItemClass.Coin
+        this.game.inventoryHelper.pouchSpaceLeft(player) > 0 &&
+        !this.game.inventoryHelper.canAddItemToPouch(player, srcItem)
       ) {
         this.sendMessage(player, 'That item cannot fit in your pouch!');
         return false;
