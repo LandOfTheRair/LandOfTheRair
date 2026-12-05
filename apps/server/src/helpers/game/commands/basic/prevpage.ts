@@ -23,7 +23,7 @@ export class PrevPage extends MacroCommand {
     }
 
     let currentPage = (bookCurrentPage ?? 0) - 1;
-    if (currentPage <= 0) currentPage = (bookPages ?? []).length - 1;
+    if (currentPage < 0) currentPage = (bookPages ?? []).length - 1;
 
     book.mods.bookCurrentPage = currentPage;
     this.game.itemHelper.useBook(player, book, args.stringArgs as ItemSlot);
