@@ -11,10 +11,13 @@ import {
 } from '@lotr/core';
 import type { ICharacter, IPlayer } from '@lotr/interfaces';
 import { GameAction } from '@lotr/interfaces';
-import { consoleError } from '@lotr/logger';
+import { characterLocation, consoleError } from '@lotr/logger';
 import type { Account, Player } from '../../models';
 import { PlayerState } from '../../models';
 import { BaseService } from '../../models/BaseService';
+
+const playerLogTag = (player: Player) =>
+  `${player.username}/${player.name} @ ${characterLocation(player)}`;
 
 @Injectable()
 export class PlayerManager extends BaseService {
@@ -105,7 +108,7 @@ export class PlayerManager extends BaseService {
       try {
         this.act(timer, type, tick, now, player);
       } catch (e) {
-        consoleError('PlayerManager:Act', e as Error);
+        consoleError('PlayerManager:Act', e as Error, playerLogTag(player));
       }
     });
   }
@@ -144,7 +147,7 @@ export class PlayerManager extends BaseService {
     try {
       transmissionPlayerPatchTryAuto(player);
     } catch (e) {
-      consoleError('PlayerManager:Patch', e as Error);
+      consoleError('PlayerManager:Patch', e as Error, playerLogTag(player));
     }
   }
 
