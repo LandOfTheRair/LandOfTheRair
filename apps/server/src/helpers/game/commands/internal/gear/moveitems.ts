@@ -2147,7 +2147,9 @@ export class MoveItems extends MacroCommand {
           +destSlot,
         );
 
-        const maxItemsBuyable = isDaily ? 1 : beltSpaceLeft;
+        const maxItemsBuyable = isDaily
+          ? Math.min(1, beltSpaceLeft)
+          : beltSpaceLeft;
         for (let i = 0; i < maxItemsBuyable; i++) {
           const createdItem = this.game.itemCreator.getSimpleItem(item.name);
           createdItem.mods.sellValue = cost;
@@ -2172,7 +2174,9 @@ export class MoveItems extends MacroCommand {
           this.game.inventoryHelper.sackSpaceLeft(player),
           +destSlot,
         );
-        const maxItemsBuyable = isDaily ? 1 : sackSpaceLeft;
+        const maxItemsBuyable = isDaily
+          ? Math.min(1, sackSpaceLeft)
+          : sackSpaceLeft;
         for (let i = 0; i < maxItemsBuyable; i++) {
           const createdItem = this.game.itemCreator.getSimpleItem(item.name);
           createdItem.mods.sellValue = cost;
@@ -2197,7 +2201,9 @@ export class MoveItems extends MacroCommand {
           this.game.inventoryHelper.pouchSpaceLeft(player),
           +destSlot,
         );
-        const maxItemsBuyable = isDaily ? 1 : pouchSpaceLeft;
+        const maxItemsBuyable = isDaily
+          ? Math.min(1, pouchSpaceLeft)
+          : pouchSpaceLeft;
         for (let i = 0; i < maxItemsBuyable; i++) {
           const createdItem = this.game.itemCreator.getSimpleItem(item.name);
           createdItem.mods.sellValue = cost;

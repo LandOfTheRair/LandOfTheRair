@@ -135,6 +135,7 @@ export class UIService {
         );
 
         amount.subscribe((amt) => {
+          if (!amt || amt <= 0) return;
           this.gameService.sendCommandString(`${cmd} ${contextSlot} ${amt}`);
         });
 
