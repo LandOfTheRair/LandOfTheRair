@@ -8,10 +8,10 @@ export class Overcharged extends Effect {
     const potency = effect.effectInfo.potency ?? 50;
 
     effect.effectInfo.statChanges = {
-      [Stat.ArmorClass]: Math.floor(
+      [Stat.ArmorClass]: -Math.floor(
         getStat(char, Stat.ArmorClass) * (potency / 100),
       ),
-      [Stat.WIL]: Math.floor(getStat(char, Stat.WIL) * (potency / 100)),
+      [Stat.WIL]: -Math.floor(getStat(char, Stat.WIL) * (potency / 100)),
     };
   }
 

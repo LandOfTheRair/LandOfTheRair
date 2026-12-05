@@ -7,13 +7,15 @@ export class LoweredDefenses extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
     const potency = effect.effectInfo.potency;
     effect.effectInfo.statChanges = {
-      [Stat.Mitigation]: Math.floor(
+      [Stat.Mitigation]: -Math.floor(
         getStat(char, Stat.Mitigation) * (potency / 100),
       ),
-      [Stat.ArmorClass]: Math.floor(
+      [Stat.ArmorClass]: -Math.floor(
         getStat(char, Stat.ArmorClass) * (potency / 100),
       ),
-      [Stat.Defense]: Math.floor(getStat(char, Stat.Defense) * (potency / 100)),
+      [Stat.Defense]: -Math.floor(
+        getStat(char, Stat.Defense) * (potency / 100),
+      ),
     };
   }
 }
