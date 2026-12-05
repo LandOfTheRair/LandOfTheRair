@@ -170,7 +170,8 @@ export class PlayerHelper extends BaseService {
         //  if we have a spell, we gotta do a lot of checks
         if (args.spell) {
           const [prefix, spell] = args.spell.split(' ');
-          let hasLearnedAbility = hasLearned(player, spell || prefix);
+          let learnedName = spell || prefix;
+          let hasLearnedAbility = hasLearned(player, learnedName);
           if (
             !hasLearnedAbility &&
             (prefix === 'stance' ||
@@ -178,7 +179,8 @@ export class PlayerHelper extends BaseService {
               prefix === 'findfamiliar' ||
               prefix === 'song')
           ) {
-            hasLearnedAbility = hasLearned(player, `${prefix}${spell}`);
+            learnedName = `${prefix}${spell}`;
+            hasLearnedAbility = hasLearned(player, learnedName);
           }
 
           // if we have to bail because we dont know the spell, we let them know
@@ -191,11 +193,11 @@ export class PlayerHelper extends BaseService {
 
             // otherwise, we know it, but we'll try to abuse an item for it
           } else {
-            if (hasLearnedFromItem(player, spell)) {
+            if (hasLearnedFromItem(player, learnedName)) {
               args.overrideEffect =
                 this.game.characterHelper.abuseItemsForLearnedSkillAndGetEffect(
                   player,
-                  spell,
+                  learnedName,
                 );
             }
           }

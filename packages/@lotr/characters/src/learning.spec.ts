@@ -286,14 +286,14 @@ describe('Learning Functions', () => {
       expect(result).toBe(false);
     });
 
-    it('should be case sensitive for spell names', () => {
+    it('should handle case insensitive spell names', () => {
       const character = createMockCharacter({
         heal: LearnedSpell.FromItem,
       });
 
       expect(hasLearnedFromItem(character, 'heal')).toBe(true);
-      expect(hasLearnedFromItem(character, 'HEAL')).toBe(false);
-      expect(hasLearnedFromItem(character, 'Heal')).toBe(false);
+      expect(hasLearnedFromItem(character, 'HEAL')).toBe(true);
+      expect(hasLearnedFromItem(character, 'Heal')).toBe(true);
     });
 
     it('should handle empty learnedSpells object', () => {
@@ -319,17 +319,13 @@ describe('Learning Functions', () => {
     it('should handle undefined spell name', () => {
       const character = createMockCharacter({});
 
-      const result = hasLearnedFromItem(character, undefined as any);
-
-      expect(result).toBe(false); // undefined key returns undefined, which !== LearnedSpell.FromItem
+      expect(() => hasLearnedFromItem(character, undefined as any)).toThrow();
     });
 
     it('should handle null spell name', () => {
       const character = createMockCharacter({});
 
-      const result = hasLearnedFromItem(character, null as any);
-
-      expect(result).toBe(false); // null key returns undefined, which !== LearnedSpell.FromItem
+      expect(() => hasLearnedFromItem(character, null as any)).toThrow();
     });
 
     it('should handle empty spell name', () => {
@@ -609,9 +605,9 @@ describe('Learning Functions', () => {
       expect(hasLearned(character, 'fireball')).toBe(true);
       expect(hasLearned(character, 'FIREBALL')).toBe(true);
 
-      // But hasLearnedFromItem is case sensitive
       expect(hasLearnedFromItem(character, 'fireball')).toBe(false);
-      expect(hasLearnedFromItem(character, 'FIREBALL')).toBe(false);
+      forceSpellLearnStatus(character, 'HEAL', LearnedSpell.FromItem);
+      expect(hasLearnedFromItem(character, 'Heal')).toBe(true);
     });
 
     it('should handle edge cases gracefully', () => {

@@ -19,7 +19,7 @@ export function hasLearnedFromItem(
   character: ICharacter,
   spell: string,
 ): boolean {
-  return character.learnedSpells[spell] === LearnedSpell.FromItem;
+  return learnedState(character, spell) === LearnedSpell.FromItem;
 }
 
 export function forceSpellLearnStatus(
