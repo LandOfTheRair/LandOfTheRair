@@ -28,7 +28,7 @@ export class SonicScream extends SpellCommand {
           },
         });
 
-        this.game.combatHelper.magicalAttack(executor, target, {
+        this.game.combatHelper.magicalAttack(executor, char, {
           damage: 300,
           damageClass: DamageClass.Sonic,
           atkMsg: 'You scream deafeningly at %0!',
