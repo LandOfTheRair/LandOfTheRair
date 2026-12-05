@@ -504,7 +504,11 @@ export class WorldManager extends BaseService implements IWorldManager {
         if (!spawnerRef) spawner.desyncRespawnTimer();
       } catch (e) {
         // a bad spawner shouldn't stall the rest of the queue
-        consoleError('WorldManager:SpawnerInit', e as Error);
+        consoleError(
+          'WorldManager:SpawnerInit',
+          e as Error,
+          `${spawner.spawnerName} @ ${spawner.mapName}:${spawner.pos.x},${spawner.pos.y}`,
+        );
       }
     });
 
@@ -525,8 +529,13 @@ export class WorldManager extends BaseService implements IWorldManager {
       }
 
       timer.startTimer(`map-${activeMap}-${now}`);
-      state.steadyTick(timer);
-      timer.stopTimer(`map-${activeMap}-${now}`);
+      try {
+        state.steadyTick(timer);
+      } catch (e) {
+        consoleError('WorldManager:SteadyTick', e as Error, activeMap);
+      } finally {
+        timer.stopTimer(`map-${activeMap}-${now}`);
+      }
     });
   }
 
@@ -542,8 +551,13 @@ export class WorldManager extends BaseService implements IWorldManager {
       }
 
       timer.startTimer(`npc-${activeMap}`);
-      state.npcTick();
-      timer.stopTimer(`npc-${activeMap}`);
+      try {
+        state.npcTick();
+      } catch (e) {
+        consoleError('WorldManager:NPCTick', e as Error, activeMap);
+      } finally {
+        timer.stopTimer(`npc-${activeMap}`);
+      }
     });
   }
 }
