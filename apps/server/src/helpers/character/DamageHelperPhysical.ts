@@ -177,7 +177,8 @@ export class DamageHelperPhysical extends BaseService {
     defender: ICharacter,
     args: PhysicalAttackArgs,
   ): PhysicalAttackReturn {
-    const res = this.handlePhysicalAttack(attacker, defender, args);
+    // each swing gets its own copy, since resolving an attack writes into its args
+    const res = this.handlePhysicalAttack(attacker, defender, { ...args });
 
     const {
       returnsOnThrow,
@@ -206,10 +207,11 @@ export class DamageHelperPhysical extends BaseService {
       attacker.items.equipment[ItemSlot.RightHand] &&
       attacker.items.equipment[ItemSlot.LeftHand]
     ) {
-      args ??= {};
-      args.isOffhand = true;
-      args.throwHand = ItemSlot.LeftHand;
-      this.handlePhysicalAttack(attacker, defender, args);
+      this.handlePhysicalAttack(attacker, defender, {
+        ...args,
+        isOffhand: true,
+        throwHand: ItemSlot.LeftHand,
+      });
     }
 
     this.game.movementHelper.faceTowards(attacker, defender);
