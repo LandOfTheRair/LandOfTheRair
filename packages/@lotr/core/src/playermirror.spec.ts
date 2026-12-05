@@ -31,6 +31,10 @@ function makePlayer(): Player {
       sack: { items: [{ name: 'a' }, { name: 'b' }] },
     },
     effects: { _hash: { Sated: true }, buff: [] },
+    fov: { 0: { 0: true, 1: false } },
+    x: 10,
+    y: 20,
+    dir: 'S',
   };
 }
 
@@ -61,7 +65,19 @@ const MUTATIONS: Array<(p: Player, n: number) => void> = [
   (p) => delete p._items,
   (p) => (p.items = { ...p.items }),
   (p, n) => (p.items = { ...p.items, _id: new FakeId(`i${n}`) }),
+  (p, n) => (p.fov = { 0: { 0: n % 2 === 0 }, [n % 3]: { 1: true } }),
+  (p, n) => {
+    if (p.fov?.[0]) p.fov[0][n % 4] = n % 3 === 0;
+  },
+  (p) => delete p.fov,
+  (p, n) => (p.x = n),
+  (p, n) => (p.y = n),
+  (p, n) => (p.dir = n % 2 === 0 ? 'N' : 'E'),
 ];
+
+const NEVER_SENT = ['fov', 'x', 'y', 'dir'];
+const neverSent = (op: Operation) =>
+  NEVER_SENT.includes(op.path.split('/')[1]!);
 
 const sent = (ops: Operation[]) => ops.filter((op) => patchShouldSend(op));
 
@@ -124,7 +140,11 @@ describe('playerMirrorDiff', () => {
 
         const before = generate(observer);
         const after = playerMirrorDiff(mirror);
-        expect(after).toEqual(unshared(before, mirror));
+        expect(after.filter((op) => !neverSent(op))).toEqual(
+          unshared(before, mirror).filter((op) => !neverSent(op)),
+        );
+        // a never-sent key the player lost is removed once, as before
+        after.filter(neverSent).forEach((op) => expect(op.op).toBe('remove'));
         expect(sent(after)).toEqual(sent(before));
       }
 
@@ -177,4 +197,49 @@ describe('playerMirrorDiff', () => {
     expect(mirror.shared).toHaveLength(2);
     expect(Object.keys(oldItemsId)).toEqual(['id']);
   });
+
+  it('makes no ops for never-sent keys, and still diffs the rest', () => {
+    const player = makePlayer();
+    delete player.joinedAt;
+    const mirror = playerMirrorCreate(player as IPlayer);
+
+    player.fov = { 0: { 0: false }, 1: { 1: true } };
+    player.x = 11;
+    player.y = 21;
+    player.dir = 'N';
+    player.hp.current = 7;
+    expect(playerMirrorDiff(mirror)).toEqual([
+      { op: 'replace', path: '/hp/current', value: 7 },
+    ]);
+
+    player.fov[1][1] = false;
+    expect(playerMirrorDiff(mirror)).toEqual([]);
+  });
+
+  it('makes at most one op for a never-sent key missing on either side', () => {
+    const player = makePlayer();
+    delete player.joinedAt;
+    delete player.x;
+    const mirror = playerMirrorCreate(player as IPlayer);
+
+    player.x = 5;
+    delete player.fov;
+    expect(playerMirrorDiff(mirror)).toEqual([{ op: 'remove', path: '/fov' }]);
+    expect(playerMirrorDiff(mirror)).toEqual([]);
+
+    player.fov = { 2: { 2: true } };
+    expect(playerMirrorDiff(mirror)).toEqual([]);
+  });
+
+  it.each(['/fov', '/fov/1/2', '/x', '/y', '/dir'])(
+    'has every op at %s dropped by the send filter',
+    (path) => {
+      const ops: Operation[] = [
+        { op: 'replace', path, value: 1 },
+        { op: 'add', path, value: 1 },
+        { op: 'remove', path },
+      ];
+      expect(sent(ops)).toEqual([]);
+    },
+  );
 });

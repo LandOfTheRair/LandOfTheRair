@@ -90,8 +90,21 @@ function releaseReplacedLeaves(mirror: PlayerMirror): void {
   mirror.shared = mirror.shared.filter(isKept);
 }
 
+// the send filter drops every op at these keys, so the mirror holds the player's own value and the diff finds no change
+const NEVER_SENT_KEYS = ['fov', 'x', 'y', 'dir'];
+
+function shareNeverSentKeys(mirror: PlayerMirror): void {
+  const player = mirror.player as unknown as Node;
+  NEVER_SENT_KEYS.forEach((key) => {
+    if (Object.prototype.hasOwnProperty.call(player, key)) {
+      mirror.value[key] = player[key];
+    }
+  });
+}
+
 export function playerMirrorDiff(mirror: PlayerMirror): Operation[] {
   releaseReplacedLeaves(mirror);
+  shareNeverSentKeys(mirror);
 
   const patches = compare(mirror.value, mirror.player);
   if (patches.length > 0) applyPatch(mirror.value, patches);
