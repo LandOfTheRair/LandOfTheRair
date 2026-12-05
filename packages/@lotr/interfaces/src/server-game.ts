@@ -162,6 +162,7 @@ export interface IMapState {
   triggerNPCUpdateInRadius(x: number, y: number): void;
   triggerPlayerUpdateInRadius(x: number, y: number): void;
   triggerGroundUpdateInRadius(x: number, y: number): void;
+  triggerGroundUpdateAt(points: Array<{ x: number; y: number }>): void;
   handleEvent(event: string, trigger: ICharacter): void;
 }
 

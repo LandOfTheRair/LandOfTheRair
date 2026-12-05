@@ -87,12 +87,22 @@ export function transmissionResponseSendPlayer(
   transmissionSendResponseToAccount(player.username, type, data);
 }
 
+// ground is rebuilt as a new object on any change in view, so the same object means nothing changed
+const lastGroundOf = new WeakMap<StateWatcher, unknown>();
+
+function stateKeptKeys(watcher: StateWatcher): string[] {
+  const ground = (watcher.state as IPlayerState).ground;
+  const kept = lastGroundOf.get(watcher) === ground ? ['ground'] : [];
+  lastGroundOf.set(watcher, ground);
+  return kept;
+}
+
 // send a patch to a player regarding their player state
 function transmissionPlayerStatePatch(player: IPlayer) {
   const patchWatcher = playerStateWatchers[player.username];
   if (!patchWatcher) return;
 
-  const patches = stateWatcherDiff(patchWatcher)
+  const patches = stateWatcherDiff(patchWatcher, stateKeptKeys(patchWatcher))
     .filter((p) => playerPatchShouldSend(p))
     .map((p) => playerPatchModify(p));
   if (patches.length === 0) return;

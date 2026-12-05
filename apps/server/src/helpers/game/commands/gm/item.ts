@@ -1,5 +1,5 @@
 import { itemExists } from '@lotr/content';
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 
@@ -39,6 +39,10 @@ export class GMCreateItem extends MacroCommand {
         player.x,
         player.y,
         item,
+      );
+      worldGetMapAndState(player.map).state?.triggerGroundUpdateInRadius(
+        player.x,
+        player.y,
       );
     }
 

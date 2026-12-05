@@ -18,6 +18,7 @@ import type {
   IGroundItem,
   INPC,
   IPlayer,
+  IPlayerState,
   ISerializableSpawner,
   ISimpleItem,
   ItemClass,
@@ -94,6 +95,14 @@ const NPC_KEYS = pickPathsCompile([
   'totalStats.wil',
   'totalStats.cha',
 ]);
+
+// where each player state's ground was last built; a new state on login starts without one
+const groundViewOf = new WeakMap<IPlayerState, string>();
+
+export function groundViewKey(map: string, player: IPlayer): string {
+  const view = player.takingOver ?? player;
+  return `${map}:${view.x}:${view.y}`;
+}
 
 interface RBushCharacter {
   minX: number;
@@ -654,8 +663,13 @@ export class MapState implements IMapState {
     // update npcs
     this.triggerNPCUpdateForPlayer(player);
 
-    // update ground
-    this.triggerGroundUpdateForPlayer(player);
+    // ground changes in view rebuild it right away, except where a takeover view leaves the knowledge radius
+    if (
+      player.takingOver ||
+      groundViewOf.get(state) !== groundViewKey(this.map.name, player)
+    ) {
+      this.triggerGroundUpdateForPlayer(player);
+    }
 
     // update doors
     state.openDoors = this.openDoors;
@@ -727,8 +741,8 @@ export class MapState implements IMapState {
     const playerX = player.takingOver?.x ?? player.x;
     const playerY = player.takingOver?.y ?? player.y;
 
-    // update players
     state.ground = this.getGroundVision(playerX, playerY, 4);
+    groundViewOf.set(state, groundViewKey(this.map.name, player));
   }
 
   // player functions
@@ -1061,6 +1075,17 @@ export class MapState implements IMapState {
     this.getPlayerObjectsWithKnowledgeForXY(x, y).forEach((player) =>
       this.triggerGroundUpdateForPlayer(player),
     );
+  }
+
+  // each player that knows any of the points rebuilds once
+  public triggerGroundUpdateAt(points: Array<{ x: number; y: number }>) {
+    const players = new Set<IPlayer>();
+    points.forEach(({ x, y }) =>
+      this.getPlayerObjectsWithKnowledgeForXY(x, y).forEach((player) =>
+        players.add(player),
+      ),
+    );
+    players.forEach((player) => this.triggerGroundUpdateForPlayer(player));
   }
 
   // handle a map event

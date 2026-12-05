@@ -66,6 +66,10 @@ export class GroundManager extends BaseService {
       delete this.saveableGround[groundName];
       delete this.ground[groundName];
       delete this.loadedSpawners[groundName];
+
+      // a party member can leave or break the party while standing in its instance
+      const state = worldGetMapAndState(groundName)?.state;
+      state?.triggerGroundUpdateAt(state.allPlayers);
     });
   }
 
@@ -524,6 +528,7 @@ export class GroundManager extends BaseService {
   // check these maps for expiration!
   private checkGroundExpire(maps: string[]): void {
     maps.forEach((map) => {
+      const expiredAt: Array<{ x: number; y: number }> = [];
       Object.keys(this.ground[map] || {}).forEach((x) => {
         Object.keys(this.ground[map][x] || {}).forEach((y) => {
           Object.keys(this.ground[map][x][y] || {}).forEach((itemClass) => {
@@ -532,6 +537,7 @@ export class GroundManager extends BaseService {
               (item: IGroundItem) => {
                 if (Date.now() < item.expiresAt) return;
 
+                expiredAt.push({ x: +x, y: +y });
                 this.removeItemFromGround(
                   map,
                   +x,
@@ -545,6 +551,10 @@ export class GroundManager extends BaseService {
           });
         });
       });
+
+      if (expiredAt.length > 0) {
+        worldGetMapAndState(map)?.state?.triggerGroundUpdateAt(expiredAt);
+      }
     });
   }
 }

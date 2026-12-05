@@ -35,8 +35,7 @@ export class Resurrect extends Spell {
       this.spawnZombie(caster, corpse.item.mods.corpseLevel ?? 1);
       this.game.corpseManager.searchCorpses([corpse.item.uuid]);
       this.game.corpseManager.removeCorpse(corpse.item);
-      this.game.groundManager.removeItemFromGround(
-        caster.map,
+      worldGetMapAndState(caster.map).state?.removeItemFromGround(
         caster.x,
         caster.y,
         ItemClass.Corpse,

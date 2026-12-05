@@ -46,8 +46,11 @@ vi.mock('fast-json-patch', () => ({
 vi.mock('./statediff', async () => {
   const fjp = await import('fast-json-patch');
   return {
-    stateWatcherCreate: (state: object) => fjp.observe(state),
-    stateWatcherDiff: (watcher: any) => fjp.generate(watcher),
+    stateWatcherCreate: (state: object) => ({
+      state,
+      observer: fjp.observe(state),
+    }),
+    stateWatcherDiff: vi.fn((watcher: any) => fjp.generate(watcher.observer)),
   };
 });
 
@@ -65,6 +68,7 @@ import {
   playerPatchModify,
   playerPatchShouldSend,
 } from './transmission.patch';
+import { stateWatcherDiff } from './statediff';
 import { worldMapStateGet } from './worldstate';
 import { wsSendToSocket } from './ws';
 
@@ -586,6 +590,18 @@ describe('transmission', () => {
         action: GameAction.GamePatchPlayerState,
         statePatches,
       });
+    });
+
+    it('keeps ground in the state diff only while it is the same object', () => {
+      transmissionStartWatching(mockPlayer, mockPlayerState);
+      transmissionPlayerPatchTryAuto(mockPlayer);
+      transmissionPlayerPatchTryAuto(mockPlayer);
+      mockPlayerState.ground = {} as any;
+      transmissionPlayerPatchTryAuto(mockPlayer);
+
+      expect(
+        vi.mocked(stateWatcherDiff).mock.calls.map(([, kept]) => kept),
+      ).toEqual([[], ['ground'], []]);
     });
 
     it('should not send state patches when they are filtered out', () => {

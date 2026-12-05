@@ -141,19 +141,27 @@ function checkAgainstGenerate(seed: number, viewers: number, scoped: boolean) {
     const states: Entry[] = Array.from({ length: viewers }, () => ({}));
     const observers = states.map((state) => observe(state));
     const watchers = states.map((state) => stateWatcherCreate(state));
+    const lastGround: unknown[] = states.map(() => undefined);
 
     for (let step = 0; step < 50; step++) {
+      // ground only changes in place on steps where it is rebuilt, the way mapstate keeps it
+      const groundRebuilt = rand() < 0.5;
       states.forEach((state) => {
         if (step > 0 && rand() < 0.4) rebuild(rand, state, shared, tiles);
+        if (groundRebuilt && state.ground) state.ground = { ...state.ground };
       });
       for (let m = 0; m < 3; m++) {
         mutateShared(rand, pick(rand, Object.values(shared)));
-        mutateTile(rand, pick(rand, Object.values(tiles)));
+        if (groundRebuilt) mutateTile(rand, pick(rand, Object.values(tiles)));
       }
 
       const diffAll = () =>
         watchers.forEach((watcher, i) => {
-          expect(stateWatcherDiff(watcher)).toEqual(generate(observers[i]!));
+          const kept = lastGround[i] === states[i]!.ground ? ['ground'] : [];
+          lastGround[i] = states[i]!.ground;
+          expect(stateWatcherDiff(watcher, kept)).toEqual(
+            generate(observers[i]!),
+          );
         });
       if (scoped) stateScopeRun(diffAll);
       else diffAll();
@@ -168,6 +176,29 @@ describe('stateWatcherDiff', () => {
 
   it('matches generate for several viewers sharing refs in one scope per tick', () => {
     checkAgainstGenerate(11, 3, true);
+  });
+
+  it('makes no ops for a kept key and keeps the mirror object', () => {
+    const tile = { Box: [{ item: { name: 'box' } }] };
+    const state: Entry = { ground: { 5: { 6: tile } } };
+    const watcher = stateWatcherCreate(state);
+    stateWatcherDiff(watcher);
+    const mirrorGround = watcher.mirror.ground;
+
+    tile.Box.pop();
+
+    expect(stateWatcherDiff(watcher, ['ground'])).toEqual([]);
+    expect(watcher.mirror.ground).toBe(mirrorGround);
+  });
+
+  it('still adds a kept key the mirror does not have', () => {
+    const state: Entry = {};
+    const watcher = stateWatcherCreate(state);
+    state.ground = { 5: {} };
+
+    expect(stateWatcherDiff(watcher, ['ground'])).toEqual([
+      { op: 'add', path: '/ground', value: { 5: {} } },
+    ]);
   });
 
   it('skips walking object fields that did not change', () => {

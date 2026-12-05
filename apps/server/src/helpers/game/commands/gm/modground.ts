@@ -12,10 +12,8 @@ export class GMModGround extends MacroCommand {
   override execute(player: IPlayer, args: IMacroCommandArgs) {
     const [itemClass, arraySlot, mods] = args.arrayArgs;
 
-    const ground = worldGetMapAndState(player.map).state?.getEntireGround(
-      player.x,
-      player.y,
-    );
+    const state = worldGetMapAndState(player.map).state;
+    const ground = state?.getEntireGround(player.x, player.y);
     if (!ground) {
       this.sendMessage(player, 'No ground here!');
       return;
@@ -38,6 +36,7 @@ export class GMModGround extends MacroCommand {
 
     const formattedArgs = this.game.messageHelper.getMergeObjectFromArgs(mods);
     merge(examineTarget, formattedArgs);
+    state?.triggerGroundUpdateInRadius(player.x, player.y);
 
     this.sendMessage(
       player,

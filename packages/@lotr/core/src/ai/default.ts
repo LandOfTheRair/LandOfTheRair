@@ -269,6 +269,7 @@ export class DefaultAIBehavior implements IAI {
       this.npc.y,
       potion,
     );
+    this.mapState.triggerGroundUpdateInRadius(this.npc.x, this.npc.y);
 
     this.game.messageHelper.sendLogMessageToRadius(this.npc, 4, {
       message: `${this.npc.name} gulped a potion!`,
@@ -565,15 +566,18 @@ export class DefaultAIBehavior implements IAI {
     if (!suitableItem) return;
 
     // Pick up the item and equip it in left hand
-    this.game.groundManager.removeItemFromGround(
-      npc.map,
+    this.mapState.removeItemFromGround(
       npc.x,
       npc.y,
       itemPropertyGet(suitableItem.item, 'itemClass') as ItemClass,
       suitableItem.item.uuid,
     );
 
-    this.game.characterHelper.setLeftHand(npc, suitableItem.item);
+    // a copy, since the rest of the stack stays on the ground as this same object
+    this.game.characterHelper.setLeftHand(
+      npc,
+      this.game.itemCreator.rerollItem(suitableItem.item, false),
+    );
 
     npc.copyDrops = uniqBy(
       [

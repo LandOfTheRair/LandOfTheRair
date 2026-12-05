@@ -51,6 +51,11 @@ export class TrapHelper extends BaseService {
       itemPropertySet(trap.item, 'trapUses', trapUses - 1);
       if (trapUses - 1 <= 0) {
         this.removeTrap(target.map, target.x, target.y, trap);
+      } else {
+        worldGetMapAndState(target.map).state?.triggerGroundUpdateInRadius(
+          target.x,
+          target.y,
+        );
       }
     }
   }

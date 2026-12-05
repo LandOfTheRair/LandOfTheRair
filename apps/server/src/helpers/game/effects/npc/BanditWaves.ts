@@ -253,6 +253,10 @@ export class BanditWaves extends Effect {
           'Bandit Cave Leader Head',
         );
         this.game.groundManager.addItemToGround(char.map, char.x, char.y, head);
+        worldMapStateGetForCharacter(char)?.triggerGroundUpdateInRadius(
+          char.x,
+          char.y,
+        );
         this.game.messageHelper.sendMessageToMap(char.map, {
           message: `The bandit leader's head has been dropped on the ground!`,
         });
@@ -273,6 +277,10 @@ export class BanditWaves extends Effect {
         spawner.pos.x,
         spawner.pos.y,
         item,
+      );
+      worldMapStateGetForCharacter(char)?.triggerGroundUpdateInRadius(
+        spawner.pos.x,
+        spawner.pos.y,
       );
 
       const itemClass = itemPropertyGet(item, 'itemClass') ?? ItemClass.Rock;

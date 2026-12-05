@@ -187,9 +187,15 @@ function entriesView(
   return mirrorMatchDone(match, mirrorEntries) ? mirrorEntries : view;
 }
 
-// same ops as fast-json-patch observe/generate, without walking fields that haven't changed
-export function stateWatcherDiff(watcher: StateWatcher): Operation[] {
+// same ops as fast-json-patch observe/generate, without walking fields or keptKeys that haven't changed
+export function stateWatcherDiff(
+  watcher: StateWatcher,
+  keptKeys: string[] = [],
+): Operation[] {
   const view: Record<string, unknown> = { ...watcher.state };
+  keptKeys.forEach((key) => {
+    if (hasOwn(watcher.mirror, key)) view[key] = watcher.mirror[key];
+  });
   const nextSeen: StateWatcher['seen'] = { players: {}, npcs: {} };
   ENTRY_KEYS.forEach((key) => {
     const live = view[key];
