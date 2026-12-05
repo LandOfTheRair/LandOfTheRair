@@ -1,5 +1,6 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { cleanPartyName } from '@lotr/shared';
 
 export class PartyJoin extends MacroCommand {
   override aliases = ['party join'];
@@ -11,7 +12,9 @@ export class PartyJoin extends MacroCommand {
       return this.sendMessage(player, 'You are already in a party!');
     }
 
-    const party = this.game.partyManager.getParty(args.stringArgs);
+    const party = this.game.partyManager.getParty(
+      cleanPartyName(args.stringArgs),
+    );
     if (!party) return this.sendMessage(player, 'That party does not exist!');
 
     const leaderPlayer = this.game.playerManager.getPlayerByUsername(

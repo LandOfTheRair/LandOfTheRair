@@ -1,5 +1,6 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { cleanPartyName } from '@lotr/shared';
 
 export class PartyCreate extends MacroCommand {
   override aliases = ['party create'];
@@ -10,7 +11,7 @@ export class PartyCreate extends MacroCommand {
     if (this.game.partyHelper.isInParty(player)) {
       return this.sendMessage(player, 'You are already in a party!');
     }
-    const partyName = args.stringArgs.substring(0, 15).trim();
+    const partyName = cleanPartyName(args.stringArgs);
     if (!partyName) {
       return this.sendMessage(
         player,

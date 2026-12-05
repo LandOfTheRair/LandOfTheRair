@@ -16,3 +16,7 @@ export function getMultiplierBasedOnLevelDifference(level: number): number {
   if (level <= 30) return 0.1;
   return 0.01;
 }
+
+export function cleanPartyName(name: string): string {
+  return name.substring(0, 15).trim();
+}
