@@ -182,9 +182,18 @@ export class AccountDB extends BaseService {
   }
 
   public async changeEmail(account: Account, newEmail: string): Promise<void> {
+    const { email, emailVerified } = account;
     account.email = newEmail;
     account.emailVerified = false;
-    await this.saveAccount(account);
+
+    try {
+      await this.saveAccount(account);
+    } catch (e) {
+      // a failed save would otherwise leave every later save of this account failing too
+      account.email = email;
+      account.emailVerified = emailVerified;
+      throw e;
+    }
   }
 
   public async verifyEmail(account: Account): Promise<void> {

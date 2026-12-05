@@ -1,3 +1,5 @@
+import { isString } from 'lodash';
+
 import type { IServerGame } from '@lotr/interfaces';
 import { GameServerEvent } from '@lotr/interfaces';
 import { ServerAction } from '../../models/ServerAction';
@@ -8,7 +10,9 @@ export class ChangeEmailAction extends ServerAction {
   override requiresLoggedIn = true;
 
   override async act(game: IServerGame, callbacks, data) {
-    if (!data.newEmail) return { message: 'Must specify email.' };
+    if (!isString(data.newEmail) || !data.newEmail) {
+      return { message: 'Must specify email.' };
+    }
     if (!data.newEmail.includes('.') || !data.newEmail.includes('@')) {
       return { message: 'Email must match basic format.' };
     }
@@ -19,7 +23,7 @@ export class ChangeEmailAction extends ServerAction {
     if (doesExistEmail) return { message: 'Email already registered.' };
 
     try {
-      game.accountDB.changeEmail(data.account, data.newEmail);
+      await game.accountDB.changeEmail(data.account, data.newEmail);
     } catch {
       return {
         wasSuccess: false,
