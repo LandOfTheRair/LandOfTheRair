@@ -64,10 +64,12 @@ export class Plague extends Effect {
 
     const nearby = mapState
       .getAllInRange(char, 1)
-      .filter((x) =>
-        x !== char && caster
-          ? this.game.targettingHelper.checkTargetForHostility(caster, x)
-          : true && !hasEffect(x, 'Plague'),
+      .filter(
+        (x) =>
+          x !== char &&
+          !hasEffect(x, 'Plague') &&
+          (!caster ||
+            this.game.targettingHelper.checkTargetForHostility(caster, x)),
       );
 
     if (nearby.length === 0) return;
