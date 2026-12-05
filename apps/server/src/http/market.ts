@@ -1,5 +1,7 @@
 import { escapeRegExp } from 'lodash';
 
+import { cleanNumber } from '@lotr/shared';
+
 import type { Database } from '../helpers';
 
 export class MarketRoute {
@@ -8,8 +10,7 @@ export class MarketRoute {
     const pickups = database.getCollectionByName('market-pickup');
 
     fastify.all('/market/listings/all', async (req, res) => {
-      let page = req.query.page ? +req.query.page : 0;
-      if (isNaN(page)) page = 0;
+      const page = Math.max(0, cleanNumber(req.query.page, 0, { floor: true }));
 
       const sorts = {
         mostrecent: { 'listingInfo.listedAt': -1 },
