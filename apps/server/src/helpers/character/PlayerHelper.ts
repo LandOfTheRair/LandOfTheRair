@@ -611,11 +611,9 @@ export class PlayerHelper extends BaseService {
       mod *= 2;
     }
 
-    try {
-      player.allegianceReputation[allegiance] =
-        player.allegianceReputation[allegiance] ?? 0;
-      player.allegianceReputation[allegiance]! += mod;
-    } catch {}
+    player.allegianceReputation[allegiance] =
+      player.allegianceReputation[allegiance] ?? 0;
+    player.allegianceReputation[allegiance]! += mod;
   }
 
   // gain stats for leveling up
