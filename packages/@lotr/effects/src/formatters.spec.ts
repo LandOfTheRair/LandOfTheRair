@@ -226,6 +226,21 @@ describe('formatEffectMessage', () => {
 
       expect(result).toBe('999,999,999/199,999,999/99,999,999');
     });
+
+    it.each([0, 7, 1234, 123456, -12345])(
+      'should match locale string formatting for potency %d',
+      (potency) => {
+        const effectData = createMockEffectData(potency);
+        const message = '%potency/%potency2/%potency5/%potency10';
+
+        const result = formatEffectMessage(message, effectData);
+
+        const expected = [1, 2, 5, 10]
+          .map((d) => Math.floor(potency / d).toLocaleString())
+          .join('/');
+        expect(result).toBe(expected);
+      },
+    );
   });
 
   describe('Replacement Order and Precision', () => {
