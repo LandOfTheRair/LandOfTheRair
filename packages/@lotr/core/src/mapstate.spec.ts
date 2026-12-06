@@ -205,3 +205,99 @@ describe('MapState FOV sources', () => {
     expect(fovInputsUnchanged(char, mapState, 0)).toBe(false);
   });
 });
+
+describe('MapState player knowledge', () => {
+  const tilesOf = (mapState: MapState, uuid: string) => {
+    const tiles: string[] = [];
+    for (let x = 0; x < 80; x++) {
+      for (let y = 0; y < 80; y++) {
+        if (mapState.getPlayerKnowledgeForXY(x, y)?.[uuid]) {
+          tiles.push(`${x},${y}`);
+        }
+      }
+    }
+    return tiles;
+  };
+
+  const squareAt = (cx: number, cy: number) => {
+    const tiles: string[] = [];
+    for (let x = cx - 8; x <= cx + 8; x++) {
+      for (let y = cy - 8; y <= cy + 8; y++) tiles.push(`${x},${y}`);
+    }
+    return tiles.sort();
+  };
+
+  const addWalker = (
+    mapState: MapState,
+    uuid: string,
+    x: number,
+    y: number,
+  ) => {
+    const player = addPlayer(mapState, uuid, x, y);
+    player.username = uuid;
+    return player;
+  };
+
+  const moveTo = (
+    mapState: MapState,
+    player: IPlayer,
+    x: number,
+    y: number,
+  ) => {
+    const old = { oldX: player.x, oldY: player.y };
+    player.x = x;
+    player.y = y;
+    mapState.moveNPCOrPlayer(player, old);
+  };
+
+  it.each([
+    ['a step', 21, 20],
+    ['a diagonal step', 21, 21],
+    ['a teleport', 45, 40],
+  ])('covers the square around the new tile after %s', (_, x, y) => {
+    const mapState = makeMapState();
+    const player = addWalker(mapState, 'a', 20, 20);
+
+    moveTo(mapState, player, x, y);
+
+    expect(tilesOf(mapState, 'a').sort()).toEqual(squareAt(x, y));
+  });
+
+  it('leaves an overlapping player alone', () => {
+    const mapState = makeMapState();
+    const mover = addWalker(mapState, 'a', 20, 20);
+    addWalker(mapState, 'b', 25, 25);
+
+    moveTo(mapState, mover, 21, 20);
+
+    expect(tilesOf(mapState, 'b').sort()).toEqual(squareAt(25, 25));
+  });
+
+  it('follows a teleport that happens mid-walk', () => {
+    const mapState = makeMapState();
+    const player = addWalker(mapState, 'a', 20, 20);
+
+    // the walk steps onto a teleport, which moves the player before the walk reports its own move
+    player.x = 21;
+    moveTo(mapState, player, 50, 50);
+    mapState.moveNPCOrPlayer(player, { oldX: 20, oldY: 20 });
+
+    expect(tilesOf(mapState, 'a').sort()).toEqual(squareAt(50, 50));
+  });
+
+  it.each([
+    ['after moves', (p: IPlayer) => p],
+    [
+      'when x/y moved without a move',
+      (p: IPlayer) => Object.assign(p, { x: 22 }),
+    ],
+  ])('removes every tile %s', (_, change) => {
+    const mapState = makeMapState();
+    const player = addWalker(mapState, 'a', 20, 20);
+    moveTo(mapState, player, 21, 21);
+
+    mapState.removePlayer(change(player));
+
+    expect(tilesOf(mapState, 'a')).toEqual([]);
+  });
+});

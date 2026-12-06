@@ -11,7 +11,8 @@ export class GMSend extends MacroCommand {
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
     const [targetName, x, y, map] = args.arrayArgs;
-    if (!targetName || !x || !y) {
+    // knowledge and spatial lookups are keyed by whole tiles
+    if (!targetName || !Number.isInteger(+x) || !Number.isInteger(+y)) {
       this.sendMessage(player, 'Syntax: Player X Y [Map]');
       return;
     }

@@ -10,7 +10,8 @@ export class GMTeleport extends MacroCommand {
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
     const [x, y, map] = args.arrayArgs;
-    if (!x || !y) {
+    // knowledge and spatial lookups are keyed by whole tiles
+    if (!Number.isInteger(+x) || !Number.isInteger(+y)) {
       this.sendMessage(player, 'Syntax: X Y [Map]');
       return;
     }

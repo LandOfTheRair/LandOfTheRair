@@ -107,6 +107,19 @@ export function groundViewKey(map: string, player: IPlayer): string {
   return `${map}:${view.x}:${view.y}`;
 }
 
+const KNOWLEDGE_RADIUS = 8;
+
+function isOutsideSquare(
+  center: { x: number; y: number },
+  x: number,
+  y: number,
+): boolean {
+  return (
+    Math.abs(x - center.x) > KNOWLEDGE_RADIUS ||
+    Math.abs(y - center.y) > KNOWLEDGE_RADIUS
+  );
+}
+
 interface RBushCharacter {
   minX: number;
   minY: number;
@@ -129,7 +142,10 @@ export class MapState implements IMapState {
   private npcsBySpawner: Record<string, ISpawner> = {};
   private spawnersByName: Record<string, ISpawner> = {};
 
-  private playerKnowledgePositions = {};
+  private playerKnowledgePositions: Record<
+    number,
+    Record<number, Record<string, boolean>>
+  > = {};
 
   private openDoors: Record<number, boolean> = {};
 
@@ -771,9 +787,17 @@ export class MapState implements IMapState {
   public removePlayer(player: IPlayer) {
     delete this.playersByUUID[player.uuid];
 
-    this.generateKnowledgeRadius(player, false);
-
+    // a walk onto an exit teleport moves x/y without moving the knowledge, which stays on the rbush entry
     const rbushPlayer = this.bushStorage[player.uuid];
+    this.generateKnowledgeRadius(
+      {
+        uuid: player.uuid,
+        x: rbushPlayer?.minX ?? player.x,
+        y: rbushPlayer?.minY ?? player.y,
+      },
+      false,
+    );
+
     delete this.bushStorage[player.uuid];
 
     if (rbushPlayer) {
@@ -788,17 +812,13 @@ export class MapState implements IMapState {
     { oldX, oldY }: { oldX: number; oldY: number },
   ) {
     // this can happen if you join the game while dead and need to teleport between maps
-    if (!this.bushStorage[player.uuid]) return;
+    const rbushPlayer = this.bushStorage[player.uuid];
+    if (!rbushPlayer) return;
 
     this.triggerAndSendUpdate(oldX, oldY, player);
 
-    this.generateKnowledgeRadius(
-      { uuid: player.uuid, x: oldX, y: oldY },
-      false,
-    );
-
-    const rbushPlayer = this.bushStorage[player.uuid];
-    if (!rbushPlayer) return;
+    // the knowledge is centered on the rbush entry, which a teleport mid-walk can leave away from oldX/oldY
+    const from = { x: rbushPlayer.minX, y: rbushPlayer.minY };
 
     this.players.remove(rbushPlayer);
 
@@ -807,10 +827,7 @@ export class MapState implements IMapState {
 
     this.players.insert(rbushPlayer);
 
-    this.generateKnowledgeRadius(
-      { uuid: player.uuid, x: player.x, y: player.y },
-      true,
-    );
+    this.moveKnowledgeRadius(player.uuid, from, player);
 
     this.triggerAndSendUpdate(player.x, player.y, player);
     this.triggerFullUpdateForPlayer(player);
@@ -821,7 +838,7 @@ export class MapState implements IMapState {
     player: { uuid: string; x: number; y: number },
     doesKnow: boolean,
   ) {
-    const knowledgeRadius = 8;
+    const knowledgeRadius = KNOWLEDGE_RADIUS;
 
     for (
       let x = player.x - knowledgeRadius;
@@ -841,6 +858,30 @@ export class MapState implements IMapState {
             Object,
           );
         } else unset(this.playerKnowledgePositions, [x, y, player.uuid]);
+      }
+    }
+  }
+
+  // only the tiles leaving or entering the square change, the same tiles a full remove and add would leave
+  private moveKnowledgeRadius(
+    uuid: string,
+    from: { x: number; y: number },
+    to: { x: number; y: number },
+  ) {
+    const knowledge = this.playerKnowledgePositions;
+    const r = KNOWLEDGE_RADIUS;
+
+    for (let x = from.x - r; x <= from.x + r; x++) {
+      for (let y = from.y - r; y <= from.y + r; y++) {
+        if (isOutsideSquare(to, x, y)) delete knowledge[x]?.[y]?.[uuid];
+      }
+    }
+
+    for (let x = to.x - r; x <= to.x + r; x++) {
+      for (let y = to.y - r; y <= to.y + r; y++) {
+        if (isOutsideSquare(from, x, y)) {
+          ((knowledge[x] ??= {})[y] ??= {})[uuid] = true;
+        }
       }
     }
   }
