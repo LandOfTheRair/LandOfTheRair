@@ -481,9 +481,14 @@ export class NPCCreator extends BaseService {
         duration: effect.endsAt,
       };
 
-      this.game.effectHelper.addEffect(baseChar, '', effect.name, {
-        effect: effectData,
-      });
+      // stats are recalculated once below, after every base effect is added
+      this.game.effectHelper.addEffect(
+        baseChar,
+        '',
+        effect.name,
+        { effect: effectData },
+        false,
+      );
     });
 
     this.game.characterHelper.recalculateEverything(baseChar);

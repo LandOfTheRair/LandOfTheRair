@@ -972,6 +972,7 @@ export interface IEffectHelper extends IGameService {
     source: string | { name: string; uuid: string },
     effectName: string,
     modifyEffectInfo?: any,
+    recalculateStats?: boolean,
   ): void;
   removeEffect(character: ICharacter, effect: any): void;
   removeEffectByName(character: ICharacter, effectName: string): void;

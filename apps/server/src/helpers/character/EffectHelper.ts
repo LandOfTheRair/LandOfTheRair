@@ -52,6 +52,7 @@ export class EffectHelper extends BaseService {
     source: string | { name: string; uuid: string },
     effectName: string,
     modifyEffectInfo: DeepPartial<IStatusEffectData> = {},
+    recalculateStats = true,
   ): void {
     if (
       character.allegiance === Allegiance.NaturalResource &&
@@ -190,7 +191,9 @@ export class EffectHelper extends BaseService {
 
     // any stat changes must be added in effectCreate to be counted immediately
     this.game.effectManager.effectCreate(effectName, character, effect);
-    this.game.characterHelper.characterStatTotalsCalculate(character);
+    if (recalculateStats) {
+      this.game.characterHelper.characterStatTotalsCalculate(character);
+    }
 
     // effect apply hook is for after create
     this.game.effectManager.effectApply(effectName, character, effect);
