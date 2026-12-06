@@ -1,6 +1,18 @@
-import { ItemClass, Skill } from '@lotr/interfaces';
-import { describe, expect, it } from 'vitest';
-import { getHandsItem } from './items.helpers';
+import type { ISimpleItem } from '@lotr/interfaces';
+import { ItemClass, Skill, Stat } from '@lotr/interfaces';
+import { describe, expect, it, vi } from 'vitest';
+import { getHandsItem, itemGetStat, itemGetStats } from './items.helpers';
+
+const defs: Record<string, object> = {
+  Sword: { stats: { [Stat.STR]: 2, [Stat.DEX]: -1 } },
+  Gem: { encrustGive: { stats: { [Stat.INT]: 3, notAStat: 9 } } },
+  Rune: {
+    stats: { [Stat.STR]: 1 },
+    randomStats: { [Stat.HP]: { min: 5, max: 10 } },
+  },
+};
+
+vi.mock('./items', () => ({ itemGet: (name: string) => defs[name] }));
 
 describe('Items Helpers', () => {
   describe('getHandsItem', () => {
@@ -161,6 +173,41 @@ describe('Items Helpers', () => {
       expect(mods).toHaveProperty('type');
       expect(mods).toHaveProperty('tier');
       expect(mods).toHaveProperty('condition');
+    });
+  });
+
+  describe('itemGetStats', () => {
+    const item = {
+      name: 'Sword',
+      mods: {
+        stats: { [Stat.WIS]: -4, [Stat.STR]: 1 },
+        encrustItem: 'Gem',
+        upgrades: ['Rune'],
+      },
+    } as unknown as ISimpleItem;
+
+    it('matches itemGetStat for every stat', () => {
+      const stats = itemGetStats(item);
+
+      Object.values(Stat).forEach((stat) => {
+        expect(stats[stat] ?? 0).toBe(itemGetStat(item, stat));
+      });
+    });
+
+    it('gives only the stats from its sources, negatives included', () => {
+      expect(itemGetStats(item)).toEqual({
+        [Stat.WIS]: -4,
+        [Stat.STR]: 4,
+        [Stat.DEX]: -1,
+        [Stat.INT]: 3,
+        [Stat.HP]: 5,
+      });
+    });
+
+    it('is empty for an item without stats', () => {
+      expect(
+        itemGetStats({ name: 'Nothing', mods: {} } as ISimpleItem),
+      ).toEqual({});
     });
   });
 });

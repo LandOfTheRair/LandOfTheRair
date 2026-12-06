@@ -44,7 +44,7 @@ import {
   coreAllegianceStats,
   itemCanGetBenefitsFrom,
   itemGet,
-  itemGetStat,
+  itemGetStats,
   itemPropertiesGet,
   itemPropertyGet,
   settingClassConfigGet,
@@ -408,9 +408,9 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
       }
 
       // add each stat
+      const bonuses = itemGetStats(item);
       Object.values(Stat).forEach((stat) => {
-        const bonus = itemGetStat(item, stat);
-        addStat(stat, bonus);
+        addStat(stat, bonuses[stat] ?? 0);
       });
 
       // if the item can level up, add those stats, too

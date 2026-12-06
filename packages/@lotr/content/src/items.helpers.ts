@@ -1,8 +1,9 @@
-import type { ISimpleItem, Stat, WeaponClass } from '@lotr/interfaces';
+import type { ISimpleItem, WeaponClass } from '@lotr/interfaces';
 import {
   ItemClass,
   ShieldClasses,
   Skill,
+  Stat,
   WeaponClasses,
 } from '@lotr/interfaces';
 import { itemGet } from './items';
@@ -48,6 +49,38 @@ export function itemGetStat(item: ISimpleItem, stat: Stat): number {
   }
 
   return statMod + baseStat + encrustStat + upgradeStat;
+}
+
+const allStats = new Set<string>(Object.values(Stat));
+
+function itemStatSources(item: ISimpleItem): Array<object | undefined> {
+  const sources: Array<object | undefined> = [
+    item.mods?.stats,
+    itemGet(item.name)?.stats,
+  ];
+  if (item.mods.encrustItem) {
+    sources.push(itemGet(item.mods.encrustItem)?.encrustGive?.stats);
+  }
+
+  (item.mods.upgrades ?? []).forEach((upgrade) => {
+    const upgradeItem = itemGet(upgrade);
+    sources.push(upgradeItem?.stats, upgradeItem?.randomStats);
+  });
+
+  return sources;
+}
+
+// stats from every source, any stat left out is 0
+export function itemGetStats(item: ISimpleItem): Partial<Record<Stat, number>> {
+  const stats: Partial<Record<Stat, number>> = {};
+  itemStatSources(item).forEach((source) => {
+    Object.keys(source ?? {}).forEach((stat) => {
+      if (!allStats.has(stat) || stat in stats) return;
+      stats[stat as Stat] = itemGetStat(item, stat as Stat);
+    });
+  });
+
+  return stats;
 }
 
 export function isShield(item: ISimpleItem) {
