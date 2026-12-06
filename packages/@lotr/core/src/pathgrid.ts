@@ -74,6 +74,12 @@ export class ReusablePathGrid extends Pathfinder.Grid {
     forceEndWalkable: boolean,
   ): boolean {
     const distance = Math.max(Math.abs(startX - endX), Math.abs(startY - endY));
+
+    // a search only steps onto walkable tiles, so it can only end on a wall it starts on
+    if (distance > 0 && !forceEndWalkable && !this.isWalkableAt(endX, endY)) {
+      return true;
+    }
+
     if (distance <= 1) return false;
 
     // a start in a wall still steps to its neighbors, and a forced end is entered from one

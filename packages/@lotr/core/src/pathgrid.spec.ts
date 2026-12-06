@@ -148,6 +148,27 @@ describe('ReusablePathGrid', () => {
     expectPristine(reusable, plain);
   });
 
+  it('matches a fresh clone for every end within one tile, walls included', () => {
+    const finder = makeFinder();
+    const { reusable, plain } = buildGrids(20, 20, 0.4, 5);
+
+    for (let sx = 0; sx < 20; sx++) {
+      for (let sy = 0; sy < 20; sy++) {
+        for (let ex = Math.max(sx - 1, 0); ex <= Math.min(sx + 1, 19); ex++) {
+          for (let ey = Math.max(sy - 1, 0); ey <= Math.min(sy + 1, 19); ey++) {
+            for (const force of [false, true]) {
+              expect(reusable.findPath(finder, sx, sy, ex, ey, force)).toEqual(
+                clonedSearch(finder, plain, sx, sy, ex, ey, force),
+              );
+            }
+          }
+        }
+      }
+    }
+
+    expectPristine(reusable, plain);
+  });
+
   it('skips the search when start and end can never connect', () => {
     const grid = new ReusablePathGrid(9, 9);
     for (let i = 0; i < 9; i++) grid.setWalkableAt(4, i, false);
@@ -162,6 +183,7 @@ describe('ReusablePathGrid', () => {
 
     expect(grid.findPath(counting, 1, 1, 7, 7, true)).toEqual([]);
     expect(grid.findPath(counting, 1, 1, 4, 4, false)).toEqual([]);
+    expect(grid.findPath(counting, 3, 3, 4, 4, false)).toEqual([]);
     expect(searches).toBe(0);
 
     expect(grid.findPath(counting, 1, 1, 3, 4, true).length).toBeGreaterThan(0);
