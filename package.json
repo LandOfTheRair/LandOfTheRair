@@ -1,6 +1,6 @@
 {
   "name": "landoftherair",
-  "version": "2.10.0",
+  "version": "2.11.0",
   "private": true,
   "scripts": {
     "build": "turbo run build",
