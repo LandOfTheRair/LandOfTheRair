@@ -11,6 +11,7 @@ import {
   traitLevel,
   traitLevelValue,
   itemReroll,
+  npcGet,
 } from '@lotr/content';
 import { Spawner, worldGetMapAndState } from '@lotr/core';
 import {
@@ -80,7 +81,7 @@ export class FindFamiliar extends Effect {
       }
 
       // boost stats and skills for npcs
-      const def = this.game.npcHelper.getNPCDefinition(npc.npcId);
+      const def = npcGet(npc.npcId)!;
 
       Object.keys(def?.summonSkillModifiers || {}).forEach((skillMod) => {
         const boost =

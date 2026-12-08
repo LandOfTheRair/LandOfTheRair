@@ -595,7 +595,6 @@ export interface IDialogActionHelper extends IGameService {
 }
 
 export interface INPCCreator extends IGameService {
-  getNPCDefinition(npcId: string): INPCDefinition;
   createCharacterFromNPC(npcId: string): INPC;
   createCharacterFromNPCDefinition(npcDef: INPCDefinition): INPC;
   getNPCName(npc: INPCDefinition): string;
@@ -814,7 +813,6 @@ export interface IItemHelper extends IGameService {
 }
 
 export interface INPCHelper extends IGameService {
-  getNPCDefinition(npcId: string): INPCDefinition;
   isNaturalResource(npc: INPC): boolean;
   tick(npc: INPC, tick: number): void;
   registerAttackDamage(

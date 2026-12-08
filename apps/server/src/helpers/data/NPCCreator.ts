@@ -104,16 +104,11 @@ import { inventoryAddItemToSack } from '@lotr/inventory';
 export class NPCCreator extends BaseService {
   public init() {}
 
-  // get the real item for base information lookup
-  public getNPCDefinition(npcId: string): INPCDefinition {
-    return npcGet(npcId)!;
-  }
-
   // actually make a character from an npc id
   public createCharacterFromNPC(
     npcId: string,
   ): INPC & { dialogParser?: Parser } {
-    const npc = this.getNPCDefinition(npcId);
+    const npc = npcGet(npcId)!;
     if (!npc) {
       throw new Error(`NPC ${npcId} does not exist and cannot be created.`);
     }

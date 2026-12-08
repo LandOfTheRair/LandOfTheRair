@@ -21,6 +21,7 @@ import {
   coreRareSpawns,
   coreSettings,
   eventGet,
+  npcGet,
 } from '@lotr/content';
 import { Spawner, worldGetMapAndState, wsBroadcast } from '@lotr/core';
 import { consoleError } from '@lotr/logger';
@@ -383,7 +384,7 @@ export class DynamicEventHelper
     );
     if (!spawner) return;
 
-    const npcDef = this.game.npcHelper.getNPCDefinition(target.npcId);
+    const npcDef = npcGet(target.npcId)!;
     event.startMessage = `The ether is blurring around "${npcDef.name}", temporarily bringing a clone into the world!`;
     event.description = `There are two "${npcDef.name}" in the world!`;
 

@@ -12,7 +12,7 @@ import type { Holiday, IAI, INPC, INPCDefinition } from '@lotr/interfaces';
 import { FestivalStat, Hostility } from '@lotr/interfaces';
 
 import { characterStatTotalsCalculate, isDead } from '@lotr/characters';
-import { isHoliday } from '@lotr/content';
+import { isHoliday, npcGet } from '@lotr/content';
 import { consoleError } from '@lotr/logger';
 import { rollInOneHundred } from '@lotr/rng';
 import { visibilityCalculateFOV } from '@lotr/visibility';
@@ -451,7 +451,7 @@ export class Spawner implements ISpawner {
       }
 
       if (chosenNPCId) {
-        chosenNPCDef = this.game.npcHelper.getNPCDefinition(chosenNPCId);
+        chosenNPCDef = npcGet(chosenNPCId)!;
       }
     }
 

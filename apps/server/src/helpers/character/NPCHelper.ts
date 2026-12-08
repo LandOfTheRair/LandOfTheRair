@@ -1,8 +1,8 @@
 import { Injectable } from 'injection-js';
 import { get, set } from 'lodash';
 
-import { npcAllGet, npcGet } from '@lotr/content';
-import type { ICharacter, INPC, INPCDefinition } from '@lotr/interfaces';
+import { npcAllGet } from '@lotr/content';
+import type { ICharacter, INPC } from '@lotr/interfaces';
 import { Allegiance } from '@lotr/interfaces';
 import { BaseService } from '../../models/BaseService';
 
@@ -12,11 +12,6 @@ import { BaseService } from '../../models/BaseService';
 @Injectable()
 export class NPCHelper extends BaseService {
   public init() {}
-
-  // get the real npc definition for a named npc id
-  public getNPCDefinition(npcId: string): INPCDefinition {
-    return npcGet(npcId)!;
-  }
 
   public isNaturalResource(npc: INPC): boolean {
     return npc.allegiance === Allegiance.NaturalResource;

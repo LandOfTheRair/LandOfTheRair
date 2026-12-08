@@ -5,6 +5,7 @@ import type { IDiscordCommand } from '../../../interfaces';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';
+import { npcGet } from '@lotr/content';
 
 export class SearchNPCsCommand implements IDiscordCommand {
   command = new Discord.SlashCommandBuilder()
@@ -27,7 +28,7 @@ export class SearchNPCsCommand implements IDiscordCommand {
 
     if (!npc) return interaction.reply(`No NPC matches the query "${query}".`);
 
-    const fullCreature = game.npcHelper.getNPCDefinition(npc);
+    const fullCreature = npcGet(npc)!;
     const embed = game.discordHelper.createNPCEmbed(fullCreature);
 
     return interaction.reply({ embeds: [embed] });

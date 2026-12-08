@@ -18,6 +18,7 @@ import {
   traitLevelValue,
   itemCreate,
   itemCreateGold,
+  npcGet,
 } from '@lotr/content';
 import { worldGetMapAndState, worldPartyXPMultiplier } from '@lotr/core';
 import { getCurrency, loseCurrency } from '@lotr/currency';
@@ -315,7 +316,7 @@ export class DeathHelper extends BaseService {
       if (corpse) {
         // not every NPC has an npcId (f.ex, green NPCs)
         if (dead.npcId) {
-          const baseNPC = this.game.npcCreator.getNPCDefinition(dead.npcId);
+          const baseNPC = npcGet(dead.npcId)!;
           corpse.mods.corpseLevel =
             baseNPC.tanSkillRequired ?? baseNPC?.level ?? dead.level;
         }
