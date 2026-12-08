@@ -41,6 +41,7 @@ import {
   worldPlayerMapGet,
   worldPlayerMapRemove,
   worldPlayerMapSet,
+  worldPartyNameOf,
 } from '@lotr/core';
 import type { IWorldManager } from '@lotr/interfaces';
 import {
@@ -268,7 +269,7 @@ export class WorldManager extends BaseService implements IWorldManager {
 
   public getDestinationMapName(player: IPlayer, mapName: string): string {
     if (this.isDungeon(mapName)) {
-      return `${mapName} (${this.game.partyHelper.partyName(player)})`;
+      return `${mapName} (${worldPartyNameOf(player)})`;
     }
 
     return mapName;

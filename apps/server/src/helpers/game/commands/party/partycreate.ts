@@ -1,4 +1,8 @@
-import { MacroCommand } from '@lotr/core';
+import {
+  MacroCommand,
+  worldPartyCreate,
+  worldPartyIsInParty,
+} from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { cleanPartyName } from '@lotr/shared';
 import { worldPartyGet } from '@lotr/core';
@@ -9,7 +13,7 @@ export class PartyCreate extends MacroCommand {
   override canBeFast = true;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    if (this.game.partyHelper.isInParty(player)) {
+    if (worldPartyIsInParty(player)) {
       return this.sendMessage(player, 'You are already in a party!');
     }
     const partyName = cleanPartyName(args.stringArgs);
@@ -25,7 +29,7 @@ export class PartyCreate extends MacroCommand {
       return this.sendMessage(player, 'That party already exists!');
     }
 
-    this.game.partyHelper.createParty(player, partyName);
+    worldPartyCreate(player, partyName);
     this.sendMessage(player, `You've created the "${partyName}" party!`);
   }
 }

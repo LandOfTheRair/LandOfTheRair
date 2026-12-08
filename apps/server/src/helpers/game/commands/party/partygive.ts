@@ -1,4 +1,10 @@
-import { MacroCommand } from '@lotr/core';
+import {
+  MacroCommand,
+  worldPartyGiveLeader,
+  worldPartyIsInParty,
+  worldPartyIsInSameParty,
+  worldPartyIsLeader,
+} from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { worldPlayerGet } from '@lotr/core';
 
@@ -8,10 +14,10 @@ export class PartyGive extends MacroCommand {
   override canBeFast = true;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    if (!this.game.partyHelper.isInParty(player)) {
+    if (!worldPartyIsInParty(player)) {
       return this.sendMessage(player, 'You are not in a party!');
     }
-    if (!this.game.partyHelper.isLeader(player)) {
+    if (!worldPartyIsLeader(player)) {
       return this.sendMessage(player, 'You are not the party leader!');
     }
     if (player.username === args.stringArgs) {
@@ -23,11 +29,11 @@ export class PartyGive extends MacroCommand {
       return this.sendMessage(player, 'That person is not in game!');
     }
 
-    if (!this.game.partyHelper.isInSameParty(player, newLeaderPlayer)) {
+    if (!worldPartyIsInSameParty(player, newLeaderPlayer)) {
       return this.sendMessage(player, 'That person is not in your party!');
     }
 
-    this.game.partyHelper.giveParty(newLeaderPlayer);
+    worldPartyGiveLeader(newLeaderPlayer);
 
     this.sendMessage(
       player,

@@ -1,4 +1,8 @@
-import { MacroCommand } from '@lotr/core';
+import {
+  MacroCommand,
+  worldPartyIsInParty,
+  worldPartyIsLeader,
+} from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 
 export class PartyBreak extends MacroCommand {
@@ -7,14 +11,14 @@ export class PartyBreak extends MacroCommand {
   override canBeFast = true;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    if (!this.game.partyHelper.isInParty(player)) {
+    if (!worldPartyIsInParty(player)) {
       return this.sendMessage(player, 'You are not in a party!');
     }
-    if (!this.game.partyHelper.isLeader(player)) {
+    if (!worldPartyIsLeader(player)) {
       return this.sendMessage(player, 'You are not the party leader!');
     }
 
-    this.game.partyHelper.breakParty(player);
+    this.game.partyManager.breakParty(player);
 
     this.sendMessage(player, 'Broke up the party.');
   }

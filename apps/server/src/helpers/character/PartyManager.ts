@@ -1,17 +1,20 @@
-import { wsSendToSocket } from '@lotr/core';
-import type { IParty, IPartyMember } from '@lotr/interfaces';
+import type { IParty, IPartyMember, IPlayer } from '@lotr/interfaces';
 import { GameAction } from '@lotr/interfaces';
 import { Injectable } from 'injection-js';
 import { BaseService } from '../../models/BaseService';
+import { messageSendSimple } from '@lotr/messages';
 import {
   worldPartyGet,
   worldPartyMemberAdd,
+  worldPartyMemberFromPlayer,
   worldPartyMemberGet,
   worldPartyMemberRemove,
   worldPartyMemberUsernames,
   worldPartyNames,
+  worldPartyRecalculateLevels,
   worldPartyRemove,
   worldPlayerGet,
+  wsSendToSocket,
 } from '@lotr/core';
 
 @Injectable()
@@ -32,7 +35,7 @@ export class PartyManager extends BaseService {
       if (!party) return;
 
       this.updateParty(party);
-      this.game.partyHelper.recalculatePartyLevels(party);
+      worldPartyRecalculateLevels(party);
     });
 
     timer.stopTimer(`party-${now}`);
@@ -60,7 +63,7 @@ export class PartyManager extends BaseService {
     if (!member) return;
 
     worldPartyMemberAdd(
-      this.game.partyHelper.reformatAsPartyMember(
+      worldPartyMemberFromPlayer(
         member,
         worldPartyMemberGet(username)!.partyName,
       ),
@@ -78,6 +81,104 @@ export class PartyManager extends BaseService {
       action: GameAction.PartyUpdate,
       party: null,
       partyMembers: null,
+    });
+  }
+
+  public joinParty(joiner: IPlayer, partyName: string): void {
+    const party = worldPartyGet(partyName);
+    if (!party) return;
+
+    party.members.push(joiner.username);
+
+    const joinerMember = worldPartyMemberFromPlayer(joiner, partyName);
+    worldPartyMemberAdd(joinerMember);
+
+    joiner.partyName = partyName;
+
+    this.partyMessage(party, `${joiner.name} has joined the party.`);
+
+    this.clearAgroForAllPartyMembers(joiner);
+    worldPartyRecalculateLevels(party);
+  }
+
+  public leaveParty(leaver: IPlayer, sendMessage = true): void {
+    const partyMember = worldPartyMemberGet(leaver.username);
+    if (!partyMember) return;
+
+    const party = worldPartyGet(partyMember.partyName);
+    if (!party) return;
+
+    party.members = party.members.filter((x) => x !== leaver.username);
+    this.removePartyMember(partyMember);
+
+    leaver.partyName = '';
+
+    if (party.members.length === 0) {
+      this.removeParty(party);
+    }
+
+    if (sendMessage) {
+      this.partyMessage(party, `${leaver.name} left the party.`);
+    }
+
+    worldPartyRecalculateLevels(party);
+  }
+
+  public kickPartyMember(kicked: IPlayer): void {
+    const partyMember = worldPartyMemberGet(kicked.username);
+    if (!partyMember) return;
+
+    const party = worldPartyGet(partyMember.partyName);
+    if (!party) return;
+
+    party.members = party.members.filter((x) => x !== kicked.username);
+    this.removePartyMember(partyMember);
+
+    kicked.partyName = '';
+
+    this.partyMessage(party, `${kicked.name} was kicked from the party.`);
+    worldPartyRecalculateLevels(party);
+  }
+
+  public breakParty(leader: IPlayer): void {
+    const partyMember = worldPartyMemberGet(leader.username);
+    if (!partyMember) return;
+
+    const party = worldPartyGet(partyMember.partyName);
+    if (!party) return;
+
+    this.partyMessage(party, `${party.name} was broken up.`);
+
+    party.members.forEach((member) => {
+      const playerRef = worldPlayerGet(member);
+      if (!playerRef) return;
+
+      this.leaveParty(playerRef, false);
+    });
+  }
+
+  public partyMessage(party: IParty, message: string): void {
+    party.members.forEach((member) => {
+      const playerRef = worldPlayerGet(member);
+      if (!playerRef) return;
+
+      messageSendSimple(playerRef, message);
+    });
+  }
+
+  private clearAgroForAllPartyMembers(newJoiner: IPlayer): void {
+    const partyMember = worldPartyMemberGet(newJoiner.username);
+    if (!partyMember) return;
+
+    const party = worldPartyGet(partyMember.partyName);
+    if (!party) return;
+
+    party.members.forEach((member) => {
+      const playerRef = worldPlayerGet(member);
+      if (!playerRef) return;
+
+      this.game.characterHelper.clearAgro(newJoiner, playerRef);
+      this.game.characterHelper.clearAgro(playerRef, newJoiner);
     });
   }
 }

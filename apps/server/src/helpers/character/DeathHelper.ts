@@ -17,7 +17,7 @@ import {
   settingGameGet,
   traitLevelValue,
 } from '@lotr/content';
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, worldPartyXPMultiplier } from '@lotr/core';
 import { getCurrency, loseCurrency } from '@lotr/currency';
 import { hasEffect } from '@lotr/effects';
 import { calculateXPRequiredForLevel } from '@lotr/exp';
@@ -412,7 +412,7 @@ export class DeathHelper extends BaseService {
     gainKillRewards(killer);
 
     const partyMembers = worldPartyMembersInRange(killer);
-    const partyMultiplier = this.game.partyHelper.getTotalXPMultiplier(killer);
+    const partyMultiplier = worldPartyXPMultiplier(killer);
 
     partyMembers.forEach((otherPlayer) => {
       gainKillRewards(otherPlayer, partyMultiplier);

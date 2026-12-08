@@ -25,6 +25,7 @@ import {
   transmissionMovementPatchSend,
   worldGetMapAndState,
   worldMapStateGetForCharacter,
+  worldPartyIsInParty,
 } from '@lotr/core';
 import type { IMovementHelper } from '@lotr/interfaces';
 import { isAtLeastTester, isPlayerSubscribed } from '@lotr/premium';
@@ -314,7 +315,7 @@ export class MovementHelper extends BaseService implements IMovementHelper {
       return false;
     }
 
-    if (requireParty && !this.game.partyHelper.isInParty(player)) {
+    if (requireParty && !worldPartyIsInParty(player)) {
       messageSendLogToPlayer(player, {
         message: 'You must gather your party before venturing forth.',
       });

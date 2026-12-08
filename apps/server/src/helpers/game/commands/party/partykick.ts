@@ -1,4 +1,9 @@
-import { MacroCommand } from '@lotr/core';
+import {
+  MacroCommand,
+  worldPartyIsInParty,
+  worldPartyIsInSameParty,
+  worldPartyIsLeader,
+} from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { worldPlayerGet } from '@lotr/core';
 
@@ -8,10 +13,10 @@ export class PartyKick extends MacroCommand {
   override canBeFast = true;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    if (!this.game.partyHelper.isInParty(player)) {
+    if (!worldPartyIsInParty(player)) {
       return this.sendMessage(player, 'You are not in a party!');
     }
-    if (!this.game.partyHelper.isLeader(player)) {
+    if (!worldPartyIsLeader(player)) {
       return this.sendMessage(player, 'You are not the party leader!');
     }
     if (player.username === args.stringArgs) {
@@ -23,11 +28,11 @@ export class PartyKick extends MacroCommand {
       return this.sendMessage(player, 'That person is not in game!');
     }
 
-    if (!this.game.partyHelper.isInSameParty(player, kickedPlayer)) {
+    if (!worldPartyIsInSameParty(player, kickedPlayer)) {
       return this.sendMessage(player, 'That person is not in your party!');
     }
 
-    this.game.partyHelper.kickPartyMember(kickedPlayer);
+    this.game.partyManager.kickPartyMember(kickedPlayer);
 
     this.sendMessage(player, `Kicked ${kickedPlayer.name} from your party.`);
   }

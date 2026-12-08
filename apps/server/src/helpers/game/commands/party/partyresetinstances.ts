@@ -1,4 +1,9 @@
-import { MacroCommand } from '@lotr/core';
+import {
+  MacroCommand,
+  worldPartyIsInParty,
+  worldPartyIsLeader,
+  worldPartyNameOf,
+} from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 
 export class PartyResetInstances extends MacroCommand {
@@ -7,14 +12,14 @@ export class PartyResetInstances extends MacroCommand {
   override canBeFast = true;
 
   override async execute(player: IPlayer, args: IMacroCommandArgs) {
-    if (!this.game.partyHelper.isInParty(player)) {
+    if (!worldPartyIsInParty(player)) {
       return this.sendMessage(player, 'You are not in a party!');
     }
-    if (!this.game.partyHelper.isLeader(player)) {
+    if (!worldPartyIsLeader(player)) {
       return this.sendMessage(player, 'You are not the party leader!');
     }
 
-    const partyName = this.game.partyHelper.partyName(player);
+    const partyName = worldPartyNameOf(player);
 
     // validate if any player exists in any party map
     if (this.game.worldManager.isAnyPlayerInPartyMap(partyName)) {

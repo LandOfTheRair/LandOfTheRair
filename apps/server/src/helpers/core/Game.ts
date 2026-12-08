@@ -42,7 +42,6 @@ import {
   TraitHelper,
   TrapHelper,
 } from '../character';
-import { PartyHelper } from '../character/PartyHelper';
 import { PartyManager } from '../character/PartyManager';
 import {
   ContentLoader,
@@ -149,7 +148,6 @@ export class Game implements IServerGame {
     public groundManager: GroundManager,
     public spellManager: SpellManager,
     public lockerHelper: LockerHelper,
-    public partyHelper: PartyHelper,
     public partyManager: PartyManager,
     public trapHelper: TrapHelper,
 
@@ -249,7 +247,6 @@ export class Game implements IServerGame {
         'npcHelper',
         'effectHelper',
         'lockerHelper',
-        'partyHelper',
         'partyManager',
         'trapHelper',
         'messageHelper',

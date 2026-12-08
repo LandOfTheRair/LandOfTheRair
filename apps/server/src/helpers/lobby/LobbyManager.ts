@@ -73,7 +73,7 @@ export class LobbyManager extends BaseService {
       );
     }
 
-    this.game.partyHelper.leaveParty(player);
+    this.game.partyManager.leaveParty(player);
     this.game.worldManager.leaveMap(player, true);
     this.game.playerManager.savePlayer(player);
     this.game.playerManager.removePlayerFromGame(player);

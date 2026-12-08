@@ -1026,29 +1026,15 @@ export interface ILockerHelper extends IGameService {
   openLocker(player: IPlayer, lockerName: string): void;
 }
 
-export interface IPartyHelper extends IGameService {
-  isInParty(player: IPlayer): boolean;
-  isInSameParty(player: IPlayer, otherPlayer: IPlayer): boolean;
-  isLeader(player: IPlayer): boolean;
-  partyName(player: IPlayer): string;
-  reformatAsPartyMember(player: IPlayer, partyName: string): IPartyMember;
-  createParty(leader: IPlayer, partyName: string): void;
-  joinParty(joiner: IPlayer, partyName: string): void;
-  leaveParty(leaver: IPlayer, sendMessage?: boolean): void;
-  kickPartyMember(kicked: IPlayer): void;
-  giveParty(newLeader: IPlayer): void;
-  breakParty(leader: IPlayer): void;
-  partyMessage(party: IParty, message: string): void;
-  getTotalXPMultiplier(player: IPlayer): number;
-  getMultiplierBasedOnPartySize(partySize: number): number;
-  getMultiplierBasedOnLevelDifference(level: number): number;
-  recalculatePartyLevels(party: IParty): void;
-}
-
 export interface IPartyManager extends IGameService {
   tick(timer: any): void;
   removeParty(party: IParty): void;
   removePartyMember(member: IPartyMember): void;
+  joinParty(joiner: IPlayer, partyName: string): void;
+  leaveParty(leaver: IPlayer, sendMessage?: boolean): void;
+  kickPartyMember(kicked: IPlayer): void;
+  breakParty(leader: IPlayer): void;
+  partyMessage(party: IParty, message: string): void;
 }
 
 export interface ITrapHelper extends IGameService {
@@ -1314,7 +1300,6 @@ export interface IServerGame {
   groundManager: IGroundManager;
   spellManager: ISpellManager;
   lockerHelper: ILockerHelper;
-  partyHelper: IPartyHelper;
   partyManager: IPartyManager;
   trapHelper: ITrapHelper;
 
