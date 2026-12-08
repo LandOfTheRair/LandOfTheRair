@@ -14,7 +14,7 @@ import { GameServerResponse, ItemClass } from '@lotr/interfaces';
 import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
 
-import { isPlayer } from '@lotr/characters';
+import { isPlayer, achievementEarn } from '@lotr/characters';
 import {
   achievementGetRelatedItem,
   coreRNGDungeonConfig,
@@ -557,10 +557,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
 
       const ach = achievementGetRelatedItem(item.name);
       if (isPlayer(character) && ach) {
-        this.game.achievementsHelper.achievementEarn(
-          character as Player,
-          ach.name,
-        );
+        achievementEarn(character as Player, ach.name);
       }
     }
   }

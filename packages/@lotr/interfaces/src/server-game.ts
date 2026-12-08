@@ -1074,12 +1074,6 @@ export interface ITrapHelper extends IGameService {
   removeTrap(map: string, x: number, y: number, trap: IGroundItem): void;
 }
 
-export interface IAchievementsHelper extends IGameService {
-  achievementsCheckAll(player: any): void;
-  achievementUnearn(player: any, achievement: string): void;
-  achievementEarn(player: any, achievement: string): void;
-}
-
 // Communication and management interfaces
 export interface IMessageHelper extends IGameService {
   getVFXTilesForTile(
@@ -1337,7 +1331,6 @@ export interface IServerGame {
   partyHelper: IPartyHelper;
   partyManager: IPartyManager;
   trapHelper: ITrapHelper;
-  achievementsHelper: IAchievementsHelper;
 
   // Communication and management
   messageHelper: IMessageHelper;

@@ -13,6 +13,7 @@ import { dailyQuestCanDo, dailyQuestFinish } from '@lotr/content';
 import { GameServerResponse, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { achievementEarn } from '@lotr/characters';
 
 export class TreasureClaimerBehavior implements IAIBehavior {
   init(
@@ -120,10 +121,7 @@ export class TreasureClaimerBehavior implements IAIBehavior {
           y: teleportY,
         });
 
-        game.achievementsHelper.achievementEarn(
-          player as IPlayer,
-          'Raider of the Lost Chest',
-        );
+        achievementEarn(player as IPlayer, 'Raider of the Lost Chest');
 
         return '[The pylon acknowledges your query.]';
       });

@@ -1,3 +1,4 @@
+export * from './achievements';
 export * from './agro';
 export * from './combat';
 export * from './equipment';

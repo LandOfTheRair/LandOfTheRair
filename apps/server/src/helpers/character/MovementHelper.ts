@@ -13,7 +13,13 @@ import {
 import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
 
-import { addStatistic, getStat, hasHeldItem, isPlayer } from '@lotr/characters';
+import {
+  addStatistic,
+  getStat,
+  hasHeldItem,
+  isPlayer,
+  achievementEarn,
+} from '@lotr/characters';
 import { isHoliday, settingGameGet, traitLevel } from '@lotr/content';
 import {
   transmissionMovementPatchSend,
@@ -483,7 +489,7 @@ export class MovementHelper extends BaseService implements IMovementHelper {
     }
 
     if (giveAchievement) {
-      this.game.achievementsHelper.achievementEarn(player, giveAchievement);
+      achievementEarn(player, giveAchievement);
     }
 
     this.game.movementHelper.postTeleportInteractableActions(player, obj);

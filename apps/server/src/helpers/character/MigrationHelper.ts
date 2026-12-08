@@ -1,4 +1,4 @@
-import { traitRunesLearnedOnly } from '@lotr/characters';
+import { traitRunesLearnedOnly, achievementsCheckAll } from '@lotr/characters';
 import { effectExists, itemGet, traitGet } from '@lotr/content';
 import { wsSendToSocket } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
@@ -157,7 +157,7 @@ export class MigrationHelper extends BaseService {
 
     this.game.questHelper.recalculateQuestKillsAndStatRewards(player);
 
-    this.game.achievementsHelper.achievementsCheckAll(player);
+    achievementsCheckAll(player);
 
     this.game.guildManager.setGuildForPlayer(player);
     this.game.guildManager.syncPlayerWithGuild(player);

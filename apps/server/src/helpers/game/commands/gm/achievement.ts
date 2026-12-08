@@ -1,4 +1,4 @@
-import { isPlayer } from '@lotr/characters';
+import { isPlayer, achievementEarn, achievementUnearn } from '@lotr/characters';
 import { achievementExists, achievementHas } from '@lotr/content';
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
@@ -33,10 +33,10 @@ export class GMToggleAchievement extends MacroCommand {
     }
 
     if (achievementHas(target, achievement)) {
-      this.game.achievementsHelper.achievementUnearn(target, achievement);
+      achievementUnearn(target, achievement);
       this.sendMessage(player, 'Took that achievement away.');
     } else {
-      this.game.achievementsHelper.achievementEarn(target, achievement);
+      achievementEarn(target, achievement);
       this.sendMessage(player, 'Gave that achievement.');
     }
   }

@@ -16,6 +16,7 @@ import {
   itemPropertySet,
 } from '@lotr/content';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { achievementEarn } from '@lotr/characters';
 
 export class BinderBehavior implements IAIBehavior {
   init(
@@ -87,7 +88,7 @@ export class BinderBehavior implements IAIBehavior {
 
         const ach = achievementGetRelatedItem(item.name);
         if (ach) {
-          game.achievementsHelper.achievementEarn(player, ach.name);
+          achievementEarn(player, ach.name);
         }
 
         if (item.mods.owner === player.username) {

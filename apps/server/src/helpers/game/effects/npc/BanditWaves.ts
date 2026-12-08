@@ -16,6 +16,7 @@ import {
   messageSendBannerAndChatToMap,
   messageSendToMap,
 } from '@lotr/messages';
+import { achievementEarn } from '@lotr/characters';
 
 type LootTier = 'I' | 'II' | 'III';
 
@@ -246,10 +247,7 @@ export class BanditWaves extends Effect {
 
     if (this.hasWonPerfectly(char, effect)) {
       this.allPlayers(char).forEach((p) => {
-        this.game.achievementsHelper.achievementEarn(
-          p as Player,
-          `Perfect Pillage ${tier}`,
-        );
+        achievementEarn(p as Player, `Perfect Pillage ${tier}`);
       });
 
       if (tier === 'III') {

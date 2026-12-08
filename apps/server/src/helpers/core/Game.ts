@@ -20,7 +20,6 @@ import { GameEvent } from '../../interfaces';
 import type { BaseService } from '../../models/BaseService';
 import { EmailHelper, SubscriptionHelper } from '../account';
 import {
-  AchievementsHelper,
   CharacterHelper,
   CombatHelper,
   DamageHelperMagic,
@@ -155,7 +154,6 @@ export class Game implements IServerGame {
     public partyHelper: PartyHelper,
     public partyManager: PartyManager,
     public trapHelper: TrapHelper,
-    public achievementsHelper: AchievementsHelper,
 
     public messageHelper: MessageHelper,
     public dynamicEventHelper: DynamicEventHelper,
@@ -224,7 +222,6 @@ export class Game implements IServerGame {
         'playerHelper',
         'inventoryHelper',
         'spellManager',
-        'achievementsHelper',
         'commandHandler',
         'playerManager',
         'rngDungeonGenerator',

@@ -51,7 +51,12 @@ import {
 import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
 
-import { addStatistic, getStat, playerGetCurrentDaily } from '@lotr/characters';
+import {
+  addStatistic,
+  getStat,
+  playerGetCurrentDaily,
+  achievementEarn,
+} from '@lotr/characters';
 import {
   dailyQuestCanDo,
   isHoliday,
@@ -1176,10 +1181,7 @@ export class DialogActionHelper
   ): IActionResult {
     const { achievementName } = action;
 
-    this.game.achievementsHelper.achievementEarn(
-      player as Player,
-      achievementName,
-    );
+    achievementEarn(player as Player, achievementName);
 
     return { messages: [], shouldContinue: true };
   }

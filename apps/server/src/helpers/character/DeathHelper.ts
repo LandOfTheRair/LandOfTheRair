@@ -9,6 +9,7 @@ import {
   isPlayer,
   playerCalcAXPReward,
   statLosePermanent,
+  achievementEarn,
 } from '@lotr/characters';
 import {
   achievementGetRelatedNPC,
@@ -281,7 +282,7 @@ export class DeathHelper extends BaseService {
 
     const ach = achievementGetRelatedNPC(dead.npcId);
     if (killer && dead.npcId && ach && isPlayer(killer)) {
-      this.game.achievementsHelper.achievementEarn(killer as Player, ach.name);
+      achievementEarn(killer as Player, ach.name);
     }
 
     if (!dead.noItemDrop) {
