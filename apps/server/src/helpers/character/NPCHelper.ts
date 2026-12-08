@@ -1,8 +1,7 @@
 import { Injectable } from 'injection-js';
-import { get, set } from 'lodash';
 
 import { npcAllGet } from '@lotr/content';
-import type { ICharacter, INPC } from '@lotr/interfaces';
+import type { INPC } from '@lotr/interfaces';
 import { Allegiance } from '@lotr/interfaces';
 import { BaseService } from '../../models/BaseService';
 
@@ -21,46 +20,6 @@ export class NPCHelper extends BaseService {
     if (this.isNaturalResource(npc)) return;
 
     this.game.characterHelper.tick(npc, tick);
-  }
-
-  public registerAttackDamage(
-    npc: INPC,
-    char: ICharacter,
-    attack: string,
-    damage: number,
-  ) {
-    npc.targetDamageDone = npc.targetDamageDone || {};
-    set(npc, ['targetDamageDone', char.uuid, attack, 'lastDamage'], damage);
-
-    this.registerZeroTimes(npc, char, attack, damage > 0);
-  }
-
-  public getAttackDamage(npc: INPC, char: ICharacter, attack: string) {
-    return get(npc, ['targetDamageDone', char.uuid, attack, 'lastDamage'], -1);
-  }
-
-  public registerZeroTimes(
-    npc: INPC,
-    char: ICharacter,
-    attack: string,
-    overrideValue?: boolean,
-  ) {
-    npc.targetDamageDone = npc.targetDamageDone || {};
-    const times = get(
-      npc,
-      ['targetDamageDone', char.uuid, attack, 'zeroTimes'],
-      0,
-    );
-    set(
-      npc,
-      ['targetDamageDone', char.uuid, attack, 'zeroTimes'],
-      overrideValue ? 0 : times + 1,
-    );
-  }
-
-  public getZeroTimes(npc: INPC, char: ICharacter, attack: string) {
-    npc.targetDamageDone = npc.targetDamageDone || {};
-    return get(npc, ['targetDamageDone', char.uuid, attack, 'zeroTimes'], 0);
   }
 
   // search all npcs for similar things

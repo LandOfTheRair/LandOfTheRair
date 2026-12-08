@@ -815,15 +815,6 @@ export interface IItemHelper extends IGameService {
 export interface INPCHelper extends IGameService {
   isNaturalResource(npc: INPC): boolean;
   tick(npc: INPC, tick: number): void;
-  registerAttackDamage(
-    npc: INPC,
-    char: ICharacter,
-    attack: string,
-    damage: number,
-  ): void;
-  getAttackDamage(npc: INPC, char: ICharacter, attack: string): number;
-  registerZeroTimes(npc: INPC, char: ICharacter, attack: string): void;
-  getZeroTimes(npc: INPC, char: ICharacter, attack: string): number;
   searchNPCs(search: string): string[];
 }
 

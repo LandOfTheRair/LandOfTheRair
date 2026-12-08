@@ -42,6 +42,8 @@ import {
   isDead,
   manaDamage,
   manaToFull,
+  npcAttackDamageGet,
+  npcZeroTimesGet,
 } from '@lotr/characters';
 import { isShield, itemPropertyGet, itemReroll } from '@lotr/content';
 import { consoleWarn, logCrashContextEntry } from '@lotr/logger';
@@ -327,9 +329,8 @@ export class DefaultAIBehavior implements IAI {
       // try to do stuff
       if (
         this.highestAgro &&
-        this.game.npcHelper.getAttackDamage(npc, this.highestAgro, skill) ===
-          0 &&
-        this.game.npcHelper.getZeroTimes(npc, this.highestAgro, skill) >= 5
+        npcAttackDamageGet(npc, this.highestAgro, skill) === 0 &&
+        npcZeroTimesGet(npc, this.highestAgro, skill) >= 5
       ) {
         skill = (npc.usableSkills as any[]).find(
           (s) => s === 'Charge' || s.result === 'Charge',

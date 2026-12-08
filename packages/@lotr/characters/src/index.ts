@@ -7,6 +7,7 @@ export * from './health';
 export * from './interactions';
 export * from './learning';
 export * from './mana';
+export * from './npc.damage';
 export * from './pet';
 export * from './player';
 export * from './player.axp';
