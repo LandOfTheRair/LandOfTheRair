@@ -1,6 +1,7 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, INPC, IPlayer } from '@lotr/interfaces';
 import { cleanMessage, truncateMessage } from '@lotr/shared';
+import { messageSendPrivate } from '@lotr/messages';
 
 export class PrivateSay extends MacroCommand {
   override aliases = ['privatesay'];
@@ -28,6 +29,6 @@ export class PrivateSay extends MacroCommand {
     }
 
     const msg = truncateMessage(cleanMessage(aargs.slice(1).join(', ')));
-    this.game.messageHelper.sendPrivateMessage(player, target, msg);
+    messageSendPrivate(player, target, msg);
   }
 }

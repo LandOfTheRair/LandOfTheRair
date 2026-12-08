@@ -5,6 +5,7 @@ import { SpellCommand, worldMapStateGetForCharacter } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
 import { Stat } from '@lotr/interfaces';
 import { rollInOneHundred } from '@lotr/rng';
+import { messageSendLogToRadius, messageSendSimple } from '@lotr/messages';
 
 export class GhostWail extends SpellCommand {
   override aliases = ['ghostwail'];
@@ -23,7 +24,7 @@ export class GhostWail extends SpellCommand {
   override use(executor: ICharacter, target: ICharacter) {
     if (isPlayer(executor)) return;
 
-    this.game.messageHelper.sendLogMessageToRadius(executor, 10, {
+    messageSendLogToRadius(executor, 10, {
       message: 'You hear a terrifying wail!',
     });
     worldMapStateGetForCharacter(executor)
@@ -32,10 +33,7 @@ export class GhostWail extends SpellCommand {
         const successChance =
           clamp(getStat(char, Stat.WIL) - 23 + 4, 0, 8) * 12.5;
         if (rollInOneHundred(successChance)) {
-          this.game.messageHelper.sendSimpleMessage(
-            char,
-            'You resisted the ghostly wail!',
-          );
+          messageSendSimple(char, 'You resisted the ghostly wail!');
           return;
         }
 

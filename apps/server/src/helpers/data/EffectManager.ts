@@ -12,6 +12,7 @@ import { effectGet } from '@lotr/content';
 import type { Effect } from '../../models';
 import { BaseService } from '../../models/BaseService';
 import * as allEffectRefs from '../game/effects';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 @Injectable()
 export class EffectManager extends BaseService {
@@ -90,7 +91,7 @@ export class EffectManager extends BaseService {
       createMessage &&
       !effect.effectInfo.disableMessages
     ) {
-      this.game.messageHelper.sendLogMessageToPlayer(effect.sourceUUID, {
+      messageSendLogToPlayer(effect.sourceUUID, {
         message: createMessage,
         sfx: effectData.effectMeta.castSfx,
       });
@@ -119,7 +120,7 @@ export class EffectManager extends BaseService {
       { target: character.name },
     );
     if (applyMessage && !effect.effectInfo.disableMessages) {
-      this.game.messageHelper.sendLogMessageToPlayer(character, {
+      messageSendLogToPlayer(character, {
         message: applyMessage,
         sfx: effectData.effectMeta.applySfx,
       });
@@ -160,7 +161,7 @@ export class EffectManager extends BaseService {
       { target: character.name },
     );
     if (unapplyMessage && !effect.effectInfo.disableMessages) {
-      this.game.messageHelper.sendLogMessageToPlayer(character, {
+      messageSendLogToPlayer(character, {
         message: unapplyMessage,
       });
     }

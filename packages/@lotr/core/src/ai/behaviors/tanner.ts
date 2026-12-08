@@ -21,6 +21,7 @@ import { forceSpellLearnStatus, hasLearned } from '@lotr/characters';
 import { itemPropertiesGet, itemSetOwner } from '@lotr/content';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { worldMapStateGetForCharacter } from '@lotr/world';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class TannerBehavior implements IAIBehavior {
   private messages: string[] = [];
@@ -192,11 +193,8 @@ export class TannerBehavior implements IAIBehavior {
     ) as string;
     this.lastMessageShouted = nextMessage;
 
-    game.messageHelper.sendLogMessageToRadius(
-      npc,
-      8,
-      { message: nextMessage, from: npc.name },
-      [MessageType.NPCChatter],
-    );
+    messageSendLogToRadius(npc, 8, { message: nextMessage, from: npc.name }, [
+      MessageType.NPCChatter,
+    ]);
   }
 }

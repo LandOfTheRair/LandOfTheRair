@@ -3,13 +3,14 @@ import { hasEffect } from '@lotr/effects';
 import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass, Skill, Stat } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 // missiles can't carry the reflect flag, so two wizards would retaliate forever
 const retaliatingUUIDs = new Set<string>();
 
 export class WizardStance extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
-    this.game.messageHelper.sendLogMessageToRadius(char, 4, {
+    messageSendLogToRadius(char, 4, {
       message: `${char.name} takes on a wizardly stance.`,
     });
 

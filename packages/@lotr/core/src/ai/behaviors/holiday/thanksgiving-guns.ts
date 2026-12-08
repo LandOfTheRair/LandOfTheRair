@@ -15,6 +15,7 @@ import { distanceFrom } from '@lotr/shared';
 import { gainCurrency } from '@lotr/currency';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { worldGetMapAndState } from '@lotr/world';
+import { messageSendLogToPlayer, messageSendPrivate } from '@lotr/messages';
 
 export class ThanksgivingGunsBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -63,7 +64,7 @@ export class ThanksgivingGunsBehavior implements IAIBehavior {
         currentNPCRefs[uuid] = [];
 
         if (rounds[uuid] > 10) {
-          game.messageHelper.sendPrivateMessage(
+          messageSendPrivate(
             npc,
             player,
             'Well done! Come see me for your reward!',
@@ -114,7 +115,7 @@ export class ThanksgivingGunsBehavior implements IAIBehavior {
         }
 
         currentTargets[uuid] = `target ${realTargetNumber}`;
-        game.messageHelper.sendPrivateMessage(
+        messageSendPrivate(
           npc,
           player,
           `Round ${rounds[uuid]}: Hit **target ${realTargetNumber}**!`,
@@ -148,7 +149,7 @@ export class ThanksgivingGunsBehavior implements IAIBehavior {
         if (isNumber(scores[player.uuid]) || isNumber(rounds[player.uuid])) {
           if (rounds[player.uuid]! > 10) {
             const tokens = Math.max(10, scores[player.uuid]! * 10);
-            game.messageHelper.sendLogMessageToPlayer(player, {
+            messageSendLogToPlayer(player, {
               message: `Planst hands you ${tokens} turkey coins!`,
             });
             gainCurrency(player, tokens, Currency.Thanksgiving);

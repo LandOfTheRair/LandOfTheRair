@@ -1,6 +1,7 @@
 import { isPlayer } from '@lotr/characters';
 import { SpellCommand } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class VampireMistForm extends SpellCommand {
   override aliases = ['vampiremistform'];
@@ -20,7 +21,7 @@ export class VampireMistForm extends SpellCommand {
   override use(executor: ICharacter, target: ICharacter) {
     if (isPlayer(executor)) return;
 
-    this.game.messageHelper.sendLogMessageToRadius(executor, 8, {
+    messageSendLogToRadius(executor, 8, {
       message: 'Gwahaha! Very good! I must retreat momentarily.',
     });
     this.game.effectHelper.addEffect(executor, executor, 'VampireMistForm', {

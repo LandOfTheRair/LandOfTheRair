@@ -2,6 +2,7 @@ import { isDead } from '@lotr/characters';
 import { DamageClass } from '@lotr/interfaces';
 import { worldGetMapAndState } from '@lotr/world';
 import { DefaultAIBehavior } from './default';
+import { messageSendSimple } from '@lotr/messages';
 
 export class CrazedSedgwickAIBehavior extends DefaultAIBehavior {
   private trigger75 = false;
@@ -28,7 +29,7 @@ export class CrazedSedgwickAIBehavior extends DefaultAIBehavior {
       const players = this.game.worldManager.getPlayersInMap(npc.map);
       players.forEach((p) => {
         if (p.x === 21 && p.y === 6) {
-          this.game.messageHelper.sendSimpleMessage(
+          messageSendSimple(
             p,
             "_A magical barrier protects you from Sedgwick's magic!_",
           );

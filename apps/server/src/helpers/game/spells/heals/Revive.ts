@@ -2,6 +2,7 @@ import { traitLevel } from '@lotr/content';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { ItemClass, SoundEffect, Stat } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { messageSendSimple } from '@lotr/messages';
 
 export class Revive extends Spell {
   override cast(
@@ -27,12 +28,12 @@ export class Revive extends Spell {
       );
       if (!player) return;
 
-      this.game.messageHelper.sendSimpleMessage(
+      messageSendSimple(
         player,
         `${caster.name} revived you!`,
         SoundEffect.SpellSpecialRevive,
       );
-      this.game.messageHelper.sendSimpleMessage(
+      messageSendSimple(
         caster,
         `You revived ${player.name}!`,
         SoundEffect.SpellSpecialRevive,
@@ -57,10 +58,7 @@ export class Revive extends Spell {
     });
 
     if (!didRevive) {
-      this.game.messageHelper.sendSimpleMessage(
-        caster,
-        'There are no corpses here to revive.',
-      );
+      messageSendSimple(caster, 'There are no corpses here to revive.');
     }
   }
 }

@@ -1087,61 +1087,20 @@ export interface IAchievementsHelper extends IGameService {
 
 // Communication and management interfaces
 export interface IMessageHelper extends IGameService {
-  sendLogMessageToPlayer(
-    charOrUUID: ICharacter | string,
-    message: MessageInfo,
-    messageTypes?: MessageType[],
-    formatArgs?: ICharacter[],
-  ): void;
-  sendLogMessageToRadius(
-    character: ICharacter | { x: number; y: number; map: string },
-    radius: number,
-    {
-      message,
-      sfx,
-      vfx,
-      vfxTiles,
-      vfxTimeout,
-      from,
-      setTarget,
-      except,
-    }: MessageInfo,
-    messageTypes?: MessageType[],
-    formatArgs?: ICharacter[],
-  ): void;
   getVFXTilesForTile(
     center: { x: number; y: number; map: string },
     radius: number,
   ): { x: number; y: number }[];
-  sendVFXMessageToRadius(
-    character: ICharacter | { x: number; y: number; map: string },
-    radius: number,
-    { vfx, vfxTiles, vfxTimeout }: MessageVFX,
-  ): void;
-  sendSimpleMessage(
-    target: ICharacter | string,
-    message: string,
-    sfx?: any,
-  ): void;
-  sendPrivateMessage(from: ICharacter, to: ICharacter, message: string): void;
   broadcastSystemMessage(message: string): void;
   sendMessageToMap(mapName: string, message: MessageInfo): void;
-  sendBannerMessageToPlayer(player: ICharacter, message: MessageInfo): void;
   sendBannerMessageToMap(mapName: string, message: MessageInfo): void;
   sendMessageBannerAndChatToMap(mapName: string, message: MessageInfo): void;
   broadcastChatMessage(player: ICharacter, message: string): void;
-  getSystemMessageObject(message: string): any;
   sendMessage(
     from: string,
     message: string,
     fromDiscord?: boolean,
     verified?: boolean,
-  ): void;
-  formatMessage(target: ICharacter, message: string, formatArgs: any[]): string;
-  playSoundForPlayer(
-    player: IPlayer,
-    sfx: string,
-    messageCategories: MessageType[],
   ): void;
   getMergeObjectFromArgs(args: string): any;
 }

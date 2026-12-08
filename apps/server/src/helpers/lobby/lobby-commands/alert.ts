@@ -4,6 +4,7 @@ import type { ILobbyCommand } from '../../../interfaces';
 
 import { wsBroadcast } from '@lotr/core';
 import type { IServerGame } from '@lotr/interfaces';
+import { messageGetSystemObject } from '@lotr/messages';
 
 export class AlertCommand implements ILobbyCommand {
   name = '/alert';
@@ -14,7 +15,7 @@ export class AlertCommand implements ILobbyCommand {
 
     const alertText = rest.join(' ');
 
-    wsBroadcast(game.messageHelper.getSystemMessageObject(alertText));
+    wsBroadcast(messageGetSystemObject(alertText));
 
     wsBroadcast({
       type: GameServerResponse.SendAlert,

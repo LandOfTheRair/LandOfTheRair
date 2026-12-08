@@ -3,6 +3,7 @@ import type { ILobbyCommand } from '../../../interfaces';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';
+import { messageGetSystemObject } from '@lotr/messages';
 
 export class CreateRedeemable implements ILobbyCommand {
   name = '/redeemable';
@@ -17,9 +18,7 @@ export class CreateRedeemable implements ILobbyCommand {
     if (redeemableArgs.item) {
       if (!itemExists(redeemableArgs.item)) {
         emit(
-          game.messageHelper.getSystemMessageObject(
-            `Item ${redeemableArgs.item} does not exist.`,
-          ),
+          messageGetSystemObject(`Item ${redeemableArgs.item} does not exist.`),
         );
 
         return true;
@@ -30,7 +29,7 @@ export class CreateRedeemable implements ILobbyCommand {
       const redeemable = await game.redeemableDB.addRedeemable(redeemableArgs);
       if (!redeemable) {
         emit(
-          game.messageHelper.getSystemMessageObject(
+          messageGetSystemObject(
             `Could not create redeemable with args: "${redeemish}". Try again.`,
           ),
         );
@@ -39,12 +38,12 @@ export class CreateRedeemable implements ILobbyCommand {
       }
 
       emit(
-        game.messageHelper.getSystemMessageObject(
+        messageGetSystemObject(
           `Created redeemable with the code: ${redeemable.code} - for "${redeemish}"`,
         ),
       );
     } catch (e: any) {
-      emit(game.messageHelper.getSystemMessageObject(e.message));
+      emit(messageGetSystemObject(e.message));
 
       return true;
     }

@@ -6,6 +6,7 @@ import {
 } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 import { Effect } from '../../../../../models';
+import { messageSendLogToRadius, messageSendVFXToRadius } from '@lotr/messages';
 
 export class Chillfog extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -13,7 +14,7 @@ export class Chillfog extends Effect {
 
     const center = effect.effectInfo.center;
     if (center) {
-      this.game.messageHelper.sendLogMessageToRadius(center, 5, {
+      messageSendLogToRadius(center, 5, {
         message: 'You feel a bone-chilling cold fog!',
       });
     }
@@ -72,7 +73,7 @@ export class Chillfog extends Effect {
     const { center } = effect.effectInfo;
     if (!center) return;
 
-    this.game.messageHelper.sendVFXMessageToRadius(center, 7, {
+    messageSendVFXToRadius(center, 7, {
       vfx: VisualEffect.BlueMistFull,
       vfxTiles: this.game.messageHelper.getVFXTilesForTile(center, 2),
       vfxTimeout: 6000,

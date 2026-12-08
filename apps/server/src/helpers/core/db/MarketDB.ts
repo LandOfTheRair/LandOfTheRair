@@ -14,6 +14,7 @@ import { ObjectId } from 'mongodb';
 import type { Redeemable } from '../../../models';
 import { MarketListing, MarketPickup } from '../../../models';
 import { BaseService } from '../../../models/BaseService';
+import { messageSendSimple } from '@lotr/messages';
 
 @Injectable()
 export class MarketDB extends BaseService {
@@ -73,7 +74,7 @@ export class MarketDB extends BaseService {
     const listingFee = calculateListingFee(itemDefinition, price);
     loseCurrency(player, listingFee, Currency.Gold);
 
-    this.game.messageHelper.sendSimpleMessage(
+    messageSendSimple(
       player,
       `You've spent ${listingFee.toLocaleString()} gold listing your item for sale.`,
     );

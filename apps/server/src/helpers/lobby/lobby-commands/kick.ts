@@ -2,6 +2,7 @@ import type { ILobbyCommand } from '../../../interfaces';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';
+import { messageGetSystemObject } from '@lotr/messages';
 
 export class KickCommand implements ILobbyCommand {
   name = '/kick';
@@ -16,11 +17,7 @@ export class KickCommand implements ILobbyCommand {
 
     game.lobbyManager.forceLeaveGame(rest);
 
-    emit(
-      game.messageHelper.getSystemMessageObject(
-        `${rest} was kicked from game.`,
-      ),
-    );
+    emit(messageGetSystemObject(`${rest} was kicked from game.`));
 
     return true;
   }

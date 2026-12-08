@@ -55,6 +55,7 @@ import { visibilityCalculateFOV } from '@lotr/visibility';
 import { worldMapStateGetForCharacter } from '@lotr/world';
 import { wsSendToSocket } from '@lotr/transmission';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class DefaultAIBehavior implements IAI {
   private path!: Array<{ x: number; y: number }>;
@@ -184,7 +185,7 @@ export class DefaultAIBehavior implements IAI {
       if (messages.length > 0 && random(1, 5) === 1) {
         const send = sample(messages);
 
-        this.game.messageHelper.sendLogMessageToRadius(npc, 4, {
+        messageSendLogToRadius(npc, 4, {
           from: npc.name,
           message: send,
         });
@@ -274,7 +275,7 @@ export class DefaultAIBehavior implements IAI {
     );
     this.mapState.triggerGroundUpdateInRadius(this.npc.x, this.npc.y);
 
-    this.game.messageHelper.sendLogMessageToRadius(this.npc, 4, {
+    messageSendLogToRadius(this.npc, 4, {
       message: `${this.npc.name} gulped a potion!`,
     });
 
@@ -502,7 +503,7 @@ export class DefaultAIBehavior implements IAI {
       chosenSfx = rollInOneHundred(sfx.maxChance ?? 1) ? sfx.name : undefined;
     }
 
-    this.game.messageHelper.sendLogMessageToRadius(this.npc, radius || 6, {
+    messageSendLogToRadius(this.npc, radius || 6, {
       message: `You hear ${sample(messages)}.`,
       sfx: chosenSfx,
     });
@@ -529,7 +530,7 @@ export class DefaultAIBehavior implements IAI {
       chosenSfx = rollInOneHundred(sfx.maxChance ?? 1) ? sfx.name : undefined;
     }
 
-    this.game.messageHelper.sendLogMessageToRadius(this.npc, radius || 6, {
+    messageSendLogToRadius(this.npc, radius || 6, {
       message: `You hear ${sample(messages)}.`,
       sfx: chosenSfx,
     });

@@ -4,6 +4,7 @@ import { hasEffect } from '@lotr/effects';
 import type { ICharacter } from '@lotr/interfaces';
 import { Stat } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
+import { messageSendSimple } from '@lotr/messages';
 
 export class DedlaenSpiderImmobilize extends SpellCommand {
   override aliases = ['dedlaenspiderimmobilize'];
@@ -30,9 +31,6 @@ export class DedlaenSpiderImmobilize extends SpellCommand {
       effect: { duration },
     });
 
-    this.game.messageHelper.sendSimpleMessage(
-      target,
-      'You are stuck in a web!',
-    );
+    messageSendSimple(target, 'You are stuck in a web!');
   }
 }

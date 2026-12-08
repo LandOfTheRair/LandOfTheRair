@@ -17,6 +17,7 @@ import { DamageClass, SoundEffect, Stat } from '@lotr/interfaces';
 import { rollInOneHundred } from '@lotr/rng';
 import { sample } from 'lodash';
 import { Effect } from '../../../../../models';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class Berserk extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -291,7 +292,7 @@ export class Berserk extends Effect {
       sfx: SoundEffect.SpellSpecialBerserk,
     });
 
-    this.game.messageHelper.sendLogMessageToRadius(char, 8, {
+    messageSendLogToRadius(char, 8, {
       message: 'Aaaaayyyyyyeeeeeearghhhhhhhh!',
       from: char.name,
     });

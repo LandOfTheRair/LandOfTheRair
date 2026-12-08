@@ -1,6 +1,7 @@
 import { worldMapStateGetForCharacter } from '@lotr/core';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { messageSendSimple } from '@lotr/messages';
 
 export class MockingShout extends Spell {
   override cast(
@@ -10,7 +11,7 @@ export class MockingShout extends Spell {
   ): void {
     if (!caster) return;
 
-    this.game.messageHelper.sendSimpleMessage(caster, 'You mock your foes!');
+    messageSendSimple(caster, 'You mock your foes!');
 
     const state = worldMapStateGetForCharacter(caster);
     if (!state) return;
@@ -18,10 +19,7 @@ export class MockingShout extends Spell {
     state
       .getAllHostilesWithoutVisibilityTo(caster, 4)
       .forEach((foundTarget) => {
-        this.game.messageHelper.sendSimpleMessage(
-          foundTarget,
-          `${caster.name} is mocking you!`,
-        );
+        messageSendSimple(foundTarget, `${caster.name} is mocking you!`);
         this.game.characterHelper.addAgro(
           caster,
           foundTarget,

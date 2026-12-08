@@ -6,6 +6,7 @@ import type { IPlayer } from '@lotr/interfaces';
 import { Currency } from '@lotr/interfaces';
 import { premiumHolidayTokensGained } from '@lotr/premium';
 import { BaseService } from '../../../models/BaseService';
+import { messageSendSimple } from '@lotr/messages';
 
 @Injectable()
 export class HolidayHelper extends BaseService {
@@ -17,7 +18,7 @@ export class HolidayHelper extends BaseService {
     const tokensGained = premiumHolidayTokensGained(player, amt);
 
     gainCurrency(player, tokensGained, Currency[currentHoliday()]);
-    this.game.messageHelper.sendSimpleMessage(
+    messageSendSimple(
       player,
       `You also earned ${tokensGained} ${Currency[currentHoliday()]}!`,
     );

@@ -1,0 +1,24 @@
+{
+  "name": "@lotr/messages",
+  "main": "dist/index.js",
+  "private": true,
+  "scripts": {
+    "setup": "",
+    "build": "tsc",
+    "start:dev": "tsc-watch --onSuccess \"npm run restartserver\"",
+    "lint": "eslint -c .eslintrc.json --ext .ts src",
+    "restartserver": "cd ../../../apps/server && npm run forcereboot"
+  },
+  "devDependencies": {
+    "@lotr/eslint-config": "*",
+    "tsc-watch": "^7.2.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@lotr/interfaces": "*",
+    "@lotr/lobby": "*",
+    "@lotr/transmission": "*",
+    "@lotr/visibility": "*",
+    "@lotr/world": "*"
+  }
+}

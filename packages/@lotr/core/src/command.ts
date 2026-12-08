@@ -41,6 +41,11 @@ import { getEffect, hasEffect } from '@lotr/effects';
 import { consoleWarn } from '@lotr/logger';
 import { rollInOneHundred, rollTraitValue } from '@lotr/rng';
 import { worldGetMapAndState } from '@lotr/world';
+import {
+  messageSendLogToPlayer,
+  messageSendLogToRadius,
+  messageSendSimple,
+} from '@lotr/messages';
 
 export abstract class MacroCommand implements IMacroCommand {
   abstract aliases: string[]; // the aliases representing this command
@@ -57,7 +62,7 @@ export abstract class MacroCommand implements IMacroCommand {
     message: string,
     sfx?: SoundEffect,
   ): void {
-    this.game.messageHelper.sendSimpleMessage(character, message, sfx);
+    messageSendSimple(character, message, sfx);
   }
 
   protected sendChatMessage(
@@ -65,15 +70,13 @@ export abstract class MacroCommand implements IMacroCommand {
     message: string,
     sfx?: SoundEffect,
   ): void {
-    this.game.messageHelper.sendLogMessageToPlayer(
-      character,
-      { message, sfx },
-      [MessageType.PlayerChat],
-    );
+    messageSendLogToPlayer(character, { message, sfx }, [
+      MessageType.PlayerChat,
+    ]);
   }
 
   protected youDontSeeThatPerson(character: ICharacter, targetArgs: string) {
-    this.game.messageHelper.sendLogMessageToPlayer(character, {
+    messageSendLogToPlayer(character, {
       message: "You don't see that person.",
       setTarget: null,
     });
@@ -406,7 +409,7 @@ export class SpellCommand extends SkillCommand {
       caster &&
       casterMessage
     ) {
-      this.game.messageHelper.sendLogMessageToPlayer(caster, {
+      messageSendLogToPlayer(caster, {
         message: casterMessage,
         sfx: casterSfx as SoundEffect,
       });
@@ -507,7 +510,7 @@ export class SpellCommand extends SkillCommand {
       consoleWarn('SpellCommand', `No spellData found for ${this.spellRef}.`);
 
       if (caster) {
-        this.game.messageHelper.sendSimpleMessage(
+        messageSendSimple(
           caster,
           `Could not cast ${this.spellRef} - no data was found.`,
         );
@@ -573,7 +576,7 @@ export class SpellCommand extends SkillCommand {
     };
 
     if (caster && spellData.castTime) {
-      this.game.messageHelper.sendLogMessageToRadius(caster, 4, {
+      messageSendLogToRadius(caster, 4, {
         message: `**${caster.name}** begins channeling ${spellData.spellName || 'a spell'}...`,
       });
       caster.spellChannel = {

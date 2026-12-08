@@ -17,6 +17,7 @@ import type {
 } from '@lotr/interfaces';
 import { ItemClass, Skill } from '@lotr/interfaces';
 import { BaseService } from '../../models/BaseService';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 @Injectable()
 export class TrapHelper extends BaseService {
@@ -41,7 +42,7 @@ export class TrapHelper extends BaseService {
       return;
     }
 
-    this.game.messageHelper.sendLogMessageToPlayer(target, {
+    messageSendLogToPlayer(target, {
       message: 'You triggered a trap!',
     });
     this.castEffectFromTrap(target, trap);

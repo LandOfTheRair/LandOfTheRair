@@ -24,6 +24,7 @@ import {
 } from '@lotr/interfaces';
 import { consoleError } from '@lotr/logger';
 import { BaseService } from '../../models/BaseService';
+import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
 
 @Injectable()
 export class QuestHelper extends BaseService {
@@ -153,7 +154,7 @@ export class QuestHelper extends BaseService {
       questRef.messages.kill &&
       data.kills <= questRef.requirements.killsRequired
     ) {
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         player,
         {
           message: this.formatQuestMessage(
@@ -238,7 +239,7 @@ export class QuestHelper extends BaseService {
     (questRef.rewards || []).forEach((reward) => {
       if (reward.type === QuestRewardType.XP) {
         this.game.playerHelper.gainExp(player, reward.value);
-        this.game.messageHelper.sendSimpleMessage(
+        messageSendSimple(
           player,
           `You gained ${reward.value.toLocaleString()} XP!`,
         );
@@ -246,7 +247,7 @@ export class QuestHelper extends BaseService {
 
       if (reward.type === QuestRewardType.Gold) {
         gainCurrency(player, reward.value, Currency.Gold);
-        this.game.messageHelper.sendSimpleMessage(
+        messageSendSimple(
           player,
           `You gained ${reward.value.toLocaleString()} gold!`,
         );
@@ -254,7 +255,7 @@ export class QuestHelper extends BaseService {
 
       if (reward.type === QuestRewardType.Silver) {
         this.game.subscriptionHelper.gainSilver(player, reward.value);
-        this.game.messageHelper.sendSimpleMessage(
+        messageSendSimple(
           player,
           `You gained ${reward.value.toLocaleString()} silver!`,
         );
@@ -266,7 +267,7 @@ export class QuestHelper extends BaseService {
           reward.statName as Allegiance,
           reward.value,
         );
-        this.game.messageHelper.sendSimpleMessage(
+        messageSendSimple(
           player,
           `You gained ${reward.value.toLocaleString()} ${reward.statName} reputation!`,
         );

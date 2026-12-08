@@ -5,12 +5,13 @@ import {
   type IStatusEffect,
 } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
+import { messageSendLogToRadius, messageSendVFXToRadius } from '@lotr/messages';
 
 export class Heathaze extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
     this.sendVFX(char, effect);
 
-    this.game.messageHelper.sendLogMessageToRadius(char, 5, {
+    messageSendLogToRadius(char, 5, {
       message: 'You see a mind-numbing warm haze!',
     });
   }
@@ -55,7 +56,7 @@ export class Heathaze extends Effect {
   }
 
   private sendVFX(char: ICharacter, effect: IStatusEffect) {
-    this.game.messageHelper.sendVFXMessageToRadius(char, 7, {
+    messageSendVFXToRadius(char, 7, {
       vfx: VisualEffect.HeatMistFull,
       vfxTiles: this.game.messageHelper.getVFXTilesForTile(char, 1),
       vfxTimeout: 1500,

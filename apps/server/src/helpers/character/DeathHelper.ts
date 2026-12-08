@@ -44,6 +44,7 @@ import {
   inventoryRemoveItemsFromBeltByUUID,
   inventoryRemoveItemsFromSackByUUID,
 } from '@lotr/inventory';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 @Injectable()
 export class DeathHelper extends BaseService {
@@ -151,7 +152,7 @@ export class DeathHelper extends BaseService {
 
     // if we rotted... deal with that
     if (shouldRot) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: 'You feel a churning sensation...',
       });
 
@@ -432,7 +433,7 @@ export class DeathHelper extends BaseService {
     const eatTier = killer.shouldEatTier ?? 0;
 
     if (eatTier > 0) {
-      this.game.messageHelper.sendLogMessageToPlayer(dead, {
+      messageSendLogToPlayer(dead, {
         message: `${killer.name} makes a quick meal out of you!`,
       });
 
@@ -460,7 +461,7 @@ export class DeathHelper extends BaseService {
       addStatistic(character as IPlayer, TrackedStatistic.Strips);
     }
 
-    this.game.messageHelper.sendLogMessageToPlayer(character, {
+    messageSendLogToPlayer(character, {
       message:
         'You see a flaming wisp dance before your eyes, taking your equipment with it!',
     });

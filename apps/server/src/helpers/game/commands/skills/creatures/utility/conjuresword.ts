@@ -13,6 +13,7 @@ import {
   ItemSlot,
   WeaponClasses,
 } from '@lotr/interfaces';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 export class ConjureSword extends SpellCommand {
   override aliases = ['conjuresword', 'cast conjuresword'];
@@ -47,7 +48,7 @@ export class ConjureSword extends SpellCommand {
         });
       });
 
-      this.game.messageHelper.sendLogMessageToPlayer(player, { message: msg });
+      messageSendLogToPlayer(player, { message: msg });
 
       const formattedChat: IDialogChatAction = {
         message: 'Create which weapon?',

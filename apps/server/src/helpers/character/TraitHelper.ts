@@ -11,6 +11,7 @@ import type {
 import { traitRunesLearnedOnly } from '@lotr/characters';
 import { traitGet, traitLevel, traitTreeGet } from '@lotr/content';
 import { BaseService } from '../../models/BaseService';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 @Injectable()
 export class TraitHelper extends BaseService {
@@ -115,7 +116,7 @@ export class TraitHelper extends BaseService {
       runes: cloneDeep(player.runes),
     };
 
-    this.game.messageHelper.sendLogMessageToPlayer(player, {
+    messageSendLogToPlayer(player, {
       message: `Saved ${player.traits.savedBuilds[buildSlot].name}!`,
     });
   }
@@ -130,7 +131,7 @@ export class TraitHelper extends BaseService {
     this.resetTraits(player);
 
     const loadBuild = player.traits.savedBuilds[buildSlot];
-    this.game.messageHelper.sendLogMessageToPlayer(player, {
+    messageSendLogToPlayer(player, {
       message: `Loading ${loadBuild.name}...`,
     });
 

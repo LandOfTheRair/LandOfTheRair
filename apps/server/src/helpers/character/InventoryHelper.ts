@@ -17,6 +17,7 @@ import {
   inventoryCanAddItemToSack,
   inventoryItemValue,
 } from '@lotr/inventory';
+import { messageSendSimple } from '@lotr/messages';
 
 @Injectable()
 export class InventoryHelper extends BaseService implements IInventoryHelper {
@@ -92,7 +93,7 @@ export class InventoryHelper extends BaseService implements IInventoryHelper {
 
     // tell them they sold the item and give em the money
     gainCurrency(player, totalSellValue, Currency.Gold);
-    this.game.messageHelper.sendSimpleMessage(
+    messageSendSimple(
       player,
       `You sold the ${(itemClass || 'item').toLowerCase()} for ${totalSellValue.toLocaleString()} gold.`,
     );

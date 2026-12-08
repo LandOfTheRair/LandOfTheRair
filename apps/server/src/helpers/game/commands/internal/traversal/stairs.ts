@@ -3,6 +3,7 @@ import { hasEffect } from '@lotr/effects';
 import type { IMacroCommandArgs } from '@lotr/interfaces';
 import { SoundEffect } from '@lotr/interfaces';
 import type { Player } from '../../../../../models';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 export class Stairs extends MacroCommand {
   override aliases = ['up', 'down'];
@@ -44,7 +45,7 @@ export class Stairs extends MacroCommand {
         interactable,
       );
     if (!teleportDestination) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message:
           'It seems this portal is active, but the connection is severed.',
       });

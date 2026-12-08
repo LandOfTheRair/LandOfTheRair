@@ -5,13 +5,14 @@ import { DamageClass, ItemSlot, Skill, Stat } from '@lotr/interfaces';
 import { rollTraitValue } from '@lotr/rng';
 import { distanceFrom } from '@lotr/shared';
 import { Effect } from '../../../../../models';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class RageStance extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
     const rightHand = char.items.equipment[ItemSlot.RightHand];
     if (!rightHand) return;
 
-    this.game.messageHelper.sendLogMessageToRadius(char, 4, {
+    messageSendLogToRadius(char, 4, {
       message: `${char.name} takes on a offensive stance.`,
     });
 

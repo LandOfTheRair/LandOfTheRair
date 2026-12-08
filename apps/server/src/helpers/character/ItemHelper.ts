@@ -40,6 +40,11 @@ import {
   inventoryGetItemsFromSackByName,
   inventoryRemoveItemsFromSackByUUID,
 } from '@lotr/inventory';
+import {
+  messageSendLogToPlayer,
+  messageSendLogToRadius,
+  messageSendSimple,
+} from '@lotr/messages';
 
 // functions related to MODIFYING an item
 // not to be confused with ItemCreator which is for HELPER FUNCTIONS that CREATE ITEMS
@@ -238,7 +243,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
     );
 
     if (succorInfo && !map.canSuccor(player)) {
-      this.game.messageHelper.sendSimpleMessage(
+      messageSendSimple(
         player,
         'You stop, unable to envision the place in your memory!',
       );
@@ -247,26 +252,17 @@ export class ItemHelper extends BaseService implements IItemHelper {
 
     const canGetBenefits = itemCanGetBenefitsFrom(player, item);
     if (!canGetBenefits) {
-      return this.game.messageHelper.sendSimpleMessage(
-        player,
-        'You cannot use that item!',
-      );
+      return messageSendSimple(player, 'You cannot use that item!');
     }
     if (tryEffect && !this.tryToUseItem(player, item, source)) {
-      return this.game.messageHelper.sendSimpleMessage(
-        player,
-        'You cannot use that item like that!',
-      );
+      return messageSendSimple(player, 'You cannot use that item like that!');
     }
 
     const isUsableScroll =
       item.name.includes('Rune Scroll') && itemClass === ItemClass.Scroll;
     if (trait && isUsableScroll) {
       if (player.learnedRunes.includes(item.name)) {
-        return this.game.messageHelper.sendSimpleMessage(
-          player,
-          'You already know that rune!',
-        );
+        return messageSendSimple(player, 'You already know that rune!');
       }
 
       if (
@@ -274,14 +270,11 @@ export class ItemHelper extends BaseService implements IItemHelper {
         trait.restrict.length > 0 &&
         !trait.restrict.includes(player.baseClass)
       ) {
-        return this.game.messageHelper.sendSimpleMessage(
-          player,
-          'You cannot learn that rune!',
-        );
+        return messageSendSimple(player, 'You cannot learn that rune!');
       }
 
       player.learnedRunes.push(item.name);
-      this.game.messageHelper.sendSimpleMessage(
+      messageSendSimple(
         player,
         `You've learned the rune symbol to enhance "${trait?.name}"!`,
       );
@@ -291,18 +284,12 @@ export class ItemHelper extends BaseService implements IItemHelper {
       item.name.includes('Recipe Book') && itemClass === ItemClass.Scroll;
     if (recipe && isUsableRecipe) {
       if (player.learnedRecipes.includes(recipe)) {
-        return this.game.messageHelper.sendSimpleMessage(
-          player,
-          'You already know that recipe!',
-        );
+        return messageSendSimple(player, 'You already know that recipe!');
       }
 
       const recipeRef = recipeGet(recipe);
       if (!recipeRef) {
-        return this.game.messageHelper.sendSimpleMessage(
-          player,
-          'That recipe does not exist!',
-        );
+        return messageSendSimple(player, 'That recipe does not exist!');
       }
 
       const skill = calcTradeskillLevelForCharacter(
@@ -310,7 +297,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
         recipeRef.recipeType,
       );
       if (skill < recipeRef.requireSkill) {
-        return this.game.messageHelper.sendSimpleMessage(
+        return messageSendSimple(
           player,
           `You are not skilled enough for that!
           You must be at least skill ${recipeRef.requireSkill} in ${recipeRef.recipeType} to learn this!`,
@@ -318,10 +305,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
       }
 
       player.learnedRecipes.push(recipe);
-      this.game.messageHelper.sendSimpleMessage(
-        player,
-        `You've learned the recipe for "${recipe}"!`,
-      );
+      messageSendSimple(player, `You've learned the recipe for "${recipe}"!`);
     }
 
     const totalOunces = ounces ?? 0;
@@ -335,10 +319,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
     // if it's an empty bottle currently, we just remove it
     if (itemClass === ItemClass.Bottle && totalOunces === 0) {
       shouldRemove = true;
-      this.game.messageHelper.sendSimpleMessage(
-        player,
-        'The bottle was empty.',
-      );
+      messageSendSimple(player, 'The bottle was empty.');
 
       // otherwise we take away an ounce, and if it's empty, we toss it
     } else if (totalOunces > 0) {
@@ -377,7 +358,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
         // it broke, rip
         if (useEffect.uses - 1 <= 0) {
           this.game.characterHelper.setEquipmentSlot(player, source, undefined);
-          this.game.messageHelper.sendSimpleMessage(
+          messageSendSimple(
             player,
             `Your ${itemClass?.toLowerCase() || 'item'} has fizzled and turned to dust.`,
           );
@@ -493,7 +474,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
 
         if (removeItems.length > 0) {
           inventoryRemoveItemsFromSackByUUID(player, removeItems);
-          this.game.messageHelper.sendSimpleMessage(
+          messageSendSimple(
             player,
             `You've added ${removeItems.length} pages to the book.`,
           );
@@ -506,10 +487,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
     const readPage = (bookPages || [])[page];
 
     if (!readPage) {
-      this.game.messageHelper.sendSimpleMessage(
-        player,
-        'This book has no pages to read!',
-      );
+      messageSendSimple(player, 'This book has no pages to read!');
       return;
     }
 
@@ -533,16 +511,13 @@ export class ItemHelper extends BaseService implements IItemHelper {
 
   public useRNGBox(player: IPlayer, box: ISimpleItem, source: ItemSlot): void {
     if (!itemIsOwnedBy(player, box)) {
-      this.game.messageHelper.sendSimpleMessage(
-        player,
-        "This box isn't yours to open!",
-      );
+      messageSendSimple(player, "This box isn't yours to open!");
       return;
     }
 
     const { containedItems } = itemPropertiesGet(box, ['containedItems']);
     if (!containedItems || containedItems.length === 0) {
-      this.game.messageHelper.sendSimpleMessage(player, 'The box was empty!');
+      messageSendSimple(player, 'The box was empty!');
       return;
     }
 
@@ -551,20 +526,14 @@ export class ItemHelper extends BaseService implements IItemHelper {
       1,
     )[0];
     if (choice === 'none') {
-      this.game.messageHelper.sendSimpleMessage(
-        player,
-        'The box was empty! Better luck next time!',
-      );
+      messageSendSimple(player, 'The box was empty! Better luck next time!');
       return;
     }
 
     const itemRef = this.game.itemCreator.getSimpleItem(choice);
     this.game.characterHelper.setEquipmentSlot(player, source, itemRef);
 
-    this.game.messageHelper.sendSimpleMessage(
-      player,
-      'You got something out of the box!',
-    );
+    messageSendSimple(player, 'You got something out of the box!');
   }
 
   // try to bind the item to the player, like when picking it up or equipping it
@@ -576,12 +545,12 @@ export class ItemHelper extends BaseService implements IItemHelper {
 
     if (binds && (character as IPlayer).username && !owner) {
       itemPropertySet(item, 'owner', (character as IPlayer).username);
-      this.game.messageHelper.sendLogMessageToPlayer(character, {
+      messageSendLogToPlayer(character, {
         message: `The ${(itemClass || 'item').toLowerCase()} feels momentarily warm to the touch as it molds to fit your grasp.`,
       });
 
       if (tellsBind) {
-        this.game.messageHelper.sendLogMessageToRadius(character, 4, {
+        messageSendLogToRadius(character, 4, {
           message: `*** ${character.name} has looted ${desc}.`,
         });
       }

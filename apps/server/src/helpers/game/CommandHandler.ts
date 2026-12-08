@@ -10,6 +10,7 @@ import { consoleDebug, consoleLog } from '@lotr/logger';
 import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
 import * as Commands from './commands';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const didYouMean = require('didyoumean2').default;
@@ -102,7 +103,7 @@ export class CommandHandler extends BaseService {
       (player as ICharacter).takingOver &&
       !data.command.includes('@takeover')
     ) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: 'You are in view-only mode.',
       });
       return;
@@ -148,33 +149,33 @@ export class CommandHandler extends BaseService {
         message = `${message} Did you mean "${didyoumean}"?`;
       }
 
-      this.game.messageHelper.sendLogMessageToPlayer(player, { message });
+      messageSendLogToPlayer(player, { message });
       return;
     }
 
     if (isDead(player) && !commandRef.canUseWhileDead) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: "You can't do that while you're dead!",
       });
       return;
     }
 
     if (isInstant && !commandRef.canBeInstant) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: `Command ${command} cannot be made instant.`,
       });
       return;
     }
 
     if (isFast && !commandRef.canBeFast) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: `Command ${command} cannot be made fast.`,
       });
       return;
     }
 
     if (commandRef.isGMCommand && !player.isGM) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: "You're not a GM.",
       });
       return;

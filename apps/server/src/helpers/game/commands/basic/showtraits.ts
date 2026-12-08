@@ -1,6 +1,7 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { Allegiance, MessageType } from '@lotr/interfaces';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 export class ShowTraits extends MacroCommand {
   override aliases = ['show traits'];
@@ -21,10 +22,8 @@ export class ShowTraits extends MacroCommand {
         message = `${message}<br>${key.toUpperCase()}: ${value}.`;
       });
 
-    this.game.messageHelper.sendLogMessageToPlayer(
-      player,
-      { message, sfx: undefined },
-      [MessageType.Description],
-    );
+    messageSendLogToPlayer(player, { message, sfx: undefined }, [
+      MessageType.Description,
+    ]);
   }
 }

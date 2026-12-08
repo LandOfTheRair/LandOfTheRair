@@ -2,6 +2,7 @@ import { lobbyBlockingGame, lobbyToggleBlockingGame } from '@lotr/lobby';
 import type { ILobbyCommand } from '../../../interfaces';
 
 import type { IServerGame } from '@lotr/interfaces';
+import { messageGetSystemObject } from '@lotr/messages';
 
 export class LockGameCommand implements ILobbyCommand {
   name = '/lockgame';
@@ -11,7 +12,7 @@ export class LockGameCommand implements ILobbyCommand {
     lobbyToggleBlockingGame();
 
     emit(
-      game.messageHelper.getSystemMessageObject(
+      messageGetSystemObject(
         `Game entry is ${lobbyBlockingGame() ? 'BLOCKED' : 'no longer blocked'}.`,
       ),
     );

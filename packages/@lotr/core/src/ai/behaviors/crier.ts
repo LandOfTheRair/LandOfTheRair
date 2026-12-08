@@ -8,6 +8,7 @@ import type {
   IServerGame,
 } from '@lotr/interfaces';
 import { MessageType } from '@lotr/interfaces';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 
@@ -43,11 +44,8 @@ export class CrierBehavior implements IAIBehavior {
     ) as string;
     this.lastMessageShouted = nextMessage;
 
-    game.messageHelper.sendLogMessageToRadius(
-      npc,
-      8,
-      { message: nextMessage, from: npc.name },
-      [MessageType.NPCChatter],
-    );
+    messageSendLogToRadius(npc, 8, { message: nextMessage, from: npc.name }, [
+      MessageType.NPCChatter,
+    ]);
   }
 }

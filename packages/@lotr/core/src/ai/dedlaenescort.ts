@@ -8,6 +8,7 @@ import { getStat, isDead } from '@lotr/characters';
 import { oneInX } from '@lotr/rng';
 import { distanceFrom } from '@lotr/shared';
 import { worldMapStateGetForCharacter } from '@lotr/world';
+import { messageSendSimple } from '@lotr/messages';
 export class DedlaenEscortAI extends DefaultAIBehavior {
   private following: IPlayer | undefined;
   private notFollowingTicks = 0;
@@ -56,7 +57,7 @@ export class DedlaenEscortAI extends DefaultAIBehavior {
 
     if (oneInX(30)) {
       const message = sample(responses) as string;
-      this.game.messageHelper.sendSimpleMessage(npc, message);
+      messageSendSimple(npc, message);
     }
 
     const startPos = this.startLoc || this.spawner.pos;

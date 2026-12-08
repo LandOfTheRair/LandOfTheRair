@@ -7,6 +7,7 @@ import { worldGetMapAndState } from '@lotr/core';
 import { consoleLog } from '@lotr/logger';
 import { GameEvent } from '../../interfaces';
 import { BaseService } from '../../models/BaseService';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 @Injectable()
 export class RNGDungeonManager extends BaseService {
@@ -92,7 +93,7 @@ export class RNGDungeonManager extends BaseService {
         this.game.teleportHelper.teleportToRespawnPoint(p as Player);
       }
 
-      this.game.messageHelper.sendLogMessageToPlayer(p, {
+      messageSendLogToPlayer(p, {
         message: 'The ether forces you out of your current location!',
       });
     });

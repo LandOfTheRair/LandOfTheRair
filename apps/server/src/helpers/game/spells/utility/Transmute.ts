@@ -5,6 +5,7 @@ import type { ICharacter, IGroundItem, SpellCastArgs } from '@lotr/interfaces';
 import { ItemClass, Skill } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { inventoryItemValue } from '@lotr/inventory';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class Transmute extends Spell {
   override getPotency(caster: ICharacter | undefined) {
@@ -77,7 +78,7 @@ export class Transmute extends Spell {
     mapData.state?.removeItemsFromGround(center.x, center.y, removeItems);
     mapData.state?.addItemToGround(center.x, center.y, goldItem);
 
-    this.game.messageHelper.sendLogMessageToRadius(center, 4, {
+    messageSendLogToRadius(center, 4, {
       message: 'You hear the clinking of coins.',
     });
   }

@@ -10,6 +10,7 @@ import type { ICharacter } from '@lotr/interfaces';
 import { oneInX } from '@lotr/rng';
 import { distanceFrom } from '@lotr/shared';
 import type { Player } from '../../../../../../../models';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class DedlaenCryptThingPunch extends SpellCommand {
   override aliases = ['dedlaencryptthingpunch'];
@@ -34,7 +35,7 @@ export class DedlaenCryptThingPunch extends SpellCommand {
         'CryptThing Spot',
       ) ?? [];
     if (allSpots.length > 0) {
-      this.game.messageHelper.sendLogMessageToRadius(executor, 6, {
+      messageSendLogToRadius(executor, 6, {
         message: `${target.name} was cast into a tear in the rift!`,
       });
       const spot = sample(allSpots);

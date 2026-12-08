@@ -4,6 +4,7 @@ import { engageInCombat, isDead, isPlayer, takeDamage } from '@lotr/characters';
 import type { ICharacter, OnesidedDamageArgs } from '@lotr/interfaces';
 import { MessageType, SoundEffect } from '@lotr/interfaces';
 import { BaseService } from '../../models/BaseService';
+import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
 
 @Injectable()
 export class DamageHelperOnesided extends BaseService {
@@ -38,7 +39,7 @@ export class DamageHelperOnesided extends BaseService {
     takeDamage(defender, modifiedDamage);
 
     if ((modifiedDamage <= 0 && !suppressIfNegative) || modifiedDamage > 0) {
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         defender,
         {
           message: `${damageMessage} [${modifiedDamage} ${damageClass} damage]`,
@@ -49,13 +50,13 @@ export class DamageHelperOnesided extends BaseService {
     }
 
     if (isDead(defender)) {
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         defender,
         { message: 'You died!', sfx: SoundEffect.CombatDie },
         [MessageType.Combat, MessageType.Other, MessageType.Kill],
       );
 
-      this.game.messageHelper.sendLogMessageToRadius(
+      messageSendLogToRadius(
         defender,
         5,
         {

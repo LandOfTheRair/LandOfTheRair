@@ -72,6 +72,7 @@ import {
   uniformRoll,
 } from '@lotr/rng';
 import { distanceFrom } from '@lotr/shared';
+import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
 
 interface WeaponAttackStats {
   damage: number[];
@@ -400,7 +401,7 @@ export class DamageHelperPhysical extends BaseService {
 
     if (breakTypes[itemClass as ItemClass]) {
       this.game.characterHelper.setEquipmentSlot(attacker, hand, undefined);
-      this.game.messageHelper.sendLogMessageToRadius(
+      messageSendLogToRadius(
         attacker,
         5,
         { message: breakTypes[itemClass as ItemClass] },
@@ -788,7 +789,7 @@ export class DamageHelperPhysical extends BaseService {
         CombatEffect.BlockMiss,
       );
 
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         attacker,
         {
           message: 'You miss!',
@@ -805,7 +806,7 @@ export class DamageHelperPhysical extends BaseService {
         [MessageType.Combat, MessageType.Self, MessageType.Miss],
       );
 
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         defender,
         {
           message: `${attackerName} misses!`,
@@ -869,7 +870,7 @@ export class DamageHelperPhysical extends BaseService {
         CombatEffect.BlockArmor,
       );
 
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         attacker,
         {
           message: 'You were blocked by armor!',
@@ -894,7 +895,7 @@ export class DamageHelperPhysical extends BaseService {
         ],
       );
 
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         defender,
         {
           message: `${attackerName} was blocked by your armor!`,
@@ -971,7 +972,7 @@ export class DamageHelperPhysical extends BaseService {
         CombatEffect.BlockWeapon,
       );
 
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         attacker,
         {
           message: `You were blocked by ${defender.name}'s ${defenderItemClass.toLowerCase()}!`,
@@ -996,7 +997,7 @@ export class DamageHelperPhysical extends BaseService {
         ],
       );
 
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         defender,
         {
           message: `${attackerName} was blocked by your ${defenderItemClass.toLowerCase()}!`,
@@ -1076,7 +1077,7 @@ export class DamageHelperPhysical extends BaseService {
         CombatEffect.BlockShield,
       );
 
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         attacker,
         {
           message: `You were blocked by ${defender.name}'s shield!`,
@@ -1101,7 +1102,7 @@ export class DamageHelperPhysical extends BaseService {
         ],
       );
 
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         defender,
         {
           message: `${attackerName} was blocked by your shield!`,
@@ -1183,7 +1184,7 @@ export class DamageHelperPhysical extends BaseService {
         CombatEffect.BlockOffhand,
       );
 
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         attacker,
         {
           message: `You were blocked by ${defender.name}'s ${defenderItemClass.toLowerCase()}!`,
@@ -1208,7 +1209,7 @@ export class DamageHelperPhysical extends BaseService {
         ],
       );
 
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         defender,
         {
           message: `${attackerName} was blocked by your ${defenderItemClass.toLowerCase()}!`,
@@ -1275,7 +1276,7 @@ export class DamageHelperPhysical extends BaseService {
     conMultiplier = Math.max(1, conMultiplier - diff);
 
     if (oneInX(defCon * conMultiplier) && !hasEffect(defender, 'Stun')) {
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         defender,
         { message: "You've been knocked flat!" },
         [MessageType.Combat],
@@ -1294,7 +1295,7 @@ export class DamageHelperPhysical extends BaseService {
     if (!visibilityCanHide(attacker)) return;
     if (!rollTraitValue(attacker, 'ShadowSwap')) return;
 
-    this.game.messageHelper.sendLogMessageToPlayer(attacker, {
+    messageSendLogToPlayer(attacker, {
       message: 'You swap places with your shadow!',
     });
     this.game.effectHelper.addEffect(attacker, '', 'Hidden', {
@@ -1328,7 +1329,7 @@ export class DamageHelperPhysical extends BaseService {
     }
 
     if (!isBackstab && rollTraitValue(attacker, 'ShadowDaggers')) {
-      this.game.messageHelper.sendLogMessageToPlayer(attacker, {
+      messageSendLogToPlayer(attacker, {
         message: 'Your shadow daggers unsheathe themselves!',
       });
       isBackstab = true;
@@ -1380,7 +1381,7 @@ export class DamageHelperPhysical extends BaseService {
       isAttackerPlayer &&
       !itemCanGetBenefitsFrom(attacker as IPlayer, attackerWeapon)
     ) {
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         attacker,
         { message: 'You feel a burning sensation in your hands!' },
         [MessageType.Combat],
@@ -1781,7 +1782,7 @@ export class DamageHelperPhysical extends BaseService {
 
     // I mean, don't use bottles to attack ore veins
     if (itemClass === ItemClass.Bottle) {
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         attacker,
         { message: 'Your bottle is in critical condition!' },
         [MessageType.Combat],

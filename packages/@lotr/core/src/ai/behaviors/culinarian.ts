@@ -21,6 +21,7 @@ import { forceSpellLearnStatus, hasLearned } from '@lotr/characters';
 import { itemGet, itemPropertiesGet, itemPropertyGet } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { messageSendSimple } from '@lotr/messages';
 
 export class CulinarianBehavior implements IAIBehavior {
   init(
@@ -147,7 +148,7 @@ export class CulinarianBehavior implements IAIBehavior {
           },
         });
 
-        game.messageHelper.sendSimpleMessage(player, identMsg);
+        messageSendSimple(player, identMsg);
 
         return `Thanks, ${player.name}!`;
       });

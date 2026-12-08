@@ -2,6 +2,7 @@ import { traitLevelValue } from '@lotr/content';
 import type { ICharacter } from '@lotr/interfaces';
 import { SoundEffect, VisualEffect } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class IceMist extends Spell {
   override showAoEVFX(
@@ -14,7 +15,7 @@ export class IceMist extends Spell {
 
     const radius = 1 + (caster ? traitLevelValue(caster, 'IceMistWiden') : 0);
 
-    this.game.messageHelper.sendLogMessageToRadius(center, 8, {
+    messageSendLogToRadius(center, 8, {
       message: 'You see a dense fog form.',
       sfx: SoundEffect.SpellAOEFrost,
       vfx: VisualEffect.IceMist,

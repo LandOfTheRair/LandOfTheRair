@@ -3,6 +3,7 @@ import { sample } from 'lodash';
 import { isPlayer } from '@lotr/characters';
 import { SpellCommand, worldMapStateGetForCharacter } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class ChristmasPresentElfDropPresent extends SpellCommand {
   override aliases = ['christmaspresentelfdroppresent'];
@@ -19,7 +20,7 @@ export class ChristmasPresentElfDropPresent extends SpellCommand {
   override use(executor: ICharacter, target: ICharacter) {
     if (isPlayer(executor)) return;
 
-    this.game.messageHelper.sendLogMessageToRadius(executor, 16, {
+    messageSendLogToRadius(executor, 16, {
       from: executor.name,
       message: 'Whoops, dropped a present!',
     });

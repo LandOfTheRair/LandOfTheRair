@@ -5,6 +5,7 @@ import type { ILobbyCommand } from '../../../interfaces';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';
 import { lobbyGetAccount } from '@lotr/lobby';
+import { messageGetSystemObject } from '@lotr/messages';
 
 export class SubscribeCommand implements ILobbyCommand {
   name = '/subscribe';
@@ -21,7 +22,7 @@ export class SubscribeCommand implements ILobbyCommand {
     game.subscriptionHelper.startTrial(account, +days, SubscriptionTier.Trial);
 
     emit(
-      game.messageHelper.getSystemMessageObject(
+      messageGetSystemObject(
         `${account.username} was given a ${days}-day subscription.`,
       ),
     );

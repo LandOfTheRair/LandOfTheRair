@@ -23,6 +23,7 @@ import {
 import type { IMovementHelper } from '@lotr/interfaces';
 import { isAtLeastTester, isPlayerSubscribed } from '@lotr/premium';
 import { directionDiagonalToWestEast, directionFromOffset } from '@lotr/shared';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 @Injectable()
 export class MovementHelper extends BaseService implements IMovementHelper {
@@ -272,7 +273,7 @@ export class MovementHelper extends BaseService implements IMovementHelper {
     const { teleportMessage } = obj.properties;
 
     if (teleportMessage) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: teleportMessage,
       });
     }
@@ -294,21 +295,21 @@ export class MovementHelper extends BaseService implements IMovementHelper {
     } = obj.properties;
 
     if (requireTester && !isAtLeastTester(player)) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: 'This area is under construction!',
       });
       return false;
     }
 
     if (subscriberOnly && !isPlayerSubscribed(player)) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: "You found an easter egg! Sadly, it's spoiled.",
       });
       return false;
     }
 
     if (requireParty && !this.game.partyHelper.isInParty(player)) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: 'You must gather your party before venturing forth.',
       });
       return false;
@@ -318,14 +319,14 @@ export class MovementHelper extends BaseService implements IMovementHelper {
       requireWorldInit &&
       !this.game.worldManager.shouldAllowNewSpawnersToBeInitializedFromDungeons
     ) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: `The ether is not yet ready to receive you! (${this.game.worldManager.loadPercentage})`,
       });
       return false;
     }
 
     if (requireHoliday && !isHoliday(requireHoliday)) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: `That location is only seasonally open during "${requireHoliday}"!`,
       });
       return false;
@@ -335,7 +336,7 @@ export class MovementHelper extends BaseService implements IMovementHelper {
       teleportMap &&
       !this.game.teleportHelper.canEnterMap(player, teleportMap)
     ) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: 'You cannot enter this area!',
       });
       return false;
@@ -383,7 +384,7 @@ export class MovementHelper extends BaseService implements IMovementHelper {
     }
 
     if (requireClass && player.baseClass !== requireClass) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: "You can't quite figure out how to navigate this.",
       });
 
@@ -440,7 +441,7 @@ export class MovementHelper extends BaseService implements IMovementHelper {
       obj,
     );
     if (!teleportDestination) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message:
           'It seems this portal is active, but the connection is severed.',
       });

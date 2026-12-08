@@ -4,6 +4,7 @@ import type { Account } from '../../../models';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';
+import { messageGetSystemObject } from '@lotr/messages';
 
 export class CreateGMCommand implements ILobbyCommand {
   name = '/creategm';
@@ -20,7 +21,7 @@ export class CreateGMCommand implements ILobbyCommand {
     game.accountDB.toggleGM(account as Account);
 
     emit(
-      game.messageHelper.getSystemMessageObject(
+      messageGetSystemObject(
         `${account.username} is ${account.isGameMaster ? 'now' : 'no longer'} a GM.`,
       ),
     );

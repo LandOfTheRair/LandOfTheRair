@@ -70,6 +70,7 @@ import { consoleError } from '@lotr/logger';
 import { distanceFrom } from '@lotr/shared';
 import { visibilityCanSeeThroughStealthOf } from '@lotr/visibility';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
+import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
 
 interface IActionResult {
   messages: string[];
@@ -90,7 +91,7 @@ export class DialogActionHelper
     callbacks,
   ): Promise<void> {
     if (!visibilityCanSeeThroughStealthOf(npc, player)) {
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         player,
         { message: 'Where is that voice coming from?', from: npc.name },
         [MessageType.NPCChatter],
@@ -110,11 +111,9 @@ export class DialogActionHelper
     }
 
     (messages || []).forEach((message) => {
-      this.game.messageHelper.sendLogMessageToPlayer(
-        player,
-        { message, from: npc.name },
-        [MessageType.NPCChatter],
-      );
+      messageSendLogToPlayer(player, { message, from: npc.name }, [
+        MessageType.NPCChatter,
+      ]);
     });
   }
 
@@ -652,7 +651,7 @@ export class DialogActionHelper
     const { leaveMessage } = action;
     if (leaveMessage) {
       returnMessage = template(leaveMessage)(player);
-      this.game.messageHelper.sendLogMessageToRadius(npc, 4, {
+      messageSendLogToRadius(npc, 4, {
         from: npc.name,
         message: returnMessage,
         except: [player.uuid],
@@ -853,7 +852,7 @@ export class DialogActionHelper
 
     gainCurrency(player, amount, currency);
 
-    this.game.messageHelper.sendLogMessageToPlayer(player, {
+    messageSendLogToPlayer(player, {
       message: `${npc.name} hands you ${amount} ${currency}!`,
     });
 

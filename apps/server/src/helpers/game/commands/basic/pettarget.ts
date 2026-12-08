@@ -1,5 +1,6 @@
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 export class PetTarget extends MacroCommand {
   override aliases = ['pettarget'];
@@ -30,7 +31,7 @@ export class PetTarget extends MacroCommand {
 
         ai.resetAgro(true);
 
-        this.game.messageHelper.sendLogMessageToPlayer(player, {
+        messageSendLogToPlayer(player, {
           message: `Agro reset!`,
           from: pet.name,
         });
@@ -51,7 +52,7 @@ export class PetTarget extends MacroCommand {
 
       ai.focusTarget(target);
 
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: `Focusing targetting on ${target.name}!`,
         from: pet.name,
       });

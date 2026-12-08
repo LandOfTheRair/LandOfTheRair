@@ -51,6 +51,7 @@ import {
 import { cleanNumber } from '@lotr/shared';
 import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
+import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
 
 @Injectable()
 export class PlayerHelper extends BaseService {
@@ -186,10 +187,7 @@ export class PlayerHelper extends BaseService {
 
           // if we have to bail because we dont know the spell, we let them know
           if (!hasLearnedAbility) {
-            this.game.messageHelper.sendSimpleMessage(
-              player,
-              'You do not know that ability!',
-            );
+            messageSendSimple(player, 'You do not know that ability!');
             continue;
 
             // otherwise, we know it, but we'll try to abuse an item for it
@@ -218,7 +216,7 @@ export class PlayerHelper extends BaseService {
       (map?.getWallAt(player.x, player.y) ||
         map?.getDenseDecorAt(player.x, player.y))
     ) {
-      this.game.messageHelper.sendSimpleMessage(
+      messageSendSimple(
         player,
         `Whoops. Tell a GM "invalid loc" happened at ${player.x}, ${player.y} on ${player.map}.`,
       );
@@ -228,7 +226,7 @@ export class PlayerHelper extends BaseService {
 
     // bop players who aren't subscribers out of subscriber maps
     if (map?.subscriberOnly && !player.subscriptionTier) {
-      this.game.messageHelper.sendSimpleMessage(
+      messageSendSimple(
         player,
         "This location is subscriber only, you'll have to come back later!",
       );
@@ -238,7 +236,7 @@ export class PlayerHelper extends BaseService {
     }
 
     if (map?.holiday && !isHoliday(map.holiday as Holiday) && !player.isGM) {
-      this.game.messageHelper.sendSimpleMessage(
+      messageSendSimple(
         player,
         'This location is not active during this time of year!',
       );
@@ -362,11 +360,9 @@ export class PlayerHelper extends BaseService {
       const hasNewRegion = regionDesc && regionDesc !== player.lastRegionDesc;
       if (hasNewRegion) {
         player.lastRegionDesc = regionDesc;
-        this.game.messageHelper.sendLogMessageToPlayer(
-          player,
-          { message: regionDesc },
-          [MessageType.Environment],
-        );
+        messageSendLogToPlayer(player, { message: regionDesc }, [
+          MessageType.Environment,
+        ]);
       } else if (!regionDesc) {
         player.lastRegionDesc = '';
       }
@@ -374,11 +370,9 @@ export class PlayerHelper extends BaseService {
       // send a new tile desc if possible
       if (!hasNewRegion && desc && desc !== player.lastTileDesc) {
         player.lastTileDesc = desc;
-        this.game.messageHelper.sendLogMessageToPlayer(
-          player,
-          { message: desc },
-          [MessageType.Environment],
-        );
+        messageSendLogToPlayer(player, { message: desc }, [
+          MessageType.Environment,
+        ]);
       }
     }
   }
@@ -637,10 +631,7 @@ export class PlayerHelper extends BaseService {
     if (hpGained > 0) {
       this.game.characterHelper.gainPermanentStat(player, Stat.HP, hpGained);
 
-      this.game.messageHelper.sendSimpleMessage(
-        player,
-        `You gained ${hpGained} max HP!`,
-      );
+      messageSendSimple(player, `You gained ${hpGained} max HP!`);
     }
 
     const mpGainStat = getStat(player, mp.statUsed);
@@ -653,10 +644,7 @@ export class PlayerHelper extends BaseService {
     if (mpGained > 0 && mp.base > 0) {
       this.game.characterHelper.gainPermanentStat(player, Stat.MP, mpGained);
 
-      this.game.messageHelper.sendSimpleMessage(
-        player,
-        `You gained ${mpGained} max MP!`,
-      );
+      messageSendSimple(player, `You gained ${mpGained} max MP!`);
     }
 
     this.game.characterHelper.recalculateEverything(player);
@@ -703,18 +691,12 @@ export class PlayerHelper extends BaseService {
     if (!map) return;
 
     if (!map.canSuccor(player)) {
-      this.game.messageHelper.sendSimpleMessage(
-        player,
-        'The blob turns to ash in your hand!',
-      );
+      messageSendSimple(player, 'The blob turns to ash in your hand!');
       return;
     }
 
     if (!succorInfo.map || !succorInfo.x || !succorInfo.y) {
-      this.game.messageHelper.sendSimpleMessage(
-        player,
-        'Your succor is not valid.',
-      );
+      messageSendSimple(player, 'Your succor is not valid.');
       consoleLog(
         'PlayerHelper:DoSuccor',
         `Bad Succor: ${JSON.stringify(succorInfo)}`,
@@ -722,7 +704,7 @@ export class PlayerHelper extends BaseService {
       return;
     }
 
-    this.game.messageHelper.sendSimpleMessage(
+    messageSendSimple(
       player,
       'You are whisked back to the place in your stored memories!',
     );

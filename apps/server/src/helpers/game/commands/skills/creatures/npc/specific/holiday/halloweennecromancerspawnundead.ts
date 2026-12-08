@@ -2,6 +2,7 @@ import { isPlayer } from '@lotr/characters';
 import { SpellCommand } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter } from '@lotr/interfaces';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class HalloweenNecromancerSpawnUndead extends SpellCommand {
   override aliases = ['halloweennecromancerspawnundead'];
@@ -18,7 +19,7 @@ export class HalloweenNecromancerSpawnUndead extends SpellCommand {
   override use(executor: ICharacter, target: ICharacter) {
     if (isPlayer(executor)) return;
 
-    this.game.messageHelper.sendLogMessageToRadius(executor, 8, {
+    messageSendLogToRadius(executor, 8, {
       message: 'Come forth, my most powerful subjects!',
     });
     const summonCreatures = ['Halloween Horror', 'Halloween Horror'];

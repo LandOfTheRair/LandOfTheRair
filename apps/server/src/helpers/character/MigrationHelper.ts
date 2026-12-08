@@ -17,6 +17,7 @@ import {
   inventoryRemoveItemsFromPouchByUUID,
   inventoryRemoveItemsFromSackByUUID,
 } from '@lotr/inventory';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 @Injectable()
 export class MigrationHelper extends BaseService {
@@ -194,7 +195,7 @@ export class MigrationHelper extends BaseService {
 
       if (guild?.motd) {
         setTimeout(() => {
-          this.game.messageHelper.sendLogMessageToPlayer(player, {
+          messageSendLogToPlayer(player, {
             message: `Guild MOTD: ${guild.motd}`,
           });
         }, 50);

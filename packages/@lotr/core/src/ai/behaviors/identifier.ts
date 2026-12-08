@@ -19,6 +19,7 @@ import { descTextFor, distanceFrom } from '@lotr/shared';
 
 import { itemGet, itemMarkIdentified, itemPropertyGet } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
+import { messageSendLogToRadius, messageSendSimple } from '@lotr/messages';
 
 export class IdentifierBehavior implements IAIBehavior {
   private messages: string[] = [];
@@ -110,7 +111,7 @@ export class IdentifierBehavior implements IAIBehavior {
           },
         });
 
-        game.messageHelper.sendSimpleMessage(player, identMsg);
+        messageSendSimple(player, identMsg);
 
         itemMarkIdentified(rightHand, identifyTier);
 
@@ -130,11 +131,8 @@ export class IdentifierBehavior implements IAIBehavior {
     ) as string;
     this.lastMessageShouted = nextMessage;
 
-    game.messageHelper.sendLogMessageToRadius(
-      npc,
-      8,
-      { message: nextMessage, from: npc.name },
-      [MessageType.NPCChatter],
-    );
+    messageSendLogToRadius(npc, 8, { message: nextMessage, from: npc.name }, [
+      MessageType.NPCChatter,
+    ]);
   }
 }

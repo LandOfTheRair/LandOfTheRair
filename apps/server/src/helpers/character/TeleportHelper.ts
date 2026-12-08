@@ -17,6 +17,7 @@ import { GameAction, GameServerResponse } from '@lotr/interfaces';
 import { logCrashContextEntry } from '@lotr/logger';
 import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
+import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
 
 @Injectable()
 export class TeleportHelper extends BaseService {
@@ -41,7 +42,7 @@ export class TeleportHelper extends BaseService {
     ) {
       char.x = map.respawnPoint.x;
       char.y = map.respawnPoint.y;
-      this.game.messageHelper.sendSimpleMessage(
+      messageSendSimple(
         char,
         `This teleport has gone out of bounds to ${x}, ${y} - please report this to a GM.`,
       );
@@ -105,7 +106,7 @@ export class TeleportHelper extends BaseService {
 
       const mapData = worldGetMapAndState(destinationMapName);
       if (!mapData.state || !mapData.map) {
-        this.game.messageHelper.sendLogMessageToPlayer(player, {
+        messageSendLogToPlayer(player, {
           message: `Warning: map ${map} does not exist.`,
         });
         return false;
@@ -116,7 +117,7 @@ export class TeleportHelper extends BaseService {
         const message =
           mapData.map.properties.blockEntryMessage ||
           'That area is closed temporarily.';
-        this.game.messageHelper.sendLogMessageToPlayer(player, { message });
+        messageSendLogToPlayer(player, { message });
         return false;
       }
 
@@ -175,7 +176,7 @@ export class TeleportHelper extends BaseService {
     if (!map) return false;
 
     if (!map.canMemorize || !map.canTeleport(player)) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message:
           'The surroundings swirl together in your head, making it hard to concentrate.',
       });
@@ -184,14 +185,14 @@ export class TeleportHelper extends BaseService {
 
     const maxTeleports = this.maxLocations(player);
     if (Object.keys(player.teleportLocations || {}).length >= maxTeleports) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: 'You find it difficult to remember any more locations.',
       });
       return false;
     }
 
     if (player.teleportLocations?.[name]) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: 'You already know a place by that name!',
       });
       return false;
@@ -222,7 +223,7 @@ export class TeleportHelper extends BaseService {
     const teleportsMax = this.maxLocations(player);
 
     if (teleports.length === 0) {
-      this.game.messageHelper.sendLogMessageToPlayer(player, {
+      messageSendLogToPlayer(player, {
         message: 'You have not memorized any locations to teleport to.',
       });
 
@@ -264,7 +265,7 @@ export class TeleportHelper extends BaseService {
       });
     });
 
-    this.game.messageHelper.sendLogMessageToPlayer(player, { message: msg });
+    messageSendLogToPlayer(player, { message: msg });
 
     const formattedChat: IDialogChatAction = {
       message: 'Teleport to where?',

@@ -5,6 +5,7 @@ import type { ICharacter, IPlayer, SpellCastArgs } from '@lotr/interfaces';
 import { SoundEffect } from '@lotr/interfaces';
 import type { Player } from '../../../../models';
 import { Spell } from '../../../../models/world/Spell';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 export class MassTeleport extends Spell {
   override cast(
@@ -21,7 +22,7 @@ export class MassTeleport extends Spell {
     if (!map) return;
 
     if (!map.canTeleport(caster as IPlayer)) {
-      this.game.messageHelper.sendLogMessageToPlayer(caster, {
+      messageSendLogToPlayer(caster, {
         message: 'Something distracts your focus.',
       });
       this.game.spellManager.resetCooldown(caster, 'MassTeleport');

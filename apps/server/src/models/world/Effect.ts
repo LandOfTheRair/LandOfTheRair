@@ -9,14 +9,13 @@ import { MessageType } from '@lotr/interfaces';
 import { worldMapStateGetForCharacter } from '@lotr/core';
 import type { IServerGame } from '@lotr/interfaces';
 import type { BaseEffect } from '../BaseEffect';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 export class Effect implements BaseEffect {
   constructor(protected game: IServerGame) {}
 
   public sendMessage(character: ICharacter | string, message: MessageInfo) {
-    this.game.messageHelper.sendLogMessageToPlayer(character, message, [
-      MessageType.Miscellaneous,
-    ]);
+    messageSendLogToPlayer(character, message, [MessageType.Miscellaneous]);
   }
 
   public formatEffectName(char: ICharacter, effect: IStatusEffect): string {

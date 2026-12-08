@@ -22,6 +22,7 @@ import {
   inventoryRemoveMaterial,
   inventorySackSpaceLeft,
 } from '@lotr/inventory';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class Craft extends MacroCommand {
   override aliases = ['craft'];
@@ -217,7 +218,7 @@ export class Craft extends MacroCommand {
 
     this.game.playerHelper.gainExp(player, recipe.xpGained);
 
-    this.game.messageHelper.sendLogMessageToRadius(player, 4, {
+    messageSendLogToRadius(player, 4, {
       message: `${player.name} crafted ${recipe.name}.`,
     });
 

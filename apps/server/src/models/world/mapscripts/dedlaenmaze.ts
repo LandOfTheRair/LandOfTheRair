@@ -3,6 +3,7 @@ import type { IMapScript } from '@lotr/interfaces';
 import { darknessCreatePermanent } from '@lotr/visibility';
 
 import type { IServerGame } from '@lotr/interfaces';
+import { messageSendSimple } from '@lotr/messages';
 
 export class DedlaenMazeScript implements IMapScript {
   readonly name = 'DedlaenMaze';
@@ -37,10 +38,7 @@ export class DedlaenMazeScript implements IMapScript {
 
   handleEvent(game: IServerGame, event: string, { trigger }) {
     if (event === 'on:swwalltile') {
-      game.messageHelper.sendSimpleMessage(
-        trigger,
-        'You hear a clicking noise.',
-      );
+      messageSendSimple(trigger, 'You hear a clicking noise.');
       this.toggleDoors(game, true);
     }
 

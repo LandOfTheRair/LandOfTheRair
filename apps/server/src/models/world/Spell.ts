@@ -15,6 +15,7 @@ import { MessageType } from '@lotr/interfaces';
 import { getStat } from '@lotr/characters';
 import { effectGet } from '@lotr/content';
 import { logCrashContextEntry } from '@lotr/logger';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 export class Spell implements BaseSpell {
   constructor(protected game: IServerGame) {}
@@ -24,11 +25,7 @@ export class Spell implements BaseSpell {
     message: MessageInfo,
     messageTypes: MessageType[] = [MessageType.Miscellaneous],
   ): void {
-    this.game.messageHelper.sendLogMessageToPlayer(
-      character,
-      message,
-      messageTypes,
-    );
+    messageSendLogToPlayer(character, message, messageTypes);
   }
 
   public formatMessage(

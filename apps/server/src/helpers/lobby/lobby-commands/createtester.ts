@@ -4,6 +4,7 @@ import type { Account } from '../../../models';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';
+import { messageGetSystemObject } from '@lotr/messages';
 
 export class CreateTesterCommand implements ILobbyCommand {
   name = '/createtester';
@@ -20,7 +21,7 @@ export class CreateTesterCommand implements ILobbyCommand {
     game.accountDB.toggleTester(account as Account);
 
     emit(
-      game.messageHelper.getSystemMessageObject(
+      messageGetSystemObject(
         `${account.username} is ${account.isTester ? 'now' : 'no longer'} a tester.`,
       ),
     );

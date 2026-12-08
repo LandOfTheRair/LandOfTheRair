@@ -3,10 +3,11 @@ import { traitHasLearned } from '@lotr/content';
 import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass, ItemSlot, Skill, Stat } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class TigerStance extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
-    this.game.messageHelper.sendLogMessageToRadius(char, 4, {
+    messageSendLogToRadius(char, 4, {
       message: `${char.name} takes on a fierce stance.`,
     });
 

@@ -5,6 +5,7 @@ import { sample } from 'lodash';
 import { isDead } from '@lotr/characters';
 import { worldGetMapAndState, worldMapStateGetForCharacter } from '@lotr/world';
 import { DefaultAIBehavior } from './default';
+import { messageSendBannerToPlayer } from '@lotr/messages';
 
 export class InsaneRanataAIBehavior extends DefaultAIBehavior {
   private spawnTicks: boolean[] = [];
@@ -84,7 +85,7 @@ export class InsaneRanataAIBehavior extends DefaultAIBehavior {
       from: npc.name,
       message: `Gwahahaha, ${target.name}, you are my next target!`,
     });
-    this.game.messageHelper.sendBannerMessageToPlayer(target, {
+    messageSendBannerToPlayer(target, {
       message: "You're Ranata's next target!",
     });
   }

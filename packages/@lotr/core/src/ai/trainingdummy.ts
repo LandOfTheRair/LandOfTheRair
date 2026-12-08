@@ -1,6 +1,7 @@
 import type { ICharacter, IPlayer } from '@lotr/interfaces';
 import { worldGetMapAndState } from '@lotr/world';
 import { DefaultAIBehavior } from './default';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 export class TrainingDummyAI extends DefaultAIBehavior {
   private lastAttackTick: Record<string, number> = {};
@@ -47,7 +48,7 @@ export class TrainingDummyAI extends DefaultAIBehavior {
         }
 
         const tenS = `Dummy DPS Report: 10s: ${dpsInPeriod.toLocaleString()} DPS (total: ${totalDamageForPeriod.toLocaleString()})`;
-        this.game.messageHelper.sendLogMessageToPlayer(player, {
+        messageSendLogToPlayer(player, {
           message: tenS,
         });
       }
@@ -57,7 +58,7 @@ export class TrainingDummyAI extends DefaultAIBehavior {
         const dpsInPeriod = Math.floor(totalDamageForPeriod / 60);
 
         const sixtyS = `Dummy DPS Report: 60s: ${dpsInPeriod.toLocaleString()} DPS (total: ${totalDamageForPeriod.toLocaleString()})`;
-        this.game.messageHelper.sendLogMessageToPlayer(player, {
+        messageSendLogToPlayer(player, {
           message: sixtyS,
         });
         this.reset(username);

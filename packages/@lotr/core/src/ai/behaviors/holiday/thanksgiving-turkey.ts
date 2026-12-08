@@ -8,6 +8,7 @@ import { distanceFrom } from '@lotr/shared';
 import { gainCurrency } from '@lotr/currency';
 import { rollInOneHundred } from '@lotr/rng';
 import { worldGetMapAndState } from '@lotr/world';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 const tokenTable = [
   { result: 2, chance: 15 },
@@ -70,7 +71,7 @@ export class ThanksgivingTurkeyBehavior implements IAIBehavior {
                 game.lootHelper.chooseWithoutReplacement(tokenTable);
               const tokens = results[0] as unknown as number;
 
-              game.messageHelper.sendLogMessageToPlayer(player, {
+              messageSendLogToPlayer(player, {
                 message: `Koda hands you ${tokens} turkey coins!`,
               });
               gainCurrency(player, tokens, Currency.Thanksgiving);

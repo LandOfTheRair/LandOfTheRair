@@ -18,6 +18,7 @@ import type { ICharacter, IPlayer, ISimpleItem } from '@lotr/interfaces';
 import { Skill, Stat } from '@lotr/interfaces';
 import { BaseService } from '../../models/BaseService';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
+import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
 
 @Injectable()
 export class StealHelper extends BaseService {
@@ -31,7 +32,7 @@ export class StealHelper extends BaseService {
   ): void {
     const base: any = { message };
     if (target) base.setTarget = co.uuid;
-    this.game.messageHelper.sendLogMessageToPlayer(to, base);
+    messageSendLogToPlayer(to, base);
   }
 
   private gainThiefSkill(gainer: ICharacter, value: number): void {
@@ -184,7 +185,7 @@ export class StealHelper extends BaseService {
       );
 
       if (!isPlayer(char)) {
-        this.game.messageHelper.sendLogMessageToRadius(char, 4, {
+        messageSendLogToRadius(char, 4, {
           message: `Thanks for the ${itemDef.itemClass.toLowerCase()}, ${target.name}!`,
         });
       }

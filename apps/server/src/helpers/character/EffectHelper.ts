@@ -15,6 +15,7 @@ import { Allegiance } from '@lotr/interfaces';
 import { consoleError } from '@lotr/logger';
 import { rollTraitValue } from '@lotr/rng';
 import { BaseService } from '../../models/BaseService';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 @Injectable()
 export class EffectHelper extends BaseService {
@@ -95,7 +96,7 @@ export class EffectHelper extends BaseService {
     if (type === 'debuff' && !isCurse) {
       const serenityBuff = getEffect(character, 'Serenity');
       if (serenityBuff) {
-        this.game.messageHelper.sendLogMessageToPlayer(character, {
+        messageSendLogToPlayer(character, {
           message: 'Your serenity protects you!',
         });
         serenityBuff.effectInfo.charges =
@@ -110,7 +111,7 @@ export class EffectHelper extends BaseService {
     if (type === 'debuff' && isCurse) {
       const canIgnore = rollTraitValue(character, 'Cursewarden');
       if (canIgnore) {
-        this.game.messageHelper.sendLogMessageToPlayer(character, {
+        messageSendLogToPlayer(character, {
           message: 'You ward off a curse!',
         });
         return;

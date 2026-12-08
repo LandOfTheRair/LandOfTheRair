@@ -26,6 +26,7 @@
     "@lotr/inventory": "*",
     "@lotr/lobby": "*",
     "@lotr/logger": "*",
+    "@lotr/messages": "*",
     "@lotr/premium": "*",
     "@lotr/rng": "*",
     "@lotr/shared": "*",

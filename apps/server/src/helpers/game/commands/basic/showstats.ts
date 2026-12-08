@@ -2,6 +2,7 @@ import { getStat } from '@lotr/characters';
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer, Stat } from '@lotr/interfaces';
 import { Allegiance, MessageType } from '@lotr/interfaces';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 export class ShowStats extends MacroCommand {
   override aliases = ['show stats'];
@@ -19,11 +20,9 @@ export class ShowStats extends MacroCommand {
         message = `${message}<br>${key.toUpperCase()} ${player.statistics.statistics[key].toLocaleString()}`;
       });
 
-      this.game.messageHelper.sendLogMessageToPlayer(
-        player,
-        { message, sfx: undefined },
-        [MessageType.Description],
-      );
+      messageSendLogToPlayer(player, { message, sfx: undefined }, [
+        MessageType.Description,
+      ]);
       return;
     }
 
@@ -43,10 +42,8 @@ export class ShowStats extends MacroCommand {
         message = `${message}<br>Your ${key.toUpperCase()} is ${statVal}${showBase ? ' (base: ' + player.stats[key] + ')' : ''}.`;
       });
 
-    this.game.messageHelper.sendLogMessageToPlayer(
-      player,
-      { message, sfx: undefined },
-      [MessageType.Description],
-    );
+    messageSendLogToPlayer(player, { message, sfx: undefined }, [
+      MessageType.Description,
+    ]);
   }
 }

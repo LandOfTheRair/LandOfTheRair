@@ -3,6 +3,7 @@ import type { ILobbyCommand } from '../../../interfaces';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';
+import { messageGetSystemObject } from '@lotr/messages';
 
 export class GiveSilverCommand implements ILobbyCommand {
   name = '/silver';
@@ -19,9 +20,7 @@ export class GiveSilverCommand implements ILobbyCommand {
     game.subscriptionHelper.modifyAccountSilver(account, +silver);
 
     emit(
-      game.messageHelper.getSystemMessageObject(
-        `${account.username} was given ${silver} silver.`,
-      ),
+      messageGetSystemObject(`${account.username} was given ${silver} silver.`),
     );
 
     return true;

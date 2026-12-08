@@ -18,6 +18,7 @@ import { distanceFrom } from '@lotr/shared';
 
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { consoleError } from '@lotr/logger';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class PeddlerBehavior implements IAIBehavior {
   private messages: string[] = [];
@@ -119,11 +120,8 @@ export class PeddlerBehavior implements IAIBehavior {
     ) as string;
     this.lastMessageShouted = nextMessage;
 
-    game.messageHelper.sendLogMessageToRadius(
-      npc,
-      8,
-      { message: nextMessage, from: npc.name },
-      [MessageType.NPCChatter],
-    );
+    messageSendLogToRadius(npc, 8, { message: nextMessage, from: npc.name }, [
+      MessageType.NPCChatter,
+    ]);
   }
 }

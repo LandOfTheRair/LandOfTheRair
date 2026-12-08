@@ -1,6 +1,7 @@
 import { SpellCommand } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { SoundEffect } from '@lotr/interfaces';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class Lightning extends SpellCommand {
   override aliases = ['lightning', 'cast lightning'];
@@ -24,7 +25,7 @@ export class Lightning extends SpellCommand {
   }
 
   override use(user: ICharacter, target: ICharacter): void {
-    this.game.messageHelper.sendLogMessageToRadius(target, 8, {
+    messageSendLogToRadius(target, 8, {
       message: 'You hear the crackling of lightning.',
       sfx: SoundEffect.SpellAOELightning,
     });

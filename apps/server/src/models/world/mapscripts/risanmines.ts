@@ -3,6 +3,7 @@ import type { ICharacter, IMapScript, INPC } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 
 import type { IServerGame } from '@lotr/interfaces';
+import { messageSendSimple } from '@lotr/messages';
 
 export class RisanMinesScript implements IMapScript {
   readonly name = 'RisanMines';
@@ -19,7 +20,7 @@ export class RisanMinesScript implements IMapScript {
 
       this.ventCooldowns[trigger.x + ' ' + trigger.y] = Date.now() + 5000;
 
-      game.messageHelper.sendSimpleMessage(trigger, 'You feel a rush of heat!');
+      messageSendSimple(trigger, 'You feel a rush of heat!');
 
       game.commandHandler.getSkillRef('FireMist').use(
         trigger,

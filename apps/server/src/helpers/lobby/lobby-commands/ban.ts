@@ -4,6 +4,7 @@ import type { Account } from '../../../models';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';
+import { messageGetSystemObject } from '@lotr/messages';
 
 export class BanCommand implements ILobbyCommand {
   name = '/ban';
@@ -19,11 +20,7 @@ export class BanCommand implements ILobbyCommand {
 
     game.accountDB.ban(account as Account);
 
-    emit(
-      game.messageHelper.getSystemMessageObject(
-        `${account.username} is banned.`,
-      ),
-    );
+    emit(messageGetSystemObject(`${account.username} is banned.`));
 
     return true;
   }

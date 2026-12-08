@@ -42,6 +42,7 @@ import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
 import { Spell } from '../../models/world/Spell';
 import * as allSpellRefs from '../game/spells';
+import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
 
 @Injectable()
 export class SpellManager extends BaseService {
@@ -166,7 +167,7 @@ export class SpellManager extends BaseService {
       rollInOneHundred(getEffectPotency(caster, 'Dazed'))
     ) {
       retPotency /= this.dazedDivisor;
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         caster,
         { message: 'You struggle to concentrate!' },
         [MessageType.Miscellaneous],
@@ -317,7 +318,7 @@ export class SpellManager extends BaseService {
         )
       ) {
         if (caster) {
-          this.game.messageHelper.sendSimpleMessage(
+          messageSendSimple(
             caster,
             `Your ${spell} spell fizzles on that creature!`,
           );
@@ -335,7 +336,7 @@ export class SpellManager extends BaseService {
       this.game.targettingHelper.checkTargetForHostility(caster, target) &&
       !isPlayer(target)
     ) {
-      this.game.messageHelper.sendSimpleMessage(
+      messageSendSimple(
         caster,
         'You cannot target that creature with this spell!',
       );
@@ -349,10 +350,7 @@ export class SpellManager extends BaseService {
     // gain skill for the spell cast, but only if you're actually casting it
     if (caster && chance === 100) {
       if (!this.canCastSpell(caster, spell)) {
-        this.game.messageHelper.sendSimpleMessage(
-          caster,
-          'That spell is still cooling down!',
-        );
+        messageSendSimple(caster, 'That spell is still cooling down!');
         return;
       }
 
@@ -374,17 +372,14 @@ export class SpellManager extends BaseService {
         oneToStat(target, Stat.WIL) + getStat(target, Stat.SavingThrow);
 
       if (targetRoll > casterRoll) {
-        this.game.messageHelper.sendSimpleMessage(
-          caster,
-          `${target.name} resisted your spell!`,
-        );
+        messageSendSimple(caster, `${target.name} resisted your spell!`);
         return;
       }
     }
 
     // send a message to the target
     if (target && targetMessage) {
-      this.game.messageHelper.sendLogMessageToPlayer(target, {
+      messageSendLogToPlayer(target, {
         message: targetMessage,
         sfx: targetSfx as SoundEffect,
       });

@@ -7,6 +7,7 @@ import { worldGetMapAndState } from '@lotr/core';
 import { lobbyBlockingGame, lobbyGetAccount } from '@lotr/lobby';
 import type { Player } from '../../models';
 import { ServerAction } from '../../models/ServerAction';
+import { messageGetSystemObject } from '@lotr/messages';
 
 // joining waits on the database, so a second request could pass the in-game check meanwhile
 const joiningUsernames = new Set<string>();
@@ -18,7 +19,7 @@ export class PlayAction extends ServerAction {
   override async act(game: IServerGame, { broadcast, emit }, data) {
     if (data.account.isBanned) {
       emit(
-        game.messageHelper.getSystemMessageObject(
+        messageGetSystemObject(
           'You are not able to enter the game at this time. Contact a GM or email help@rair.land if you believe this is in error.',
         ),
       );
@@ -28,8 +29,7 @@ export class PlayAction extends ServerAction {
 
     if (lobbyBlockingGame()) {
       emit(
-        game.messageHelper
-          .getSystemMessageObject(`The game is currently updating, so play is disabled for a few minutes.
+        messageGetSystemObject(`The game is currently updating, so play is disabled for a few minutes.
         If this persists for too long, contact a GM or email help@rair.land.`),
       );
 

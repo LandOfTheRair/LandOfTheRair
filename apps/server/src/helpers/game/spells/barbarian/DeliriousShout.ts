@@ -1,5 +1,6 @@
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class DeliriousShout extends Spell {
   override cast(
@@ -18,7 +19,7 @@ export class DeliriousShout extends Spell {
 
     if (enemies.length === 0) return;
 
-    this.game.messageHelper.sendLogMessageToRadius(caster, 8, {
+    messageSendLogToRadius(caster, 8, {
       message: `${caster.name} lets out a delirious shout!`,
     });
 

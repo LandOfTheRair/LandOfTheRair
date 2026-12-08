@@ -8,10 +8,11 @@ import {
   MonsterClass,
 } from '@lotr/interfaces';
 import { Effect } from '../../../../models';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class ZombieScratch extends Effect {
   public override apply(char: ICharacter) {
-    this.game.messageHelper.sendLogMessageToRadius(char, 4, {
+    messageSendLogToRadius(char, 4, {
       from: char.name,
       message: "Aaaah! Help me! I've been scratched!",
     });
@@ -21,7 +22,7 @@ export class ZombieScratch extends Effect {
     if (isDead(char)) return;
     const npc = char as INPC;
 
-    this.game.messageHelper.sendLogMessageToRadius(char, 4, {
+    messageSendLogToRadius(char, 4, {
       message: `${char.name} undergoes a horrific transformation!`,
     });
 

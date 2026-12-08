@@ -4,6 +4,7 @@ import type { ICharacter, IPlayer, ISimpleItem } from '@lotr/interfaces';
 import { ItemClass, ItemSlot } from '@lotr/interfaces';
 import { Injectable } from 'injection-js';
 import { BaseService } from '../../models/BaseService';
+import { messageSendLogToPlayer } from '@lotr/messages';
 
 @Injectable()
 export class CorpseManager extends BaseService {
@@ -110,7 +111,7 @@ export class CorpseManager extends BaseService {
           this.game.characterHelper.setLeftHand(holdingPlayer, undefined);
         }
 
-        this.game.messageHelper.sendLogMessageToPlayer(holdingPlayer, {
+        messageSendLogToPlayer(holdingPlayer, {
           message: 'Your corpse has turned to dust in your hands.',
         });
       }

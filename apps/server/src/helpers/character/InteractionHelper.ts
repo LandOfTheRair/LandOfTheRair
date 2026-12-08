@@ -14,6 +14,7 @@ import type { ICharacter, IPlayer } from '@lotr/interfaces';
 import { ItemClass, ItemSlot, Skill, SoundEffect } from '@lotr/interfaces';
 import { distanceFrom, positionWorldXYToTile } from '@lotr/shared';
 import { BaseService } from '../../models/BaseService';
+import { messageSendSimple } from '@lotr/messages';
 
 @Injectable()
 export class InteractionHelper extends BaseService {
@@ -33,10 +34,7 @@ export class InteractionHelper extends BaseService {
     if (requireEventToOpen) return false;
 
     if (distanceFrom(character, positionWorldXYToTile(door)) > 1) {
-      this.game.messageHelper.sendSimpleMessage(
-        character,
-        "You can't reach the door!",
-      );
+      messageSendSimple(character, "You can't reach the door!");
       return false;
     }
 
@@ -55,10 +53,7 @@ export class InteractionHelper extends BaseService {
         itemPropertyGet(rightHand, 'itemClass') === ItemClass.Key
       ) {
         if (itemIsBroken(rightHand)) {
-          this.game.messageHelper.sendSimpleMessage(
-            character,
-            'Your key is broken!',
-          );
+          messageSendSimple(character, 'Your key is broken!');
           return false;
         }
 
@@ -70,10 +65,7 @@ export class InteractionHelper extends BaseService {
           // if we don't have the right item, whoops
         } else {
           this.game.itemHelper.loseCondition(rightHand, 5000, character);
-          this.game.messageHelper.sendSimpleMessage(
-            character,
-            'The key does not fit in the lock!',
-          );
+          messageSendSimple(character, 'The key does not fit in the lock!');
           return false;
         }
       }
@@ -97,10 +89,7 @@ export class InteractionHelper extends BaseService {
           traitLevelValue(character, 'LockpickSpecialty');
 
         if (charSkill < skillRequired) {
-          this.game.messageHelper.sendSimpleMessage(
-            character,
-            'Your lockpick attempt failed!',
-          );
+          messageSendSimple(character, 'Your lockpick attempt failed!');
           return false;
         }
 
@@ -109,10 +98,7 @@ export class InteractionHelper extends BaseService {
           Skill.Thievery,
           skillRequired,
         );
-        this.game.messageHelper.sendSimpleMessage(
-          character,
-          'You successfully picked the lock!',
-        );
+        messageSendSimple(character, 'You successfully picked the lock!');
         this.game.characterHelper.setRightHand(character, undefined);
 
         shouldOpen = true;
@@ -123,7 +109,7 @@ export class InteractionHelper extends BaseService {
         if (!isNPCAlive) {
           shouldOpen = true;
         } else {
-          this.game.messageHelper.sendSimpleMessage(
+          messageSendSimple(
             character,
             'The door is sealed shut by a magical force.',
           );
@@ -132,10 +118,7 @@ export class InteractionHelper extends BaseService {
       }
 
       if (!shouldOpen) {
-        this.game.messageHelper.sendSimpleMessage(
-          character,
-          'The door is locked.',
-        );
+        messageSendSimple(character, 'The door is locked.');
         return false;
       }
     }
@@ -146,15 +129,12 @@ export class InteractionHelper extends BaseService {
         0,
       );
       if (anyInDoor.length > 0) {
-        this.game.messageHelper.sendSimpleMessage(
-          character,
-          'Something is blocking the door.',
-        );
+        messageSendSimple(character, 'Something is blocking the door.');
         return false;
       }
     }
 
-    this.game.messageHelper.sendSimpleMessage(
+    messageSendSimple(
       character,
       isCurrentlyOpen ? 'You close the door.' : 'You open the door.',
       isCurrentlyOpen ? SoundEffect.EnvDoorClose : SoundEffect.EnvDoorOpen,

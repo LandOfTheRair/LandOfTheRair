@@ -4,6 +4,7 @@ import type { Account } from '../../../models';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';
+import { messageGetSystemObject } from '@lotr/messages';
 
 export class MuteCommand implements ILobbyCommand {
   name = '/mute';
@@ -20,7 +21,7 @@ export class MuteCommand implements ILobbyCommand {
     game.accountDB.toggleMute(account as Account);
 
     emit(
-      game.messageHelper.getSystemMessageObject(
+      messageGetSystemObject(
         `${account.username} is ${account.isMuted ? 'now' : 'no longer'} muted.`,
       ),
     );

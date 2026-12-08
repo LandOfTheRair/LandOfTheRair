@@ -4,6 +4,7 @@ import type { ILobbyCommand } from '../../../interfaces';
 
 import { wsBroadcast } from '@lotr/core';
 import type { IServerGame } from '@lotr/interfaces';
+import { messageGetSystemObject } from '@lotr/messages';
 
 export class MOTDCommand implements ILobbyCommand {
   name = '/motd';
@@ -15,7 +16,7 @@ export class MOTDCommand implements ILobbyCommand {
     const motd = rest.join(' ') || 'Welcome to Land of the Rair!';
     game.worldDB.setMOTD(motd);
 
-    wsBroadcast(game.messageHelper.getSystemMessageObject(motd));
+    wsBroadcast(messageGetSystemObject(motd));
 
     wsBroadcast({
       action: GameAction.ChatSetMOTD,

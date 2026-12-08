@@ -28,6 +28,7 @@ import { consoleError } from '@lotr/logger';
 import { distanceFrom } from '@lotr/shared';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { worldGetMapAndState } from '@lotr/world';
+import { messageSendSimple } from '@lotr/messages';
 
 function cantTrainReason(
   player: IPlayer,
@@ -516,7 +517,7 @@ export class TrainerBehavior implements IAIBehavior {
       );
       if (!player) return;
 
-      game.messageHelper.sendSimpleMessage(player, `${npc.name} revived you!`);
+      messageSendSimple(player, `${npc.name} revived you!`);
 
       game.deathHelper.restore(player, { map: npc.map, x: npc.x, y: npc.y });
       game.characterHelper.gainPermanentStat(player, Stat.CON, 1);

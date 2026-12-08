@@ -5,6 +5,7 @@ import { calculateSkillXPRequiredForLevel } from '@lotr/exp';
 import type { ICharacter, INPC, SpellCastArgs } from '@lotr/interfaces';
 import { Hostility, ItemClass, Stat } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { messageSendSimple } from '@lotr/messages';
 
 export class Resurrect extends Spell {
   override cast(
@@ -27,10 +28,7 @@ export class Resurrect extends Spell {
       if (!corpse.item.mods.playersHeardDeath?.includes(caster.uuid)) return;
       if ((corpse.item.mods.corpseLevel ?? 0) > caster.level) return;
 
-      this.game.messageHelper.sendSimpleMessage(
-        caster,
-        'You resurrected a corpse!',
-      );
+      messageSendSimple(caster, 'You resurrected a corpse!');
 
       this.spawnZombie(caster, corpse.item.mods.corpseLevel ?? 1);
       this.game.corpseManager.searchCorpses([corpse.item.uuid]);
@@ -46,7 +44,7 @@ export class Resurrect extends Spell {
     });
 
     if (!didRevive) {
-      this.game.messageHelper.sendSimpleMessage(
+      messageSendSimple(
         caster,
         'There are no corpses here that you can resurrect.',
       );

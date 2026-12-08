@@ -6,6 +6,7 @@ import {
 } from '@lotr/shared';
 import { Injectable } from 'injection-js';
 import { BaseService } from '../../models/BaseService';
+import { messageSendSimple } from '@lotr/messages';
 
 @Injectable()
 export class PartyHelper extends BaseService {
@@ -165,7 +166,7 @@ export class PartyHelper extends BaseService {
       const playerRef = this.game.playerManager.getPlayerByUsername(member);
       if (!playerRef) return;
 
-      this.game.messageHelper.sendSimpleMessage(playerRef, message);
+      messageSendSimple(playerRef, message);
     });
   }
 

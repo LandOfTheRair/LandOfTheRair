@@ -9,6 +9,7 @@ import { cleanNumber } from '@lotr/shared';
 import { sortBy } from 'lodash';
 import type { Guild, Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
+import { messageSendSimple } from '@lotr/messages';
 
 const autoGuilds: IGuild[] = [
   {
@@ -201,10 +202,7 @@ export class GuildManager extends BaseService {
   public async createGuild(player: Player, name: string, tag: string) {
     const guild = await this.game.guildsDB.createGuild(player, name, tag);
     if (!guild) {
-      this.game.messageHelper.sendSimpleMessage(
-        player,
-        'Failed to create guild!',
-      );
+      messageSendSimple(player, 'Failed to create guild!');
       return;
     }
 
@@ -217,7 +215,7 @@ export class GuildManager extends BaseService {
 
     this.logMemberAction(player, `Created guild.`);
 
-    this.game.messageHelper.sendSimpleMessage(
+    messageSendSimple(
       player,
       `You've successfully created a guild: ${name} [${tag}]!`,
     );
@@ -227,18 +225,12 @@ export class GuildManager extends BaseService {
   public async disbandGuild(actor: Player) {
     const guild = this.getGuildForPlayer(actor);
     if (!guild) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        `You don't have a guild!`,
-      );
+      messageSendSimple(actor, `You don't have a guild!`);
       return;
     }
 
     if (!this.canMemberDoAction(actor, GuildRole.Owner)) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'You do not have permission to do that!',
-      );
+      messageSendSimple(actor, 'You do not have permission to do that!');
       return;
     }
 
@@ -248,7 +240,7 @@ export class GuildManager extends BaseService {
 
     this.setGuildForPlayer(actor);
 
-    this.game.messageHelper.sendSimpleMessage(
+    messageSendSimple(
       actor,
       `You've successfully disbanded a guild: ${guild.name} [${guild.tag}]!`,
     );
@@ -351,34 +343,25 @@ export class GuildManager extends BaseService {
 
     const targetGuild = this.getGuildForPlayer(target);
     if (targetGuild) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'That player already has a guild!',
-      );
+      messageSendSimple(actor, 'That player already has a guild!');
       return;
     }
 
     if (!this.canMemberDoAction(actor, GuildRole.Administrator)) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'You do not have permission to do that!',
-      );
+      messageSendSimple(actor, 'You do not have permission to do that!');
       return;
     }
 
     const existingMember = this.getGuildMemberForPlayer(guild, target);
     if (existingMember) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'You already invited that player!',
-      );
+      messageSendSimple(actor, 'You already invited that player!');
       return;
     }
 
     const totalMembers = this.getGuildMembers(guild).length;
     const memberCap = coreSettings().guild.specs.maxMembers;
     if (totalMembers >= memberCap) {
-      this.game.messageHelper.sendSimpleMessage(
+      messageSendSimple(
         actor,
         `You have reached the member cap (${memberCap}) and can't invite any more members!`,
       );
@@ -390,12 +373,9 @@ export class GuildManager extends BaseService {
     this.logMemberAction(actor, `Invited ${target.name} to guild.`);
     this.saveGuild(guild);
 
-    this.game.messageHelper.sendSimpleMessage(
-      actor,
-      `You invited ${target.name} to join your guild!`,
-    );
+    messageSendSimple(actor, `You invited ${target.name} to join your guild!`);
 
-    this.game.messageHelper.sendSimpleMessage(
+    messageSendSimple(
       target,
       `You've been invited to a guild by ${actor.name}: ${guild.name} [${guild.tag}]!`,
     );
@@ -411,10 +391,7 @@ export class GuildManager extends BaseService {
     if (this.isAutoGuild(guild)) return;
 
     if (!this.canMemberDoAction(actor, GuildRole.Invited)) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'You do not have permission to do that!',
-      );
+      messageSendSimple(actor, 'You do not have permission to do that!');
       return;
     }
 
@@ -428,7 +405,7 @@ export class GuildManager extends BaseService {
     this.logMemberAction(actor, `Accepted guild invite.`);
     this.saveGuild(guild);
 
-    this.game.messageHelper.sendSimpleMessage(
+    messageSendSimple(
       actor,
       `You've accepted the invite to the guild: ${guild.name} [${guild.tag}]!`,
     );
@@ -444,10 +421,7 @@ export class GuildManager extends BaseService {
     if (this.isAutoGuild(guild)) return;
 
     if (!this.canMemberDoAction(actor, GuildRole.Invited)) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'You do not have permission to do that!',
-      );
+      messageSendSimple(actor, 'You do not have permission to do that!');
       return;
     }
 
@@ -460,7 +434,7 @@ export class GuildManager extends BaseService {
     this.logMemberAction(actor, `Denied guild invite.`);
     this.saveGuild(guild);
 
-    this.game.messageHelper.sendSimpleMessage(
+    messageSendSimple(
       actor,
       `You've rejected the invite to the guild: ${guild.name} [${guild.tag}]!`,
     );
@@ -482,7 +456,7 @@ export class GuildManager extends BaseService {
       (m) => m.playerRole >= GuildRole.Owner,
     ).length;
     if (numOwners === 1 && member.playerRole >= GuildRole.Owner) {
-      this.game.messageHelper.sendSimpleMessage(
+      messageSendSimple(
         actor,
         'You cannot leave as the only owner. You must disband or make someone else an owner, first!',
       );
@@ -493,7 +467,7 @@ export class GuildManager extends BaseService {
     this.logMemberAction(actor, `Left guild.`);
     this.saveGuild(guild);
 
-    this.game.messageHelper.sendSimpleMessage(actor, `You left your guild.`);
+    messageSendSimple(actor, `You left your guild.`);
 
     this.emptyGuildForPlayer(actor);
   }
@@ -506,10 +480,7 @@ export class GuildManager extends BaseService {
     if (this.isAutoGuild(guild)) return;
 
     if (!this.canMemberDoAction(actor, GuildRole.Administrator)) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'You do not have permission to do that!',
-      );
+      messageSendSimple(actor, 'You do not have permission to do that!');
       return;
     }
 
@@ -520,10 +491,7 @@ export class GuildManager extends BaseService {
 
     const actorMember = this.getGuildMemberForPlayer(guild, actor);
     if (!actorMember || actorMember.playerRole <= member.playerRole) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'You can only kick members below your rank!',
-      );
+      messageSendSimple(actor, 'You can only kick members below your rank!');
       return;
     }
 
@@ -533,10 +501,7 @@ export class GuildManager extends BaseService {
 
     this.emptyGuildForPlayerByUsername(member.playerUsername);
 
-    this.game.messageHelper.sendSimpleMessage(
-      actor,
-      `You kicked ${member.playerName}!`,
-    );
+    messageSendSimple(actor, `You kicked ${member.playerName}!`);
   }
 
   // promote a guild member
@@ -547,10 +512,7 @@ export class GuildManager extends BaseService {
     if (this.isAutoGuild(guild)) return;
 
     if (!this.canMemberDoAction(actor, GuildRole.Owner)) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'You do not have permission to do that!',
-      );
+      messageSendSimple(actor, 'You do not have permission to do that!');
       return;
     }
 
@@ -560,10 +522,7 @@ export class GuildManager extends BaseService {
     if (this.isTargetSameAsMember(actor, member)) return;
 
     if (member.playerRole === GuildRole.Invited) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'They need to join first!',
-      );
+      messageSendSimple(actor, 'They need to join first!');
       return;
     }
 
@@ -578,10 +537,7 @@ export class GuildManager extends BaseService {
     this.logMemberAction(actor, `Promoted ${member.playerName}.`);
     this.saveGuild(guild);
 
-    this.game.messageHelper.sendSimpleMessage(
-      actor,
-      `You promoted ${member.playerName}!`,
-    );
+    messageSendSimple(actor, `You promoted ${member.playerName}!`);
   }
 
   // demote a guild member
@@ -592,10 +548,7 @@ export class GuildManager extends BaseService {
     if (this.isAutoGuild(guild)) return;
 
     if (!this.canMemberDoAction(actor, GuildRole.Owner)) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'You do not have permission to do that!',
-      );
+      messageSendSimple(actor, 'You do not have permission to do that!');
       return;
     }
 
@@ -603,10 +556,7 @@ export class GuildManager extends BaseService {
     if (!member) return;
 
     if (member.playerRole === GuildRole.Invited) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'They need to join first!',
-      );
+      messageSendSimple(actor, 'They need to join first!');
       return;
     }
 
@@ -623,10 +573,7 @@ export class GuildManager extends BaseService {
     this.logMemberAction(actor, `Demoted ${member.playerName}.`);
     this.saveGuild(guild);
 
-    this.game.messageHelper.sendSimpleMessage(
-      actor,
-      `You demoted ${member.playerName}!`,
-    );
+    messageSendSimple(actor, `You demoted ${member.playerName}!`);
   }
 
   // add gold to the guild treasury
@@ -639,18 +586,12 @@ export class GuildManager extends BaseService {
       abs: true,
     });
     if (amount <= 0) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'Not enough to add to treasury!',
-      );
+      messageSendSimple(actor, 'Not enough to add to treasury!');
       return false;
     }
 
     if (!hasCurrency(actor, amount, Currency.Gold)) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'Not enough to add to treasury!',
-      );
+      messageSendSimple(actor, 'Not enough to add to treasury!');
       return false;
     }
 
@@ -679,18 +620,12 @@ export class GuildManager extends BaseService {
       abs: true,
     });
     if (amount <= 0 || guild.treasury < amount) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'Not enough to take from treasury!',
-      );
+      messageSendSimple(actor, 'Not enough to take from treasury!');
       return false;
     }
 
     if (!this.canMemberDoAction(actor, GuildRole.Administrator)) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'You do not have permission to do that!',
-      );
+      messageSendSimple(actor, 'You do not have permission to do that!');
       return false;
     }
 
@@ -714,10 +649,7 @@ export class GuildManager extends BaseService {
     newMOTD = newMOTD.substring(0, 250);
 
     if (!this.canMemberDoAction(actor, GuildRole.Administrator)) {
-      this.game.messageHelper.sendSimpleMessage(
-        actor,
-        'You do not have permission to do that!',
-      );
+      messageSendSimple(actor, 'You do not have permission to do that!');
       return;
     }
 
@@ -752,7 +684,7 @@ export class GuildManager extends BaseService {
       );
       if (!onlinePlayer) return;
 
-      this.game.messageHelper.sendSimpleMessage(onlinePlayer, message);
+      messageSendSimple(onlinePlayer, message);
     });
   }
 }

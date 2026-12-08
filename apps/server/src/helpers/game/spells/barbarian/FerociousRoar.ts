@@ -1,5 +1,6 @@
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class FerociousRoar extends Spell {
   override cast(
@@ -23,7 +24,7 @@ export class FerociousRoar extends Spell {
       6,
     );
 
-    this.game.messageHelper.sendLogMessageToRadius(caster, 8, {
+    messageSendLogToRadius(caster, 8, {
       message: `${caster.name} lets out a ferocious roar!`,
     });
 

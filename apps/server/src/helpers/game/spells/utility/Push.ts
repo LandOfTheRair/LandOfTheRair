@@ -4,6 +4,7 @@ import { hasEffect } from '@lotr/effects';
 import type { ICharacter, INPC, SpellCastArgs } from '@lotr/interfaces';
 import { Allegiance, Hostility } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { messageSendLogToRadius } from '@lotr/messages';
 
 export class Push extends Spell {
   override cast(
@@ -68,11 +69,11 @@ export class Push extends Spell {
 
     const extraText = caster ? ` by ${caster.name}` : '';
     if (didFirstPushWork || didSecondPushWork) {
-      this.game.messageHelper.sendLogMessageToRadius(target, 4, {
+      messageSendLogToRadius(target, 4, {
         message: `${target.name} was knocked down${extraText}!`,
       });
     } else {
-      this.game.messageHelper.sendLogMessageToRadius(target, 4, {
+      messageSendLogToRadius(target, 4, {
         message: `${target.name} was knocked over${extraText}!`,
       });
 

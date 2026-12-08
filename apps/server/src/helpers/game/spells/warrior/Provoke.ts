@@ -1,6 +1,7 @@
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { MessageType } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
 
 export class Provoke extends Spell {
   override cast(
@@ -10,12 +11,9 @@ export class Provoke extends Spell {
   ): void {
     if (!caster || !target) return;
 
-    this.game.messageHelper.sendSimpleMessage(
-      caster,
-      `You provoked ${target.name}!`,
-    );
+    messageSendSimple(caster, `You provoked ${target.name}!`);
 
-    this.game.messageHelper.sendLogMessageToPlayer(
+    messageSendLogToPlayer(
       target,
       {
         message: `${caster.name} provoked you!`,

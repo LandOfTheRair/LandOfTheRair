@@ -42,6 +42,11 @@ import {
 } from '@lotr/interfaces';
 import { rollInOneHundred, rollTraitValue } from '@lotr/rng';
 import { BaseService } from '../../models/BaseService';
+import {
+  messageFormat,
+  messageSendLogToPlayer,
+  messageSendLogToRadius,
+} from '@lotr/messages';
 
 @Injectable()
 export class CombatHelper extends BaseService {
@@ -261,7 +266,7 @@ export class CombatHelper extends BaseService {
 
     // if no damage, bail
     if (attacker && attacker !== defender && damage === 0) {
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         attacker,
         {
           message: 'Your attack did no visible damage!',
@@ -293,7 +298,7 @@ export class CombatHelper extends BaseService {
       const secondaryClass =
         attacker !== defender ? MessageType.Self : MessageType.Other;
 
-      const formattedAtkMessage = this.game.messageHelper.formatMessage(
+      const formattedAtkMessage = messageFormat(
         attacker,
         attackerDamageMessage,
         [defender],
@@ -307,7 +312,7 @@ export class CombatHelper extends BaseService {
       ];
       if (isOverTime) messageTypes.push(MessageType.OutOvertime);
 
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         attacker,
         {
           message: `${formattedAtkMessage} [${absDmg} ${dmgString}]`,
@@ -329,7 +334,7 @@ export class CombatHelper extends BaseService {
 
     // let the defender know they got hit or something
     if (defenderDamageMessage && defender && attacker !== defender) {
-      const formattedDefMessage = this.game.messageHelper.formatMessage(
+      const formattedDefMessage = messageFormat(
         defender,
         defenderDamageMessage,
         [attacker],
@@ -343,7 +348,7 @@ export class CombatHelper extends BaseService {
       ];
       if (isOverTime) messageTypes.push(MessageType.InOvertime);
 
-      this.game.messageHelper.sendLogMessageToPlayer(
+      messageSendLogToPlayer(
         defender,
         {
           message: `${formattedDefMessage} [${absDmg} ${dmgString}]`,
@@ -402,7 +407,7 @@ export class CombatHelper extends BaseService {
         }
 
         // let the defender know they were killed in an aoe
-        this.game.messageHelper.sendLogMessageToRadius(
+        messageSendLogToRadius(
           defender,
           4,
           {
@@ -425,12 +430,8 @@ export class CombatHelper extends BaseService {
           ? {}
           : { setTarget: null, overrideIfOnly: defender.uuid };
 
-        const killMsg = this.game.messageHelper.formatMessage(
-          attacker,
-          `You ${verb} %0!`,
-          [defender],
-        );
-        this.game.messageHelper.sendLogMessageToPlayer(attacker, {
+        const killMsg = messageFormat(attacker, `You ${verb} %0!`, [defender]);
+        messageSendLogToPlayer(attacker, {
           message: killMsg,
           sfx: isPlayer(defender)
             ? SoundEffect.CombatDie
@@ -439,12 +440,10 @@ export class CombatHelper extends BaseService {
         });
 
         // let the target know they died
-        const dieMsg = this.game.messageHelper.formatMessage(
-          defender,
-          'You were killed by %0!',
-          [attacker],
-        );
-        this.game.messageHelper.sendLogMessageToPlayer(
+        const dieMsg = messageFormat(defender, 'You were killed by %0!', [
+          attacker,
+        ]);
+        messageSendLogToPlayer(
           defender,
           {
             message: dieMsg,
@@ -462,7 +461,7 @@ export class CombatHelper extends BaseService {
 
         // otherwise, we just let everyone know this person died. probably their own fault. probably.
       } else {
-        this.game.messageHelper.sendLogMessageToRadius(
+        messageSendLogToRadius(
           defender,
           4,
           {
@@ -475,7 +474,7 @@ export class CombatHelper extends BaseService {
           [MessageType.Combat, MessageType.Self, MessageType.Kill],
         );
 
-        this.game.messageHelper.sendLogMessageToPlayer(
+        messageSendLogToPlayer(
           defender,
           {
             message: 'You were killed!',
@@ -544,7 +543,7 @@ export class CombatHelper extends BaseService {
         durabilityLoss,
         character,
       );
-      this.game.messageHelper.sendLogMessageToPlayer(character, {
+      messageSendLogToPlayer(character, {
         message: `Your ${itemPropertyGet(itemToDamage, 'itemClass')?.toLowerCase() ?? 'item'} takes corrosion damage!`,
       });
     }
