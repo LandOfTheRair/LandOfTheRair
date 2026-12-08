@@ -714,27 +714,8 @@ export interface ICombatHelper extends IGameService {
 }
 
 export interface IQuestHelper extends IGameService {
-  getQuest(quest: string): IQuest;
-  hasQuest(player: IPlayer, quest: string): boolean;
-  canStartQuest(player: IPlayer, quest: string): boolean;
-  startQuest(player: IPlayer, quest: string): void;
-  isRequirementComplete(
-    player: IPlayer,
-    quest: string,
-    requirement: any,
-  ): boolean;
-  isQuestComplete(player: IPlayer, quest: string): boolean;
-  isQuestPermanentlyComplete(player: IPlayer, quest: string): boolean;
-  updateQuestData(player: IPlayer, quest: string, data: any): void;
-  getQuestProgress(player: IPlayer, quest: string): any;
-  updateQuestProgressKill(player: IPlayer, quest: string): void;
-  tryUpdateQuestProgressForKill(player: IPlayer, npcId: string): void;
   completeQuest(player: IPlayer, quest: string, questGiver?: string): void;
   giveQuestRewards(player: IPlayer, quest: string): void;
-  recalculateQuestKillsAndStatRewards(player: IPlayer): void;
-  calculateKillHash(player: IPlayer): Record<string, string[]>;
-  calculateStatHash(player: IPlayer): Partial<Record<any, number>>;
-  formatQuestMessage(player: IPlayer, quest: string, message: string): string;
 }
 
 export interface ILootHelper extends IGameService {

@@ -28,6 +28,7 @@
     "@lotr/logger": "*",
     "@lotr/messages": "*",
     "@lotr/premium": "*",
+    "@lotr/quests": "*",
     "@lotr/rng": "*",
     "@lotr/shared": "*",
     "@lotr/transmission": "*",

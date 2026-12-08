@@ -1,4 +1,5 @@
 import { traitRunesLearnedOnly, achievementsCheckAll } from '@lotr/characters';
+import { questRecalculateKillsAndStats } from '@lotr/quests';
 import { effectExists, itemGet, traitGet } from '@lotr/content';
 import { wsSendToSocket } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
@@ -155,7 +156,7 @@ export class MigrationHelper extends BaseService {
 
     this.reformatPlayerAfterLoad(player);
 
-    this.game.questHelper.recalculateQuestKillsAndStatRewards(player);
+    questRecalculateKillsAndStats(player);
 
     achievementsCheckAll(player);
 

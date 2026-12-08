@@ -20,6 +20,11 @@ import {
   isPlayer,
   achievementEarn,
 } from '@lotr/characters';
+import {
+  questHas,
+  questIsPermanentlyComplete,
+  questProgressGet,
+} from '@lotr/quests';
 import { isHoliday, settingGameGet, traitLevel } from '@lotr/content';
 import {
   transmissionMovementPatchSend,
@@ -361,31 +366,21 @@ export class MovementHelper extends BaseService implements IMovementHelper {
     // check if player has a quest (and the corresponding quest progress, if necessary)
     if (requireQuest) {
       // if the player has permanent completion for it, they can always get through
-      if (
-        !this.game.questHelper.isQuestPermanentlyComplete(player, requireQuest)
-      ) {
+      if (!questIsPermanentlyComplete(player, requireQuest)) {
         // but if not, we check if we need a certain quest progress
         if (requireQuestProgress) {
-          const questData = this.game.questHelper.getQuestProgress(
-            player,
-            requireQuest,
-          );
+          const questData = questProgressGet(player, requireQuest);
           if (!questData || !questData[requireQuestProgress]) return false;
         }
 
         // then we check if they have the quest
-        if (!this.game.questHelper.hasQuest(player, requireQuest)) return false;
+        if (!questHas(player, requireQuest)) return false;
       }
     }
 
     // check if player has completed quest
     if (requireQuestComplete) {
-      if (
-        !this.game.questHelper.isQuestPermanentlyComplete(
-          player,
-          requireQuestComplete,
-        )
-      ) {
+      if (!questIsPermanentlyComplete(player, requireQuestComplete)) {
         return false;
       }
     }

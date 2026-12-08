@@ -58,6 +58,14 @@ import {
   achievementEarn,
 } from '@lotr/characters';
 import {
+  questHas,
+  questCanStart,
+  questStart,
+  questIsComplete,
+  questProgressGet,
+  questMessageFormat,
+} from '@lotr/quests';
+import {
   dailyQuestCanDo,
   isHoliday,
   itemCanBeUpgraded,
@@ -747,7 +755,7 @@ export class DialogActionHelper
 
     const retMessages: string[] = [];
 
-    const didSucceed = this.game.questHelper.hasQuest(player, quest);
+    const didSucceed = questHas(player, quest);
 
     const actions = (didSucceed ? checkPassActions : checkFailActions) || [];
 
@@ -899,13 +907,13 @@ export class DialogActionHelper
     }
 
     // if we don't have the quest, we skip - dialog continues
-    if (!this.game.questHelper.hasQuest(player, quest)) {
+    if (!questHas(player, quest)) {
       return { messages: [], shouldContinue: true };
     }
 
     // if we have the quest and it's complete, we send completion, and give rewards
-    if (this.game.questHelper.isQuestComplete(player, quest)) {
-      const compMsg = this.game.questHelper.formatQuestMessage(
+    if (questIsComplete(player, quest)) {
+      const compMsg = questMessageFormat(
         player,
         quest,
         questRef.messages.complete || `You've completed the quest "${quest}".`,
@@ -921,7 +929,7 @@ export class DialogActionHelper
 
     return {
       messages: [
-        this.game.questHelper.formatQuestMessage(
+        questMessageFormat(
           player,
           quest,
           questRef.messages.incomplete ||
@@ -958,13 +966,13 @@ export class DialogActionHelper
     }
 
     // if we don't have the quest, we skip - dialog continues
-    if (!this.game.questHelper.hasQuest(player, quest)) {
+    if (!questHas(player, quest)) {
       return { messages: [], shouldContinue: true };
     }
 
     // if we have the quest and it's complete, we send completion, and give rewards
-    if (this.game.questHelper.isQuestComplete(player, quest)) {
-      const compMsg = this.game.questHelper.formatQuestMessage(
+    if (questIsComplete(player, quest)) {
+      const compMsg = questMessageFormat(
         player,
         quest,
         questRef.messages.complete || `You've completed the quest "${quest}".`,
@@ -995,7 +1003,7 @@ export class DialogActionHelper
 
     return {
       messages: [
-        this.game.questHelper.formatQuestMessage(
+        questMessageFormat(
           player,
           quest,
           questRef.messages.incomplete ||
@@ -1032,12 +1040,12 @@ export class DialogActionHelper
     }
 
     // if we don't have the quest, we skip - dialog continues
-    if (!this.game.questHelper.hasQuest(player, quest)) {
+    if (!questHas(player, quest)) {
       return { messages: [], shouldContinue: true };
     }
 
     if (arrayItem) {
-      const questData = this.game.questHelper.getQuestProgress(player, quest);
+      const questData = questProgressGet(player, quest);
       questData.items ??= [];
 
       questData.items.push(arrayItem);
@@ -1075,10 +1083,10 @@ export class DialogActionHelper
       };
     }
 
-    if (!this.game.questHelper.canStartQuest(player, quest)) {
+    if (!questCanStart(player, quest)) {
       return {
         messages: [
-          this.game.questHelper.formatQuestMessage(
+          questMessageFormat(
             player,
             quest,
             questRef.messages.permComplete ||
@@ -1089,10 +1097,10 @@ export class DialogActionHelper
       };
     }
 
-    if (this.game.questHelper.hasQuest(player, quest)) {
+    if (questHas(player, quest)) {
       return {
         messages: [
-          this.game.questHelper.formatQuestMessage(
+          questMessageFormat(
             player,
             quest,
             questRef.messages.alreadyHas || 'You are already on that quest!',
@@ -1102,7 +1110,7 @@ export class DialogActionHelper
       };
     }
 
-    this.game.questHelper.startQuest(player, quest);
+    questStart(player, quest);
 
     return {
       messages: [`You've accepted the quest "${quest}".`],
@@ -1135,10 +1143,10 @@ export class DialogActionHelper
       };
     }
 
-    if (!this.game.questHelper.canStartQuest(player, quest)) {
+    if (!questCanStart(player, quest)) {
       return {
         messages: [
-          this.game.questHelper.formatQuestMessage(
+          questMessageFormat(
             player,
             quest,
             questRef.messages.permComplete ||
@@ -1149,10 +1157,10 @@ export class DialogActionHelper
       };
     }
 
-    if (this.game.questHelper.hasQuest(player, quest)) {
+    if (questHas(player, quest)) {
       return {
         messages: [
-          this.game.questHelper.formatQuestMessage(
+          questMessageFormat(
             player,
             quest,
             questRef.messages.alreadyHas || 'You are already on that quest!',
@@ -1162,7 +1170,7 @@ export class DialogActionHelper
       };
     }
 
-    this.game.questHelper.startQuest(player, quest);
+    questStart(player, quest);
 
     return {
       messages: [`You've accepted the quest "${quest}".`],

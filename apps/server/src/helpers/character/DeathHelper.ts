@@ -50,6 +50,7 @@ import {
 } from '@lotr/inventory';
 import { messageSendLogToPlayer } from '@lotr/messages';
 import { worldPartyMembersInRange } from '@lotr/core';
+import { questProgressKillTryUpdate } from '@lotr/quests';
 
 @Injectable()
 export class DeathHelper extends BaseService {
@@ -390,7 +391,7 @@ export class DeathHelper extends BaseService {
         this.game.playerHelper.gainAxp(rewarded, playerCalcAXPReward(npc));
       }
 
-      this.game.questHelper.tryUpdateQuestProgressForKill(rewarded, npc.npcId);
+      questProgressKillTryUpdate(rewarded, npc.npcId);
 
       const mult = this.game.playerHelper.expMultiplierForMap(rewarded);
       this.game.playerHelper.gainExp(rewarded, earnedExp * multiplier * mult);

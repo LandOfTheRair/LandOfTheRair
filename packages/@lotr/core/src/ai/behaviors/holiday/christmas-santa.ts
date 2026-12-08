@@ -14,11 +14,17 @@ import { gainCurrency } from '@lotr/currency';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 import { itemCreate } from '@lotr/content';
+import {
+  questHas,
+  questStart,
+  questIsComplete,
+  questProgressGet,
+} from '@lotr/quests';
 
 export class ChristmasSantaBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
     const updateGiftsCount = (player: IPlayer, count = 1) => {
-      const questData = game.questHelper.getQuestProgress(player, 'Give Gifts');
+      const questData = questProgressGet(player, 'Give Gifts');
       questData.count = questData.count ?? 0;
       questData.count += count;
 
@@ -40,7 +46,7 @@ export class ChristmasSantaBehavior implements IAIBehavior {
         }
       });
 
-      if (game.questHelper.isQuestComplete(player, 'Give Gifts')) {
+      if (questIsComplete(player, 'Give Gifts')) {
         game.questHelper.completeQuest(player, 'Give Gifts');
       }
     };
@@ -54,8 +60,8 @@ export class ChristmasSantaBehavior implements IAIBehavior {
 
         if (distanceFrom(player, npc) > 0) return 'Come here!';
 
-        if (!game.questHelper.hasQuest(player, 'Give Gifts')) {
-          game.questHelper.startQuest(player, 'Give Gifts');
+        if (!questHas(player, 'Give Gifts')) {
+          questStart(player, 'Give Gifts');
         }
 
         if (
@@ -102,8 +108,8 @@ export class ChristmasSantaBehavior implements IAIBehavior {
 
         if (distanceFrom(player, npc) > 0) return 'Come here!';
 
-        if (!game.questHelper.hasQuest(player, 'Give Gifts')) {
-          game.questHelper.startQuest(player, 'Give Gifts');
+        if (!questHas(player, 'Give Gifts')) {
+          questStart(player, 'Give Gifts');
         }
 
         if (player.items.equipment[ItemSlot.RightHand]) {

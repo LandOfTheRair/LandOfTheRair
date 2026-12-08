@@ -31,6 +31,7 @@
     "@lotr/messages": "*",
     "@lotr/premium": "*",
     "@lotr/procgen": "*",
+    "@lotr/quests": "*",
     "@lotr/rng": "*",
     "@lotr/visibility": "*",
     "bcrypt": "^5.0.0",
