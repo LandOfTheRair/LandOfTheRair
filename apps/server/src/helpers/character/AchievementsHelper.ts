@@ -10,6 +10,7 @@ import { GameServerResponse } from '@lotr/interfaces';
 import { Injectable } from 'injection-js';
 import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
+import { worldPartyMembersInRange } from '@lotr/core';
 
 @Injectable()
 export class AchievementsHelper extends BaseService {
@@ -44,11 +45,9 @@ export class AchievementsHelper extends BaseService {
     });
 
     if (achievementData.shareWithParty) {
-      this.game.partyHelper
-        .getAllPartyMembersInRange(player)
-        .forEach((member) => {
-          this.achievementEarn(member as Player, achievement);
-        });
+      worldPartyMembersInRange(player).forEach((member) => {
+        this.achievementEarn(member as Player, achievement);
+      });
     }
   }
 }

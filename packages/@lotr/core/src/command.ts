@@ -46,6 +46,7 @@ import {
   messageSendLogToRadius,
   messageSendSimple,
 } from '@lotr/messages';
+import { worldPartyMembersInRange } from '@lotr/world';
 
 export abstract class MacroCommand implements IMacroCommand {
   abstract aliases: string[]; // the aliases representing this command
@@ -432,9 +433,7 @@ export class SpellCommand extends SkillCommand {
 
     // if we target the party we do it all differently
     if (caster && spellData.spellMeta.targetsParty) {
-      targets = this.game.partyHelper.getAllPartyMembersInRange(
-        caster as IPlayer,
-      );
+      targets = worldPartyMembersInRange(caster as IPlayer);
       targets.push(caster);
     }
 

@@ -1,41 +1,46 @@
 import type { IParty, IPartyMember, IPlayer } from '@lotr/interfaces';
 import {
-  distanceFrom,
   getMultiplierBasedOnLevelDifference,
   getMultiplierBasedOnPartySize,
 } from '@lotr/shared';
 import { Injectable } from 'injection-js';
 import { BaseService } from '../../models/BaseService';
 import { messageSendSimple } from '@lotr/messages';
-import { worldPlayerGet } from '@lotr/core';
+import {
+  worldPartyAdd,
+  worldPartyGet,
+  worldPartyMemberAdd,
+  worldPartyMemberGet,
+  worldPlayerGet,
+} from '@lotr/core';
 
 @Injectable()
 export class PartyHelper extends BaseService {
   public init() {}
 
   public isInParty(player: IPlayer): boolean {
-    return !!this.game.partyManager.getPartyMember(player.username);
+    return !!worldPartyMemberGet(player.username);
   }
 
   public isInSameParty(player: IPlayer, otherPlayer: IPlayer): boolean {
-    const left = this.game.partyManager.getPartyMember(player.username);
-    const right = this.game.partyManager.getPartyMember(otherPlayer.username);
+    const left = worldPartyMemberGet(player.username);
+    const right = worldPartyMemberGet(otherPlayer.username);
 
     return !!(left && right && left.partyName === right.partyName);
   }
 
   public isLeader(player: IPlayer): boolean {
-    const partyMember = this.game.partyManager.getPartyMember(player.username);
+    const partyMember = worldPartyMemberGet(player.username);
     if (!partyMember) return false;
 
-    const party = this.game.partyManager.getParty(partyMember.partyName);
+    const party = worldPartyGet(partyMember.partyName);
     if (!party) return false;
 
     return party.members[0] === player.username;
   }
 
   public partyName(player: IPlayer): string {
-    const partyMember = this.game.partyManager.getPartyMember(player.username);
+    const partyMember = worldPartyMemberGet(player.username);
     if (!partyMember) return '';
 
     return partyMember.partyName;
@@ -72,18 +77,18 @@ export class PartyHelper extends BaseService {
     const leaderMember = this.reformatAsPartyMember(leader, partyName);
     leader.partyName = partyName;
 
-    this.game.partyManager.addParty(party);
-    this.game.partyManager.addPartyMember(leaderMember);
+    worldPartyAdd(party);
+    worldPartyMemberAdd(leaderMember);
   }
 
   public joinParty(joiner: IPlayer, partyName: string): void {
-    const party = this.game.partyManager.getParty(partyName);
+    const party = worldPartyGet(partyName);
     if (!party) return;
 
     party.members.push(joiner.username);
 
     const joinerMember = this.reformatAsPartyMember(joiner, partyName);
-    this.game.partyManager.addPartyMember(joinerMember);
+    worldPartyMemberAdd(joinerMember);
 
     joiner.partyName = partyName;
 
@@ -94,10 +99,10 @@ export class PartyHelper extends BaseService {
   }
 
   public leaveParty(leaver: IPlayer, sendMessage = true): void {
-    const partyMember = this.game.partyManager.getPartyMember(leaver.username);
+    const partyMember = worldPartyMemberGet(leaver.username);
     if (!partyMember) return;
 
-    const party = this.game.partyManager.getParty(partyMember.partyName);
+    const party = worldPartyGet(partyMember.partyName);
     if (!party) return;
 
     party.members = party.members.filter((x) => x !== leaver.username);
@@ -117,10 +122,10 @@ export class PartyHelper extends BaseService {
   }
 
   public kickPartyMember(kicked: IPlayer): void {
-    const partyMember = this.game.partyManager.getPartyMember(kicked.username);
+    const partyMember = worldPartyMemberGet(kicked.username);
     if (!partyMember) return;
 
-    const party = this.game.partyManager.getParty(partyMember.partyName);
+    const party = worldPartyGet(partyMember.partyName);
     if (!party) return;
 
     party.members = party.members.filter((x) => x !== kicked.username);
@@ -133,12 +138,10 @@ export class PartyHelper extends BaseService {
   }
 
   public giveParty(newLeader: IPlayer): void {
-    const partyMember = this.game.partyManager.getPartyMember(
-      newLeader.username,
-    );
+    const partyMember = worldPartyMemberGet(newLeader.username);
     if (!partyMember) return;
 
-    const party = this.game.partyManager.getParty(partyMember.partyName);
+    const party = worldPartyGet(partyMember.partyName);
     if (!party) return;
 
     party.members = party.members.filter((x) => x !== newLeader.username);
@@ -146,10 +149,10 @@ export class PartyHelper extends BaseService {
   }
 
   public breakParty(leader: IPlayer): void {
-    const partyMember = this.game.partyManager.getPartyMember(leader.username);
+    const partyMember = worldPartyMemberGet(leader.username);
     if (!partyMember) return;
 
-    const party = this.game.partyManager.getParty(partyMember.partyName);
+    const party = worldPartyGet(partyMember.partyName);
     if (!party) return;
 
     this.partyMessage(party, `${party.name} was broken up.`);
@@ -171,29 +174,11 @@ export class PartyHelper extends BaseService {
     });
   }
 
-  public getAllPartyMembersInRange(player: IPlayer): IPlayer[] {
-    const partyMember = this.game.partyManager.getPartyMember(player.username);
-    if (!partyMember) return [];
-
-    const party = this.game.partyManager.getParty(partyMember.partyName);
-    if (!party) return [];
-
-    return party.members
-      .map((partyMemberUsername) => worldPlayerGet(partyMemberUsername))
-      .filter((partyPlayer) => {
-        if (!partyPlayer) return false;
-        if (player.map !== partyPlayer.map) return false;
-        if (player.username === partyPlayer.username) return false;
-
-        return distanceFrom(player, partyPlayer) < 7;
-      }) as IPlayer[];
-  }
-
   public getTotalXPMultiplier(player: IPlayer): number {
-    const partyMember = this.game.partyManager.getPartyMember(player.username);
+    const partyMember = worldPartyMemberGet(player.username);
     if (!partyMember) return 1;
 
-    const party = this.game.partyManager.getParty(partyMember.partyName);
+    const party = worldPartyGet(partyMember.partyName);
     if (!party) return 1;
 
     return (
@@ -212,7 +197,7 @@ export class PartyHelper extends BaseService {
 
   public recalculatePartyLevels(party: IParty): void {
     const partyLevels = party.members.map(
-      (x) => this.game.partyManager.getPartyMember(x)?.level ?? 1,
+      (x) => worldPartyMemberGet(x)?.level ?? 1,
     );
 
     party.lowestLevel = Math.min(...partyLevels);
@@ -221,12 +206,10 @@ export class PartyHelper extends BaseService {
   }
 
   private clearAgroForAllPartyMembers(newJoiner: IPlayer): void {
-    const partyMember = this.game.partyManager.getPartyMember(
-      newJoiner.username,
-    );
+    const partyMember = worldPartyMemberGet(newJoiner.username);
     if (!partyMember) return;
 
-    const party = this.game.partyManager.getParty(partyMember.partyName);
+    const party = worldPartyGet(partyMember.partyName);
     if (!party) return;
 
     party.members.forEach((member) => {

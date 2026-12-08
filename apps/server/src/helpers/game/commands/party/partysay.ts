@@ -1,6 +1,7 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { cleanMessage, truncateMessage } from '@lotr/shared';
+import { worldPartyGet } from '@lotr/core';
 
 export class PartySay extends MacroCommand {
   override aliases = ['partysay'];
@@ -14,7 +15,7 @@ export class PartySay extends MacroCommand {
       return;
     }
 
-    const party = this.game.partyManager.getParty(partyName);
+    const party = worldPartyGet(partyName);
     if (!party) {
       this.sendMessage(player, 'You do not have a party!');
       return;

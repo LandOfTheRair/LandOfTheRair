@@ -45,6 +45,7 @@ import {
   inventoryRemoveItemsFromSackByUUID,
 } from '@lotr/inventory';
 import { messageSendLogToPlayer } from '@lotr/messages';
+import { worldPartyMembersInRange } from '@lotr/core';
 
 @Injectable()
 export class DeathHelper extends BaseService {
@@ -409,8 +410,7 @@ export class DeathHelper extends BaseService {
 
     gainKillRewards(killer);
 
-    const partyMembers =
-      this.game.partyHelper.getAllPartyMembersInRange(killer);
+    const partyMembers = worldPartyMembersInRange(killer);
     const partyMultiplier = this.game.partyHelper.getTotalXPMultiplier(killer);
 
     partyMembers.forEach((otherPlayer) => {

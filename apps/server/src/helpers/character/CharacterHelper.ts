@@ -43,6 +43,7 @@ import {
 } from '@lotr/content';
 import { rollInOneHundred } from '@lotr/rng';
 import { cleanNumber } from '@lotr/shared';
+import { worldPartyMembersInRange } from '@lotr/core';
 
 @Injectable()
 export class CharacterHelper extends BaseService implements ICharacterHelper {
@@ -213,21 +214,17 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
     modifyAgro(target, char, amount);
 
     if (isPlayer(char) && !isPlayer(target)) {
-      this.game.partyHelper
-        .getAllPartyMembersInRange(char as IPlayer)
-        .forEach((otherPlayer) => {
-          modifyAgro(target, otherPlayer, 1);
-          modifyAgro(otherPlayer, target, 1);
-        });
+      worldPartyMembersInRange(char as IPlayer).forEach((otherPlayer) => {
+        modifyAgro(target, otherPlayer, 1);
+        modifyAgro(otherPlayer, target, 1);
+      });
     }
 
     if (isPlayer(target) && !isPlayer(char)) {
-      this.game.partyHelper
-        .getAllPartyMembersInRange(target as IPlayer)
-        .forEach((otherPlayer) => {
-          modifyAgro(char, otherPlayer, 1);
-          modifyAgro(otherPlayer, char, 1);
-        });
+      worldPartyMembersInRange(target as IPlayer).forEach((otherPlayer) => {
+        modifyAgro(char, otherPlayer, 1);
+        modifyAgro(otherPlayer, char, 1);
+      });
     }
 
     if (isPet(char)) {
@@ -243,11 +240,9 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
     delete char.agro[target.uuid];
 
     if (isPlayer(target) && !isPlayer(char)) {
-      this.game.partyHelper
-        .getAllPartyMembersInRange(target as IPlayer)
-        .forEach((otherPlayer) => {
-          delete char.agro[otherPlayer.uuid];
-        });
+      worldPartyMembersInRange(target as IPlayer).forEach((otherPlayer) => {
+        delete char.agro[otherPlayer.uuid];
+      });
     }
   }
 

@@ -1052,7 +1052,6 @@ export interface IPartyHelper extends IGameService {
   giveParty(newLeader: IPlayer): void;
   breakParty(leader: IPlayer): void;
   partyMessage(party: IParty, message: string): void;
-  getAllPartyMembersInRange(player: IPlayer): IPlayer[];
   getTotalXPMultiplier(player: IPlayer): number;
   getMultiplierBasedOnPartySize(partySize: number): number;
   getMultiplierBasedOnLevelDifference(level: number): number;
@@ -1061,11 +1060,7 @@ export interface IPartyHelper extends IGameService {
 
 export interface IPartyManager extends IGameService {
   tick(timer: any): void;
-  getParty(partyName: string): IParty | undefined;
-  getPartyMember(username: string): IPartyMember | undefined;
-  addParty(party: IParty): void;
   removeParty(party: IParty): void;
-  addPartyMember(member: IPartyMember): void;
   removePartyMember(member: IPartyMember): void;
 }
 

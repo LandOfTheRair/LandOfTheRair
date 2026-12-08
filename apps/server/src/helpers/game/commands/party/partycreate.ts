@@ -1,6 +1,7 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { cleanPartyName } from '@lotr/shared';
+import { worldPartyGet } from '@lotr/core';
 
 export class PartyCreate extends MacroCommand {
   override aliases = ['party create'];
@@ -20,7 +21,7 @@ export class PartyCreate extends MacroCommand {
     }
 
     // check the stored name, or a longer or padded name could replace a live party
-    if (this.game.partyManager.getParty(partyName)) {
+    if (worldPartyGet(partyName)) {
       return this.sendMessage(player, 'That party already exists!');
     }
 
