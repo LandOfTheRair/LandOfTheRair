@@ -8,11 +8,14 @@ import {
   transmissionPlayerPatchTryAuto,
   transmissionStartWatching,
   transmissionStopWatching,
+  worldPlayerAdd,
+  worldPlayerRemove,
+  worldPlayersAll,
 } from '@lotr/core';
 import type { ICharacter, IPlayer } from '@lotr/interfaces';
 import { GameAction } from '@lotr/interfaces';
 import { characterLocation, consoleError } from '@lotr/logger';
-import type { Account, Player } from '../../models';
+import type { Player } from '../../models';
 import { PlayerState } from '../../models';
 import { BaseService } from '../../models/BaseService';
 
@@ -24,31 +27,10 @@ export class PlayerManager extends BaseService {
   private currentSlowTick = 0;
   private saveTicks = 150;
 
-  private inGamePlayers: Record<string, Player> = {};
   private playerStates: Record<string, PlayerState> = {};
 
   public init() {
     this.saveTicks = settingGameGet('timers', 'saveTicks') ?? 150;
-  }
-
-  // get the number of players online. pretty sparingly used.
-  public numPlayersOnline(): number {
-    return Object.values(this.inGamePlayers).length;
-  }
-
-  // get all players. pretty sparingly used.
-  public getAllPlayers(): Player[] {
-    return Object.values(this.inGamePlayers);
-  }
-
-  // get a player in game based on the account username
-  public getPlayerInGame(account: Account): Player | undefined {
-    return this.getPlayerByUsername(account.username);
-  }
-
-  // get a player in game based on the account username
-  public getPlayerByUsername(username: string): Player | undefined {
-    return this.inGamePlayers[username];
   }
 
   // get a player state based on the player
@@ -59,7 +41,7 @@ export class PlayerManager extends BaseService {
   // add a player to the game
   public async addPlayerToGame(player: Player) {
     const username = player.username;
-    this.inGamePlayers[username] = player;
+    worldPlayerAdd(player);
 
     const state = new PlayerState();
     this.playerStates[username] = state;
@@ -72,7 +54,7 @@ export class PlayerManager extends BaseService {
   // remove a player from the game
   public async removePlayerFromGame(player: Player) {
     const username = player.username;
-    delete this.inGamePlayers[username];
+    worldPlayerRemove(username);
     delete this.playerStates[username];
     transmissionStopWatching(player);
 
@@ -103,7 +85,7 @@ export class PlayerManager extends BaseService {
   private actAll(timer, type: 'slow' | 'fast', tick: number) {
     const now = Date.now();
 
-    Object.values(this.inGamePlayers).forEach((player) => {
+    (worldPlayersAll() as Player[]).forEach((player) => {
       // one bad player shouldn't freeze everyone after them or skip the autosave
       try {
         this.act(timer, type, tick, now, player);
@@ -134,7 +116,7 @@ export class PlayerManager extends BaseService {
   // patches go out after everyone has acted, so every viewer diffs the same unchanging world in one scope
   private patchAll(timer) {
     stateScopeRun(() => {
-      Object.values(this.inGamePlayers).forEach((player) => {
+      (worldPlayersAll() as Player[]).forEach((player) => {
         timer.startTimer(`fast-- ${player.username}/${player.name}`);
         this.tryPatch(player);
         timer.stopTimer(`fast-- ${player.username}/${player.name}`);
@@ -158,7 +140,7 @@ export class PlayerManager extends BaseService {
 
   // save all players
   public async saveAllPlayers(): Promise<void> {
-    const players = Object.values(this.inGamePlayers);
+    const players = worldPlayersAll() as Player[];
     if (players.length === 0) return;
 
     await this.game.characterDB.saveAllPlayers(players);

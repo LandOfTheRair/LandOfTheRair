@@ -3,6 +3,7 @@ import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { ItemClass, SoundEffect, Stat } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { messageSendSimple } from '@lotr/messages';
+import { worldPlayerGet } from '@lotr/core';
 
 export class Revive extends Spell {
   override cast(
@@ -23,9 +24,7 @@ export class Revive extends Spell {
     corpses.forEach((corpse) => {
       if (!corpse.item.mods.corpseUsername || didRevive) return;
 
-      const player = this.game.playerManager.getPlayerByUsername(
-        corpse.item.mods.corpseUsername,
-      );
+      const player = worldPlayerGet(corpse.item.mods.corpseUsername);
       if (!player) return;
 
       messageSendSimple(

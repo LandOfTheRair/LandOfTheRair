@@ -16,6 +16,7 @@ import { gainCurrency } from '@lotr/currency';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { worldGetMapAndState } from '@lotr/world';
 import { messageSendLogToPlayer, messageSendPrivate } from '@lotr/messages';
+import { worldPlayerGet } from '@lotr/world';
 
 export class ThanksgivingGunsBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -47,9 +48,7 @@ export class ThanksgivingGunsBehavior implements IAIBehavior {
       const spawnNPCS = async () => {
         const mapRef = worldGetMapAndState(npc.map);
 
-        const doesPlayerExistStill = game.playerManager.getPlayerByUsername(
-          player.username,
-        );
+        const doesPlayerExistStill = worldPlayerGet(player.username);
 
         if (!player || !doesPlayerExistStill || player.map !== npc.map) {
           cleanUpPlayerData(uuid);

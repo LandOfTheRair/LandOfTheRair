@@ -3,6 +3,7 @@ import { GameAction, GameServerEvent } from '@lotr/interfaces';
 
 import { syncSessionStatistics } from '@lotr/characters';
 import { ServerAction } from '../../models/ServerAction';
+import { worldPlayerGet } from '@lotr/core';
 
 export class QuitAction extends ServerAction {
   override type = GameServerEvent.QuitGame;
@@ -11,7 +12,7 @@ export class QuitAction extends ServerAction {
   override async act(game: IServerGame, { broadcast, emit }, data) {
     if (!game.lobbyManager.hasJoinedGame(data.username)) return { message: '' };
 
-    const player = game.playerManager.getPlayerInGame(data.account);
+    const player = worldPlayerGet(data.account.username);
 
     game.lobbyManager.leaveGame(data.username);
 

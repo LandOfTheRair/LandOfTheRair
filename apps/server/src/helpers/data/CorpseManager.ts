@@ -5,6 +5,7 @@ import { ItemClass, ItemSlot } from '@lotr/interfaces';
 import { Injectable } from 'injection-js';
 import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer } from '@lotr/messages';
+import { worldPlayerGet } from '@lotr/core';
 
 @Injectable()
 export class CorpseManager extends BaseService {
@@ -95,8 +96,7 @@ export class CorpseManager extends BaseService {
     const { lastHeldBy, lastMap, lastX, lastY } = corpse.mods;
     if (lastHeldBy) {
       // if this is ever a NPC holding a player corpse, this will not work
-      const holdingPlayer =
-        this.game.playerManager.getPlayerByUsername(lastHeldBy);
+      const holdingPlayer = worldPlayerGet(lastHeldBy);
       if (holdingPlayer) {
         if (
           holdingPlayer.items.equipment[ItemSlot.RightHand]?.uuid ===

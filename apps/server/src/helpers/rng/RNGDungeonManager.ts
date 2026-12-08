@@ -8,6 +8,7 @@ import { consoleLog } from '@lotr/logger';
 import { GameEvent } from '../../interfaces';
 import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer } from '@lotr/messages';
+import { worldPlayersInMap } from '@lotr/core';
 
 @Injectable()
 export class RNGDungeonManager extends BaseService {
@@ -67,7 +68,7 @@ export class RNGDungeonManager extends BaseService {
 
     mapData.map.properties.blockEntry = true;
 
-    this.game.worldManager.getPlayersInMap(map).forEach((p) => {
+    worldPlayersInMap(map).forEach((p) => {
       // first, we check if the map is a "respawnKick" map, which means it will kick us back to the maps specified respawn time
       const props = mapData.map?.properties;
 

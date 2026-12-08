@@ -1,9 +1,6 @@
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, worldPlayerGet, worldPlayersAll } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { GameServerResponse } from '@lotr/interfaces';
-
-// eslint-disable-next-line @typescript-eslint/consistent-type-imports
-import type { IServerGame } from '@lotr/interfaces';
 
 export class GMEval extends MacroCommand {
   override aliases = ['@eval', '@exec', '@evalj'];
@@ -69,10 +66,8 @@ export class GMEval extends MacroCommand {
     const game = context.game;
     const json = (obj: any) => JSON.stringify(obj, null, 2);
     const props = (obj: any) => Object.getOwnPropertyNames(obj);
-    const players = () =>
-      (context.game as IServerGame).playerManager.getAllPlayers();
-    const user = (username: string) =>
-      (context.game as IServerGame).playerManager.getPlayerByUsername(username);
+    const players = () => worldPlayersAll();
+    const user = (username: string) => worldPlayerGet(username);
 
     // eslint-disable-next-line no-eval
     return eval(script);

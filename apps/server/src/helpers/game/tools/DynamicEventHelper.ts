@@ -26,6 +26,7 @@ import { Spawner, worldGetMapAndState, wsBroadcast } from '@lotr/core';
 import { consoleError } from '@lotr/logger';
 import { oneInX } from '@lotr/rng';
 import { BaseService } from '../../../models/BaseService';
+import { worldPlayerCount } from '@lotr/core';
 
 @Injectable()
 export class DynamicEventHelper
@@ -314,7 +315,7 @@ export class DynamicEventHelper
   }
 
   private existsEnoughPlayersToDoEvent(): boolean {
-    return this.game.playerManager.numPlayersOnline() > 0;
+    return worldPlayerCount() > 0;
   }
 
   private canDoDoubleTrouble(): boolean {

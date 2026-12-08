@@ -77,6 +77,7 @@ import {
   WorldDB,
 } from './db';
 import { LoggerInitializer } from './LoggerInitializer';
+import { worldPlayerCount } from '@lotr/core';
 
 @Injectable()
 export class Game implements IServerGame {
@@ -484,7 +485,7 @@ export class Game implements IServerGame {
       const mem = process.memoryUsage();
 
       const summary = tickProfiler.snapshot({
-        playersOnline: this.playerManager.numPlayersOnline(),
+        playersOnline: worldPlayerCount(),
         activeMaps: activeMaps.length,
         activeMapNPCs: npcs,
         heapUsedMB: Math.round(mem.heapUsed / 1024 / 1024),

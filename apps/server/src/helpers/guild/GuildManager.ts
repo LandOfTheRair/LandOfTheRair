@@ -10,6 +10,7 @@ import { sortBy } from 'lodash';
 import type { Guild, Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
 import { messageSendSimple } from '@lotr/messages';
+import { worldPlayerGet } from '@lotr/core';
 
 const autoGuilds: IGuild[] = [
   {
@@ -142,9 +143,7 @@ export class GuildManager extends BaseService {
   // update all guild members guild info
   private sendGuildUpdateToGuild(guild: Guild) {
     this.getGuildMembers(guild).forEach((member) => {
-      const onlinePlayer = this.game.playerManager.getPlayerByUsername(
-        member.playerUsername,
-      );
+      const onlinePlayer = worldPlayerGet(member.playerUsername);
       if (!onlinePlayer) return;
 
       this.sendGuildUpdateToPlayer(onlinePlayer as Player);
@@ -179,7 +178,7 @@ export class GuildManager extends BaseService {
   }
 
   private emptyGuildForPlayerByUsername(username: string) {
-    const onlinePlayer = this.game.playerManager.getPlayerByUsername(username);
+    const onlinePlayer = worldPlayerGet(username);
     if (!onlinePlayer) return;
 
     this.emptyGuildForPlayer(onlinePlayer as Player);
@@ -251,9 +250,7 @@ export class GuildManager extends BaseService {
     if (this.isAutoGuild(guild)) return;
 
     this.getGuildMembers(guild).forEach((member) => {
-      const onlinePlayer = this.game.playerManager.getPlayerByUsername(
-        member.playerUsername,
-      ) as Player;
+      const onlinePlayer = worldPlayerGet(member.playerUsername) as Player;
       if (!onlinePlayer) return;
 
       onlinePlayer.guildId = '';
@@ -679,9 +676,7 @@ export class GuildManager extends BaseService {
 
   public guildMessage(guild: Guild, message: string) {
     this.getGuildMembers(guild).forEach((member) => {
-      const onlinePlayer = this.game.playerManager.getPlayerByUsername(
-        member.playerUsername,
-      );
+      const onlinePlayer = worldPlayerGet(member.playerUsername);
       if (!onlinePlayer) return;
 
       messageSendSimple(onlinePlayer, message);

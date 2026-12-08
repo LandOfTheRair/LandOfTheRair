@@ -1150,10 +1150,6 @@ export interface ICommandHandler extends IGameService {
 }
 
 export interface IPlayerManager extends IGameService {
-  numPlayersOnline(): number;
-  getAllPlayers(): IPlayer[];
-  getPlayerInGame(account: IAccount): IPlayer | undefined;
-  getPlayerByUsername(username: string): IPlayer | undefined;
   getPlayerState(player: IPlayer): any;
   addPlayerToGame(player: IPlayer): Promise<void>;
   removePlayerFromGame(player: IPlayer): Promise<void>;
@@ -1188,7 +1184,6 @@ export interface IWorldManager extends IGameService {
     defaultY: number,
   ): { state: IMapState; x: number; y: number };
   checkPlayerForDoorsBeforeJoiningGame(player: IPlayer): void;
-  getPlayersInMap(mapName: string): ICharacter[];
   joinMap(player: IPlayer): void;
   leaveMap(player: IPlayer, kickToRespawnPointIfInDungeon?: boolean): void;
   spawnerTick(timer: any): void;

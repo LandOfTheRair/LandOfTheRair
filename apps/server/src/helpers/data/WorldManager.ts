@@ -38,6 +38,9 @@ import {
   worldMapStateGet,
   worldMapStateRemove,
   worldMapStateSet,
+  worldPlayerMapGet,
+  worldPlayerMapRemove,
+  worldPlayerMapSet,
 } from '@lotr/core';
 import type { IWorldManager } from '@lotr/interfaces';
 import {
@@ -65,9 +68,6 @@ export class WorldManager extends BaseService implements IWorldManager {
 
   // the number of players in each map, semaphore to indicate if a map should activate or not
   private mapPlayerCounts: Record<string, number> = {};
-
-  // the maps players are currently located in
-  private playersInMaps: Record<string, string> = {};
 
   // the list of active maps to run ticks on
   private activeMaps: Set<string> = new Set<string>();
@@ -366,14 +366,6 @@ export class WorldManager extends BaseService implements IWorldManager {
     }
   }
 
-  public getPlayersInMap(map: string): ICharacter[] {
-    return Object.keys(this.playersInMaps)
-      .filter((x) => this.playersInMaps[x] === map)
-      .map((x) =>
-        this.game.playerManager.getPlayerByUsername(x),
-      ) as ICharacter[];
-  }
-
   public joinMap(player: Player) {
     this.leaveMap(player);
 
@@ -383,7 +375,7 @@ export class WorldManager extends BaseService implements IWorldManager {
       `${player.username}#${player.name}: join map ${mapName}`,
     );
 
-    this.playersInMaps[player.username] = mapName;
+    worldPlayerMapSet(player.username, mapName);
     this.mapPlayerCounts[mapName] = this.mapPlayerCounts[mapName] || 0;
     this.mapPlayerCounts[mapName]++;
 
@@ -408,7 +400,7 @@ export class WorldManager extends BaseService implements IWorldManager {
   public leaveMap(player: Player, kickToRespawnPointIfInDungeon = false) {
     if (this.isLeavingMap[player.username]) return;
 
-    const startMap = this.playersInMaps[player.username];
+    const startMap = worldPlayerMapGet(player.username);
     if (!startMap) return;
 
     logCrashContextEntry(
@@ -428,7 +420,7 @@ export class WorldManager extends BaseService implements IWorldManager {
       player.isBeingForciblyRespawned = false;
     }
 
-    const oldMap = this.playersInMaps[player.username];
+    const oldMap = worldPlayerMapGet(player.username);
     if (!oldMap) return;
 
     this.isLeavingMap[player.username] = true;
@@ -457,7 +449,7 @@ export class WorldManager extends BaseService implements IWorldManager {
       this.game.effectHelper.removeEffectByName(player, 'FindFamiliar');
     }
 
-    delete this.playersInMaps[player.username];
+    worldPlayerMapRemove(player.username);
 
     this.mapPlayerCounts[oldMap] = this.mapPlayerCounts[oldMap] || 0;
     this.mapPlayerCounts[oldMap] = Math.max(

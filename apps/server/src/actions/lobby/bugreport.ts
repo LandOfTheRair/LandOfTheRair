@@ -3,6 +3,7 @@ import { GameServerEvent } from '@lotr/interfaces';
 
 import { cleanMessage } from '@lotr/shared';
 import { ServerAction } from '../../models/ServerAction';
+import { worldPlayerGet } from '@lotr/core';
 
 export class BugReportAction extends ServerAction {
   override type = GameServerEvent.BugReport;
@@ -11,7 +12,7 @@ export class BugReportAction extends ServerAction {
   override async act(game: IServerGame, { broadcast, emit }, data) {
     if (!game.lobbyManager.hasJoinedGame(data.username)) return { message: '' };
 
-    const player = game.playerManager.getPlayerInGame(data.account);
+    const player = worldPlayerGet(data.account.username);
 
     if (!player) {
       return { message: '' };

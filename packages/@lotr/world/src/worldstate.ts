@@ -1,4 +1,9 @@
-import type { ICharacter, IMapState, IWorldMap } from '@lotr/interfaces';
+import type {
+  ICharacter,
+  IMapState,
+  IPlayer,
+  IWorldMap,
+} from '@lotr/interfaces';
 import { InstancedWorldMap, WorldMap } from './worldmap';
 
 class WorldState {
@@ -7,6 +12,8 @@ class WorldState {
   instanceNameToInstancePrototype: Record<string, string> = {};
   mapStates: Record<string, IMapState> = {};
   characterUUIDHash: Record<string, ICharacter> = {};
+  players: Record<string, IPlayer> = {};
+  playerMaps: Record<string, string> = {};
 }
 
 const worldState = new WorldState();
@@ -90,4 +97,42 @@ export function worldCharacterGet(
   characterUUID: string,
 ): ICharacter | undefined {
   return worldState.characterUUIDHash[characterUUID];
+}
+
+export function worldPlayerAdd(player: IPlayer): void {
+  worldState.players[player.username] = player;
+}
+
+export function worldPlayerRemove(username: string): void {
+  delete worldState.players[username];
+}
+
+export function worldPlayerGet(username: string): IPlayer | undefined {
+  return worldState.players[username];
+}
+
+export function worldPlayersAll(): IPlayer[] {
+  return Object.values(worldState.players);
+}
+
+export function worldPlayerCount(): number {
+  return Object.values(worldState.players).length;
+}
+
+export function worldPlayerMapSet(username: string, mapName: string): void {
+  worldState.playerMaps[username] = mapName;
+}
+
+export function worldPlayerMapGet(username: string): string | undefined {
+  return worldState.playerMaps[username];
+}
+
+export function worldPlayerMapRemove(username: string): void {
+  delete worldState.playerMaps[username];
+}
+
+export function worldPlayersInMap(mapName: string): ICharacter[] {
+  return Object.keys(worldState.playerMaps)
+    .filter((x) => worldState.playerMaps[x] === mapName)
+    .map((x) => worldPlayerGet(x)) as ICharacter[];
 }

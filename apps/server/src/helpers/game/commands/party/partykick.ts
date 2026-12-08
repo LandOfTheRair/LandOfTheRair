@@ -1,5 +1,6 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { worldPlayerGet } from '@lotr/core';
 
 export class PartyKick extends MacroCommand {
   override aliases = ['party kick'];
@@ -17,9 +18,7 @@ export class PartyKick extends MacroCommand {
       return this.sendMessage(player, 'You cannot kick yourself!');
     }
 
-    const kickedPlayer = this.game.playerManager.getPlayerByUsername(
-      args.stringArgs,
-    );
+    const kickedPlayer = worldPlayerGet(args.stringArgs);
     if (!kickedPlayer) {
       return this.sendMessage(player, 'That person is not in game!');
     }

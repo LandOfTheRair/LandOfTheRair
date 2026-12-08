@@ -3,6 +3,7 @@ import { DamageClass } from '@lotr/interfaces';
 import { worldGetMapAndState } from '@lotr/world';
 import { DefaultAIBehavior } from './default';
 import { messageSendSimple } from '@lotr/messages';
+import { worldPlayersInMap } from '@lotr/world';
 
 export class CrazedSedgwickAIBehavior extends DefaultAIBehavior {
   private trigger75 = false;
@@ -26,7 +27,7 @@ export class CrazedSedgwickAIBehavior extends DefaultAIBehavior {
     setTimeout(() => {
       if (isDead(npc)) return;
 
-      const players = this.game.worldManager.getPlayersInMap(npc.map);
+      const players = worldPlayersInMap(npc.map);
       players.forEach((p) => {
         if (p.x === 21 && p.y === 6) {
           messageSendSimple(

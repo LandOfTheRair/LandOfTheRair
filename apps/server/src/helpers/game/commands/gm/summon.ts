@@ -1,6 +1,7 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import type { Player } from '../../../../models';
+import { worldPlayersAll } from '@lotr/core';
 
 export class GMSummon extends MacroCommand {
   override aliases = ['@summon', '@s'];
@@ -15,11 +16,9 @@ export class GMSummon extends MacroCommand {
       return;
     }
 
-    const targetRefs = this.game.playerManager
-      .getAllPlayers()
-      .filter((checkPlayer) =>
-        this.game.targettingHelper.doesTargetMatchSearch(checkPlayer, target),
-      );
+    const targetRefs = worldPlayersAll().filter((checkPlayer) =>
+      this.game.targettingHelper.doesTargetMatchSearch(checkPlayer, target),
+    );
 
     if (targetRefs.length === 0) {
       this.sendMessage(player, 'Could not find someone like that name.');

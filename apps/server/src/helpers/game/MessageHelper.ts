@@ -12,6 +12,7 @@ import {
   messageSendLogToPlayer,
 } from '@lotr/messages';
 import { BaseService } from '../../models/BaseService';
+import { worldPlayersInMap } from '@lotr/core';
 
 @Injectable()
 export class MessageHelper extends BaseService implements IMessageHelper {
@@ -44,13 +45,13 @@ export class MessageHelper extends BaseService implements IMessageHelper {
   }
 
   public sendMessageToMap(map: string, msgInfo: MessageInfo): void {
-    this.game.worldManager.getPlayersInMap(map).forEach((char) => {
+    worldPlayersInMap(map).forEach((char) => {
       messageSendLogToPlayer(char, msgInfo);
     });
   }
 
   public sendBannerMessageToMap(map: string, msgInfo: MessageInfo): void {
-    this.game.worldManager.getPlayersInMap(map).forEach((char) => {
+    worldPlayersInMap(map).forEach((char) => {
       messageSendBannerToPlayer(char, msgInfo);
     });
   }

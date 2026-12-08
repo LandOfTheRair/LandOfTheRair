@@ -18,6 +18,7 @@ import {
 } from '@lotr/lobby';
 import type { ILobbyCommand } from '../../interfaces';
 import * as commands from './lobby-commands';
+import { worldPlayerGet } from '@lotr/core';
 
 @Injectable()
 export class LobbyManager extends BaseService {
@@ -65,7 +66,7 @@ export class LobbyManager extends BaseService {
   }
 
   public leaveGame(username: string): void {
-    const player = this.game.playerManager.getPlayerByUsername(username);
+    const player = worldPlayerGet(username);
     if (!player) {
       throw new Error(
         `Lobby leave game could not get player for username ${username}`,
@@ -97,7 +98,7 @@ export class LobbyManager extends BaseService {
 
   // check if an account is in game
   public hasJoinedGame(username: string): boolean {
-    if (this.game.playerManager.getPlayerByUsername(username)) {
+    if (worldPlayerGet(username)) {
       return true;
     } else {
       return false;

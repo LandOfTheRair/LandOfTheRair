@@ -2,6 +2,7 @@ import type { ICharacter, IPlayer } from '@lotr/interfaces';
 import { worldGetMapAndState } from '@lotr/world';
 import { DefaultAIBehavior } from './default';
 import { messageSendLogToPlayer } from '@lotr/messages';
+import { worldPlayerGet } from '@lotr/world';
 
 export class TrainingDummyAI extends DefaultAIBehavior {
   private lastAttackTick: Record<string, number> = {};
@@ -24,7 +25,7 @@ export class TrainingDummyAI extends DefaultAIBehavior {
 
     Object.keys(this.currentlyTicking).forEach((username) => {
       // no player? reset them, they left
-      const player = this.game.playerManager.getPlayerByUsername(username);
+      const player = worldPlayerGet(username);
       if (!player) {
         this.reset(username);
         return;

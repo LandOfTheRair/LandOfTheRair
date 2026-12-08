@@ -1,6 +1,7 @@
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import type { Player } from '../../../../models';
+import { worldPlayersInMap } from '@lotr/core';
 
 export class GMToggleMapBlock extends MacroCommand {
   override aliases = ['@blockmap', '@unblockmap', '@togglemapblock', '@tmb'];
@@ -28,7 +29,7 @@ export class GMToggleMapBlock extends MacroCommand {
       `${map} is: ${mapData.map.properties.blockEntry ? 'blocked' : 'unblocked'}.`,
     );
 
-    this.game.worldManager.getPlayersInMap(map).forEach((p) => {
+    worldPlayersInMap(map).forEach((p) => {
       this.game.teleportHelper.teleportToRespawnPoint(p as Player);
       this.sendMessage(p, 'The ether forces you out of your current location!');
     });

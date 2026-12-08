@@ -3,6 +3,7 @@ import type { IParty, IPartyMember } from '@lotr/interfaces';
 import { GameAction } from '@lotr/interfaces';
 import { Injectable } from 'injection-js';
 import { BaseService } from '../../models/BaseService';
+import { worldPlayerGet } from '@lotr/core';
 
 @Injectable()
 export class PartyManager extends BaseService {
@@ -49,7 +50,7 @@ export class PartyManager extends BaseService {
 
   // update a party member with their latest
   private updatePartyMember(username: string): void {
-    const member = this.game.playerManager.getPlayerByUsername(username);
+    const member = worldPlayerGet(username);
     if (!member) return;
 
     this.allPartyMembers[username] =

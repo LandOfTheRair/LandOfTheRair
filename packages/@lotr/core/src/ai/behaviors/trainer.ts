@@ -29,6 +29,7 @@ import { distanceFrom } from '@lotr/shared';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { worldGetMapAndState } from '@lotr/world';
 import { messageSendSimple } from '@lotr/messages';
+import { worldPlayerGet } from '@lotr/world';
 
 function cantTrainReason(
   player: IPlayer,
@@ -512,9 +513,7 @@ export class TrainerBehavior implements IAIBehavior {
     corpses.forEach((corpse) => {
       if (!corpse.item.mods.corpseUsername) return;
 
-      const player = game.playerManager.getPlayerByUsername(
-        corpse.item.mods.corpseUsername,
-      );
+      const player = worldPlayerGet(corpse.item.mods.corpseUsername);
       if (!player) return;
 
       messageSendSimple(player, `${npc.name} revived you!`);

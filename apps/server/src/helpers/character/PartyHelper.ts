@@ -7,6 +7,7 @@ import {
 import { Injectable } from 'injection-js';
 import { BaseService } from '../../models/BaseService';
 import { messageSendSimple } from '@lotr/messages';
+import { worldPlayerGet } from '@lotr/core';
 
 @Injectable()
 export class PartyHelper extends BaseService {
@@ -154,7 +155,7 @@ export class PartyHelper extends BaseService {
     this.partyMessage(party, `${party.name} was broken up.`);
 
     party.members.forEach((member) => {
-      const playerRef = this.game.playerManager.getPlayerByUsername(member);
+      const playerRef = worldPlayerGet(member);
       if (!playerRef) return;
 
       this.leaveParty(playerRef, false);
@@ -163,7 +164,7 @@ export class PartyHelper extends BaseService {
 
   public partyMessage(party: IParty, message: string): void {
     party.members.forEach((member) => {
-      const playerRef = this.game.playerManager.getPlayerByUsername(member);
+      const playerRef = worldPlayerGet(member);
       if (!playerRef) return;
 
       messageSendSimple(playerRef, message);
@@ -178,9 +179,7 @@ export class PartyHelper extends BaseService {
     if (!party) return [];
 
     return party.members
-      .map((partyMemberUsername) =>
-        this.game.playerManager.getPlayerByUsername(partyMemberUsername),
-      )
+      .map((partyMemberUsername) => worldPlayerGet(partyMemberUsername))
       .filter((partyPlayer) => {
         if (!partyPlayer) return false;
         if (player.map !== partyPlayer.map) return false;
@@ -231,7 +230,7 @@ export class PartyHelper extends BaseService {
     if (!party) return;
 
     party.members.forEach((member) => {
-      const playerRef = this.game.playerManager.getPlayerByUsername(member);
+      const playerRef = worldPlayerGet(member);
       if (!playerRef) return;
 
       this.game.characterHelper.clearAgro(newJoiner, playerRef);
