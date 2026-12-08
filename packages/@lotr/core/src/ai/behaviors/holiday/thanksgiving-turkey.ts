@@ -7,7 +7,7 @@ import { distanceFrom } from '@lotr/shared';
 
 import { gainCurrency } from '@lotr/currency';
 import { rollInOneHundred } from '@lotr/rng';
-import { worldGetMapAndState } from '../../../worldstate';
+import { worldGetMapAndState } from '@lotr/world';
 
 const tokenTable = [
   { result: 2, chance: 15 },

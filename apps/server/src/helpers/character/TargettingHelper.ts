@@ -8,6 +8,10 @@ import { Allegiance, Hostility, Stat } from '@lotr/interfaces';
 import { distanceFrom, isHostileTo } from '@lotr/shared';
 import { sampleSize } from 'lodash';
 import { BaseService } from '../../models/BaseService';
+import {
+  visibilityCanSee,
+  visibilityCanSeeThroughStealthOf,
+} from '@lotr/visibility';
 
 interface TargettingOpts {
   allowTargettingNonHostile: boolean;
@@ -27,7 +31,7 @@ export class TargettingHelper extends BaseService {
     if (ref.fov && useSight) {
       const offsetX = target.x - ref.x;
       const offsetY = target.y - ref.y;
-      return this.game.visibilityHelper.canSee(ref, offsetX, offsetY);
+      return visibilityCanSee(ref, offsetX, offsetY);
     }
 
     return true;
@@ -171,7 +175,7 @@ export class TargettingHelper extends BaseService {
     const diffX = target.x - player.x;
     const diffY = target.y - player.y;
 
-    if (useSight && !this.game.visibilityHelper.canSee(player, diffX, diffY)) {
+    if (useSight && !visibilityCanSee(player, diffX, diffY)) {
       return false;
     }
 
@@ -211,10 +215,7 @@ export class TargettingHelper extends BaseService {
       const diffX = target.x - player.x;
       const diffY = target.y - player.y;
 
-      if (
-        useSight &&
-        !this.game.visibilityHelper.canSee(player, diffX, diffY)
-      ) {
+      if (useSight && !visibilityCanSee(player, diffX, diffY)) {
         return false;
       }
 
@@ -222,7 +223,7 @@ export class TargettingHelper extends BaseService {
       if (
         useSight &&
         player !== target &&
-        !this.game.visibilityHelper.canSeeThroughStealthOf(player, target)
+        !visibilityCanSeeThroughStealthOf(player, target)
       ) {
         return false;
       }

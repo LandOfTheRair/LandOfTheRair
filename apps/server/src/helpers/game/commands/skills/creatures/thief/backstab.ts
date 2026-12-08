@@ -8,6 +8,7 @@ import type {
   PhysicalAttackArgs,
 } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
+import { visibilityCanSeeThroughStealthOf } from '@lotr/visibility';
 
 export class Backstab extends SkillCommand {
   override aliases = ['bs', 'backstab'];
@@ -58,7 +59,7 @@ export class Backstab extends SkillCommand {
     );
     if (!target) return this.youDontSeeThatPerson(player, args.stringArgs);
 
-    if (this.game.visibilityHelper.canSeeThroughStealthOf(target, player)) {
+    if (visibilityCanSeeThroughStealthOf(target, player)) {
       return this.sendMessage(
         player,
         'You do not have the element of surprise!',

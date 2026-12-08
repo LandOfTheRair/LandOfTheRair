@@ -20,6 +20,7 @@
     "@lotr/eslint-config": "*",
     "@lotr/exp": "*",
     "@lotr/interfaces": "*",
+    "@lotr/premium": "*",
     "@lotr/shared": "*",
     "lodash": "^4.17.21",
     "luxon": "^1.25.0"

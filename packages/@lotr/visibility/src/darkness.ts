@@ -1,4 +1,4 @@
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState } from '@lotr/world';
 import { get, setWith, size } from 'lodash';
 
 enum DarknessStatus {

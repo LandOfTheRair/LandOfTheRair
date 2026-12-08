@@ -40,7 +40,7 @@ import {
 import { getEffect, hasEffect } from '@lotr/effects';
 import { consoleWarn } from '@lotr/logger';
 import { rollInOneHundred, rollTraitValue } from '@lotr/rng';
-import { worldGetMapAndState } from './worldstate';
+import { worldGetMapAndState } from '@lotr/world';
 
 export abstract class MacroCommand implements IMacroCommand {
   abstract aliases: string[]; // the aliases representing this command

@@ -20,6 +20,7 @@ import {
   textGidDescriptionGet,
 } from '@lotr/content';
 import {
+  playerFOVCalculate,
   transmissionMovementPatchSend,
   transmissionPlayerPatchMarkDirty,
   worldGetMapAndState,
@@ -298,7 +299,7 @@ export class PlayerHelper extends BaseService {
     player: Player,
     opts: { ignoreMessages?: boolean; sendFOV?: boolean } = { sendFOV: true },
   ) {
-    this.game.visibilityHelper.calculatePlayerFOV(player, opts.sendFOV);
+    playerFOVCalculate(player, opts.sendFOV);
 
     const map = worldGetMapAndState(player.map)?.map;
     if (!map) return;

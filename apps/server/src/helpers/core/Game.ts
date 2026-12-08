@@ -43,7 +43,6 @@ import {
   TeleportHelper,
   TraitHelper,
   TrapHelper,
-  VisibilityHelper,
 } from '../character';
 import { PartyHelper } from '../character/PartyHelper';
 import { PartyManager } from '../character/PartyManager';
@@ -142,7 +141,6 @@ export class Game implements IServerGame {
     public lootHelper: LootHelper,
     public holidayHelper: HolidayHelper,
     public movementHelper: MovementHelper,
-    public visibilityHelper: VisibilityHelper,
     public interactionHelper: InteractionHelper,
     public itemHelper: ItemHelper,
     public npcHelper: NPCHelper,
@@ -250,7 +248,6 @@ export class Game implements IServerGame {
         'questHelper',
         'lootHelper',
         'movementHelper',
-        'visibilityHelper',
         'interactionHelper',
         'characterHelper',
         'itemHelper',

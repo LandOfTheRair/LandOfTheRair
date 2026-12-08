@@ -27,7 +27,7 @@ import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { consoleError } from '@lotr/logger';
 import { distanceFrom } from '@lotr/shared';
 import { transmissionSendResponseToAccount } from '../../transmission';
-import { worldGetMapAndState } from '../../worldstate';
+import { worldGetMapAndState } from '@lotr/world';
 
 function cantTrainReason(
   player: IPlayer,

@@ -10,7 +10,7 @@ import type {
 } from '@lotr/interfaces';
 import { MapLayer } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
-import { worldGetMapAndState } from '../../worldstate';
+import { worldGetMapAndState } from '@lotr/world';
 
 export class ExitWarperBehavior implements IAIBehavior {
   init(

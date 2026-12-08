@@ -1,5 +1,9 @@
 import { SkillCommand } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
+import {
+  visibilityCanHide,
+  visibilityReasonUnableToHide,
+} from '@lotr/visibility';
 
 export class Hide extends SkillCommand {
   override aliases = ['hide'];
@@ -7,7 +11,7 @@ export class Hide extends SkillCommand {
   override canBeFast = false;
 
   override canUse(char: ICharacter) {
-    return this.game.visibilityHelper.canHide(char);
+    return visibilityCanHide(char);
   }
 
   override execute(char: ICharacter) {
@@ -15,11 +19,8 @@ export class Hide extends SkillCommand {
   }
 
   override use(char: ICharacter) {
-    if (!this.game.visibilityHelper.canHide(char)) {
-      this.sendMessage(
-        char,
-        this.game.visibilityHelper.reasonUnableToHide(char),
-      );
+    if (!visibilityCanHide(char)) {
+      this.sendMessage(char, visibilityReasonUnableToHide(char));
       return;
     }
 

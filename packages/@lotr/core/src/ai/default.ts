@@ -51,7 +51,8 @@ import {
   directionToOffset,
   distanceFrom,
 } from '@lotr/shared';
-import { worldMapStateGetForCharacter } from '../worldstate';
+import { visibilityCalculateFOV } from '@lotr/visibility';
+import { worldMapStateGetForCharacter } from '@lotr/world';
 import { wsSendToSocket } from '../ws';
 
 export class DefaultAIBehavior implements IAI {
@@ -485,7 +486,7 @@ export class DefaultAIBehavior implements IAI {
 
     const amINearAPlayer = this.mapState.isThereAnyKnowledgeForXY(npc.x, npc.y);
     if (amINearAPlayer) {
-      this.game.visibilityHelper.calculateFOV(npc);
+      visibilityCalculateFOV(npc);
     }
   }
 

@@ -14,8 +14,12 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "@lotr/core": "*",
+    "@lotr/characters": "*",
+    "@lotr/content": "*",
+    "@lotr/effects": "*",
     "@lotr/eslint-config": "*",
-    "@lotr/interfaces": "*"
+    "@lotr/interfaces": "*",
+    "@lotr/world": "*",
+    "lodash": "^4.17.21"
   }
 }

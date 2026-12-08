@@ -1,6 +1,6 @@
 import { isDead } from '@lotr/characters';
 import { DamageClass } from '@lotr/interfaces';
-import { worldGetMapAndState } from '../worldstate';
+import { worldGetMapAndState } from '@lotr/world';
 import { DefaultAIBehavior } from './default';
 
 export class CrazedSedgwickAIBehavior extends DefaultAIBehavior {

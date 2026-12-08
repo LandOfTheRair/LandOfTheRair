@@ -791,16 +791,6 @@ export interface IMovementHelper extends IGameService {
   ): undefined | { x: number; y: number; map: string };
 }
 
-export interface IVisibilityHelper extends IGameService {
-  canSee(char: ICharacter, xOffset: number, yOffset: number): boolean;
-  canContinueHidingAtSpot(char: ICharacter): boolean;
-  canHide(char: ICharacter): boolean;
-  reasonUnableToHide(char: ICharacter): string;
-  canSeeThroughStealthOf(char: ICharacter, hiding: ICharacter): boolean;
-  calculatePlayerFOV(player: IPlayer, sendFOV?: boolean): void;
-  calculateFOV(character: ICharacter): void;
-}
-
 export interface IInteractionHelper extends IGameService {
   tryToOpenDoor(character: ICharacter, door: any): boolean;
   openChest(character: ICharacter, chest: any): void;
@@ -1431,7 +1421,6 @@ export interface IServerGame {
   lootHelper: ILootHelper;
   holidayHelper: IHolidayHelper;
   movementHelper: IMovementHelper;
-  visibilityHelper: IVisibilityHelper;
   interactionHelper: IInteractionHelper;
   itemHelper: IItemHelper;
   npcHelper: INPCHelper;

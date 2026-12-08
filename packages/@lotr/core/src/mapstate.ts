@@ -29,7 +29,11 @@ import {
   FOVVisibility,
   Hostility,
 } from '@lotr/interfaces';
-import { fovSourcesChanged } from './fovcache';
+import {
+  fovSourcesChanged,
+  visibilityCanSeeThroughStealthOf,
+} from '@lotr/visibility';
+import { playerFOVCalculate } from './playerfov';
 import { Spawner } from './spawner';
 import {
   transmissionPlayerPatchMarkDirty,
@@ -37,7 +41,7 @@ import {
 } from './transmission';
 import { pickPathsCompile } from './pickpaths';
 import { stateScopePick } from './statediff';
-import { worldCharacterAdd, worldCharacterRemove } from './worldstate';
+import { worldCharacterAdd, worldCharacterRemove } from '@lotr/world';
 
 const PLAYER_KEYS = pickPathsCompile([
   'dir',
@@ -599,7 +603,7 @@ export class MapState implements IMapState {
       // no hitting myself
       if (me === char) return false;
 
-      if (!this.game.visibilityHelper.canSeeThroughStealthOf(me, char)) {
+      if (!visibilityCanSeeThroughStealthOf(me, char)) {
         return false;
       }
 
@@ -658,7 +662,7 @@ export class MapState implements IMapState {
     playersToUpdate
       .filter((p) => p !== triggeringPlayer)
       .forEach((p) => {
-        this.game.visibilityHelper.calculatePlayerFOV(p);
+        playerFOVCalculate(p);
         this.triggerFullUpdateForPlayer(p);
       });
   }
@@ -714,10 +718,7 @@ export class MapState implements IMapState {
       })
       .filter(({ uuid }: any) => uuid !== player.uuid)
       .filter((p: any) =>
-        this.game.visibilityHelper.canSeeThroughStealthOf(
-          player,
-          this.playersByUUID[p.uuid]!,
-        ),
+        visibilityCanSeeThroughStealthOf(player, this.playersByUUID[p.uuid]!),
       )
       .map(({ uuid }: any) =>
         stateScopePick(this.playersByUUID[uuid], PLAYER_KEYS),
@@ -743,10 +744,7 @@ export class MapState implements IMapState {
         maxY: playerY + 4,
       })
       .filter((p: any) =>
-        this.game.visibilityHelper.canSeeThroughStealthOf(
-          player,
-          this.npcsByUUID[p.uuid]!,
-        ),
+        visibilityCanSeeThroughStealthOf(player, this.npcsByUUID[p.uuid]!),
       )
       .map(({ uuid }: any) => stateScopePick(this.npcsByUUID[uuid], NPC_KEYS))
       .filter(Boolean);

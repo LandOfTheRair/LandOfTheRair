@@ -15,7 +15,7 @@ import { cleanNumber, distanceFrom, itemListError } from '@lotr/shared';
 import { itemGet, settingGameGet } from '@lotr/content';
 import { gainCurrency, hasCurrency, loseCurrency } from '@lotr/currency';
 import { premiumMarketListingsMax } from '@lotr/premium';
-import { worldMapStateGetForCharacter } from '../../worldstate';
+import { worldMapStateGetForCharacter } from '@lotr/world';
 
 export class SteelroseBehavior implements IAIBehavior {
   init(

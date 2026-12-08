@@ -20,6 +20,10 @@ import { lobbyGetAccount } from '@lotr/lobby';
 import { distanceFrom } from '@lotr/shared';
 import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
+import {
+  visibilityCanSee,
+  visibilityCanSeeThroughStealthOf,
+} from '@lotr/visibility';
 
 @Injectable()
 export class MessageHelper extends BaseService implements IMessageHelper {
@@ -305,12 +309,8 @@ export class MessageHelper extends BaseService implements IMessageHelper {
       let name = c.name;
 
       if (
-        !this.game.visibilityHelper.canSee(
-          target,
-          c.x - target.x,
-          c.y - target.y,
-        ) ||
-        !this.game.visibilityHelper.canSeeThroughStealthOf(target, c)
+        !visibilityCanSee(target, c.x - target.x, c.y - target.y) ||
+        !visibilityCanSeeThroughStealthOf(target, c)
       ) {
         name = 'somebody';
       }

@@ -22,7 +22,11 @@ import {
   SoundEffect,
   Stat,
 } from '@lotr/interfaces';
-import { darknessIsDarkAt } from '@lotr/visibility';
+import {
+  darknessIsDarkAt,
+  visibilityCanHide,
+  visibilityCanSeeThroughStealthOf,
+} from '@lotr/visibility';
 import { Injectable } from 'injection-js';
 import { clamp, isNumber, random } from 'lodash';
 import { BaseService } from '../../models/BaseService';
@@ -1287,7 +1291,7 @@ export class DamageHelperPhysical extends BaseService {
   }
 
   private attemptToShadowSwap(attacker: ICharacter): void {
-    if (!this.game.visibilityHelper.canHide(attacker)) return;
+    if (!visibilityCanHide(attacker)) return;
     if (!rollTraitValue(attacker, 'ShadowSwap')) return;
 
     this.game.messageHelper.sendLogMessageToPlayer(attacker, {
@@ -1307,7 +1311,7 @@ export class DamageHelperPhysical extends BaseService {
 
     const { isThrow, throwHand, isOffhand, isKick } = args;
     let { isPunch, isBackstab, damageMult } = args;
-    let isAttackerVisible = this.game.visibilityHelper.canSeeThroughStealthOf(
+    let isAttackerVisible = visibilityCanSeeThroughStealthOf(
       defender,
       attacker,
     );

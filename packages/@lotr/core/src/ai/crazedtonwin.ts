@@ -3,7 +3,7 @@ import { sample } from 'lodash';
 import { isDead } from '@lotr/characters';
 import { hasEffect } from '@lotr/effects';
 import type { INPC } from '@lotr/interfaces';
-import { worldGetMapAndState } from '../worldstate';
+import { worldGetMapAndState } from '@lotr/world';
 import { DefaultAIBehavior } from './default';
 
 export class CrazedTonwinAIBehavior extends DefaultAIBehavior {

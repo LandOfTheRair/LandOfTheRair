@@ -68,6 +68,7 @@ import {
 import { gainCurrency } from '@lotr/currency';
 import { consoleError } from '@lotr/logger';
 import { distanceFrom } from '@lotr/shared';
+import { visibilityCanSeeThroughStealthOf } from '@lotr/visibility';
 
 interface IActionResult {
   messages: string[];
@@ -87,7 +88,7 @@ export class DialogActionHelper
     command: string,
     callbacks,
   ): Promise<void> {
-    if (!this.game.visibilityHelper.canSeeThroughStealthOf(npc, player)) {
+    if (!visibilityCanSeeThroughStealthOf(npc, player)) {
       this.game.messageHelper.sendLogMessageToPlayer(
         player,
         { message: 'Where is that voice coming from?', from: npc.name },

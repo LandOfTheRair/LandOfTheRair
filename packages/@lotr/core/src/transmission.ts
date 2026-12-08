@@ -21,7 +21,7 @@ import {
   playerPatchModify,
   playerPatchShouldSend,
 } from './transmission.patch';
-import { worldMapStateGet } from './worldstate';
+import { worldMapStateGet } from '@lotr/world';
 import { wsSendToSocket } from './ws';
 
 interface PlayerPatchSet {

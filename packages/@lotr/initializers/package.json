@@ -9,6 +9,7 @@
     "start:dev": "tsc --watch"
   },
   "dependencies": {
+    "@lotr/interfaces": "*",
     "@lotr/shared": "*"
   },
   "devDependencies": {

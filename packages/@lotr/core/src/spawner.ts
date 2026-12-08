@@ -15,6 +15,7 @@ import { isDead } from '@lotr/characters';
 import { isHoliday } from '@lotr/content';
 import { consoleError } from '@lotr/logger';
 import { rollInOneHundred } from '@lotr/rng';
+import { visibilityCalculateFOV } from '@lotr/visibility';
 import { AllAIBehaviors } from './ai';
 
 // the knowledge radius is 8, the rest is lead so a walking player finds the area refilled
@@ -546,7 +547,7 @@ export class Spawner implements ISpawner {
 
     this.tryAttribute(npc);
     this.tryElitify(npc);
-    this.game.visibilityHelper.calculateFOV(npc);
+    visibilityCalculateFOV(npc);
 
     this.npcCreateCallback?.(npc, this);
     createCallback?.(npc);

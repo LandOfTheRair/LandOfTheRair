@@ -33,7 +33,7 @@ vi.mock('./transmission.patch', () => ({
   playerPatchModify: vi.fn((patch) => patch),
 }));
 
-vi.mock('./worldstate', () => ({
+vi.mock('@lotr/world', () => ({
   worldMapStateGet: vi.fn(),
 }));
 
@@ -69,7 +69,7 @@ import {
   playerPatchShouldSend,
 } from './transmission.patch';
 import { stateWatcherDiff } from './statediff';
-import { worldMapStateGet } from './worldstate';
+import { worldMapStateGet } from '@lotr/world';
 import { wsSendToSocket } from './ws';
 
 // every tile within 4 of the player, all hidden

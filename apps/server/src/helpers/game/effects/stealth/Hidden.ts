@@ -4,6 +4,7 @@ import { worldGetMapAndState } from '@lotr/core';
 import type { ICharacter, IPlayer, IStatusEffect } from '@lotr/interfaces';
 import { Skill, Stat } from '@lotr/interfaces';
 import { Effect } from '../../../../models';
+import { visibilityCanContinueHidingAtSpot } from '@lotr/visibility';
 
 export class Hidden extends Effect {
   private breakHide(char: ICharacter) {
@@ -80,7 +81,7 @@ export class Hidden extends Effect {
       }
     }
 
-    if (this.game.visibilityHelper.canContinueHidingAtSpot(char)) return;
+    if (visibilityCanContinueHidingAtSpot(char)) return;
 
     this.breakHide(char);
   }

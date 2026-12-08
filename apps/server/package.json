@@ -28,6 +28,7 @@
     "@lotr/lobby": "*",
     "@lotr/logger": "*",
     "@lotr/premium": "*",
+    "@lotr/procgen": "*",
     "@lotr/rng": "*",
     "@lotr/visibility": "*",
     "bcrypt": "^5.0.0",

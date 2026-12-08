@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const triggerAndSendUpdateWithFOV = vi.fn();
 
-vi.mock('@lotr/core', () => ({
+vi.mock('@lotr/world', () => ({
   worldGetMapAndState: () => ({ state: { triggerAndSendUpdateWithFOV } }),
 }));
 

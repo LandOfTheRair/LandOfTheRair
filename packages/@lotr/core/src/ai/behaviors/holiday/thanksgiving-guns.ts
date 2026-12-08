@@ -14,7 +14,7 @@ import { distanceFrom } from '@lotr/shared';
 
 import { gainCurrency } from '@lotr/currency';
 import { transmissionSendResponseToAccount } from '../../../transmission';
-import { worldGetMapAndState } from '../../../worldstate';
+import { worldGetMapAndState } from '@lotr/world';
 
 export class ThanksgivingGunsBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {

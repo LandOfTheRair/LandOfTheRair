@@ -1,4 +1,4 @@
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, playerFOVCalculate } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import type { Player } from '../../../../models';
@@ -12,11 +12,11 @@ export class GMWallSight extends MacroCommand {
   override execute(player: IPlayer, args: IMacroCommandArgs) {
     if (hasEffect(player, 'WallSight')) {
       this.game.effectHelper.removeEffectByName(player, 'WallSight');
-      this.game.visibilityHelper.calculatePlayerFOV(player as Player);
+      playerFOVCalculate(player as Player);
       return;
     }
 
     this.game.effectHelper.addEffect(player, '', 'WallSight');
-    this.game.visibilityHelper.calculatePlayerFOV(player as Player);
+    playerFOVCalculate(player as Player);
   }
 }

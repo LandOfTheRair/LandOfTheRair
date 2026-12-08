@@ -7,7 +7,7 @@ import { DefaultAIBehavior } from './default';
 import { getStat, isDead } from '@lotr/characters';
 import { oneInX } from '@lotr/rng';
 import { distanceFrom } from '@lotr/shared';
-import { worldMapStateGetForCharacter } from '../worldstate';
+import { worldMapStateGetForCharacter } from '@lotr/world';
 export class DedlaenEscortAI extends DefaultAIBehavior {
   private following: IPlayer | undefined;
   private notFollowingTicks = 0;

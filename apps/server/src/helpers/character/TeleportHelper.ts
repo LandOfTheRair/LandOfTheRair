@@ -5,6 +5,7 @@ import { truncate } from 'lodash';
 import { isPlayer } from '@lotr/characters';
 import { traitLevelValue } from '@lotr/content';
 import {
+  playerFOVCalculate,
   transmissionDataSendPlayer,
   transmissionMovementPatchSend,
   transmissionSendResponseToAccount,
@@ -49,7 +50,7 @@ export class TeleportHelper extends BaseService {
     state.moveNPCOrPlayer(char, oldPos);
 
     if (isPlayer(char)) {
-      this.game.visibilityHelper.calculatePlayerFOV(char as Player);
+      playerFOVCalculate(char as Player);
     }
   }
 

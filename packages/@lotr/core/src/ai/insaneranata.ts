@@ -3,10 +3,7 @@ import type { ICharacter, INPC } from '@lotr/interfaces';
 import { sample } from 'lodash';
 
 import { isDead } from '@lotr/characters';
-import {
-  worldGetMapAndState,
-  worldMapStateGetForCharacter,
-} from '../worldstate';
+import { worldGetMapAndState, worldMapStateGetForCharacter } from '@lotr/world';
 import { DefaultAIBehavior } from './default';
 
 export class InsaneRanataAIBehavior extends DefaultAIBehavior {
