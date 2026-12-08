@@ -12,6 +12,10 @@ import { ItemClass } from '@lotr/interfaces';
 import { sample, sampleSize, sumBy } from 'lodash';
 import type { Player } from '../../../../models';
 import { Effect } from '../../../../models';
+import {
+  messageSendBannerAndChatToMap,
+  messageSendToMap,
+} from '@lotr/messages';
 
 type LootTier = 'I' | 'II' | 'III';
 
@@ -110,7 +114,7 @@ export class BanditWaves extends Effect {
       return;
     }
 
-    this.game.messageHelper.sendMessageBannerAndChatToMap(char.map, {
+    messageSendBannerAndChatToMap(char.map, {
       message: `Bandit wave ${effect.effectInfo.damage} has started!`,
     });
 
@@ -226,7 +230,7 @@ export class BanditWaves extends Effect {
   private handleEncounterLoss(char: ICharacter, effect: IStatusEffect) {
     if (this.hasWon(char, effect)) return;
 
-    this.game.messageHelper.sendMessageBannerAndChatToMap(char.map, {
+    messageSendBannerAndChatToMap(char.map, {
       message: `You failed to stop the bandits!`,
     });
 
@@ -236,7 +240,7 @@ export class BanditWaves extends Effect {
   private handleEncounterWin(char: ICharacter, effect: IStatusEffect) {
     const tier = this.getTier(effect);
 
-    this.game.messageHelper.sendMessageBannerAndChatToMap(char.map, {
+    messageSendBannerAndChatToMap(char.map, {
       message: `You successfully defeated all of the bandits in time!`,
     });
 
@@ -257,7 +261,7 @@ export class BanditWaves extends Effect {
           char.x,
           char.y,
         );
-        this.game.messageHelper.sendMessageToMap(char.map, {
+        messageSendToMap(char.map, {
           message: `The bandit leader's head has been dropped on the ground!`,
         });
       }
@@ -285,13 +289,13 @@ export class BanditWaves extends Effect {
 
       const itemClass = itemPropertyGet(item, 'itemClass') ?? ItemClass.Rock;
 
-      this.game.messageHelper.sendMessageToMap(char.map, {
+      messageSendToMap(char.map, {
         message: `Thanks for saving me! I found this ${itemClass.toLowerCase()} on one of the bandits, you can have it!`,
         from: 'scared child',
       });
     });
 
-    this.game.messageHelper.sendMessageToMap(char.map, {
+    messageSendToMap(char.map, {
       message: `Thanks for saving the children! I'll take them home now!`,
       from: char.name,
     });

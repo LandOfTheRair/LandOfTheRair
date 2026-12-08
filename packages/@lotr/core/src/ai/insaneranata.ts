@@ -5,7 +5,11 @@ import { sample } from 'lodash';
 import { isDead } from '@lotr/characters';
 import { worldGetMapAndState, worldMapStateGetForCharacter } from '@lotr/world';
 import { DefaultAIBehavior } from './default';
-import { messageSendBannerToPlayer } from '@lotr/messages';
+import {
+  messageSendBannerToMap,
+  messageSendBannerToPlayer,
+  messageSendToMap,
+} from '@lotr/messages';
 
 export class InsaneRanataAIBehavior extends DefaultAIBehavior {
   private spawnTicks: boolean[] = [];
@@ -49,11 +53,11 @@ export class InsaneRanataAIBehavior extends DefaultAIBehavior {
   override death(): void {
     const npc = this.npc;
 
-    this.game.messageHelper.sendMessageToMap(npc.map, {
+    messageSendToMap(npc.map, {
       from: npc.name,
       message: 'No! Not like this! I have so many more experiments!',
     });
-    this.game.messageHelper.sendMessageToMap(npc.map, {
+    messageSendToMap(npc.map, {
       message: 'You hear a lock click in the distance.',
     });
 
@@ -71,7 +75,7 @@ export class InsaneRanataAIBehavior extends DefaultAIBehavior {
     const hostiles =
       worldMapStateGetForCharacter(npc)?.getAllHostilesInRange(npc, 4) ?? [];
     if (hostiles.length === 0) {
-      this.game.messageHelper.sendMessageToMap(npc.map, {
+      messageSendToMap(npc.map, {
         from: npc.name,
         message: 'Oh? Have you all run away? Do not anger me!',
       });
@@ -81,7 +85,7 @@ export class InsaneRanataAIBehavior extends DefaultAIBehavior {
     const target = sample(hostiles) as ICharacter;
     this.game.characterHelper.addAgro(npc, target, 100000);
 
-    this.game.messageHelper.sendMessageToMap(npc.map, {
+    messageSendToMap(npc.map, {
       from: npc.name,
       message: `Gwahahaha, ${target.name}, you are my next target!`,
     });
@@ -94,12 +98,12 @@ export class InsaneRanataAIBehavior extends DefaultAIBehavior {
     const npc = this.npc;
 
     this.game.effectHelper.addEffect(npc, npc, 'Invulnerable');
-    this.game.messageHelper.sendMessageToMap(npc.map, {
+    messageSendToMap(npc.map, {
       from: npc.name,
       message: 'Gwahahaha, come forth, my experiments!',
     });
 
-    this.game.messageHelper.sendBannerMessageToMap(npc.map, {
+    messageSendBannerToMap(npc.map, {
       message: 'Kill the experiments to make Ranata vulnerable!',
     });
 

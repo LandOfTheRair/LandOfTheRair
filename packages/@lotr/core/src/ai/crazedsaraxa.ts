@@ -3,6 +3,7 @@ import { hasEffect } from '@lotr/effects';
 import type { INPC } from '@lotr/interfaces';
 import { worldGetMapAndState } from '@lotr/world';
 import { DefaultAIBehavior } from './default';
+import { messageSendBannerToMap, messageSendToMap } from '@lotr/messages';
 
 export class CrazedSaraxaAIBehavior extends DefaultAIBehavior {
   private trigger75 = false;
@@ -48,11 +49,11 @@ export class CrazedSaraxaAIBehavior extends DefaultAIBehavior {
   override death(): void {
     const npc = this.npc;
 
-    this.game.messageHelper.sendMessageToMap(npc.map, {
+    messageSendToMap(npc.map, {
       from: npc.name,
       message: 'EeeaAAaarrrGGGgghhhh!',
     });
-    this.game.messageHelper.sendMessageToMap(npc.map, {
+    messageSendToMap(npc.map, {
       message: 'You hear a lock click in the distance.',
     });
 
@@ -74,7 +75,7 @@ export class CrazedSaraxaAIBehavior extends DefaultAIBehavior {
       message: 'ACOLYTE, COME!',
       subClass: 'chatter',
     };
-    this.game.messageHelper.sendMessageToMap(npc.map, msgObject);
+    messageSendToMap(npc.map, msgObject);
 
     const npcSpawner = worldGetMapAndState(npc.map).state?.getNPCSpawnerByName(
       `Acolyte Spawner ${spawnId}`,
@@ -96,9 +97,9 @@ export class CrazedSaraxaAIBehavior extends DefaultAIBehavior {
       message: 'The acolyte begins channeling energy back to Saraxa!',
       subClass: 'environment',
     };
-    this.game.messageHelper.sendMessageToMap(npc.map, msgObject2);
+    messageSendToMap(npc.map, msgObject2);
 
-    this.game.messageHelper.sendBannerMessageToMap(npc.map, {
+    messageSendBannerToMap(npc.map, {
       message: 'Kill the acolyte before it heals Saraxa!',
     });
 

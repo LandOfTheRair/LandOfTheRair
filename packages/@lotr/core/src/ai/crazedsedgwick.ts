@@ -1,9 +1,12 @@
 import { isDead } from '@lotr/characters';
 import { DamageClass } from '@lotr/interfaces';
-import { worldGetMapAndState } from '@lotr/world';
+import { worldGetMapAndState, worldPlayersInMap } from '@lotr/world';
 import { DefaultAIBehavior } from './default';
-import { messageSendSimple } from '@lotr/messages';
-import { worldPlayersInMap } from '@lotr/world';
+import {
+  messageSendBannerToMap,
+  messageSendSimple,
+  messageSendToMap,
+} from '@lotr/messages';
 
 export class CrazedSedgwickAIBehavior extends DefaultAIBehavior {
   private trigger75 = false;
@@ -18,9 +21,9 @@ export class CrazedSedgwickAIBehavior extends DefaultAIBehavior {
       message: 'HIYAAAAAAAAAH! Take THIS!',
       subClass: 'chatter',
     };
-    this.game.messageHelper.sendMessageToMap(npc.map, msgObject);
+    messageSendToMap(npc.map, msgObject);
 
-    this.game.messageHelper.sendBannerMessageToMap(npc.map, {
+    messageSendBannerToMap(npc.map, {
       message: 'Stand on the shield plate!',
     });
 
@@ -75,11 +78,11 @@ export class CrazedSedgwickAIBehavior extends DefaultAIBehavior {
   override death(): void {
     const npc = this.npc;
 
-    this.game.messageHelper.sendMessageToMap(npc.map, {
+    messageSendToMap(npc.map, {
       from: npc.name,
       message: 'CURSE YOU!',
     });
-    this.game.messageHelper.sendMessageToMap(npc.map, {
+    messageSendToMap(npc.map, {
       message: 'You hear a lock click in the distance.',
     });
 

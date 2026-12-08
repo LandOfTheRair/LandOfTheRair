@@ -16,6 +16,7 @@ vi.mock('@lotr/world', () => ({
   worldGetMapAndState: () => ({
     state: { getAllPlayersInRange: () => world.inRange },
   }),
+  worldPlayersInMap: () => world.inRange,
 }));
 
 vi.mock('@lotr/lobby', () => ({
@@ -43,6 +44,7 @@ import {
   messageGetSystemObject,
   messageSendLogToPlayer,
   messageSendLogToRadius,
+  messageSendBannerAndChatToMap,
   messageSendPrivate,
 } from './index';
 
@@ -128,6 +130,22 @@ describe('messageSendLogToRadius', () => {
       except: ['B'],
     });
     expect(world.sent.map((s) => s.username)).toEqual(['A']);
+  });
+});
+
+describe('messageSendBannerAndChatToMap', () => {
+  it('sends a banner then a chat line to everyone in the map', () => {
+    world.inRange = [char('A'), char('B')];
+    messageSendBannerAndChatToMap('m', { message: 'wave' });
+
+    expect(world.sent.map((s) => [s.username, s.data.messageTypes[0]])).toEqual(
+      [
+        ['A', MessageType.Banner],
+        ['B', MessageType.Banner],
+        ['A', MessageType.Miscellaneous],
+        ['B', MessageType.Miscellaneous],
+      ],
+    );
   });
 });
 

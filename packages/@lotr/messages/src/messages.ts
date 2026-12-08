@@ -15,7 +15,11 @@ import {
   visibilityCanSee,
   visibilityCanSeeThroughStealthOf,
 } from '@lotr/visibility';
-import { worldCharacterGet, worldGetMapAndState } from '@lotr/world';
+import {
+  worldCharacterGet,
+  worldGetMapAndState,
+  worldPlayersInMap,
+} from '@lotr/world';
 
 export function messageFormat(
   target: ICharacter,
@@ -220,6 +224,29 @@ export function messageSendBannerToPlayer(
   msgInfo: MessageInfo,
 ): void {
   messageSendLogToPlayer(player, msgInfo, [MessageType.Banner]);
+}
+
+export function messageSendToMap(map: string, msgInfo: MessageInfo): void {
+  worldPlayersInMap(map).forEach((char) => {
+    messageSendLogToPlayer(char, msgInfo);
+  });
+}
+
+export function messageSendBannerToMap(
+  map: string,
+  msgInfo: MessageInfo,
+): void {
+  worldPlayersInMap(map).forEach((char) => {
+    messageSendBannerToPlayer(char, msgInfo);
+  });
+}
+
+export function messageSendBannerAndChatToMap(
+  map: string,
+  msgInfo: MessageInfo,
+): void {
+  messageSendBannerToMap(map, msgInfo);
+  messageSendToMap(map, msgInfo);
 }
 
 export function messageGetSystemObject(message: string) {

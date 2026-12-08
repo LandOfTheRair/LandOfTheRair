@@ -1092,9 +1092,6 @@ export interface IMessageHelper extends IGameService {
     radius: number,
   ): { x: number; y: number }[];
   broadcastSystemMessage(message: string): void;
-  sendMessageToMap(mapName: string, message: MessageInfo): void;
-  sendBannerMessageToMap(mapName: string, message: MessageInfo): void;
-  sendMessageBannerAndChatToMap(mapName: string, message: MessageInfo): void;
   broadcastChatMessage(player: ICharacter, message: string): void;
   sendMessage(
     from: string,

@@ -5,6 +5,7 @@ import { hasEffect } from '@lotr/effects';
 import type { INPC } from '@lotr/interfaces';
 import { worldGetMapAndState } from '@lotr/world';
 import { DefaultAIBehavior } from './default';
+import { messageSendBannerToMap, messageSendToMap } from '@lotr/messages';
 
 export class CrazedTonwinAIBehavior extends DefaultAIBehavior {
   private trigger75 = false;
@@ -68,11 +69,11 @@ export class CrazedTonwinAIBehavior extends DefaultAIBehavior {
   override death(): void {
     const npc = this.npc;
 
-    this.game.messageHelper.sendMessageToMap(npc.map, {
+    messageSendToMap(npc.map, {
       from: npc.name,
       message: 'EeeaAAaarrrGGGgghhhh!',
     });
-    this.game.messageHelper.sendMessageToMap(npc.map, {
+    messageSendToMap(npc.map, {
       message: 'You hear a lock click in the distance.',
     });
 
@@ -111,7 +112,7 @@ export class CrazedTonwinAIBehavior extends DefaultAIBehavior {
       message: `BROTHER ${id.split(' ')[1]!.toUpperCase()}! JOIN ME!`,
       subClass: 'chatter',
     };
-    this.game.messageHelper.sendMessageToMap(npc.map, msgObject);
+    messageSendToMap(npc.map, msgObject);
 
     let brother: INPC | null;
 
@@ -135,9 +136,9 @@ export class CrazedTonwinAIBehavior extends DefaultAIBehavior {
       );
 
       const msgObject2 = { from: brother.name, message, subClass: 'chatter' };
-      this.game.messageHelper.sendMessageToMap(npc.map, msgObject2);
+      messageSendToMap(npc.map, msgObject2);
 
-      this.game.messageHelper.sendBannerMessageToMap(npc.map, {
+      messageSendBannerToMap(npc.map, {
         message: `Kill ${id.split(' ')[1]} to make Tonwin vulnerable!`,
       });
     }
