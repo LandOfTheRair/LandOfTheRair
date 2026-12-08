@@ -13,7 +13,7 @@ import { Currency, GameServerResponse, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { gainCurrency } from '@lotr/currency';
-import { transmissionSendResponseToAccount } from '../../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { worldGetMapAndState } from '@lotr/world';
 
 export class ThanksgivingGunsBehavior implements IAIBehavior {

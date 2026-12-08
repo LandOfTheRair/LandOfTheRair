@@ -7,7 +7,7 @@ vi.mock('@lotr/visibility', () => ({
   visibilityCalculateFOV: () => calls.push('calculate'),
 }));
 
-vi.mock('./transmission', () => ({
+vi.mock('@lotr/transmission', () => ({
   transmissionFOVPatchSend: () => calls.push('send'),
 }));
 

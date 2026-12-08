@@ -5,8 +5,23 @@ export * from './command';
 export * from './mapstate';
 export * from './playerfov';
 export * from './spawner';
-export * from './transmission';
 export * from '@lotr/world';
-export * from './ws';
 export * from './tickprofiler';
-export { stateScopeRun } from './statediff';
+export {
+  stateScopeRun,
+  transmissionActionSendAccount,
+  transmissionDataSendPlayer,
+  transmissionFOVPatchSend,
+  transmissionMovementPatchSend,
+  transmissionPlayerPatchGenerateQueue,
+  transmissionPlayerPatchMarkDirty,
+  transmissionPlayerPatchTryAuto,
+  transmissionPlayerStateMarkDirty,
+  transmissionResponseSendPlayer,
+  transmissionSendResponseToAccount,
+  transmissionStartWatching,
+  transmissionStopWatching,
+  wsBroadcast,
+  wsSendToSocket,
+  wsSetHandler,
+} from '@lotr/transmission';

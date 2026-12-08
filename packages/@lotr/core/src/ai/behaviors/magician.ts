@@ -18,7 +18,7 @@ import { distanceFrom } from '@lotr/shared';
 
 import { forceSpellLearnStatus, hasLearned } from '@lotr/characters';
 import { itemPropertiesGet } from '@lotr/content';
-import { transmissionSendResponseToAccount } from '../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 
 export class MagicianBehavior implements IAIBehavior {
   init(

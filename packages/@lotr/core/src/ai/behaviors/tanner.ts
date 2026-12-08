@@ -19,7 +19,7 @@ import { distanceFrom } from '@lotr/shared';
 
 import { forceSpellLearnStatus, hasLearned } from '@lotr/characters';
 import { itemPropertiesGet, itemSetOwner } from '@lotr/content';
-import { transmissionSendResponseToAccount } from '../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { worldMapStateGetForCharacter } from '@lotr/world';
 
 export class TannerBehavior implements IAIBehavior {

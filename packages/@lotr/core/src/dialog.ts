@@ -5,7 +5,7 @@ import type {
   IPlayer,
 } from '@lotr/interfaces';
 import { GameServerResponse } from '@lotr/interfaces';
-import { transmissionSendResponseToAccount } from './transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 
 export function dialogSendNPCMessageToPlayer(
   player: IPlayer,

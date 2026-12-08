@@ -12,7 +12,7 @@ import type {
 import { dailyQuestCanDo, dailyQuestFinish } from '@lotr/content';
 import { GameServerResponse, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
-import { transmissionSendResponseToAccount } from '../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 
 export class TreasureClaimerBehavior implements IAIBehavior {
   init(

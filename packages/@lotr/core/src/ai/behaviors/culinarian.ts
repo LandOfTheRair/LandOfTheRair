@@ -20,7 +20,7 @@ import { distanceFrom, foodTextFor } from '@lotr/shared';
 import { forceSpellLearnStatus, hasLearned } from '@lotr/characters';
 import { itemGet, itemPropertiesGet, itemPropertyGet } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
-import { transmissionSendResponseToAccount } from '../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 
 export class CulinarianBehavior implements IAIBehavior {
   init(

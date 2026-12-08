@@ -15,7 +15,7 @@ import { forceSpellLearnStatus, hasLearned } from '@lotr/characters';
 import { itemIsOwnedBy, itemPropertiesGet, itemSetOwner } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { premiumMaxAlchemistOz } from '@lotr/premium';
-import { transmissionSendResponseToAccount } from '../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 export class AlchemistBehavior implements IAIBehavior {

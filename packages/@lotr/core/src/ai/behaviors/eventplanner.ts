@@ -10,7 +10,7 @@ import {
   type IServerGame,
 } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
-import { transmissionSendResponseToAccount } from '../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 
 export class EventPlannerBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {

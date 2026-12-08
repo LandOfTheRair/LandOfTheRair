@@ -14,7 +14,7 @@ import { distanceFrom } from '@lotr/shared';
 import { coreSettings } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { consoleError } from '@lotr/logger';
-import { transmissionSendResponseToAccount } from '../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 
 export class GuildmasterBehavior implements IAIBehavior {
   init(

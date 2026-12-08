@@ -53,7 +53,7 @@ import {
 } from '@lotr/shared';
 import { visibilityCalculateFOV } from '@lotr/visibility';
 import { worldMapStateGetForCharacter } from '@lotr/world';
-import { wsSendToSocket } from '../ws';
+import { wsSendToSocket } from '@lotr/transmission';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 export class DefaultAIBehavior implements IAI {

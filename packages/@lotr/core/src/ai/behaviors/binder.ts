@@ -15,7 +15,7 @@ import {
   itemPropertyGet,
   itemPropertySet,
 } from '@lotr/content';
-import { transmissionSendResponseToAccount } from '../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 
 export class BinderBehavior implements IAIBehavior {
   init(

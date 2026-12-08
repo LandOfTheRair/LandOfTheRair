@@ -21,7 +21,7 @@ import type { Parser } from 'muud';
 
 import { itemGet, itemPropertyGet } from '@lotr/content';
 import { consoleError } from '@lotr/logger';
-import { transmissionSendResponseToAccount } from '../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import {
   inventoryCanSellItem,
   inventoryItemValue,

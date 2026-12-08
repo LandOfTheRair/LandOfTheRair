@@ -17,7 +17,7 @@ import {
   playerCalcRequiredGoldForNextHPMP,
 } from '@lotr/characters';
 import { settingClassConfigGet, settingGameGet } from '@lotr/content';
-import { transmissionSendResponseToAccount } from '../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 
 export class MPDocBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser, behavior: IMPDocBehavior) {

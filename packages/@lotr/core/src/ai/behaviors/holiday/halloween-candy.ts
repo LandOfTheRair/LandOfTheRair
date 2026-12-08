@@ -12,7 +12,7 @@ import { Currency, GameServerResponse, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { gainCurrency } from '@lotr/currency';
-import { transmissionSendResponseToAccount } from '../../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 export class HalloweenCandyBehavior implements IAIBehavior {

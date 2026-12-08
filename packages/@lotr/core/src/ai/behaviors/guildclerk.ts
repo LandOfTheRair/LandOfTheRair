@@ -11,7 +11,7 @@ import { Currency, GameServerResponse } from '@lotr/interfaces';
 import { cleanNumber, distanceFrom } from '@lotr/shared';
 
 import { getCurrency } from '@lotr/currency';
-import { transmissionSendResponseToAccount } from '../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 
 export class GuildClerkBehavior implements IAIBehavior {
   init(

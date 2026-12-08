@@ -11,7 +11,7 @@ import { GameServerResponse } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { settingGameGet } from '@lotr/content';
-import { transmissionSendResponseToAccount } from '../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 
 export class BufferBehavior implements IAIBehavior {
   init(

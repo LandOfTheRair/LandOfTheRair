@@ -29,7 +29,7 @@ import {
   settingGameGet,
 } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
-import { transmissionSendResponseToAccount } from '../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 
 export class EncrusterBehavior implements IAIBehavior {
   init(

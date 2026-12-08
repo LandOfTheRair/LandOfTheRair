@@ -24,7 +24,7 @@ import {
   itemPropertyGet,
   itemPropertySet,
 } from '@lotr/content';
-import { transmissionSendResponseToAccount } from '../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 
 export class FurUpgraderBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {

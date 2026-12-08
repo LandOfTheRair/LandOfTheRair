@@ -36,11 +36,11 @@ import {
 import { playerFOVCalculate } from './playerfov';
 import { Spawner } from './spawner';
 import {
+  pickPathsCompile,
+  stateScopePick,
   transmissionPlayerPatchMarkDirty,
   transmissionPlayerStateMarkDirty,
-} from './transmission';
-import { pickPathsCompile } from './pickpaths';
-import { stateScopePick } from './statediff';
+} from '@lotr/transmission';
 import { worldCharacterAdd, worldCharacterRemove } from '@lotr/world';
 
 const PLAYER_KEYS = pickPathsCompile([

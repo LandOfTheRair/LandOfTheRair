@@ -14,7 +14,7 @@ import { distanceFrom } from '@lotr/shared';
 import { forceSpellLearnStatus, hasLearned } from '@lotr/characters';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { premiumSmithMaxRepair } from '@lotr/premium';
-import { transmissionSendResponseToAccount } from '../../transmission';
+import { transmissionSendResponseToAccount } from '@lotr/transmission';
 
 export class SmithBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser, behavior: ISmithBehavior) {
