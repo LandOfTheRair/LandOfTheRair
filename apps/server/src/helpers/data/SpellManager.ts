@@ -73,11 +73,6 @@ export class SpellManager extends BaseService {
       settingGameGet('spell', 'encumberedDivisor') ?? 0.01;
   }
 
-  // get the raw YML spell data
-  public getSpellData(key: string, context: string): ISpellData {
-    return spellGet(key, context)!;
-  }
-
   // get the ref to the spell for casting
   public getSpell(key: string): BaseSpell {
     return this.spells[key];
@@ -228,7 +223,7 @@ export class SpellManager extends BaseService {
     y: number,
     map: string,
   ) {
-    const spellData = this.getSpellData(spell, `CS:${caster?.name}`);
+    const spellData = spellGet(spell, `CS:${caster?.name}`)!;
     if (!spellData) {
       consoleError(
         'SpellManager',
@@ -263,7 +258,7 @@ export class SpellManager extends BaseService {
 
     if (target && isDead(target)) return;
 
-    const spellData = this.getSpellData(spell, `CS:${caster?.name}`);
+    const spellData = spellGet(spell, `CS:${caster?.name}`)!;
     if (!spellData) {
       consoleError(
         'SpellManager',

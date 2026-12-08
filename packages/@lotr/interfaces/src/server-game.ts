@@ -982,7 +982,6 @@ export interface IGroundManager extends IGameService {
 }
 
 export interface ISpellManager extends IGameService {
-  getSpellData(key: string, context?: string): any;
   getSpell(key: string): any;
   getPotency(
     caster: ICharacter | undefined,

@@ -1,6 +1,7 @@
 import type { ICharacter } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { spellGet } from '@lotr/content';
 
 export class Ragerang extends Spell {
   override cast(
@@ -9,10 +10,7 @@ export class Ragerang extends Spell {
   ): void {
     if (!caster || !target) return;
 
-    const ragerangData = this.game.spellManager.getSpellData(
-      'Ragerang',
-      `RR:${caster?.name}`,
-    );
+    const ragerangData = spellGet('Ragerang', `RR:${caster?.name}`)!;
     const ragerangPotency = this.game.spellManager.getPotency(
       caster,
       caster,

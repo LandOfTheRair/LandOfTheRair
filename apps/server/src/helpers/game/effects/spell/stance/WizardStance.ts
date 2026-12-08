@@ -4,6 +4,7 @@ import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass, Skill, Stat } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
 import { messageSendLogToRadius } from '@lotr/messages';
+import { spellGet } from '@lotr/content';
 
 // missiles can't carry the reflect flag, so two wizards would retaliate forever
 const retaliatingUUIDs = new Set<string>();
@@ -19,14 +20,8 @@ export class WizardStance extends Effect {
     this.game.effectHelper.removeEffectByName(char, 'Absorption');
     this.game.effectHelper.removeEffectByName(char, 'Protection');
 
-    const absorptionData = this.game.spellManager.getSpellData(
-      'Absorption',
-      `WS:${char.name}`,
-    );
-    const protectionData = this.game.spellManager.getSpellData(
-      'Protection',
-      `WS:${char.name}`,
-    );
+    const absorptionData = spellGet('Absorption', `WS:${char.name}`)!;
+    const protectionData = spellGet('Protection', `WS:${char.name}`)!;
 
     const absorptionPotency = this.game.spellManager.getPotency(
       char,

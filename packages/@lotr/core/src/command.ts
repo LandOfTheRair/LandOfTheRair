@@ -36,6 +36,7 @@ import {
   settingClassConfigGet,
   traitLevel,
   traitLevelValue,
+  spellGet,
 } from '@lotr/content';
 import { getEffect, hasEffect } from '@lotr/effects';
 import { consoleWarn } from '@lotr/logger';
@@ -283,10 +284,10 @@ export class SpellCommand extends SkillCommand {
 
     if (!this.spellDataRef && !this.spellRef) return 0;
 
-    const spellData = this.game.spellManager.getSpellData(
+    const spellData = spellGet(
       this.spellDataRef || this.spellRef,
       `MPC:${caster?.name}`,
-    );
+    )!;
     if (!spellData) return 0;
 
     let cost = Math.max(targets.length, 1) * (spellData.mpCost ?? 0);
@@ -328,10 +329,7 @@ export class SpellCommand extends SkillCommand {
     let isBlockedByEffect = false;
 
     if (this.isAutomaticSpell && this.spellRef) {
-      const spellData = this.game.spellManager.getSpellData(
-        this.spellRef,
-        `CU:${char.name}`,
-      );
+      const spellData = spellGet(this.spellRef, `CU:${char.name}`)!;
       const effectName = spellData.spellMeta.linkedEffectName;
 
       if (effectName) {
@@ -363,10 +361,10 @@ export class SpellCommand extends SkillCommand {
       | ICharacter
       | null = args.primaryTarget ?? null;
 
-    const spellData = this.game.spellManager.getSpellData(
+    const spellData = spellGet(
       this.spellDataRef || this.spellRef,
       `CS:${caster?.name}`,
-    );
+    )!;
 
     if (!spellData) {
       consoleWarn('SpellCommand', `No spellData found for ${this.spellRef}.`);
@@ -474,10 +472,7 @@ export class SpellCommand extends SkillCommand {
     if (!this.spellDataRef && !this.spellRef) return false;
 
     // if they're hostile - no buffing
-    const spellData = this.game.spellManager.getSpellData(
-      this.spellRef,
-      `CCS:${caster?.name}`,
-    );
+    const spellData = spellGet(this.spellRef, `CCS:${caster?.name}`)!;
     if (!spellData) return false;
 
     const { noHostileTarget } = spellData.spellMeta;
@@ -501,10 +496,7 @@ export class SpellCommand extends SkillCommand {
     args?: Partial<IMacroCommandArgs>,
     targetsPosition?: { x: number; y: number; map: string },
   ): boolean {
-    const spellData = this.game.spellManager.getSpellData(
-      this.spellRef,
-      `CSA:${caster?.name}`,
-    );
+    const spellData = spellGet(this.spellRef, `CSA:${caster?.name}`)!;
     if (!spellData) {
       consoleWarn('SpellCommand', `No spellData found for ${this.spellRef}.`);
 
@@ -608,10 +600,10 @@ export class SpellCommand extends SkillCommand {
     targetsPosition?: { x: number; y: number; map: string },
   ) {
     // aoe spells are handled differently
-    const spellData = this.game.spellManager.getSpellData(
+    const spellData = spellGet(
       this.spellDataRef || this.spellRef,
       `USE:${char?.name}`,
-    );
+    )!;
 
     if (spellData.spellMeta.aoe) {
       this.castSpell(char, {
