@@ -3,6 +3,7 @@ import { random, sample } from 'lodash';
 
 import {
   addStatistic,
+  characterStatTotalsCalculate,
   getBaseStat,
   isDead,
   isPlayer,
@@ -249,7 +250,7 @@ export class DeathHelper extends BaseService {
       this.game.characterHelper.dropHands(dead);
     }
 
-    this.game.characterHelper.characterStatTotalsCalculate(dead);
+    characterStatTotalsCalculate(dead);
   }
 
   // fake kill an NPC - good for removing them with dropping no loot

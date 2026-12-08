@@ -2,6 +2,7 @@ import { Injectable } from 'injection-js';
 import { isArray, isString, merge } from 'lodash';
 import uuid from 'uuid/v4';
 
+import { characterStatTotalsCalculate } from '@lotr/characters';
 import { formatEffectMessage, getEffect, hasEffect } from '@lotr/effects';
 import type {
   DamageArgs,
@@ -192,7 +193,7 @@ export class EffectHelper extends BaseService {
     // any stat changes must be added in effectCreate to be counted immediately
     this.game.effectManager.effectCreate(effectName, character, effect);
     if (recalculateStats) {
-      this.game.characterHelper.characterStatTotalsCalculate(character);
+      characterStatTotalsCalculate(character);
     }
 
     // effect apply hook is for after create
@@ -268,7 +269,7 @@ export class EffectHelper extends BaseService {
     }
 
     // recalculate stats when removed, before calling unapply or destroy
-    this.game.characterHelper.characterStatTotalsCalculate(character);
+    characterStatTotalsCalculate(character);
 
     this.game.effectManager.effectUnapply(effect.effectName, character, effect);
 

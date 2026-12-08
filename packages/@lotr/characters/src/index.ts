@@ -15,6 +15,7 @@ export * from './skills';
 export * from './spells';
 export * from './statistics';
 export * from './stats';
+export * from './stattotals';
 export * from './status';
 export * from './stealth';
 export * from './swimming';

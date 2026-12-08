@@ -1,4 +1,11 @@
-import { getStat, heal, isPlayer, mana, manaDamage } from '@lotr/characters';
+import {
+  characterStatTotalsCalculate,
+  getStat,
+  heal,
+  isPlayer,
+  mana,
+  manaDamage,
+} from '@lotr/characters';
 import { traitLevel, traitLevelValue } from '@lotr/content';
 import type {
   DamageArgs,
@@ -240,7 +247,7 @@ export class Berserk extends Effect {
 
     effect.effectInfo.statChanges = stats;
 
-    this.game.characterHelper.characterStatTotalsCalculate(char);
+    characterStatTotalsCalculate(char);
 
     this.updateDescription(effect);
   }

@@ -1,4 +1,4 @@
-import { heal } from '@lotr/characters';
+import { characterStatTotalsCalculate, heal } from '@lotr/characters';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { Stat } from '@lotr/interfaces';
 import { Effect } from '../../../../models';
@@ -110,6 +110,6 @@ export class Mood extends Effect {
     effect.effectInfo.statChanges = effect.effectInfo.statChanges || {};
     effect.effectInfo.statChanges[Stat.DamageFactor] = moods[mood].damageFactor;
 
-    this.game.characterHelper.characterStatTotalsCalculate(char);
+    characterStatTotalsCalculate(char);
   }
 }

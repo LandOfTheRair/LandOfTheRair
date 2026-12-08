@@ -860,7 +860,6 @@ export interface ICharacterHelper extends IGameService {
   gainPermanentStat(character: ICharacter, stat: Stat, value?: number): boolean;
   recalculateEverything(character: ICharacter): void;
   checkEncumberance(character: ICharacter): void;
-  characterStatTotalsCalculate(character: ICharacter): void;
   tick(character: ICharacter, tick: number): void;
   tryToCastEquipmentEffects(character: ICharacter): void;
   abuseItemsForLearnedSkillAndGetEffect(

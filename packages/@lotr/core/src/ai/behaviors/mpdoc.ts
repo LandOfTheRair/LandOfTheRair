@@ -12,6 +12,7 @@ import { GameServerResponse, ItemSlot, Stat } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import {
+  characterStatTotalsCalculate,
   getBaseStat,
   playerCalcRequiredGoldForNextHPMP,
 } from '@lotr/characters';
@@ -141,7 +142,7 @@ export class MPDocBehavior implements IAIBehavior {
 
         rightHand.mods.value = totalAvailable;
 
-        game.characterHelper.characterStatTotalsCalculate(player);
+        characterStatTotalsCalculate(player);
 
         return `Gained ${totalMPGained} magic forces! Cost ${totalCost.toLocaleString()} gold!`;
       });
