@@ -20,6 +20,7 @@ import {
   SoundEffect,
   Tradeskill,
 } from '@lotr/interfaces';
+import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 export class Shatter extends MacroCommand {
   override aliases = ['shatter'];
@@ -122,7 +123,7 @@ export class Shatter extends MacroCommand {
           );
         }
 
-        this.game.inventoryHelper.removeItemsFromSackByUUID(player, uuids);
+        inventoryRemoveItemsFromSackByUUID(player, uuids);
 
         const message = `You shatter the ${args.stringArgs.toLowerCase()} items in your sack and get ${gemDust.mods.ounces}oz dust!`;
         this.sendMessage(player, message, SoundEffect.CombatBlockArmor);

@@ -13,6 +13,7 @@ import { distanceFrom } from '@lotr/shared';
 
 import { gainCurrency } from '@lotr/currency';
 import { transmissionSendResponseToAccount } from '../../../transmission';
+import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 export class HalloweenCandyBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -94,7 +95,7 @@ export class HalloweenCandyBehavior implements IAIBehavior {
           x.name.includes('Halloween Candy -'),
         );
 
-        game.inventoryHelper.removeItemsFromSackByUUID(player, [
+        inventoryRemoveItemsFromSackByUUID(player, [
           ...brainIndexes.map((x: ISimpleItem) => x.uuid),
           ...pileIndexes.map((x: ISimpleItem) => x.uuid),
           ...candyIndexes.map((x: ISimpleItem) => x.uuid),

@@ -11,6 +11,12 @@ import { isArray, size } from 'lodash';
 import uuid from 'uuid/v4';
 import type { Account, Guild, Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
+import {
+  inventoryRemoveItemsFromBeltByUUID,
+  inventoryRemoveItemsFromLockerByUUID,
+  inventoryRemoveItemsFromPouchByUUID,
+  inventoryRemoveItemsFromSackByUUID,
+} from '@lotr/inventory';
 
 @Injectable()
 export class MigrationHelper extends BaseService {
@@ -231,10 +237,7 @@ export class MigrationHelper extends BaseService {
       removeBeltUUIDs.push(item.uuid);
     });
 
-    this.game.inventoryHelper.removeItemsFromBeltByUUID(
-      player,
-      removeBeltUUIDs,
-    );
+    inventoryRemoveItemsFromBeltByUUID(player, removeBeltUUIDs);
 
     const removeSackUUIDS: string[] = [];
     player.items.sack.items.forEach((item) => {
@@ -242,10 +245,7 @@ export class MigrationHelper extends BaseService {
       removeSackUUIDS.push(item.uuid);
     });
 
-    this.game.inventoryHelper.removeItemsFromSackByUUID(
-      player,
-      removeSackUUIDS,
-    );
+    inventoryRemoveItemsFromSackByUUID(player, removeSackUUIDS);
 
     const removePouchUUIDs: string[] = [];
     player.accountLockers.pouch.items.forEach((item) => {
@@ -253,10 +253,7 @@ export class MigrationHelper extends BaseService {
       removePouchUUIDs.push(item.uuid);
     });
 
-    this.game.inventoryHelper.removeItemsFromPouchByUUID(
-      player,
-      removePouchUUIDs,
-    );
+    inventoryRemoveItemsFromPouchByUUID(player, removePouchUUIDs);
 
     // lockers
     Object.values(player.accountLockers.lockers || {})
@@ -268,11 +265,7 @@ export class MigrationHelper extends BaseService {
           removeUUIDs.push(item.uuid);
         });
 
-        this.game.inventoryHelper.removeItemsFromLockerByUUID(
-          player,
-          removeUUIDs,
-          locker,
-        );
+        inventoryRemoveItemsFromLockerByUUID(player, removeUUIDs, locker);
       });
   }
 }

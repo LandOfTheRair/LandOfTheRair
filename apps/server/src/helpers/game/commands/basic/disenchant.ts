@@ -14,6 +14,7 @@ import {
   SoundEffect,
   Tradeskill,
 } from '@lotr/interfaces';
+import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 export class Disenchant extends MacroCommand {
   override aliases = ['disenchant'];
@@ -112,7 +113,7 @@ export class Disenchant extends MacroCommand {
           );
         }
 
-        this.game.inventoryHelper.removeItemsFromSackByUUID(player, uuids);
+        inventoryRemoveItemsFromSackByUUID(player, uuids);
 
         const message = `You disenchant the ${args.stringArgs.toLowerCase()} items in your sack and get ${enosDust.mods.ounces}oz dust!`;
         this.sendMessage(player, message, SoundEffect.CombatBlockArmor);

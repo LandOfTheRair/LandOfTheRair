@@ -11,6 +11,7 @@ import { ItemClass, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { isWeapon, itemIsOwnedBy, itemPropertiesGet } from '@lotr/content';
+import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 export class RNGArtificerBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -144,7 +145,7 @@ export class RNGArtificerBehavior implements IAIBehavior {
           rightHand.mods.requirements = { ...requirements, level: 45 };
         }
 
-        game.inventoryHelper.removeItemsFromSackByUUID(
+        inventoryRemoveItemsFromSackByUUID(
           player,
           matchingItems.map((x) => x.uuid),
         );

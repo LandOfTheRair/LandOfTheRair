@@ -67,7 +67,6 @@ export class ContentLoader extends BaseService {
     [
       this.game.spellManager,
       this.game.commandHandler,
-      this.game.inventoryHelper,
       this.game.damageHelperPhysical,
       this.game.damageHelperMagic,
       this.game.itemHelper,

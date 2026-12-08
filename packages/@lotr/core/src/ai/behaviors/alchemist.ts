@@ -16,6 +16,7 @@ import { itemIsOwnedBy, itemPropertiesGet, itemSetOwner } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { premiumMaxAlchemistOz } from '@lotr/premium';
 import { transmissionSendResponseToAccount } from '../../transmission';
+import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 export class AlchemistBehavior implements IAIBehavior {
   init(
@@ -131,7 +132,7 @@ export class AlchemistBehavior implements IAIBehavior {
 
         if (itemsRemoved === 0) return 'I was not able to combine any bottles.';
 
-        game.inventoryHelper.removeItemsFromSackByUUID(player, removeUUIDs);
+        inventoryRemoveItemsFromSackByUUID(player, removeUUIDs);
 
         itemSetOwner(player, rightHand);
 

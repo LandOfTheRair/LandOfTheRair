@@ -17,6 +17,11 @@ import type {
 } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { rollInOneHundred } from '@lotr/rng';
+import {
+  inventoryRemoveItemsFromSackByUUID,
+  inventoryRemoveMaterial,
+  inventorySackSpaceLeft,
+} from '@lotr/inventory';
 
 export class Craft extends MacroCommand {
   override aliases = ['craft'];
@@ -255,13 +260,13 @@ export class Craft extends MacroCommand {
           const itemOz = (player.accountLockers.materials || {})[slot] ?? 0;
           const lostOz = Math.min(ozRemaining, itemOz);
 
-          this.game.inventoryHelper.removeMaterial(player, slot, lostOz);
+          inventoryRemoveMaterial(player, slot, lostOz);
 
           ouncesTaken[ing.filter] += lostOz;
         });
       });
 
-      this.game.inventoryHelper.removeItemsFromSackByUUID(player, removeItems);
+      inventoryRemoveItemsFromSackByUUID(player, removeItems);
     }
 
     // take raw ingredients
@@ -274,12 +279,12 @@ export class Craft extends MacroCommand {
 
         if (foundItem.source === 'material') {
           const slot = foundItem.uuid;
-          this.game.inventoryHelper.removeMaterial(player, slot, 1);
+          inventoryRemoveMaterial(player, slot, 1);
           return;
         }
       });
 
-      this.game.inventoryHelper.removeItemsFromSackByUUID(
+      inventoryRemoveItemsFromSackByUUID(
         player,
         foundIngredients.filter((x) => x.source === 'sack').map((x) => x.uuid),
       );
@@ -304,7 +309,7 @@ export class Craft extends MacroCommand {
     }
 
     const isSackable = itemPropertyGet(item, 'isSackable');
-    if (isSackable && this.game.inventoryHelper.sackSpaceLeft(player) > 0) {
+    if (isSackable && inventorySackSpaceLeft(player) > 0) {
       this.game.inventoryHelper.addItemToSack(player, item);
     } else {
       this.game.characterHelper.setRightHand(player, item);

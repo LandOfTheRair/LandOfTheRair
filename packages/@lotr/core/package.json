@@ -23,6 +23,7 @@
     "@lotr/effects": "*",
     "@lotr/exp": "*",
     "@lotr/interfaces": "*",
+    "@lotr/inventory": "*",
     "@lotr/lobby": "*",
     "@lotr/logger": "*",
     "@lotr/premium": "*",

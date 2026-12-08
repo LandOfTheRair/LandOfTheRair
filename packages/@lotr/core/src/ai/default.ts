@@ -54,6 +54,7 @@ import {
 import { visibilityCalculateFOV } from '@lotr/visibility';
 import { worldMapStateGetForCharacter } from '@lotr/world';
 import { wsSendToSocket } from '../ws';
+import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 export class DefaultAIBehavior implements IAI {
   private path!: Array<{ x: number; y: number }>;
@@ -264,9 +265,7 @@ export class DefaultAIBehavior implements IAI {
 
     // toss it on the ground
     potion.mods.ounces = 0;
-    this.game.inventoryHelper.removeItemsFromSackByUUID(this.npc, [
-      potion.uuid,
-    ]);
+    inventoryRemoveItemsFromSackByUUID(this.npc, [potion.uuid]);
     this.game.groundManager.addItemToGround(
       this.npc.map,
       this.npc.x,

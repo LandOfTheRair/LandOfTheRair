@@ -69,6 +69,7 @@ import { gainCurrency } from '@lotr/currency';
 import { consoleError } from '@lotr/logger';
 import { distanceFrom } from '@lotr/shared';
 import { visibilityCanSeeThroughStealthOf } from '@lotr/visibility';
+import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 interface IActionResult {
   messages: string[];
@@ -543,7 +544,7 @@ export class DialogActionHelper
         const itemUUIDS = matchingItems
           .slice(0, item.amount ?? 1)
           .map((x) => x.uuid);
-        this.game.inventoryHelper.removeItemsFromSackByUUID(player, itemUUIDS);
+        inventoryRemoveItemsFromSackByUUID(player, itemUUIDS);
         didSucceed = true;
         return;
       }

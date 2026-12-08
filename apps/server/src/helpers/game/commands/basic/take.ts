@@ -1,5 +1,3 @@
-import { capitalize } from 'lodash';
-
 import { itemPropertiesGet } from '@lotr/content';
 import { MacroCommand } from '@lotr/core';
 import type {
@@ -10,6 +8,11 @@ import type {
 } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import type { Player } from '../../../../models';
+import {
+  inventoryRemoveItemFromBelt,
+  inventoryRemoveItemFromPouch,
+  inventoryRemoveItemFromSack,
+} from '@lotr/inventory';
 
 export class Take extends MacroCommand {
   override aliases = ['take'];
@@ -90,10 +93,12 @@ export class Take extends MacroCommand {
       item = containerItems[takeItemSlot];
       if (!item) return;
 
-      this.game.inventoryHelper[`removeItemFrom${capitalize(container)}`](
-        char,
-        takeItemSlot,
-      );
+      const removeFrom = {
+        belt: inventoryRemoveItemFromBelt,
+        sack: inventoryRemoveItemFromSack,
+        pouch: inventoryRemoveItemFromPouch,
+      }[container]!;
+      removeFrom(char as IPlayer, takeItemSlot);
     }
 
     if (!item) return this.sendMessage(char, 'No matching item found.');

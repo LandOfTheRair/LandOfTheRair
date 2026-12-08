@@ -21,6 +21,7 @@ import {
   SoundEffect,
   Tradeskill,
 } from '@lotr/interfaces';
+import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 export class Tear extends MacroCommand {
   override aliases = ['tear'];
@@ -152,7 +153,7 @@ export class Tear extends MacroCommand {
           );
         }
 
-        this.game.inventoryHelper.removeItemsFromSackByUUID(player, uuids);
+        inventoryRemoveItemsFromSackByUUID(player, uuids);
 
         const message = `You tear the ${args.stringArgs.toLowerCase()} items in your sack and get ${string.mods.ounces}oz fiber!`;
         this.sendMessage(player, message, SoundEffect.CombatBlockArmor);

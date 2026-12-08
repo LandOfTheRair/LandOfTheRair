@@ -12,6 +12,7 @@ import { distanceFrom } from '@lotr/shared';
 
 import { gainCurrency } from '@lotr/currency';
 import { transmissionSendResponseToAccount } from '../../../transmission';
+import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 export class ChristmasSantaBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -112,7 +113,7 @@ export class ChristmasSantaBehavior implements IAIBehavior {
           x.name.includes('Christmas Gift -'),
         );
 
-        game.inventoryHelper.removeItemsFromSackByUUID(
+        inventoryRemoveItemsFromSackByUUID(
           player,
           presentIndexes.map((x) => x.uuid),
         );

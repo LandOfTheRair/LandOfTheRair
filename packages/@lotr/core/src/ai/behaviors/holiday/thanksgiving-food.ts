@@ -12,6 +12,7 @@ import { GameServerResponse, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { transmissionSendResponseToAccount } from '../../../transmission';
+import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 export class ThanksgivingFoodBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -80,7 +81,7 @@ export class ThanksgivingFoodBehavior implements IAIBehavior {
         }
         if (appleIndexes.length < 6) return 'Can you bring some more apples?';
 
-        game.inventoryHelper.removeItemsFromSackByUUID(player, [
+        inventoryRemoveItemsFromSackByUUID(player, [
           ...leafIndexes.slice(0, 4).map((x) => x.uuid),
           ...cornIndexes.slice(0, 5).map((x) => x.uuid),
           ...appleIndexes.slice(0, 6).map((x) => x.uuid),

@@ -9,6 +9,7 @@ import type {
 } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
+import { inventoryRemoveItemFromSack } from '@lotr/inventory';
 
 export class AttackCommand extends SkillCommand {
   override aliases = ['a', 'attack'];
@@ -79,7 +80,7 @@ export class AttackCommand extends SkillCommand {
 
     // we equip the ammo we found
     const item = user.items.sack.items[firstShotIndex];
-    this.game.inventoryHelper.removeItemFromSack(user, firstShotIndex);
+    inventoryRemoveItemFromSack(user, firstShotIndex);
     this.game.characterHelper.setEquipmentSlot(user, ItemSlot.Ammo, item);
   }
 }

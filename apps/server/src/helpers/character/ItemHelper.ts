@@ -36,6 +36,10 @@ import {
 } from '@lotr/core';
 import { calcTradeskillLevelForCharacter } from '@lotr/exp';
 import { canUseItem } from '@lotr/shared';
+import {
+  inventoryGetItemsFromSackByName,
+  inventoryRemoveItemsFromSackByUUID,
+} from '@lotr/inventory';
 
 // functions related to MODIFYING an item
 // not to be confused with ItemCreator which is for HELPER FUNCTIONS that CREATE ITEMS
@@ -449,10 +453,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
     const page = bookCurrentPage ?? 0;
 
     if (bookItemFilter) {
-      const pages = this.game.inventoryHelper.getItemsFromSackByName(
-        player,
-        bookItemFilter,
-      );
+      const pages = inventoryGetItemsFromSackByName(player, bookItemFilter);
       const removeItems: string[] = [];
 
       book.mods.bookPages = book.mods.bookPages || [];
@@ -491,10 +492,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
         });
 
         if (removeItems.length > 0) {
-          this.game.inventoryHelper.removeItemsFromSackByUUID(
-            player,
-            removeItems,
-          );
+          inventoryRemoveItemsFromSackByUUID(player, removeItems);
           this.game.messageHelper.sendSimpleMessage(
             player,
             `You've added ${removeItems.length} pages to the book.`,

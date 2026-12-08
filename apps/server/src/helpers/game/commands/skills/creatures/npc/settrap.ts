@@ -3,6 +3,7 @@ import { itemPropertyGet } from '@lotr/content';
 import { SpellCommand } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
 import { ItemClass } from '@lotr/interfaces';
+import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 export class SetTrap extends SpellCommand {
   override aliases = ['settrap'];
@@ -31,6 +32,6 @@ export class SetTrap extends SpellCommand {
 
     this.game.trapHelper.placeTrap(executor.x, executor.y, executor, trap);
 
-    this.game.inventoryHelper.removeItemsFromSackByUUID(executor, [trap.uuid]);
+    inventoryRemoveItemsFromSackByUUID(executor, [trap.uuid]);
   }
 }

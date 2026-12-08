@@ -2,6 +2,7 @@ import { itemPropertyGet } from '@lotr/content';
 import { MacroCommand } from '@lotr/core';
 import type { IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
+import { inventoryRemoveItemFromSack } from '@lotr/inventory';
 
 export class DrinkCommand extends MacroCommand {
   override aliases = ['drink'];
@@ -55,7 +56,7 @@ export class DrinkCommand extends MacroCommand {
 
     // we equip the potion we found
     const item = player.items.sack.items[firstHealIndex];
-    this.game.inventoryHelper.removeItemFromSack(player, firstHealIndex);
+    inventoryRemoveItemFromSack(player, firstHealIndex);
     this.game.characterHelper.setEquipmentSlot(player, ItemSlot.Potion, item);
     this.game.itemHelper.useItemInSlot(player, ItemSlot.Potion);
   }

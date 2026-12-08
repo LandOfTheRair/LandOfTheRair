@@ -29,6 +29,33 @@ import {
 import { consoleError } from '@lotr/logger';
 import { premiumHasPouch, premiumHasSharedLocker } from '@lotr/premium';
 import { cleanNumber, distanceFrom } from '@lotr/shared';
+import {
+  inventoryAddMaterial,
+  inventoryBeltSpaceLeft,
+  inventoryCanAddItemToBelt,
+  inventoryCanAddItemToLocker,
+  inventoryCanAddItemToPouch,
+  inventoryCanAddItemToSack,
+  inventoryCanAddMaterial,
+  inventoryCanSellItem,
+  inventoryGetLockerFromString,
+  inventoryGetMaterialData,
+  inventoryGetMaterialRef,
+  inventoryHasLockerFromString,
+  inventoryLockerSpaceLeft,
+  inventoryMaterialSpaceLeft,
+  inventoryPouchSpaceLeft,
+  inventoryRemoveItemFromBelt,
+  inventoryRemoveItemFromBuyback,
+  inventoryRemoveItemFromLocker,
+  inventoryRemoveItemFromPouch,
+  inventoryRemoveItemFromSack,
+  inventoryRemoveItemsFromBeltByUUID,
+  inventoryRemoveItemsFromPouchByUUID,
+  inventoryRemoveItemsFromSackByUUID,
+  inventoryRemoveMaterial,
+  inventorySackSpaceLeft,
+} from '@lotr/inventory';
 
 const origins = [
   'R', // right hand
@@ -138,17 +165,11 @@ export class MoveItems extends MacroCommand {
       }
 
       if (src === 'S') {
-        this.game.inventoryHelper.removeItemsFromSackByUUID(player, [
-          srcItem.uuid,
-        ]);
+        inventoryRemoveItemsFromSackByUUID(player, [srcItem.uuid]);
       } else if (src === 'B') {
-        this.game.inventoryHelper.removeItemsFromBeltByUUID(player, [
-          srcItem.uuid,
-        ]);
+        inventoryRemoveItemsFromBeltByUUID(player, [srcItem.uuid]);
       } else if (src === 'D') {
-        this.game.inventoryHelper.removeItemsFromPouchByUUID(player, [
-          srcItem.uuid,
-        ]);
+        inventoryRemoveItemsFromPouchByUUID(player, [srcItem.uuid]);
       }
 
       this.game.characterHelper.setEquipmentSlot(player, itemSlot, srcItem);
@@ -157,19 +178,13 @@ export class MoveItems extends MacroCommand {
     }
 
     // Dest: S - Items must be sackable
-    if (
-      dest === 'S' &&
-      !this.game.inventoryHelper.canAddItemToSack(player, srcItem)
-    ) {
+    if (dest === 'S' && !inventoryCanAddItemToSack(player, srcItem)) {
       this.sendMessage(player, 'That item cannot fit in your sack.');
       return false;
     }
 
     // Dest: B - Items must be beltable
-    if (
-      dest === 'B' &&
-      !this.game.inventoryHelper.canAddItemToBelt(player, srcItem)
-    ) {
+    if (dest === 'B' && !inventoryCanAddItemToBelt(player, srcItem)) {
       this.sendMessage(player, 'That item cannot fit in your belt.');
       return false;
     }
@@ -271,14 +286,14 @@ export class MoveItems extends MacroCommand {
       }
 
       if (src === 'W') {
-        if (!this.game.lockerHelper.hasLockerFromString(player, srcSlot)) {
+        if (!inventoryHasLockerFromString(player, srcSlot)) {
           return false;
         }
       }
 
       if (dest === 'W') {
         if (!destSlot) return false;
-        if (!this.game.lockerHelper.hasLockerFromString(player, destSlot)) {
+        if (!inventoryHasLockerFromString(player, destSlot)) {
           return false;
         }
         if (destSlot.includes('Shared') && !premiumHasSharedLocker(player)) {
@@ -286,15 +301,8 @@ export class MoveItems extends MacroCommand {
           return false;
         }
 
-        const lockerRef = this.game.lockerHelper.getLockerFromString(
-          player,
-          destSlot,
-        );
-        const canAdd = this.game.inventoryHelper.canAddItemToLocker(
-          player,
-          srcItem,
-          lockerRef,
-        );
+        const lockerRef = inventoryGetLockerFromString(player, destSlot);
+        const canAdd = inventoryCanAddItemToLocker(player, srcItem, lockerRef);
         if (!canAdd) {
           this.sendMessage(player, 'That item cannot fit in your wardrobe!');
           return false;
@@ -313,7 +321,7 @@ export class MoveItems extends MacroCommand {
 
       if (src === 'K') {
         const [k, item] = srcSlot.split(':');
-        if (!this.game.inventoryHelper.canAddMaterial(player, item)) {
+        if (!inventoryCanAddMaterial(player, item)) {
           this.sendMessage(player, 'That item is not a material!');
           return false;
         }
@@ -325,8 +333,8 @@ export class MoveItems extends MacroCommand {
 
       // a full pouch is reported by each move itself
       if (
-        this.game.inventoryHelper.pouchSpaceLeft(player) > 0 &&
-        !this.game.inventoryHelper.canAddItemToPouch(player, srcItem)
+        inventoryPouchSpaceLeft(player) > 0 &&
+        !inventoryCanAddItemToPouch(player, srcItem)
       ) {
         this.sendMessage(player, 'That item cannot fit in your pouch!');
         return false;
@@ -515,7 +523,7 @@ export class MoveItems extends MacroCommand {
             "You aren't holding anything in that hand!",
           );
         }
-        if (!this.game.inventoryHelper.canAddItemToSack(player, srcItem)) {
+        if (!inventoryCanAddItemToSack(player, srcItem)) {
           return this.sendMessage(player, 'Your sack is full.');
         }
 
@@ -532,7 +540,7 @@ export class MoveItems extends MacroCommand {
             "You aren't holding anything in that hand!",
           );
         }
-        if (!this.game.inventoryHelper.canAddItemToPouch(player, srcItem)) {
+        if (!inventoryCanAddItemToPouch(player, srcItem)) {
           return this.sendMessage(player, 'Your pouch is full.');
         }
 
@@ -549,7 +557,7 @@ export class MoveItems extends MacroCommand {
             "You aren't holding anything in that hand!",
           );
         }
-        if (!this.game.inventoryHelper.canAddItemToBelt(player, srcItem)) {
+        if (!inventoryCanAddItemToBelt(player, srcItem)) {
           return this.sendMessage(player, 'Your belt is full.');
         }
 
@@ -617,7 +625,7 @@ export class MoveItems extends MacroCommand {
             "You aren't holding anything in that hand!",
           );
         }
-        if (!this.game.inventoryHelper.canSellItem(player, srcItem)) {
+        if (!inventoryCanSellItem(player, srcItem)) {
           return this.sendMessage(player, "The merchant won't accept that.");
         }
 
@@ -639,7 +647,7 @@ export class MoveItems extends MacroCommand {
         this.game.inventoryHelper.addItemToLocker(
           player,
           srcItem,
-          this.game.lockerHelper.getLockerFromString(player, destSlot),
+          inventoryGetLockerFromString(player, destSlot),
         );
         this.game.characterHelper.setLeftHand(player, undefined);
         break;
@@ -654,12 +662,12 @@ export class MoveItems extends MacroCommand {
           );
         }
 
-        const materialRef = this.game.lockerHelper.getMaterialRef(srcItem.name);
+        const materialRef = inventoryGetMaterialRef(srcItem.name);
         if (!materialRef) {
           return this.sendMessage(player, 'That is not a material!');
         }
 
-        const materialSpaceLeft = this.game.inventoryHelper.materialSpaceLeft(
+        const materialSpaceLeft = inventoryMaterialSpaceLeft(
           player,
           materialRef,
         );
@@ -670,20 +678,19 @@ export class MoveItems extends MacroCommand {
           );
         }
 
-        const { withdrawInOunces } =
-          this.game.lockerHelper.getMaterialData(materialRef);
+        const { withdrawInOunces } = inventoryGetMaterialData(materialRef);
         if (withdrawInOunces) {
           const totalOz = itemPropertyGet(srcItem, 'ounces') ?? 1;
           const takeOz = Math.min(materialSpaceLeft, totalOz);
 
           srcItem.mods.ounces = totalOz - takeOz;
-          this.game.inventoryHelper.addMaterial(player, materialRef, takeOz);
+          inventoryAddMaterial(player, materialRef, takeOz);
 
           if (srcItem.mods.ounces <= 0) {
             this.game.characterHelper.setLeftHand(player, undefined);
           }
         } else {
-          this.game.inventoryHelper.addMaterial(player, materialRef, 1);
+          inventoryAddMaterial(player, materialRef, 1);
           this.game.characterHelper.setLeftHand(player, undefined);
         }
 
@@ -734,7 +741,7 @@ export class MoveItems extends MacroCommand {
             "You aren't holding anything in that hand!",
           );
         }
-        if (!this.game.inventoryHelper.canAddItemToSack(player, srcItem)) {
+        if (!inventoryCanAddItemToSack(player, srcItem)) {
           return this.sendMessage(player, 'Your sack is full.');
         }
 
@@ -751,7 +758,7 @@ export class MoveItems extends MacroCommand {
             "You aren't holding anything in that hand!",
           );
         }
-        if (!this.game.inventoryHelper.canAddItemToPouch(player, srcItem)) {
+        if (!inventoryCanAddItemToPouch(player, srcItem)) {
           return this.sendMessage(player, 'Your pouch is full.');
         }
 
@@ -768,7 +775,7 @@ export class MoveItems extends MacroCommand {
             "You aren't holding anything in that hand!",
           );
         }
-        if (!this.game.inventoryHelper.canAddItemToBelt(player, srcItem)) {
+        if (!inventoryCanAddItemToBelt(player, srcItem)) {
           return this.sendMessage(player, 'Your belt is full.');
         }
 
@@ -836,7 +843,7 @@ export class MoveItems extends MacroCommand {
             "You aren't holding anything in that hand!",
           );
         }
-        if (!this.game.inventoryHelper.canSellItem(player, srcItem)) {
+        if (!inventoryCanSellItem(player, srcItem)) {
           return this.sendMessage(player, "The merchant won't accept that.");
         }
 
@@ -858,7 +865,7 @@ export class MoveItems extends MacroCommand {
         this.game.inventoryHelper.addItemToLocker(
           player,
           srcItem,
-          this.game.lockerHelper.getLockerFromString(player, destSlot),
+          inventoryGetLockerFromString(player, destSlot),
         );
         this.game.characterHelper.setRightHand(player, undefined);
         break;
@@ -873,12 +880,12 @@ export class MoveItems extends MacroCommand {
           );
         }
 
-        const materialRef = this.game.lockerHelper.getMaterialRef(srcItem.name);
+        const materialRef = inventoryGetMaterialRef(srcItem.name);
         if (!materialRef) {
           return this.sendMessage(player, 'That is not a material!');
         }
 
-        const materialSpaceLeft = this.game.inventoryHelper.materialSpaceLeft(
+        const materialSpaceLeft = inventoryMaterialSpaceLeft(
           player,
           materialRef,
         );
@@ -889,14 +896,13 @@ export class MoveItems extends MacroCommand {
           );
         }
 
-        const { withdrawInOunces } =
-          this.game.lockerHelper.getMaterialData(materialRef);
+        const { withdrawInOunces } = inventoryGetMaterialData(materialRef);
         if (withdrawInOunces) {
           const totalOz = itemPropertyGet(srcItem, 'ounces') ?? 1;
           const takeOz = Math.min(materialSpaceLeft, totalOz);
 
           srcItem.mods.ounces = totalOz - takeOz;
-          this.game.inventoryHelper.addMaterial(player, materialRef, takeOz);
+          inventoryAddMaterial(player, materialRef, takeOz);
 
           if (srcItem.mods.ounces <= 0) {
             this.game.characterHelper.setRightHand(player, undefined);
@@ -909,7 +915,7 @@ export class MoveItems extends MacroCommand {
             );
           }
 
-          this.game.inventoryHelper.addMaterial(player, materialRef, 1);
+          inventoryAddMaterial(player, materialRef, 1);
           this.game.characterHelper.setRightHand(player, undefined);
         }
 
@@ -1012,7 +1018,7 @@ export class MoveItems extends MacroCommand {
 
       case 'S': {
         // EtS
-        if (!this.game.inventoryHelper.canAddItemToSack(player, srcItem)) {
+        if (!inventoryCanAddItemToSack(player, srcItem)) {
           return this.sendMessage(player, 'Your sack is full.');
         }
 
@@ -1027,7 +1033,7 @@ export class MoveItems extends MacroCommand {
 
       case 'D': {
         // EtD
-        if (!this.game.inventoryHelper.canAddItemToPouch(player, srcItem)) {
+        if (!inventoryCanAddItemToPouch(player, srcItem)) {
           return this.sendMessage(player, 'Your pouch is full.');
         }
 
@@ -1042,7 +1048,7 @@ export class MoveItems extends MacroCommand {
 
       case 'B': {
         // EtB
-        if (!this.game.inventoryHelper.canAddItemToBelt(player, srcItem)) {
+        if (!inventoryCanAddItemToBelt(player, srcItem)) {
           return this.sendMessage(player, 'Your belt is full.');
         }
 
@@ -1060,7 +1066,7 @@ export class MoveItems extends MacroCommand {
         this.game.inventoryHelper.addItemToLocker(
           player,
           srcItem,
-          this.game.lockerHelper.getLockerFromString(player, destSlot),
+          inventoryGetLockerFromString(player, destSlot),
         );
         this.game.characterHelper.setEquipmentSlot(
           player,
@@ -1134,10 +1140,7 @@ export class MoveItems extends MacroCommand {
         }
 
         if (rightHand && !leftHand) {
-          const did = this.game.inventoryHelper.removeItemFromBelt(
-            player,
-            +origSlot,
-          );
+          const did = inventoryRemoveItemFromBelt(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from belt.');
           }
@@ -1145,10 +1148,7 @@ export class MoveItems extends MacroCommand {
           this.game.characterHelper.setLeftHand(player, rightHand);
           this.game.characterHelper.setRightHand(player, srcItem);
         } else if (!rightHand) {
-          const did = this.game.inventoryHelper.removeItemFromBelt(
-            player,
-            +origSlot,
-          );
+          const did = inventoryRemoveItemFromBelt(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from belt.');
           }
@@ -1169,10 +1169,7 @@ export class MoveItems extends MacroCommand {
         }
 
         if (leftHand && !rightHand) {
-          const did = this.game.inventoryHelper.removeItemFromBelt(
-            player,
-            +origSlot,
-          );
+          const did = inventoryRemoveItemFromBelt(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from belt.');
           }
@@ -1180,10 +1177,7 @@ export class MoveItems extends MacroCommand {
           this.game.characterHelper.setRightHand(player, leftHand);
           this.game.characterHelper.setLeftHand(player, srcItem);
         } else if (!leftHand) {
-          const did = this.game.inventoryHelper.removeItemFromBelt(
-            player,
-            +origSlot,
-          );
+          const did = inventoryRemoveItemFromBelt(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from belt.');
           }
@@ -1196,22 +1190,22 @@ export class MoveItems extends MacroCommand {
 
       case 'S': {
         // BtS
-        if (!this.game.inventoryHelper.canAddItemToSack(player, srcItem)) {
+        if (!inventoryCanAddItemToSack(player, srcItem)) {
           return this.sendMessage(player, 'Your sack is full.');
         }
 
-        this.game.inventoryHelper.removeItemFromBelt(player, +origSlot);
+        inventoryRemoveItemFromBelt(player, +origSlot);
         this.game.inventoryHelper.addItemToSack(player, srcItem);
         break;
       }
 
       case 'D': {
         // BtD
-        if (!this.game.inventoryHelper.canAddItemToPouch(player, srcItem)) {
+        if (!inventoryCanAddItemToPouch(player, srcItem)) {
           return this.sendMessage(player, 'Your pouch is full.');
         }
 
-        this.game.inventoryHelper.removeItemFromBelt(player, +origSlot);
+        inventoryRemoveItemFromBelt(player, +origSlot);
         this.game.inventoryHelper.addItemToPouch(player, srcItem);
         break;
       }
@@ -1230,10 +1224,7 @@ export class MoveItems extends MacroCommand {
           );
         }
 
-        const did = this.game.inventoryHelper.removeItemFromBelt(
-          player,
-          +origSlot,
-        );
+        const did = inventoryRemoveItemFromBelt(player, +origSlot);
         if (!did) {
           return this.sendMessage(player, 'Could not take item from belt.');
         }
@@ -1245,10 +1236,7 @@ export class MoveItems extends MacroCommand {
 
       case 'G': {
         // BtG
-        const did = this.game.inventoryHelper.removeItemFromBelt(
-          player,
-          +origSlot,
-        );
+        const did = inventoryRemoveItemFromBelt(player, +origSlot);
         if (!did) {
           return this.sendMessage(player, 'Could not take item from belt.');
         }
@@ -1269,14 +1257,11 @@ export class MoveItems extends MacroCommand {
 
       case 'M': {
         // BtM
-        if (!this.game.inventoryHelper.canSellItem(player, srcItem)) {
+        if (!inventoryCanSellItem(player, srcItem)) {
           return this.sendMessage(player, "The merchant won't accept that.");
         }
 
-        const did = this.game.inventoryHelper.removeItemFromBelt(
-          player,
-          +origSlot,
-        );
+        const did = inventoryRemoveItemFromBelt(player, +origSlot);
         if (!did) {
           return this.sendMessage(player, 'Could not take item from belt.');
         }
@@ -1288,10 +1273,7 @@ export class MoveItems extends MacroCommand {
 
       case 'W': {
         // BtW
-        const did = this.game.inventoryHelper.removeItemFromBelt(
-          player,
-          +origSlot,
-        );
+        const did = inventoryRemoveItemFromBelt(player, +origSlot);
         if (!did) {
           return this.sendMessage(player, 'Could not take item from belt.');
         }
@@ -1299,7 +1281,7 @@ export class MoveItems extends MacroCommand {
         this.game.inventoryHelper.addItemToLocker(
           player,
           srcItem,
-          this.game.lockerHelper.getLockerFromString(player, destSlot),
+          inventoryGetLockerFromString(player, destSlot),
         );
         break;
       }
@@ -1346,10 +1328,7 @@ export class MoveItems extends MacroCommand {
         }
 
         if (rightHand && !leftHand) {
-          const did = this.game.inventoryHelper.removeItemFromSack(
-            player,
-            +origSlot,
-          );
+          const did = inventoryRemoveItemFromSack(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
@@ -1357,10 +1336,7 @@ export class MoveItems extends MacroCommand {
           this.game.characterHelper.setLeftHand(player, rightHand);
           this.game.characterHelper.setRightHand(player, srcItem);
         } else if (!rightHand) {
-          const did = this.game.inventoryHelper.removeItemFromSack(
-            player,
-            +origSlot,
-          );
+          const did = inventoryRemoveItemFromSack(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
@@ -1381,10 +1357,7 @@ export class MoveItems extends MacroCommand {
         }
 
         if (leftHand && !rightHand) {
-          const did = this.game.inventoryHelper.removeItemFromSack(
-            player,
-            +origSlot,
-          );
+          const did = inventoryRemoveItemFromSack(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
@@ -1392,10 +1365,7 @@ export class MoveItems extends MacroCommand {
           this.game.characterHelper.setRightHand(player, leftHand);
           this.game.characterHelper.setLeftHand(player, srcItem);
         } else if (!leftHand) {
-          const did = this.game.inventoryHelper.removeItemFromSack(
-            player,
-            +origSlot,
-          );
+          const did = inventoryRemoveItemFromSack(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
@@ -1408,22 +1378,22 @@ export class MoveItems extends MacroCommand {
 
       case 'B': {
         // StB
-        if (!this.game.inventoryHelper.canAddItemToBelt(player, srcItem)) {
+        if (!inventoryCanAddItemToBelt(player, srcItem)) {
           return this.sendMessage(player, 'Your belt is full.');
         }
 
-        this.game.inventoryHelper.removeItemFromSack(player, +origSlot);
+        inventoryRemoveItemFromSack(player, +origSlot);
         this.game.inventoryHelper.addItemToBelt(player, srcItem);
         break;
       }
 
       case 'D': {
         // StD
-        if (!this.game.inventoryHelper.canAddItemToPouch(player, srcItem)) {
+        if (!inventoryCanAddItemToPouch(player, srcItem)) {
           return this.sendMessage(player, 'Your pouch is full.');
         }
 
-        this.game.inventoryHelper.removeItemFromSack(player, +origSlot);
+        inventoryRemoveItemFromSack(player, +origSlot);
         this.game.inventoryHelper.addItemToPouch(player, srcItem);
         break;
       }
@@ -1442,10 +1412,7 @@ export class MoveItems extends MacroCommand {
           );
         }
 
-        const did = this.game.inventoryHelper.removeItemFromSack(
-          player,
-          +origSlot,
-        );
+        const did = inventoryRemoveItemFromSack(player, +origSlot);
         if (!did) {
           return this.sendMessage(player, 'Could not take item from sack.');
         }
@@ -1457,10 +1424,7 @@ export class MoveItems extends MacroCommand {
 
       case 'G': {
         // StG
-        const did = this.game.inventoryHelper.removeItemFromSack(
-          player,
-          +origSlot,
-        );
+        const did = inventoryRemoveItemFromSack(player, +origSlot);
         if (!did) {
           return this.sendMessage(player, 'Could not take item from sack.');
         }
@@ -1481,14 +1445,11 @@ export class MoveItems extends MacroCommand {
 
       case 'M': {
         // StM
-        if (!this.game.inventoryHelper.canSellItem(player, srcItem)) {
+        if (!inventoryCanSellItem(player, srcItem)) {
           return this.sendMessage(player, "The merchant won't accept that.");
         }
 
-        const did = this.game.inventoryHelper.removeItemFromSack(
-          player,
-          +origSlot,
-        );
+        const did = inventoryRemoveItemFromSack(player, +origSlot);
         if (!did) {
           return this.sendMessage(player, 'Could not take item from sack.');
         }
@@ -1500,10 +1461,7 @@ export class MoveItems extends MacroCommand {
 
       case 'W': {
         // StW
-        const did = this.game.inventoryHelper.removeItemFromSack(
-          player,
-          +origSlot,
-        );
+        const did = inventoryRemoveItemFromSack(player, +origSlot);
         if (!did) {
           return this.sendMessage(player, 'Could not take item from sack.');
         }
@@ -1511,19 +1469,19 @@ export class MoveItems extends MacroCommand {
         this.game.inventoryHelper.addItemToLocker(
           player,
           srcItem,
-          this.game.lockerHelper.getLockerFromString(player, destSlot),
+          inventoryGetLockerFromString(player, destSlot),
         );
         break;
       }
 
       case 'K': {
         // StK
-        const materialRef = this.game.lockerHelper.getMaterialRef(srcItem.name);
+        const materialRef = inventoryGetMaterialRef(srcItem.name);
         if (!materialRef) {
           return this.sendMessage(player, 'That is not a material!');
         }
 
-        const materialSpaceLeft = this.game.inventoryHelper.materialSpaceLeft(
+        const materialSpaceLeft = inventoryMaterialSpaceLeft(
           player,
           materialRef,
         );
@@ -1534,21 +1492,20 @@ export class MoveItems extends MacroCommand {
           );
         }
 
-        const { withdrawInOunces } =
-          this.game.lockerHelper.getMaterialData(materialRef);
+        const { withdrawInOunces } = inventoryGetMaterialData(materialRef);
         if (withdrawInOunces) {
           const totalOz = itemPropertyGet(srcItem, 'ounces') ?? 1;
           const takeOz = Math.min(materialSpaceLeft, totalOz);
 
           srcItem.mods.ounces = totalOz - takeOz;
-          this.game.inventoryHelper.addMaterial(player, materialRef, takeOz);
+          inventoryAddMaterial(player, materialRef, takeOz);
 
           if (srcItem.mods.ounces <= 0) {
-            this.game.inventoryHelper.removeItemFromSack(player, +origSlot);
+            inventoryRemoveItemFromSack(player, +origSlot);
           }
         } else {
-          this.game.inventoryHelper.addMaterial(player, materialRef, 1);
-          this.game.inventoryHelper.removeItemFromSack(player, +origSlot);
+          inventoryAddMaterial(player, materialRef, 1);
+          inventoryRemoveItemFromSack(player, +origSlot);
         }
 
         break;
@@ -1707,7 +1664,7 @@ export class MoveItems extends MacroCommand {
       case 'S': {
         // GtS
 
-        const spaceLeft = this.game.inventoryHelper.sackSpaceLeft(player);
+        const spaceLeft = inventorySackSpaceLeft(player);
         const addItems: Array<{ sourceUUID: string; item: ISimpleItem }> = [];
         const uuidRemoveCounts: Record<string, number> = {};
 
@@ -1748,7 +1705,7 @@ export class MoveItems extends MacroCommand {
         });
 
         addItems.forEach(({ sourceUUID, item }) => {
-          if (!this.game.inventoryHelper.canAddItemToSack(player, item)) {
+          if (!inventoryCanAddItemToSack(player, item)) {
             return this.sendMessage(player, 'Your sack is full.');
           }
           this.game.inventoryHelper.addItemToSack(player, item);
@@ -1772,7 +1729,7 @@ export class MoveItems extends MacroCommand {
       case 'D': {
         // GtD
 
-        const spaceLeft = this.game.inventoryHelper.pouchSpaceLeft(player);
+        const spaceLeft = inventoryPouchSpaceLeft(player);
         const addItems: Array<{ sourceUUID: string; item: ISimpleItem }> = [];
         const uuidRemoveCounts: Record<string, number> = {};
 
@@ -1802,7 +1759,7 @@ export class MoveItems extends MacroCommand {
         });
 
         addItems.forEach(({ sourceUUID, item }) => {
-          if (!this.game.inventoryHelper.canAddItemToPouch(player, item)) {
+          if (!inventoryCanAddItemToPouch(player, item)) {
             return this.sendMessage(player, 'Your pouch is full.');
           }
           this.game.inventoryHelper.addItemToPouch(player, item);
@@ -1826,7 +1783,7 @@ export class MoveItems extends MacroCommand {
       case 'B': {
         // GtB
 
-        const spaceLeft = this.game.inventoryHelper.beltSpaceLeft(player);
+        const spaceLeft = inventoryBeltSpaceLeft(player);
         const addItems: Array<{ sourceUUID: string; item: ISimpleItem }> = [];
         const uuidRemoveCounts: Record<string, number> = {};
 
@@ -1856,7 +1813,7 @@ export class MoveItems extends MacroCommand {
         });
 
         addItems.forEach(({ sourceUUID, item }) => {
-          if (!this.game.inventoryHelper.canAddItemToBelt(player, item)) {
+          if (!inventoryCanAddItemToBelt(player, item)) {
             return this.sendMessage(player, 'Your belt is full.');
           }
           this.game.inventoryHelper.addItemToBelt(player, item);
@@ -1880,14 +1837,8 @@ export class MoveItems extends MacroCommand {
       case 'W': {
         // GtW
 
-        const destLocker = this.game.lockerHelper.getLockerFromString(
-          player,
-          destSlot,
-        );
-        const spaceLeft = this.game.inventoryHelper.lockerSpaceLeft(
-          player,
-          destLocker,
-        );
+        const destLocker = inventoryGetLockerFromString(player, destSlot);
+        const spaceLeft = inventoryLockerSpaceLeft(player, destLocker);
 
         const addItems: Array<{ sourceUUID: string; item: ISimpleItem }> = [];
         const uuidRemoveCounts: Record<string, number> = {};
@@ -1918,13 +1869,7 @@ export class MoveItems extends MacroCommand {
         });
 
         addItems.forEach(({ sourceUUID, item }) => {
-          if (
-            !this.game.inventoryHelper.canAddItemToLocker(
-              player,
-              item,
-              destLocker,
-            )
-          ) {
+          if (!inventoryCanAddItemToLocker(player, item, destLocker)) {
             return this.sendMessage(player, 'Your locker is full.');
           }
 
@@ -1950,14 +1895,12 @@ export class MoveItems extends MacroCommand {
         // GtK
 
         items.forEach((item) => {
-          const materialRef = this.game.lockerHelper.getMaterialRef(
-            item.item.name,
-          );
+          const materialRef = inventoryGetMaterialRef(item.item.name);
           if (!materialRef) {
             return this.sendMessage(player, 'That is not a material!');
           }
 
-          const materialSpaceLeft = this.game.inventoryHelper.materialSpaceLeft(
+          const materialSpaceLeft = inventoryMaterialSpaceLeft(
             player,
             materialRef,
           );
@@ -1968,8 +1911,7 @@ export class MoveItems extends MacroCommand {
             );
           }
 
-          const { withdrawInOunces } =
-            this.game.lockerHelper.getMaterialData(materialRef);
+          const { withdrawInOunces } = inventoryGetMaterialData(materialRef);
 
           if (withdrawInOunces) {
             const totalOz =
@@ -1983,7 +1925,7 @@ export class MoveItems extends MacroCommand {
             }
 
             item.item.mods.ounces = 0;
-            this.game.inventoryHelper.addMaterial(player, materialRef, totalOz);
+            inventoryAddMaterial(player, materialRef, totalOz);
             state.removeItemFromGround(
               player.x,
               player.y,
@@ -1994,11 +1936,7 @@ export class MoveItems extends MacroCommand {
           } else {
             const totalPossible = Math.min(materialSpaceLeft, item.count);
 
-            this.game.inventoryHelper.addMaterial(
-              player,
-              materialRef,
-              totalPossible,
-            );
+            inventoryAddMaterial(player, materialRef, totalPossible);
             state.removeItemFromGround(
               player.x,
               player.y,
@@ -2145,7 +2083,7 @@ export class MoveItems extends MacroCommand {
       case 'B': {
         // MtB
         const beltSpaceLeft = Math.min(
-          this.game.inventoryHelper.beltSpaceLeft(player),
+          inventoryBeltSpaceLeft(player),
           +destSlot,
         );
 
@@ -2158,7 +2096,7 @@ export class MoveItems extends MacroCommand {
 
           if (
             !hasCurrency(player, cost, currency) ||
-            !this.game.inventoryHelper.canAddItemToBelt(player, createdItem)
+            !inventoryCanAddItemToBelt(player, createdItem)
           ) {
             return;
           }
@@ -2173,7 +2111,7 @@ export class MoveItems extends MacroCommand {
       case 'S': {
         // MtS
         const sackSpaceLeft = Math.min(
-          this.game.inventoryHelper.sackSpaceLeft(player),
+          inventorySackSpaceLeft(player),
           +destSlot,
         );
         const maxItemsBuyable = isDaily
@@ -2185,7 +2123,7 @@ export class MoveItems extends MacroCommand {
 
           if (
             !hasCurrency(player, cost, currency) ||
-            !this.game.inventoryHelper.canAddItemToSack(player, createdItem)
+            !inventoryCanAddItemToSack(player, createdItem)
           ) {
             return;
           }
@@ -2200,7 +2138,7 @@ export class MoveItems extends MacroCommand {
       case 'D': {
         // MtD
         const pouchSpaceLeft = Math.min(
-          this.game.inventoryHelper.pouchSpaceLeft(player),
+          inventoryPouchSpaceLeft(player),
           +destSlot,
         );
         const maxItemsBuyable = isDaily
@@ -2212,7 +2150,7 @@ export class MoveItems extends MacroCommand {
 
           if (
             !hasCurrency(player, cost, currency) ||
-            !this.game.inventoryHelper.canAddItemToPouch(player, createdItem)
+            !inventoryCanAddItemToPouch(player, createdItem)
           ) {
             return;
           }
@@ -2267,11 +2205,11 @@ export class MoveItems extends MacroCommand {
         }
 
         if (rightHand && !leftHand) {
-          this.game.inventoryHelper.removeItemFromBuyback(player, itemSlot);
+          inventoryRemoveItemFromBuyback(player, itemSlot);
           this.game.characterHelper.setLeftHand(player, rightHand);
           this.game.characterHelper.setRightHand(player, srcItem);
         } else if (!rightHand) {
-          this.game.inventoryHelper.removeItemFromBuyback(player, itemSlot);
+          inventoryRemoveItemFromBuyback(player, itemSlot);
           this.game.characterHelper.setRightHand(player, srcItem);
         }
 
@@ -2288,11 +2226,11 @@ export class MoveItems extends MacroCommand {
         }
 
         if (leftHand && !rightHand) {
-          this.game.inventoryHelper.removeItemFromBuyback(player, itemSlot);
+          inventoryRemoveItemFromBuyback(player, itemSlot);
           this.game.characterHelper.setRightHand(player, leftHand);
           this.game.characterHelper.setLeftHand(player, srcItem);
         } else if (!leftHand) {
-          this.game.inventoryHelper.removeItemFromBuyback(player, itemSlot);
+          inventoryRemoveItemFromBuyback(player, itemSlot);
           this.game.characterHelper.setLeftHand(player, srcItem);
         }
 
@@ -2301,34 +2239,34 @@ export class MoveItems extends MacroCommand {
 
       case 'S': {
         // OtS
-        if (!this.game.inventoryHelper.canAddItemToSack(player, srcItem)) {
+        if (!inventoryCanAddItemToSack(player, srcItem)) {
           return this.sendMessage(player, 'Your sack is full.');
         }
 
         this.game.inventoryHelper.addItemToSack(player, srcItem);
-        this.game.inventoryHelper.removeItemFromBuyback(player, itemSlot);
+        inventoryRemoveItemFromBuyback(player, itemSlot);
         break;
       }
 
       case 'D': {
         // OtD
-        if (!this.game.inventoryHelper.canAddItemToPouch(player, srcItem)) {
+        if (!inventoryCanAddItemToPouch(player, srcItem)) {
           return this.sendMessage(player, 'Your pouch is full.');
         }
 
         this.game.inventoryHelper.addItemToPouch(player, srcItem);
-        this.game.inventoryHelper.removeItemFromBuyback(player, itemSlot);
+        inventoryRemoveItemFromBuyback(player, itemSlot);
         break;
       }
 
       case 'B': {
         // OtB
-        if (!this.game.inventoryHelper.canAddItemToBelt(player, srcItem)) {
+        if (!inventoryCanAddItemToBelt(player, srcItem)) {
           return this.sendMessage(player, 'Your belt is full.');
         }
 
         this.game.inventoryHelper.addItemToBelt(player, srcItem);
-        this.game.inventoryHelper.removeItemFromBuyback(player, itemSlot);
+        inventoryRemoveItemFromBuyback(player, itemSlot);
         break;
       }
 
@@ -2356,14 +2294,11 @@ export class MoveItems extends MacroCommand {
       return this.sendMessage(player, 'Invalid item move destination.');
     }
 
-    if (!this.game.lockerHelper.hasLockerFromString(player, origSlot)) {
+    if (!inventoryHasLockerFromString(player, origSlot)) {
       return this.sendMessage(player, 'Invalid item move origin.');
     }
 
-    const origLocker = this.game.lockerHelper.getLockerFromString(
-      player,
-      origSlot,
-    );
+    const origLocker = inventoryGetLockerFromString(player, origSlot);
     const [w, locker, origLockerSlot] = origSlot.split(':');
     const srcItem = origLocker.items[+origLockerSlot];
     if (!this.doPrelimChecks(player, srcItem, 'W', origSlot, dest, destSlot)) {
@@ -2380,7 +2315,7 @@ export class MoveItems extends MacroCommand {
           return this.sendMessage(player, 'Your hands are full.');
         }
 
-        const didTake = this.game.inventoryHelper.removeItemFromLocker(
+        const didTake = inventoryRemoveItemFromLocker(
           player,
           +origLockerSlot,
           origLocker,
@@ -2408,7 +2343,7 @@ export class MoveItems extends MacroCommand {
           return this.sendMessage(player, 'Your hands are full.');
         }
 
-        const didTake = this.game.inventoryHelper.removeItemFromLocker(
+        const didTake = inventoryRemoveItemFromLocker(
           player,
           +origLockerSlot,
           origLocker,
@@ -2429,7 +2364,7 @@ export class MoveItems extends MacroCommand {
       case 'G': {
         // WtG
 
-        const didTake = this.game.inventoryHelper.removeItemFromLocker(
+        const didTake = inventoryRemoveItemFromLocker(
           player,
           +origLockerSlot,
           origLocker,
@@ -2454,11 +2389,11 @@ export class MoveItems extends MacroCommand {
 
       case 'B': {
         // WtB
-        if (!this.game.inventoryHelper.canAddItemToBelt(player, srcItem)) {
+        if (!inventoryCanAddItemToBelt(player, srcItem)) {
           return this.sendMessage(player, 'Your belt is full.');
         }
 
-        const didTake = this.game.inventoryHelper.removeItemFromLocker(
+        const didTake = inventoryRemoveItemFromLocker(
           player,
           +origLockerSlot,
           origLocker,
@@ -2474,11 +2409,11 @@ export class MoveItems extends MacroCommand {
 
       case 'S': {
         // WtS
-        if (!this.game.inventoryHelper.canAddItemToSack(player, srcItem)) {
+        if (!inventoryCanAddItemToSack(player, srcItem)) {
           return this.sendMessage(player, 'Your sack is full.');
         }
 
-        const didTake = this.game.inventoryHelper.removeItemFromLocker(
+        const didTake = inventoryRemoveItemFromLocker(
           player,
           +origLockerSlot,
           origLocker,
@@ -2494,11 +2429,11 @@ export class MoveItems extends MacroCommand {
 
       case 'D': {
         // WtD
-        if (!this.game.inventoryHelper.canAddItemToPouch(player, srcItem)) {
+        if (!inventoryCanAddItemToPouch(player, srcItem)) {
           return this.sendMessage(player, 'Your pouch is full.');
         }
 
-        const didTake = this.game.inventoryHelper.removeItemFromLocker(
+        const didTake = inventoryRemoveItemFromLocker(
           player,
           +origLockerSlot,
           origLocker,
@@ -2526,7 +2461,7 @@ export class MoveItems extends MacroCommand {
           );
         }
 
-        const didTake = this.game.inventoryHelper.removeItemFromLocker(
+        const didTake = inventoryRemoveItemFromLocker(
           player,
           +origLockerSlot,
           origLocker,
@@ -2562,8 +2497,7 @@ export class MoveItems extends MacroCommand {
     }
 
     const [k, source] = origSlot.split(':');
-    const { items, withdrawInOunces } =
-      this.game.lockerHelper.getMaterialData(source);
+    const { items, withdrawInOunces } = inventoryGetMaterialData(source);
 
     const numTaken = withdrawInOunces
       ? cleanNumber(destSlot, 0, { floor: true })
@@ -2641,7 +2575,7 @@ export class MoveItems extends MacroCommand {
 
       case 'S': {
         // KtS
-        if (!this.game.inventoryHelper.canAddItemToSack(player, srcItem)) {
+        if (!inventoryCanAddItemToSack(player, srcItem)) {
           return this.sendMessage(player, 'Your sack is full.');
         }
 
@@ -2651,7 +2585,7 @@ export class MoveItems extends MacroCommand {
 
       case 'D': {
         // KtD
-        if (!this.game.inventoryHelper.canAddItemToPouch(player, srcItem)) {
+        if (!inventoryCanAddItemToPouch(player, srcItem)) {
           return this.sendMessage(player, 'Your pouch is full.');
         }
 
@@ -2674,7 +2608,7 @@ export class MoveItems extends MacroCommand {
     }
 
     // every failed placement returns above, so this only charges for a move that happened
-    this.game.inventoryHelper.removeMaterial(player, source, totalToTake);
+    inventoryRemoveMaterial(player, source, totalToTake);
   }
 
   // handle D as an origin
@@ -2704,10 +2638,7 @@ export class MoveItems extends MacroCommand {
         }
 
         if (rightHand && !leftHand) {
-          const did = this.game.inventoryHelper.removeItemFromPouch(
-            player,
-            +origSlot,
-          );
+          const did = inventoryRemoveItemFromPouch(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
@@ -2715,10 +2646,7 @@ export class MoveItems extends MacroCommand {
           this.game.characterHelper.setLeftHand(player, rightHand);
           this.game.characterHelper.setRightHand(player, srcItem);
         } else if (!rightHand) {
-          const did = this.game.inventoryHelper.removeItemFromPouch(
-            player,
-            +origSlot,
-          );
+          const did = inventoryRemoveItemFromPouch(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
@@ -2739,10 +2667,7 @@ export class MoveItems extends MacroCommand {
         }
 
         if (leftHand && !rightHand) {
-          const did = this.game.inventoryHelper.removeItemFromPouch(
-            player,
-            +origSlot,
-          );
+          const did = inventoryRemoveItemFromPouch(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
@@ -2750,10 +2675,7 @@ export class MoveItems extends MacroCommand {
           this.game.characterHelper.setRightHand(player, leftHand);
           this.game.characterHelper.setLeftHand(player, srcItem);
         } else if (!leftHand) {
-          const did = this.game.inventoryHelper.removeItemFromPouch(
-            player,
-            +origSlot,
-          );
+          const did = inventoryRemoveItemFromPouch(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
@@ -2766,22 +2688,22 @@ export class MoveItems extends MacroCommand {
 
       case 'B': {
         // DtB
-        if (!this.game.inventoryHelper.canAddItemToBelt(player, srcItem)) {
+        if (!inventoryCanAddItemToBelt(player, srcItem)) {
           return this.sendMessage(player, 'Your belt is full.');
         }
 
-        this.game.inventoryHelper.removeItemFromPouch(player, +origSlot);
+        inventoryRemoveItemFromPouch(player, +origSlot);
         this.game.inventoryHelper.addItemToBelt(player, srcItem);
         break;
       }
 
       case 'S': {
         // DtS
-        if (!this.game.inventoryHelper.canAddItemToSack(player, srcItem)) {
+        if (!inventoryCanAddItemToSack(player, srcItem)) {
           return this.sendMessage(player, 'Your sack is full.');
         }
 
-        this.game.inventoryHelper.removeItemFromPouch(player, +origSlot);
+        inventoryRemoveItemFromPouch(player, +origSlot);
         this.game.inventoryHelper.addItemToSack(player, srcItem);
         break;
       }
@@ -2800,10 +2722,7 @@ export class MoveItems extends MacroCommand {
           );
         }
 
-        const did = this.game.inventoryHelper.removeItemFromPouch(
-          player,
-          +origSlot,
-        );
+        const did = inventoryRemoveItemFromPouch(player, +origSlot);
         if (!did) {
           return this.sendMessage(player, 'Could not take item from sack.');
         }
@@ -2815,10 +2734,7 @@ export class MoveItems extends MacroCommand {
 
       case 'G': {
         // DtG
-        const did = this.game.inventoryHelper.removeItemFromPouch(
-          player,
-          +origSlot,
-        );
+        const did = inventoryRemoveItemFromPouch(player, +origSlot);
         if (!did) {
           return this.sendMessage(player, 'Could not take item from sack.');
         }
@@ -2838,14 +2754,11 @@ export class MoveItems extends MacroCommand {
 
       case 'M': {
         // DtM
-        if (!this.game.inventoryHelper.canSellItem(player, srcItem)) {
+        if (!inventoryCanSellItem(player, srcItem)) {
           return this.sendMessage(player, "The merchant won't accept that.");
         }
 
-        const did = this.game.inventoryHelper.removeItemFromPouch(
-          player,
-          +origSlot,
-        );
+        const did = inventoryRemoveItemFromPouch(player, +origSlot);
         if (!did) {
           return this.sendMessage(player, 'Could not take item from sack.');
         }
@@ -2857,10 +2770,7 @@ export class MoveItems extends MacroCommand {
 
       case 'W': {
         // DtW
-        const did = this.game.inventoryHelper.removeItemFromPouch(
-          player,
-          +origSlot,
-        );
+        const did = inventoryRemoveItemFromPouch(player, +origSlot);
         if (!did) {
           return this.sendMessage(player, 'Could not take item from sack.');
         }
@@ -2868,19 +2778,19 @@ export class MoveItems extends MacroCommand {
         this.game.inventoryHelper.addItemToLocker(
           player,
           srcItem,
-          this.game.lockerHelper.getLockerFromString(player, destSlot),
+          inventoryGetLockerFromString(player, destSlot),
         );
         break;
       }
 
       case 'K': {
         // DtK
-        const materialRef = this.game.lockerHelper.getMaterialRef(srcItem.name);
+        const materialRef = inventoryGetMaterialRef(srcItem.name);
         if (!materialRef) {
           return this.sendMessage(player, 'That is not a material!');
         }
 
-        const materialSpaceLeft = this.game.inventoryHelper.materialSpaceLeft(
+        const materialSpaceLeft = inventoryMaterialSpaceLeft(
           player,
           materialRef,
         );
@@ -2891,21 +2801,20 @@ export class MoveItems extends MacroCommand {
           );
         }
 
-        const { withdrawInOunces } =
-          this.game.lockerHelper.getMaterialData(materialRef);
+        const { withdrawInOunces } = inventoryGetMaterialData(materialRef);
         if (withdrawInOunces) {
           const totalOz = itemPropertyGet(srcItem, 'ounces') ?? 1;
           const takeOz = Math.min(materialSpaceLeft, totalOz);
 
           srcItem.mods.ounces = totalOz - takeOz;
-          this.game.inventoryHelper.addMaterial(player, materialRef, takeOz);
+          inventoryAddMaterial(player, materialRef, takeOz);
 
           if (srcItem.mods.ounces <= 0) {
-            this.game.inventoryHelper.removeItemFromPouch(player, +origSlot);
+            inventoryRemoveItemFromPouch(player, +origSlot);
           }
         } else {
-          this.game.inventoryHelper.addMaterial(player, materialRef, 1);
-          this.game.inventoryHelper.removeItemFromPouch(player, +origSlot);
+          inventoryAddMaterial(player, materialRef, 1);
+          inventoryRemoveItemFromPouch(player, +origSlot);
         }
 
         break;

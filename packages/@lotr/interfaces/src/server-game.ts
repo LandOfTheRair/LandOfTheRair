@@ -904,53 +904,15 @@ export interface IPlayerHelper extends IGameService {
 }
 
 export interface IInventoryHelper extends IGameService {
-  sackSpaceLeft(player: ICharacter): number;
-  canAddItemToSack(player: ICharacter, item: ISimpleItem): boolean;
   addItemToSack(player: ICharacter, item: ISimpleItem): boolean;
-  removeItemFromSack(player: ICharacter, slot: number): boolean;
-  removeItemsFromSackByUUID(player: ICharacter, uuids: string[]): boolean;
-  getItemsFromSackByName(player: ICharacter, filter: string): ISimpleItem[];
-  beltSpaceLeft(player: ICharacter): number;
-  canAddItemToBelt(player: ICharacter, item: ISimpleItem): boolean;
   addItemToBelt(player: ICharacter, item: ISimpleItem): boolean;
-  removeItemFromBelt(player: ICharacter, slot: number): boolean;
-  removeItemsFromBeltByUUID(player: ICharacter, uuids: string[]): boolean;
-  pouchSpaceLeft(player: IPlayer): number;
-  canAddItemToPouch(player: IPlayer, item: ISimpleItem): boolean;
   addItemToPouch(player: IPlayer, item: ISimpleItem): boolean;
-  removeItemFromPouch(player: IPlayer, slot: number): boolean;
-  removeItemsFromPouchByUUID(player: IPlayer, uuids: string[]): boolean;
-  lockerSpaceLeft(player: ICharacter, locker: IItemContainer): number;
-  canAddItemToLocker(
-    player: ICharacter,
-    item: ISimpleItem,
-    locker: IItemContainer,
-  ): boolean;
   addItemToLocker(
     player: ICharacter,
     item: ISimpleItem,
     locker: IItemContainer,
   ): boolean;
-  removeItemFromLocker(
-    player: ICharacter,
-    slot: number,
-    locker: IItemContainer,
-  ): boolean;
-  removeItemsFromLockerByUUID(
-    player: ICharacter,
-    uuids: string[],
-    locker: IItemContainer,
-  ): boolean;
-  materialSpaceLeft(player: IPlayer, material: string): number;
-  materialSpaceUsed(player: IPlayer, material: string): number;
-  canAddMaterial(player: IPlayer, material: string): boolean;
-  addMaterial(player: IPlayer, material: string, number?: number): void;
-  removeMaterial(player: IPlayer, material: string, number?: number): void;
-  itemValue(check: ICharacter | undefined, item: ISimpleItem): number;
-  canSellItem(player: IPlayer, item: ISimpleItem): boolean;
   sellItem(player: IPlayer, item: ISimpleItem): void;
-  addItemToBuyback(player: IPlayer, item: ISimpleItem): boolean;
-  removeItemFromBuyback(player: IPlayer, slot: number): boolean;
 }
 
 export interface IEffectHelper extends IGameService {
@@ -1075,10 +1037,6 @@ export interface ISpellManager extends IGameService {
 
 export interface ILockerHelper extends IGameService {
   openLocker(player: IPlayer, lockerName: string): void;
-  getMaterialRef(itemName: string): string | undefined;
-  getMaterialData(material: string): any;
-  hasLockerFromString(player: IPlayer, lockerString: string): boolean;
-  getLockerFromString(player: IPlayer, lockerString: string): IItemContainer;
 }
 
 export interface IPartyHelper extends IGameService {

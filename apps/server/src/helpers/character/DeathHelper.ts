@@ -40,6 +40,10 @@ import { oneInX, oneToLUK } from '@lotr/rng';
 import { basePlayerSprite } from '@lotr/shared';
 import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
+import {
+  inventoryRemoveItemsFromBeltByUUID,
+  inventoryRemoveItemsFromSackByUUID,
+} from '@lotr/inventory';
 
 @Injectable()
 export class DeathHelper extends BaseService {
@@ -510,7 +514,7 @@ export class DeathHelper extends BaseService {
       .filter((item) => !itemPropertyGet(item, 'succorInfo'))
       .map((item) => ({ ...pickSlot(), item }));
 
-    this.game.inventoryHelper.removeItemsFromSackByUUID(
+    inventoryRemoveItemsFromSackByUUID(
       character,
       sackItems.map((i) => i.item.uuid),
     );
@@ -520,7 +524,7 @@ export class DeathHelper extends BaseService {
       .filter((item) => !itemPropertyGet(item, 'succorInfo'))
       .map((item) => ({ ...pickSlot(), item }));
 
-    this.game.inventoryHelper.removeItemsFromBeltByUUID(
+    inventoryRemoveItemsFromBeltByUUID(
       character,
       beltItems.map((i) => i.item.uuid),
     );

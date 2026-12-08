@@ -25,6 +25,7 @@
     "@lotr/currency": "*",
     "@lotr/effects": "*",
     "@lotr/exp": "*",
+    "@lotr/inventory": "*",
     "@lotr/lobby": "*",
     "@lotr/logger": "*",
     "@lotr/premium": "*",

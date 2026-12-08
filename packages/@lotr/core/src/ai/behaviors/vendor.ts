@@ -22,6 +22,11 @@ import type { Parser } from 'muud';
 import { itemGet, itemPropertyGet } from '@lotr/content';
 import { consoleError } from '@lotr/logger';
 import { transmissionSendResponseToAccount } from '../../transmission';
+import {
+  inventoryCanSellItem,
+  inventoryItemValue,
+  inventoryRemoveItemsFromSackByUUID,
+} from '@lotr/inventory';
 
 export class VendorBehavior implements IAIBehavior {
   private formattedVendorItems: ISimpleItem[] = [];
@@ -100,7 +105,7 @@ export class VendorBehavior implements IAIBehavior {
         const rightHand = player.items.equipment[ItemSlot.RightHand];
         if (!rightHand) return 'You need to hold something in your right hand!';
 
-        const canSellItem = game.inventoryHelper.canSellItem(player, rightHand);
+        const canSellItem = inventoryCanSellItem(player, rightHand);
 
         if (!canSellItem) {
           env?.callbacks.emit({
@@ -116,7 +121,7 @@ export class VendorBehavior implements IAIBehavior {
         env?.callbacks.emit({
           type: GameServerResponse.SendConfirm,
           title: 'Assess Item',
-          content: `I would pay ${game.inventoryHelper.itemValue(player, rightHand).toLocaleString()} gold for that item. Want to sell it?`,
+          content: `I would pay ${inventoryItemValue(player, rightHand).toLocaleString()} gold for that item. Want to sell it?`,
           extraData: {
             npcSprite: npc.sprite,
             okText: 'Yes, buy it from me!',
@@ -125,7 +130,7 @@ export class VendorBehavior implements IAIBehavior {
           okAction: { command: '!RtM', args: `_ ${npc.uuid}` },
         });
 
-        return `I would pay ${game.inventoryHelper.itemValue(player, rightHand).toLocaleString()} for that item.`;
+        return `I would pay ${inventoryItemValue(player, rightHand).toLocaleString()} for that item.`;
       });
 
     parser
@@ -171,14 +176,14 @@ export class VendorBehavior implements IAIBehavior {
         const validSackItemsForSale = player.items.sack.items.filter(
           (x) =>
             itemPropertyGet(x, 'itemClass') === itemClass &&
-            game.inventoryHelper.canSellItem(player, x),
+            inventoryCanSellItem(player, x),
         );
 
         validSackItemsForSale.forEach((item) => {
           game.inventoryHelper.sellItem(player, item);
         });
 
-        game.inventoryHelper.removeItemsFromSackByUUID(
+        inventoryRemoveItemsFromSackByUUID(
           player,
           validSackItemsForSale.map((x) => x.uuid),
         );

@@ -4,6 +4,7 @@ import { worldGetMapAndState } from '@lotr/core';
 import type { ICharacter, IGroundItem, SpellCastArgs } from '@lotr/interfaces';
 import { ItemClass, Skill } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { inventoryItemValue } from '@lotr/inventory';
 
 export class Transmute extends Spell {
   override getPotency(caster: ICharacter | undefined) {
@@ -58,10 +59,7 @@ export class Transmute extends Spell {
 
         removeItems.push(groundItem);
 
-        const value = this.game.inventoryHelper.itemValue(
-          caster,
-          groundItem.item,
-        );
+        const value = inventoryItemValue(caster, groundItem.item);
         totalGold += value * (groundItem.count ?? 1);
       });
     });

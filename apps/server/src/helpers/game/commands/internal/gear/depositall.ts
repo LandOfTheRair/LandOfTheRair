@@ -1,6 +1,14 @@
 import { itemPropertyGet } from '@lotr/content';
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import {
+  inventoryAddMaterial,
+  inventoryGetMaterialData,
+  inventoryGetMaterialRef,
+  inventoryMaterialSpaceLeft,
+  inventoryMaterialSpaceUsed,
+  inventoryRemoveItemsFromSackByUUID,
+} from '@lotr/inventory';
 
 export class DepositAllCommand extends MacroCommand {
   override aliases = ['depositall'];
@@ -13,26 +21,22 @@ export class DepositAllCommand extends MacroCommand {
     const removeItemUUIDs: string[] = [];
 
     player.items.sack.items.forEach((item) => {
-      const materialRef = this.game.lockerHelper.getMaterialRef(item.name);
+      const materialRef = inventoryGetMaterialRef(item.name);
       if (!materialRef) return;
 
-      const materialSpaceLeft = this.game.inventoryHelper.materialSpaceLeft(
-        player,
-        materialRef,
-      );
+      const materialSpaceLeft = inventoryMaterialSpaceLeft(player, materialRef);
       if (materialSpaceLeft <= 0) return;
 
       depositedByName[item.name] ??= 0;
 
-      const { withdrawInOunces } =
-        this.game.lockerHelper.getMaterialData(materialRef);
+      const { withdrawInOunces } = inventoryGetMaterialData(materialRef);
 
       if (withdrawInOunces) {
         const totalOz = itemPropertyGet(item, 'ounces') ?? 1;
         const takeOz = Math.min(materialSpaceLeft, totalOz);
 
         item.mods.ounces = totalOz - takeOz;
-        this.game.inventoryHelper.addMaterial(player, materialRef, takeOz);
+        inventoryAddMaterial(player, materialRef, takeOz);
 
         if (item.mods.ounces <= 0) {
           removeItemUUIDs.push(item.uuid);
@@ -41,7 +45,7 @@ export class DepositAllCommand extends MacroCommand {
         materialsDeposited += takeOz;
         depositedByName[item.name] += takeOz;
       } else {
-        this.game.inventoryHelper.addMaterial(player, materialRef, 1);
+        inventoryAddMaterial(player, materialRef, 1);
         removeItemUUIDs.push(item.uuid);
 
         materialsDeposited += 1;
@@ -57,14 +61,11 @@ export class DepositAllCommand extends MacroCommand {
       ];
 
       Object.keys(depositedByName).forEach((itemName) => {
-        const materialRef = this.game.lockerHelper.getMaterialRef(itemName);
+        const materialRef = inventoryGetMaterialRef(itemName);
         if (!materialRef) return;
 
         const deposited = depositedByName[itemName];
-        const totalInStorage = this.game.inventoryHelper.materialSpaceUsed(
-          player,
-          materialRef,
-        );
+        const totalInStorage = inventoryMaterialSpaceUsed(player, materialRef);
 
         messages.push(`- ${deposited}x ${itemName} (total: ${totalInStorage})`);
       });
@@ -72,9 +73,6 @@ export class DepositAllCommand extends MacroCommand {
       this.sendMessage(player, messages.join('<br>'));
     }
 
-    this.game.inventoryHelper.removeItemsFromSackByUUID(
-      player,
-      removeItemUUIDs,
-    );
+    inventoryRemoveItemsFromSackByUUID(player, removeItemUUIDs);
   }
 }

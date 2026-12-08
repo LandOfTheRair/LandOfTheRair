@@ -3,6 +3,10 @@ import { itemPropertyGet } from '@lotr/content';
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer, ItemClass } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
+import {
+  inventoryRemoveItemFromPouch,
+  inventoryRemoveItemFromSack,
+} from '@lotr/inventory';
 
 export class UseCommand extends MacroCommand {
   override aliases = ['use', 'eat', 'consume'];
@@ -36,7 +40,7 @@ export class UseCommand extends MacroCommand {
       const slot = +(detail ?? 0);
       const item = player.items.sack.items[slot];
       if (item) {
-        this.game.inventoryHelper.removeItemFromSack(player, slot);
+        inventoryRemoveItemFromSack(player, slot);
         this.game.characterHelper.setEquipmentSlot(player, emptyHand, item);
         useItemInHand(emptyHand);
       } else {
@@ -49,7 +53,7 @@ export class UseCommand extends MacroCommand {
       const slot = +(detail ?? 0);
       const item = player.accountLockers.pouch.items[slot];
       if (item) {
-        this.game.inventoryHelper.removeItemFromPouch(player, slot);
+        inventoryRemoveItemFromPouch(player, slot);
         this.game.characterHelper.setEquipmentSlot(player, emptyHand, item);
         useItemInHand(emptyHand);
       } else {

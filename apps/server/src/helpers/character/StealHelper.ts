@@ -17,6 +17,7 @@ import { getCurrency, loseCurrency } from '@lotr/currency';
 import type { ICharacter, IPlayer, ISimpleItem } from '@lotr/interfaces';
 import { Skill, Stat } from '@lotr/interfaces';
 import { BaseService } from '../../models/BaseService';
+import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 @Injectable()
 export class StealHelper extends BaseService {
@@ -171,7 +172,7 @@ export class StealHelper extends BaseService {
 
       const item = sample(target.items.sack.items) as ISimpleItem;
       const itemDef = itemGet(item.name)!;
-      this.game.inventoryHelper.removeItemsFromSackByUUID(target, [item.uuid]);
+      inventoryRemoveItemsFromSackByUUID(target, [item.uuid]);
 
       this.game.characterHelper.setEquipmentSlot(char, handName, item);
 
