@@ -1,4 +1,5 @@
 import { coreMaterialStorage, settingGameGet } from '@lotr/content';
+import { has } from 'lodash';
 import type { IMaterialSlotData, IPlayer } from '@lotr/interfaces';
 import { consoleError } from '@lotr/logger';
 import { premiumMaxMaterialStorageSpace } from '@lotr/premium';
@@ -29,7 +30,7 @@ export function inventoryCanAddMaterial(
   material: string,
 ): boolean {
   const materialData = coreMaterialStorage();
-  return !!materialData.slots[material];
+  return has(materialData.slots, [material]) && !!materialData.slots[material];
 }
 
 export function inventoryAddMaterial(

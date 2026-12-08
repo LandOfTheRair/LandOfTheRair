@@ -2502,6 +2502,10 @@ export class MoveItems extends MacroCommand {
     }
 
     const [k, source] = origSlot.split(':');
+    if (!inventoryCanAddMaterial(player, source)) {
+      return this.sendMessage(player, 'Invalid item move origin.');
+    }
+
     const { items, withdrawInOunces } = inventoryGetMaterialData(source);
 
     const numTaken = withdrawInOunces

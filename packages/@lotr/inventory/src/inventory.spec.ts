@@ -193,6 +193,7 @@ describe('materials', () => {
     expect(inventoryMaterialSpaceLeft(player, 'Wood')).toBe(350);
     expect(inventoryCanAddMaterial(player, 'Wood')).toBe(true);
     expect(inventoryCanAddMaterial(player, 'Stone')).toBe(false);
+    expect(inventoryCanAddMaterial(player, 'constructor')).toBe(false);
     expect(inventoryGetMaterialRef('Plank')).toBe('Wood');
     expect(inventoryGetMaterialRef('Rock')).toBeUndefined();
   });
