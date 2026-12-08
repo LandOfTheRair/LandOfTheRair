@@ -8,6 +8,11 @@ import type {
 } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import type { Player } from '../../../../models';
+import {
+  inventoryAddItemToBelt,
+  inventoryAddItemToPouch,
+  inventoryAddItemToSack,
+} from '@lotr/inventory';
 
 export class Place extends MacroCommand {
   override aliases = ['place'];
@@ -84,21 +89,15 @@ export class Place extends MacroCommand {
     }
     if (!item!) return;
 
-    if (
-      container === 'sack' &&
-      !this.game.inventoryHelper.addItemToSack(char, item)
-    ) {
+    if (container === 'sack' && !inventoryAddItemToSack(char, item)) {
       return;
     }
-    if (
-      container === 'belt' &&
-      !this.game.inventoryHelper.addItemToBelt(char, item)
-    ) {
+    if (container === 'belt' && !inventoryAddItemToBelt(char, item)) {
       return;
     }
     if (
       container === 'pouch' &&
-      !this.game.inventoryHelper.addItemToPouch(char as IPlayer, item)
+      !inventoryAddItemToPouch(char as IPlayer, item)
     ) {
       return;
     }

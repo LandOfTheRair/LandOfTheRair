@@ -26,6 +26,7 @@ import {
   inventoryCanSellItem,
   inventoryItemValue,
   inventoryRemoveItemsFromSackByUUID,
+  inventorySellItem,
 } from '@lotr/inventory';
 
 export class VendorBehavior implements IAIBehavior {
@@ -180,7 +181,7 @@ export class VendorBehavior implements IAIBehavior {
         );
 
         validSackItemsForSale.forEach((item) => {
-          game.inventoryHelper.sellItem(player, item);
+          inventorySellItem(player, item);
         });
 
         inventoryRemoveItemsFromSackByUUID(

@@ -94,6 +94,7 @@ import {
 import { calculateSkillXPRequiredForLevel } from '@lotr/exp';
 import { initializeNPC } from '@lotr/initializers';
 import { rollInOneHundred, rollInY } from '@lotr/rng';
+import { inventoryAddItemToSack } from '@lotr/inventory';
 
 // functions related to CREATING an NPC
 // not to be confused with NPCHelper which is for HELPER FUNCTIONS that MODIFY NPCs
@@ -520,7 +521,7 @@ export class NPCCreator extends BaseService {
 
     for (let i = 0; i < numPotions; i++) {
       const potion = this.game.itemCreator.getSimpleItem('Instant Heal Bottle');
-      this.game.inventoryHelper.addItemToSack(npc, potion);
+      inventoryAddItemToSack(npc, potion);
     }
   }
 

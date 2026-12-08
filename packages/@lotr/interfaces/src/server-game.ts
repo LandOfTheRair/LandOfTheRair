@@ -7,7 +7,7 @@ import {
   Rollable,
   Stat,
 } from './building-blocks';
-import { ICharacter, IItemContainer } from './character';
+import { ICharacter } from './character';
 import { MagicalAttackArgs, OnesidedDamageArgs } from './combat';
 import { IDynamicEvent, IDynamicEventMeta } from './dynamicevent';
 import { IItemEffect } from './effect';
@@ -823,7 +823,6 @@ export interface IItemHelper extends IGameService {
   tryToUseItem(player: IPlayer, item: ISimpleItem, source: ItemSlot): void;
   useBook(player: IPlayer, book: ISimpleItem, source: ItemSlot): void;
   useRNGBox(player: IPlayer, box: ISimpleItem, source: ItemSlot): void;
-  tryToBindItem(character: ICharacter, item: ISimpleItem): void;
   isEtherForceItem(itemName: string): boolean;
 }
 
@@ -901,18 +900,6 @@ export interface IPlayerHelper extends IGameService {
   doSuccor(player: IPlayer, succorInfo: any): void;
   refreshPlayerMapState(player: any): void;
   resetSpawnPointToDefault(player: any): void;
-}
-
-export interface IInventoryHelper extends IGameService {
-  addItemToSack(player: ICharacter, item: ISimpleItem): boolean;
-  addItemToBelt(player: ICharacter, item: ISimpleItem): boolean;
-  addItemToPouch(player: IPlayer, item: ISimpleItem): boolean;
-  addItemToLocker(
-    player: ICharacter,
-    item: ISimpleItem,
-    locker: IItemContainer,
-  ): boolean;
-  sellItem(player: IPlayer, item: ISimpleItem): void;
 }
 
 export interface IEffectHelper extends IGameService {
@@ -1323,7 +1310,6 @@ export interface IServerGame {
   npcHelper: INPCHelper;
   characterHelper: ICharacterHelper;
   playerHelper: IPlayerHelper;
-  inventoryHelper: IInventoryHelper;
   effectHelper: IEffectHelper;
   groundManager: IGroundManager;
   spellManager: ISpellManager;

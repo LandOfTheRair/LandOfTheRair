@@ -21,6 +21,7 @@ import {
   inventoryRemoveItemsFromSackByUUID,
   inventoryRemoveMaterial,
   inventorySackSpaceLeft,
+  inventoryAddItemToSack,
 } from '@lotr/inventory';
 import { messageSendLogToRadius } from '@lotr/messages';
 
@@ -311,7 +312,7 @@ export class Craft extends MacroCommand {
 
     const isSackable = itemPropertyGet(item, 'isSackable');
     if (isSackable && inventorySackSpaceLeft(player) > 0) {
-      this.game.inventoryHelper.addItemToSack(player, item);
+      inventoryAddItemToSack(player, item);
     } else {
       this.game.characterHelper.setRightHand(player, item);
     }

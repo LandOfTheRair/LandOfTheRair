@@ -11,12 +11,9 @@ import type {
   ItemSlot,
 } from '@lotr/interfaces';
 import { GameServerResponse, ItemClass } from '@lotr/interfaces';
-import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
 
-import { isPlayer, achievementEarn } from '@lotr/characters';
 import {
-  achievementGetRelatedItem,
   coreRNGDungeonConfig,
   itemCanBeUpgraded,
   itemCanGetBenefitsFrom,
@@ -25,7 +22,6 @@ import {
   itemIsOwnedBy,
   itemPropertiesGet,
   itemPropertyGet,
-  itemPropertySet,
   recipeGet,
   settingGameGet,
   traitLevelValue,
@@ -40,11 +36,7 @@ import {
   inventoryGetItemsFromSackByName,
   inventoryRemoveItemsFromSackByUUID,
 } from '@lotr/inventory';
-import {
-  messageSendLogToPlayer,
-  messageSendLogToRadius,
-  messageSendSimple,
-} from '@lotr/messages';
+import { messageSendSimple } from '@lotr/messages';
 
 // functions related to MODIFYING an item
 // not to be confused with ItemCreator which is for HELPER FUNCTIONS that CREATE ITEMS
@@ -534,32 +526,6 @@ export class ItemHelper extends BaseService implements IItemHelper {
     this.game.characterHelper.setEquipmentSlot(player, source, itemRef);
 
     messageSendSimple(player, 'You got something out of the box!');
-  }
-
-  // try to bind the item to the player, like when picking it up or equipping it
-  public tryToBindItem(character: ICharacter, item: ISimpleItem): void {
-    const { binds, desc, tellsBind, itemClass, owner } = itemPropertiesGet(
-      item,
-      ['binds', 'tellsBind', 'itemClass', 'owner', 'desc'],
-    );
-
-    if (binds && (character as IPlayer).username && !owner) {
-      itemPropertySet(item, 'owner', (character as IPlayer).username);
-      messageSendLogToPlayer(character, {
-        message: `The ${(itemClass || 'item').toLowerCase()} feels momentarily warm to the touch as it molds to fit your grasp.`,
-      });
-
-      if (tellsBind) {
-        messageSendLogToRadius(character, 4, {
-          message: `*** ${character.name} has looted ${desc}.`,
-        });
-      }
-
-      const ach = achievementGetRelatedItem(item.name);
-      if (isPlayer(character) && ach) {
-        achievementEarn(character as Player, ach.name);
-      }
-    }
   }
 
   // check if the item comes from an "ether force" map

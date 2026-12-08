@@ -17,8 +17,10 @@
   "dependencies": {
     "@lotr/characters": "*",
     "@lotr/content": "*",
+    "@lotr/currency": "*",
     "@lotr/interfaces": "*",
     "@lotr/logger": "*",
+    "@lotr/messages": "*",
     "@lotr/premium": "*",
     "lodash": "^4.17.21"
   }

@@ -44,6 +44,7 @@ import {
 import { rollInOneHundred } from '@lotr/rng';
 import { cleanNumber } from '@lotr/shared';
 import { worldPartyMembersInRange } from '@lotr/core';
+import { inventoryTryToBindItem } from '@lotr/inventory';
 
 @Injectable()
 export class CharacterHelper extends BaseService implements ICharacterHelper {
@@ -106,7 +107,7 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
         this.tryToCastEquipmentEffects(char);
       }
 
-      this.game.itemHelper.tryToBindItem(char, item);
+      inventoryTryToBindItem(char, item);
     }
 
     this.recalculateEverything(char);

@@ -7,7 +7,6 @@ export * from './DeathHelper';
 export * from './DialogActionHelper';
 export * from './EffectHelper';
 export * from './InteractionHelper';
-export * from './InventoryHelper';
 export * from './ItemHelper';
 export * from './LockerHelper';
 export * from './MigrationHelper';

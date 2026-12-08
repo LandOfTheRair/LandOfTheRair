@@ -6,7 +6,10 @@ import {
   traitLevelValue,
 } from '@lotr/content';
 import type { ICharacter, IPlayer, ISimpleItem } from '@lotr/interfaces';
-import { ItemClass, Stat } from '@lotr/interfaces';
+import { Currency, ItemClass, Stat } from '@lotr/interfaces';
+import { gainCurrency } from '@lotr/currency';
+import { messageSendSimple } from '@lotr/messages';
+import { inventoryAddItemToBuyback } from './containers';
 
 export function inventoryItemValue(
   check: ICharacter | undefined,
@@ -67,4 +70,22 @@ export function inventoryCanSellItem(
 ): boolean {
   const value = inventoryItemValue(player, item);
   return value > 10;
+}
+
+export function inventorySellItem(player: IPlayer, item: ISimpleItem): void {
+  // some items have a raw value they sell for
+  const { itemClass } = itemPropertiesGet(item, ['itemClass']);
+
+  // get the total value, assign it to buyback (in case they wanna buy it back)
+  const totalSellValue = inventoryItemValue(player, item);
+
+  item.mods.buybackValue = totalSellValue;
+  inventoryAddItemToBuyback(player, item);
+
+  // tell them they sold the item and give em the money
+  gainCurrency(player, totalSellValue, Currency.Gold);
+  messageSendSimple(
+    player,
+    `You sold the ${(itemClass || 'item').toLowerCase()} for ${totalSellValue.toLocaleString()} gold.`,
+  );
 }
