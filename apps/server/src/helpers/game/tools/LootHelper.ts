@@ -2,7 +2,7 @@ import { Injectable } from 'injection-js';
 import { get, isString, random } from 'lodash';
 import { LootTable } from 'lootastic';
 
-import { isHoliday, settingGameGet } from '@lotr/content';
+import { isHoliday, settingGameGet, itemCreate } from '@lotr/content';
 import { worldGetMapAndState } from '@lotr/core';
 import type { INPC, ISimpleItem, Rollable } from '@lotr/interfaces';
 import { Allegiance, ItemSlot } from '@lotr/interfaces';
@@ -165,9 +165,7 @@ export class LootHelper extends BaseService {
     }
 
     // roll all of the items
-    const rolledItems: ISimpleItem[] = rolledResults.map((x) =>
-      this.game.itemCreator.getSimpleItem(x),
-    );
+    const rolledItems: ISimpleItem[] = rolledResults.map((x) => itemCreate(x));
 
     // we always drop the hands - the golden rule (except greens)
     if (!rollTraitValue(npc, 'DeathGrip')) {

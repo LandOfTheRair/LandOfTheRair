@@ -3,6 +3,7 @@ import { cloneDeep } from 'lodash';
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
+import { itemResetUUID } from '@lotr/content';
 
 export class GMDuplicateItem extends MacroCommand {
   override aliases = ['@duplicate', '@dupe', '@d'];
@@ -24,7 +25,7 @@ export class GMDuplicateItem extends MacroCommand {
       return this.sendMessage(player, 'You need to empty your left hand.');
     }
     const item = cloneDeep(rightHand);
-    this.game.itemCreator.resetUUID(item);
+    itemResetUUID(item);
 
     this.game.characterHelper.setLeftHand(player, item);
     this.sendMessage(player, `Duplicated ${item.name}.`);

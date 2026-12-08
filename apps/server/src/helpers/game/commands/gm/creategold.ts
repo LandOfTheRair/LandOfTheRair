@@ -2,6 +2,7 @@ import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { cleanNumber } from '@lotr/shared';
+import { itemCreateGold } from '@lotr/content';
 
 export class GMCreateGold extends MacroCommand {
   override aliases = ['@creategold', '@gold', '@g'];
@@ -19,7 +20,7 @@ export class GMCreateGold extends MacroCommand {
       return;
     }
 
-    const gold = this.game.itemCreator.getGold(value);
+    const gold = itemCreateGold(value);
     if (!player.items.equipment[ItemSlot.RightHand]) {
       this.game.characterHelper.setRightHand(player, gold);
       this.sendMessage(player, `${value} gold added to your right hand.`);

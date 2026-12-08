@@ -8,6 +8,9 @@ import {
   itemPropertyGet,
   reasonCantGetBenefitsFromItem,
   traitHasLearned,
+  itemCreate,
+  itemCreateGold,
+  itemReroll,
 } from '@lotr/content';
 import type { VendorBehavior } from '@lotr/core';
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
@@ -424,7 +427,7 @@ export class MoveItems extends MacroCommand {
     const amount = Math.min(getCurrency(player), value);
     if (amount <= 0) return;
 
-    const srcItem = this.game.itemCreator.getGold(amount);
+    const srcItem = itemCreateGold(amount);
 
     switch (dest) {
       case 'R': {
@@ -1574,10 +1577,7 @@ export class MoveItems extends MacroCommand {
         }
 
         const removeUUID = items[0].item.uuid;
-        const functionalItem = this.game.itemCreator.rerollItem(
-          items[0].item,
-          false,
-        );
+        const functionalItem = itemReroll(items[0].item, false);
 
         if (rightHand && !leftHand) {
           this.game.characterHelper.setLeftHand(player, rightHand);
@@ -1607,10 +1607,7 @@ export class MoveItems extends MacroCommand {
         }
 
         const removeUUID = items[0].item.uuid;
-        const functionalItem = this.game.itemCreator.rerollItem(
-          items[0].item,
-          false,
-        );
+        const functionalItem = itemReroll(items[0].item, false);
 
         if (leftHand && !rightHand) {
           this.game.characterHelper.setRightHand(player, leftHand);
@@ -1645,10 +1642,7 @@ export class MoveItems extends MacroCommand {
         }
 
         const removeUUID = items[0].item.uuid;
-        const functionalItem = this.game.itemCreator.rerollItem(
-          items[0].item,
-          false,
-        );
+        const functionalItem = itemReroll(items[0].item, false);
 
         this.game.characterHelper.setEquipmentSlot(
           player,
@@ -1704,7 +1698,7 @@ export class MoveItems extends MacroCommand {
 
             addItems.push({
               sourceUUID: item.item.uuid,
-              item: this.game.itemCreator.rerollItem(item.item, false),
+              item: itemReroll(item.item, false),
             });
           }
         });
@@ -1758,7 +1752,7 @@ export class MoveItems extends MacroCommand {
 
             addItems.push({
               sourceUUID: item.item.uuid,
-              item: this.game.itemCreator.rerollItem(item.item, false),
+              item: itemReroll(item.item, false),
             });
           }
         });
@@ -1812,7 +1806,7 @@ export class MoveItems extends MacroCommand {
 
             addItems.push({
               sourceUUID: item.item.uuid,
-              item: this.game.itemCreator.rerollItem(item.item, false),
+              item: itemReroll(item.item, false),
             });
           }
         });
@@ -1868,7 +1862,7 @@ export class MoveItems extends MacroCommand {
 
             addItems.push({
               sourceUUID: item.item.uuid,
-              item: this.game.itemCreator.rerollItem(item.item, false),
+              item: itemReroll(item.item, false),
             });
           }
         });
@@ -2034,7 +2028,7 @@ export class MoveItems extends MacroCommand {
           return false;
         }
 
-        const createdItem = this.game.itemCreator.getSimpleItem(item.name);
+        const createdItem = itemCreate(item.name);
         createdItem.mods.sellValue = cost;
 
         const rightHand = player.items.equipment[ItemSlot.RightHand];
@@ -2063,7 +2057,7 @@ export class MoveItems extends MacroCommand {
           return;
         }
 
-        const createdItem = this.game.itemCreator.getSimpleItem(item.name);
+        const createdItem = itemCreate(item.name);
         createdItem.mods.sellValue = cost;
 
         const rightHand = player.items.equipment[ItemSlot.RightHand];
@@ -2096,7 +2090,7 @@ export class MoveItems extends MacroCommand {
           ? Math.min(1, beltSpaceLeft)
           : beltSpaceLeft;
         for (let i = 0; i < maxItemsBuyable; i++) {
-          const createdItem = this.game.itemCreator.getSimpleItem(item.name);
+          const createdItem = itemCreate(item.name);
           createdItem.mods.sellValue = cost;
 
           if (
@@ -2123,7 +2117,7 @@ export class MoveItems extends MacroCommand {
           ? Math.min(1, sackSpaceLeft)
           : sackSpaceLeft;
         for (let i = 0; i < maxItemsBuyable; i++) {
-          const createdItem = this.game.itemCreator.getSimpleItem(item.name);
+          const createdItem = itemCreate(item.name);
           createdItem.mods.sellValue = cost;
 
           if (
@@ -2150,7 +2144,7 @@ export class MoveItems extends MacroCommand {
           ? Math.min(1, pouchSpaceLeft)
           : pouchSpaceLeft;
         for (let i = 0; i < maxItemsBuyable; i++) {
-          const createdItem = this.game.itemCreator.getSimpleItem(item.name);
+          const createdItem = itemCreate(item.name);
           createdItem.mods.sellValue = cost;
 
           if (
@@ -2518,7 +2512,7 @@ export class MoveItems extends MacroCommand {
       return this.sendMessage(player, 'You cannot take that many items!');
     }
 
-    const srcItem = this.game.itemCreator.getSimpleItem(items[0]);
+    const srcItem = itemCreate(items[0]);
     if (withdrawInOunces) {
       srcItem.mods.ounces = totalToTake;
     }

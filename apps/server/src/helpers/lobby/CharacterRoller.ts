@@ -1,6 +1,6 @@
 import { Injectable } from 'injection-js';
 
-import { coreCharSelect } from '@lotr/content';
+import { coreCharSelect, itemCreate } from '@lotr/content';
 import { calculateSkillXPRequiredForLevel } from '@lotr/exp';
 import type { ICharacterItems, SkillBlock, StatBlock } from '@lotr/interfaces';
 import { cloneDeep } from 'lodash';
@@ -45,9 +45,7 @@ export class CharacterRoller extends BaseService {
 
     const items = {};
     Object.keys(foundWeapons?.baseItems || {}).forEach((slot) => {
-      items[slot] = this.game.itemCreator.getSimpleItem(
-        foundWeapons.baseItems[slot],
-      );
+      items[slot] = itemCreate(foundWeapons.baseItems[slot]);
     });
 
     const { gold, ...stats } = coreStats;

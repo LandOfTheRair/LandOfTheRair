@@ -1,4 +1,4 @@
-import { itemGet, itemPropertyGet } from '@lotr/content';
+import { itemGet, itemPropertyGet, itemCreate } from '@lotr/content';
 import { loseCurrency } from '@lotr/currency';
 import type {
   IItem,
@@ -149,7 +149,7 @@ export class MarketDB extends BaseService {
       pickup._id = new ObjectId();
       pickup.username = username;
 
-      const item = this.game.itemCreator.getSimpleItem(redeemable.item);
+      const item = itemCreate(redeemable.item);
       const itemDefinition = itemGet(item.name);
 
       pickup.itemInfo = {

@@ -1,5 +1,10 @@
 import { getSkillLevel } from '@lotr/characters';
-import { isWeapon, itemPropertiesGet, itemSetOwner } from '@lotr/content';
+import {
+  isWeapon,
+  itemPropertiesGet,
+  itemSetOwner,
+  itemCreate,
+} from '@lotr/content';
 import type { ICharacter, IPlayer, SpellCastArgs } from '@lotr/interfaces';
 import { ItemClass, ItemSlot, Skill, Stat } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
@@ -22,7 +27,7 @@ export class ConjureSword extends Spell {
 
     const weaponType = spellCastArgs.originalArgs?.stringArgs ?? 'Longsword';
 
-    const item = this.game.itemCreator.getSimpleItem(`Conjured ${weaponType}`);
+    const item = itemCreate(`Conjured ${weaponType}`);
     const { itemClass, twoHanded, canShoot } = itemPropertiesGet(item, [
       'itemClass',
       'twoHanded',

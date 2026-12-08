@@ -17,6 +17,7 @@ import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { worldGetMapAndState } from '@lotr/world';
 import { messageSendLogToPlayer, messageSendPrivate } from '@lotr/messages';
 import { worldPlayerGet } from '@lotr/world';
+import { itemCreate } from '@lotr/content';
 
 export class ThanksgivingGunsBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -159,9 +160,7 @@ export class ThanksgivingGunsBehavior implements IAIBehavior {
               rightHand &&
               rightHand.name === 'Thanksgiving Blunderbuss'
             ) {
-              const item = game.itemCreator.getSimpleItem(
-                'Thanksgiving Blunderbuss (Improved)',
-              );
+              const item = itemCreate('Thanksgiving Blunderbuss (Improved)');
               game.characterHelper.setRightHand(player, item);
             }
 

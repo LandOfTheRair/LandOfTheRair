@@ -6,6 +6,7 @@ import {
   itemIsOwnedBy,
   itemPropertyGet,
   recipeGet,
+  itemCreate,
 } from '@lotr/content';
 import { MacroCommand } from '@lotr/core';
 import { calcTradeskillLevelForCharacter } from '@lotr/exp';
@@ -292,7 +293,7 @@ export class Craft extends MacroCommand {
       );
     }
 
-    const item = this.game.itemCreator.getSimpleItem(recipe.item);
+    const item = itemCreate(recipe.item);
     item.mods.craftedBy = player.name;
 
     if (newOwner) {

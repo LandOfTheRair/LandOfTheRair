@@ -1,5 +1,5 @@
 import { getSkillLevel } from '@lotr/characters';
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, worldItemCreateSuccor } from '@lotr/core';
 import type { ICharacter, IPlayer, SpellCastArgs } from '@lotr/interfaces';
 import { ItemSlot, Skill } from '@lotr/interfaces';
 import { premiumSuccorOzMax } from '@lotr/premium';
@@ -36,7 +36,7 @@ export class Succor extends Spell {
       Math.floor(getSkillLevel(caster, Skill.Restoration) / 5),
     );
 
-    const succorItem = this.game.itemCreator.createSuccorItem(
+    const succorItem = worldItemCreateSuccor(
       caster.map,
       caster.x,
       caster.y,

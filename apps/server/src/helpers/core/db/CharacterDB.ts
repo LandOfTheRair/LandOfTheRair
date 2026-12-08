@@ -2,7 +2,7 @@ import { Injectable } from 'injection-js';
 import { ObjectId } from 'mongodb';
 
 import { healToFull, syncBaseStatistics } from '@lotr/characters';
-import { settingGameGet } from '@lotr/content';
+import { settingGameGet, itemCreate } from '@lotr/content';
 import { initializeCharacter } from '@lotr/initializers';
 import type { IPlayer } from '@lotr/interfaces';
 import type { Account } from '../../../models';
@@ -98,9 +98,7 @@ export class CharacterDB extends BaseService {
     this.game.playerHelper.becomeClass(player, player.baseClass);
     healToFull(player);
 
-    player.items.sack.items = [
-      this.game.itemCreator.getSimpleItem('Newbie Book'),
-    ];
+    player.items.sack.items = [itemCreate('Newbie Book')];
 
     account.players.push(player);
     await this.savePlayer(player);

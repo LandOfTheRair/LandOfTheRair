@@ -10,6 +10,7 @@ import {
   settingClassConfigGet,
   traitLevel,
   traitLevelValue,
+  itemReroll,
 } from '@lotr/content';
 import { Spawner, worldGetMapAndState } from '@lotr/core';
 import {
@@ -203,7 +204,7 @@ export class FindFamiliar extends Effect {
 
         // try to copy the item
         if (itemRef && itemCanGetBenefitsFrom(char, itemRef)) {
-          const copyItem = this.game.itemCreator.rerollItem(itemRef, false);
+          const copyItem = itemReroll(itemRef, false);
           copyItem.mods.destroyOnDrop = true;
           copyItem.mods.owner = '';
           copyItem.mods.requirements = {};

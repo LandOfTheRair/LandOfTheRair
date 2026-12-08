@@ -8,6 +8,7 @@ export * from './errors';
 export * from './events';
 export * from './holiday';
 export * from './items';
+export * from './items.create';
 export * from './items.helpers';
 export * from './items.properties';
 export * from './items.upgrades';

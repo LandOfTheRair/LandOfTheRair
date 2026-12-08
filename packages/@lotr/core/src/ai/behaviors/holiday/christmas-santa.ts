@@ -13,6 +13,7 @@ import { distanceFrom } from '@lotr/shared';
 import { gainCurrency } from '@lotr/currency';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
+import { itemCreate } from '@lotr/content';
 
 export class ChristmasSantaBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -34,7 +35,7 @@ export class ChristmasSantaBehavior implements IAIBehavior {
           questData.count >= gift.threshold &&
           questData.count - count < gift.threshold
         ) {
-          const itemRef = game.itemCreator.getSimpleItem(gift.item);
+          const itemRef = itemCreate(gift.item);
           game.characterHelper.setRightHand(player, itemRef);
         }
       });

@@ -7,6 +7,7 @@ import {
   itemPropertySet,
   spellGet,
   traitLevelValue,
+  itemReroll,
 } from '@lotr/content';
 import { worldGetMapAndState } from '@lotr/core';
 import type {
@@ -96,7 +97,7 @@ export class TrapHelper extends BaseService {
     placer: ICharacter,
     trap: ISimpleItem,
   ) {
-    trap = this.game.itemCreator.rerollItem(trap, false);
+    trap = itemReroll(trap, false);
     trap.mods.itemClass = ItemClass.TrapSet;
     trap.mods.trapSetBy = placer.uuid;
     trap.mods.trapSetSkill = getSkillLevel(placer, Skill.Thievery);

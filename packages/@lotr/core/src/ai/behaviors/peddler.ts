@@ -19,6 +19,7 @@ import { distanceFrom } from '@lotr/shared';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { consoleError } from '@lotr/logger';
 import { messageSendLogToRadius } from '@lotr/messages';
+import { itemCreate } from '@lotr/content';
 
 export class PeddlerBehavior implements IAIBehavior {
   private messages: string[] = [];
@@ -46,10 +47,7 @@ export class PeddlerBehavior implements IAIBehavior {
 
     peddleCurrency ??= Currency.Gold;
 
-    game.characterHelper.setRightHand(
-      npc,
-      game.itemCreator.getSimpleItem(peddleItem),
-    );
+    game.characterHelper.setRightHand(npc, itemCreate(peddleItem));
 
     this.messages = [
       `I ask only ${peddleCost.toLocaleString()} ${peddleCurrency}, to help my poor children!`,
@@ -101,7 +99,7 @@ export class PeddlerBehavior implements IAIBehavior {
 
         loseCurrency(player, peddleCost, peddleCurrency);
 
-        const item = game.itemCreator.getSimpleItem(peddleItem);
+        const item = itemCreate(peddleItem);
         game.characterHelper.setRightHand(player, item);
 
         return `Thanks, ${player.name}!`;

@@ -1,5 +1,5 @@
 import { getSkillLevel } from '@lotr/characters';
-import { itemSetOwner } from '@lotr/content';
+import { itemSetOwner, itemCreate } from '@lotr/content';
 import type { ICharacter, IPlayer, SpellCastArgs } from '@lotr/interfaces';
 import { ItemSlot, Skill, Stat } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
@@ -24,7 +24,7 @@ export class ConjureShield extends Spell {
       message: 'You channel magical energy into the form of a shield.',
     });
 
-    const item = this.game.itemCreator.getSimpleItem('Conjured Shield');
+    const item = itemCreate('Conjured Shield');
 
     const skill = Math.max(
       spellCastArgs.potency,

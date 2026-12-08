@@ -4,6 +4,7 @@ import {
   itemIsOwnedBy,
   itemPropertiesGet,
   itemPropertyGet,
+  itemCreate,
 } from '@lotr/content';
 import { MacroCommand, transmissionSendResponseToAccount } from '@lotr/core';
 import { calcTradeskillLevelForCharacter } from '@lotr/exp';
@@ -96,7 +97,7 @@ export class Shatter extends MacroCommand {
 
         const uuids = items.map((x) => x.uuid);
 
-        const gemDust = this.game.itemCreator.getSimpleItem('Gem Dust');
+        const gemDust = itemCreate('Gem Dust');
         gemDust.mods.ounces = 0;
 
         items.forEach(
@@ -144,7 +145,7 @@ export class Shatter extends MacroCommand {
 
       const oz = getOzFromItem(item);
 
-      const gemDust = this.game.itemCreator.getSimpleItem('Gem Dust');
+      const gemDust = itemCreate('Gem Dust');
       gemDust.mods.ounces = oz;
 
       this.game.characterHelper.setEquipmentSlot(

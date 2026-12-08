@@ -11,7 +11,7 @@ import {
 } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
-import { isHoliday } from '@lotr/content';
+import { isHoliday, itemCreate } from '@lotr/content';
 import { rollInOneHundred } from '@lotr/rng';
 
 export const trickOrTreat = (
@@ -77,10 +77,7 @@ export const trickOrTreat = (
         item = 'Halloween Candy Pile';
       }
 
-      game.characterHelper.setLeftHand(
-        player,
-        game.itemCreator.getSimpleItem(item as string),
-      );
+      game.characterHelper.setLeftHand(player, itemCreate(item as string));
 
       return 'Here you go! Happy holidays!';
     });

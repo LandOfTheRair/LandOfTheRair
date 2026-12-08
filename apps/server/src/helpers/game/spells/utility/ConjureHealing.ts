@@ -1,5 +1,5 @@
 import { getSkillLevel } from '@lotr/characters';
-import { itemSetOwner, traitLevelValue } from '@lotr/content';
+import { itemSetOwner, traitLevelValue, itemCreate } from '@lotr/content';
 import type { ICharacter, IPlayer, SpellCastArgs } from '@lotr/interfaces';
 import { ItemSlot, Skill } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
@@ -30,9 +30,7 @@ export class ConjureHealing extends Spell {
       traitLevelValue(caster, 'BiggerBottles'),
     );
 
-    const healingItem = this.game.itemCreator.getSimpleItem(
-      'Conjured Healing Potion',
-    );
+    const healingItem = itemCreate('Conjured Healing Potion');
 
     const skill = getSkillLevel(caster, Skill.Conjuration) + 1;
 

@@ -7,6 +7,7 @@ import type {
   IServerGame,
 } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
+import { itemCreate } from '@lotr/content';
 
 export class HallOfHeroesBehavior implements IAIBehavior {
   init(
@@ -21,7 +22,7 @@ export class HallOfHeroesBehavior implements IAIBehavior {
       game.characterHelper.setEquipmentSlot(
         npc,
         ItemSlot.Armor,
-        game.itemCreator.getSimpleItem(body),
+        itemCreate(body),
       );
     }
 
@@ -29,7 +30,7 @@ export class HallOfHeroesBehavior implements IAIBehavior {
       game.characterHelper.setEquipmentSlot(
         npc,
         ItemSlot.LeftHand,
-        game.itemCreator.getSimpleItem(leftHand),
+        itemCreate(leftHand),
       );
     }
 
@@ -37,7 +38,7 @@ export class HallOfHeroesBehavior implements IAIBehavior {
       game.characterHelper.setEquipmentSlot(
         npc,
         ItemSlot.RightHand,
-        game.itemCreator.getSimpleItem(rightHand),
+        itemCreate(rightHand),
       );
     }
 

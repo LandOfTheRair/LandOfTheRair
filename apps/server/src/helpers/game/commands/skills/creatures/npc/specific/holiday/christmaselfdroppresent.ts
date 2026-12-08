@@ -4,6 +4,7 @@ import { isPlayer } from '@lotr/characters';
 import { SpellCommand, worldMapStateGetForCharacter } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
 import { messageSendLogToRadius } from '@lotr/messages';
+import { itemCreate } from '@lotr/content';
 
 export class ChristmasPresentElfDropPresent extends SpellCommand {
   override aliases = ['christmaspresentelfdroppresent'];
@@ -33,7 +34,7 @@ export class ChristmasPresentElfDropPresent extends SpellCommand {
       'Christmas Gift - Rainbow',
     ]) as string;
 
-    const created = this.game.itemCreator.getSimpleItem(item);
+    const created = itemCreate(item);
     worldMapStateGetForCharacter(executor)?.addItemToGround(
       executor.x,
       executor.y,

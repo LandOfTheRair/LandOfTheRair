@@ -12,6 +12,7 @@ import {
   settingClassConfigGet,
   settingGameGet,
   traitLevelValue,
+  itemCreateGold,
 } from '@lotr/content';
 import { getCurrency, loseCurrency } from '@lotr/currency';
 import type { ICharacter, IPlayer, ISimpleItem } from '@lotr/interfaces';
@@ -137,7 +138,7 @@ export class StealHelper extends BaseService {
       if (!handName) return;
 
       loseCurrency(target, stolenGold);
-      const item = this.game.itemCreator.getGold(stolenGold);
+      const item = itemCreateGold(stolenGold);
 
       this.game.characterHelper.setEquipmentSlot(char, handName, item);
 

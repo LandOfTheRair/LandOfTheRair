@@ -4,6 +4,7 @@ import {
   itemIsOwnedBy,
   itemPropertiesGet,
   itemPropertyGet,
+  itemCreate,
 } from '@lotr/content';
 import { MacroCommand, transmissionSendResponseToAccount } from '@lotr/core';
 import { calcTradeskillLevelForCharacter } from '@lotr/exp';
@@ -124,9 +125,7 @@ export class Tear extends MacroCommand {
 
         const uuids = items.map((x) => x.uuid);
 
-        const string = this.game.itemCreator.getSimpleItem(
-          determineClass(args.stringArgs as MiscClass),
-        );
+        const string = itemCreate(determineClass(args.stringArgs as MiscClass));
         string.mods.ounces = 0;
 
         items.forEach(
@@ -183,9 +182,7 @@ export class Tear extends MacroCommand {
 
       const oz = getOzFromItem(item);
 
-      const string = this.game.itemCreator.getSimpleItem(
-        determineClass(itemClass as MiscClass),
-      );
+      const string = itemCreate(determineClass(itemClass as MiscClass));
       string.mods.ounces = oz;
 
       this.game.characterHelper.setEquipmentSlot(

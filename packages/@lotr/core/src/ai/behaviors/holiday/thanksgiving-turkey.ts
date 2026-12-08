@@ -9,6 +9,7 @@ import { gainCurrency } from '@lotr/currency';
 import { rollInOneHundred } from '@lotr/rng';
 import { worldGetMapAndState } from '@lotr/world';
 import { messageSendLogToPlayer } from '@lotr/messages';
+import { itemCreate } from '@lotr/content';
 
 const tokenTable = [
   { result: 2, chance: 15 },
@@ -80,7 +81,7 @@ export class ThanksgivingTurkeyBehavior implements IAIBehavior {
                 game.lootHelper.chooseWithoutReplacement(itemTable);
               const item = results[0];
 
-              const rawItem = game.itemCreator.getSimpleItem(item);
+              const rawItem = itemCreate(item);
               if (rawItem.name === 'Gold Coin') {
                 rawItem.mods.value = random(10000, 500000) as number;
               }

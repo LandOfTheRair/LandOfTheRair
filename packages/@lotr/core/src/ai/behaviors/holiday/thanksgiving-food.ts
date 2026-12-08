@@ -13,6 +13,7 @@ import { distanceFrom } from '@lotr/shared';
 
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
+import { itemCreate } from '@lotr/content';
 
 export class ThanksgivingFoodBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -94,10 +95,7 @@ export class ThanksgivingFoodBehavior implements IAIBehavior {
           'Thanksgiving Heal Bottle',
         ]);
 
-        game.characterHelper.setRightHand(
-          player,
-          game.itemCreator.getSimpleItem(item as string),
-        );
+        game.characterHelper.setRightHand(player, itemCreate(item as string));
 
         return `Thank you for making our feast a success, ${player.name}!`;
       });

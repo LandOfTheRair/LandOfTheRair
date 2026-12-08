@@ -12,7 +12,7 @@ import { Currency, GameAction, ItemSlot } from '@lotr/interfaces';
 import { cleanNumber, distanceFrom, itemListError } from '@lotr/shared';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
-import { itemGet, settingGameGet } from '@lotr/content';
+import { itemGet, settingGameGet, itemCreate } from '@lotr/content';
 import { gainCurrency, hasCurrency, loseCurrency } from '@lotr/currency';
 import { premiumMarketListingsMax } from '@lotr/premium';
 import { worldMapStateGetForCharacter } from '@lotr/world';
@@ -187,9 +187,7 @@ export class SteelroseBehavior implements IAIBehavior {
         gainCurrency(player, pickupRef.gold ?? 0, Currency.Gold);
 
         if (pickupRef.itemInfo) {
-          const item = game.itemCreator.getSimpleItem(
-            pickupRef.itemInfo.itemOverride.name ?? '',
-          );
+          const item = itemCreate(pickupRef.itemInfo.itemOverride.name ?? '');
           if (!item) return 'Something bad happened!';
 
           item.mods =

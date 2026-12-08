@@ -2,6 +2,7 @@ import type { IMapScript } from '@lotr/interfaces';
 
 import type { MapState, WorldMap } from '@lotr/core';
 import type { IServerGame } from '@lotr/interfaces';
+import { itemCreate } from '@lotr/content';
 
 export class YzaltBasementScript implements IMapScript {
   readonly name = 'Yzalt Basement';
@@ -28,7 +29,7 @@ export class YzaltBasementScript implements IMapScript {
 
       const items = game.lootHelper
         .chooseWithReplacement(possibleItems)
-        .map((x) => game.itemCreator.getSimpleItem(x));
+        .map((x) => itemCreate(x));
       const chest1 = map.findInteractableByName('Chest 1');
       chest1.searchItems = items;
     }

@@ -15,11 +15,13 @@
     "@lotr/logger": "*",
     "deep-freeze": "^0.0.1",
     "lodash": "^4.17.21",
-    "luxon": "^1.25.0"
+    "luxon": "^1.25.0",
+    "uuid": "^3.3.3"
   },
   "devDependencies": {
     "@lotr/eslint-config": "*",
     "@types/deep-freeze": "^0.1.5",
+    "@types/uuid": "^3.4.13",
     "tsc-watch": "^7.2.0",
     "typescript": "^5.9.2"
   }

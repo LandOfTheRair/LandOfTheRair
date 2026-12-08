@@ -1,5 +1,9 @@
 import { getSkillLevel } from '@lotr/characters';
-import { itemPropertyGet, traitLevelValue } from '@lotr/content';
+import {
+  itemPropertyGet,
+  traitLevelValue,
+  itemCreateGold,
+} from '@lotr/content';
 import { worldGetMapAndState } from '@lotr/core';
 import type { ICharacter, IGroundItem, SpellCastArgs } from '@lotr/interfaces';
 import { ItemClass, Skill } from '@lotr/interfaces';
@@ -74,7 +78,7 @@ export class Transmute extends Spell {
 
     totalGold *= potency / 100;
 
-    const goldItem = this.game.itemCreator.getGold(totalGold);
+    const goldItem = itemCreateGold(totalGold);
     mapData.state?.removeItemsFromGround(center.x, center.y, removeItems);
     mapData.state?.addItemToGround(center.x, center.y, goldItem);
 

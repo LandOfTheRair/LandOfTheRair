@@ -1,5 +1,5 @@
 import { getEmptyHand } from '@lotr/characters';
-import { itemPropertyGet } from '@lotr/content';
+import { itemPropertyGet, itemReroll } from '@lotr/content';
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer, ItemClass } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
@@ -82,7 +82,7 @@ export class UseCommand extends MacroCommand {
       if (groundItem) {
         const oldUUID = groundItem.item.uuid;
 
-        const item = this.game.itemCreator.rerollItem(groundItem.item, false);
+        const item = itemReroll(groundItem.item, false);
 
         const itemDefType = itemPropertyGet(item, 'itemClass');
         if (!itemDefType) return;

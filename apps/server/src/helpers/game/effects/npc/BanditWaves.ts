@@ -1,4 +1,8 @@
-import { itemGetMatchingName, itemPropertyGet } from '@lotr/content';
+import {
+  itemGetMatchingName,
+  itemPropertyGet,
+  itemCreate,
+} from '@lotr/content';
 import { worldMapStateGetForCharacter } from '@lotr/core';
 import { getEffect, hasEffect } from '@lotr/effects';
 import type {
@@ -251,9 +255,7 @@ export class BanditWaves extends Effect {
       });
 
       if (tier === 'III') {
-        const head = this.game.itemCreator.getSimpleItem(
-          'Bandit Cave Leader Head',
-        );
+        const head = itemCreate('Bandit Cave Leader Head');
         this.game.groundManager.addItemToGround(char.map, char.x, char.y, head);
         worldMapStateGetForCharacter(char)?.triggerGroundUpdateInRadius(
           char.x,
@@ -273,7 +275,7 @@ export class BanditWaves extends Effect {
       const lootItem = sample(allLoot);
       if (!lootItem) return;
 
-      const item = this.game.itemCreator.getSimpleItem(lootItem);
+      const item = itemCreate(lootItem);
       this.game.groundManager.addItemToGround(
         char.map,
         spawner.pos.x,

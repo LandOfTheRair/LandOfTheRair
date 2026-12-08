@@ -16,7 +16,7 @@ import {
 } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
-import { itemPropertyGet, itemPropertySet } from '@lotr/content';
+import { itemPropertyGet, itemPropertySet, itemCreate } from '@lotr/content';
 import { lobbyGetAccount } from '@lotr/lobby';
 import { getSilverCosmetics } from '@lotr/premium';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
@@ -122,7 +122,7 @@ export class CosmeticBehavior implements IAIBehavior {
         if (!cosmetic) return 'That item has no cosmetic!';
         if (cosmetic.isPermanent) return 'That cosmetic cannot be removed!';
 
-        const scroll = game.itemCreator.getSimpleItem(
+        const scroll = itemCreate(
           `Cosmetic Scroll - ${startCase(cosmetic.name)}`,
         );
         itemPropertySet(item, 'cosmetic', undefined);
@@ -233,9 +233,7 @@ export class CosmeticBehavior implements IAIBehavior {
           account,
           silverKey as SilverPurchase,
         );
-        const item = game.itemCreator.getSimpleItem(
-          `Cosmetic Scroll - ${itemSuffix}`,
-        );
+        const item = itemCreate(`Cosmetic Scroll - ${itemSuffix}`);
         game.characterHelper.setRightHand(player, item);
 
         return 'Done! Beware, this scroll is not bound to you!';

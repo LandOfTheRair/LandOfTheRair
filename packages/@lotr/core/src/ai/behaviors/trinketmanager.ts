@@ -1,7 +1,12 @@
 import type { Parser } from 'muud';
 
 import { equipmentItemGet, trinketLevelUp } from '@lotr/characters';
-import { itemGet, itemIsOwnedBy, itemPropertyGet } from '@lotr/content';
+import {
+  itemGet,
+  itemIsOwnedBy,
+  itemPropertyGet,
+  itemCreate,
+} from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import type { ITrinketManager, Stat } from '@lotr/interfaces';
 import {
@@ -37,9 +42,7 @@ export class TrinketManagerBehavior implements IAIBehavior {
       return;
     }
 
-    const neededItem = game.itemCreator.getSimpleItem(
-      behavior.exchangeTrinketItem,
-    );
+    const neededItem = itemCreate(behavior.exchangeTrinketItem);
     if (!neededItem) {
       consoleError(
         'Behavior:TrinketManager',
@@ -53,7 +56,7 @@ export class TrinketManagerBehavior implements IAIBehavior {
     game.characterHelper.setEquipmentSlot(
       npc,
       ItemSlot.RightHand,
-      game.itemCreator.getSimpleItem(behavior.trinketName),
+      itemCreate(behavior.trinketName),
     );
 
     try {
@@ -79,7 +82,7 @@ export class TrinketManagerBehavior implements IAIBehavior {
 
               game.characterHelper.setRightHand(
                 player,
-                game.itemCreator.getSimpleItem(behavior.trinketName),
+                itemCreate(behavior.trinketName),
               );
 
               const doneMessage = `Done! This is a very powerful item that has its own growth potential.

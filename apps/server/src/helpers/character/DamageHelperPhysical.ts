@@ -61,6 +61,7 @@ import {
   traitHasLearned,
   traitLevel,
   traitLevelValue,
+  itemCreate,
 } from '@lotr/content';
 import { getEffect, hasEffect } from '@lotr/effects';
 import { calcSkillLevelForCharacter } from '@lotr/exp';
@@ -1711,7 +1712,7 @@ export class DamageHelperPhysical extends BaseService {
 
     // if it has an encrust strike effect, we apply it
     if (encrustItem) {
-      const realEncrustItem = this.game.itemCreator.getSimpleItem(encrustItem);
+      const realEncrustItem = itemCreate(encrustItem);
       const encrustGive: IItemEncrust | undefined = itemPropertyGet(
         realEncrustItem,
         'encrustGive',

@@ -11,6 +11,7 @@ import { GameServerResponse, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { premiumSuccorOzMax } from '@lotr/premium';
+import { worldItemCreateSuccor } from '@lotr/world';
 
 export class SuccorerBehavior implements IAIBehavior {
   init(
@@ -62,7 +63,7 @@ export class SuccorerBehavior implements IAIBehavior {
         const rightHand = player.items.equipment[ItemSlot.RightHand];
         if (rightHand) return 'Your right hand cannot pick a fruit!';
 
-        const succorItem = game.itemCreator.createSuccorItem(
+        const succorItem = worldItemCreateSuccor(
           npc.map,
           npc.x,
           npc.y,

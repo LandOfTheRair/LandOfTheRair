@@ -1,3 +1,4 @@
+export * from './items';
 export * from './worldmap';
 export * from './worldstate';
 export * from './parties';

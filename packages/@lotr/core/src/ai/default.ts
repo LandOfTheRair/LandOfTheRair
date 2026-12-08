@@ -43,7 +43,7 @@ import {
   manaDamage,
   manaToFull,
 } from '@lotr/characters';
-import { isShield, itemPropertyGet } from '@lotr/content';
+import { isShield, itemPropertyGet, itemReroll } from '@lotr/content';
 import { consoleWarn, logCrashContextEntry } from '@lotr/logger';
 import { oneInX, rollInOneHundred } from '@lotr/rng';
 import {
@@ -586,7 +586,7 @@ export class DefaultAIBehavior implements IAI {
     // a copy, since the rest of the stack stays on the ground as this same object
     this.game.characterHelper.setLeftHand(
       npc,
-      this.game.itemCreator.rerollItem(suitableItem.item, false),
+      itemReroll(suitableItem.item, false),
     );
 
     npc.copyDrops = uniqBy(

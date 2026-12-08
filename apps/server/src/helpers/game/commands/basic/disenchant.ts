@@ -1,6 +1,6 @@
 import { uniq } from 'lodash';
 
-import { itemIsOwnedBy, itemPropertyGet } from '@lotr/content';
+import { itemIsOwnedBy, itemPropertyGet, itemCreate } from '@lotr/content';
 import { MacroCommand, transmissionSendResponseToAccount } from '@lotr/core';
 import { calcTradeskillLevelForCharacter } from '@lotr/exp';
 import type {
@@ -85,9 +85,7 @@ export class Disenchant extends MacroCommand {
 
         const uuids = items.map((x) => x.uuid);
 
-        const enosDust = this.game.itemCreator.getSimpleItem(
-          'Enchanting Dust - Enos',
-        );
+        const enosDust = itemCreate('Enchanting Dust - Enos');
         enosDust.mods.ounces = 0;
 
         items.forEach(
@@ -136,9 +134,7 @@ export class Disenchant extends MacroCommand {
         return this.sendMessage(player, 'That item has no magical powers!');
       }
 
-      const enosDust = this.game.itemCreator.getSimpleItem(
-        'Enchanting Dust - Enos',
-      );
+      const enosDust = itemCreate('Enchanting Dust - Enos');
       enosDust.mods.ounces = quality;
 
       this.game.characterHelper.setEquipmentSlot(

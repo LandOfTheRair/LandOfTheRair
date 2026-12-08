@@ -18,7 +18,7 @@ import {
 import { distanceFrom } from '@lotr/shared';
 
 import { forceSpellLearnStatus, hasLearned } from '@lotr/characters';
-import { itemPropertiesGet, itemSetOwner } from '@lotr/content';
+import { itemPropertiesGet, itemSetOwner, itemCreate } from '@lotr/content';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { worldMapStateGetForCharacter } from '@lotr/world';
 import { messageSendLogToRadius } from '@lotr/messages';
@@ -142,7 +142,7 @@ export class TannerBehavior implements IAIBehavior {
           return "I don't think you had anything to do with this kill!";
         }
 
-        const item = game.itemCreator.getSimpleItem(tansFor);
+        const item = itemCreate(tansFor);
         itemSetOwner(player, item);
         game.characterHelper.setRightHand(player, item);
 

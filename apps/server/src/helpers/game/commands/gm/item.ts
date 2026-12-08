@@ -1,4 +1,4 @@
-import { itemExists } from '@lotr/content';
+import { itemExists, itemCreate } from '@lotr/content';
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
@@ -29,7 +29,7 @@ export class GMCreateItem extends MacroCommand {
       return;
     }
 
-    const item = this.game.itemCreator.getSimpleItem(itemName);
+    const item = itemCreate(itemName);
 
     if (hand) {
       this.game.characterHelper.setEquipmentSlot(player, hand, item);

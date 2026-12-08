@@ -10,7 +10,7 @@ import {
 } from 'lodash';
 import { ObjectId } from 'mongodb';
 
-import { itemPropertiesGet, settingGameGet } from '@lotr/content';
+import { itemPropertiesGet, settingGameGet, itemReroll } from '@lotr/content';
 import { worldGetMapAndState } from '@lotr/core';
 import type {
   IGround,
@@ -439,7 +439,7 @@ export class GroundManager extends BaseService {
   public convertItemStackToList(item: IGroundItem, count = 1): ISimpleItem[] {
     return Array(count)
       .fill(null)
-      .map(() => this.game.itemCreator.rerollItem(item.item, false));
+      .map(() => itemReroll(item.item, false));
   }
 
   // used to remove RNG dungeon grounds - not for anywhere else

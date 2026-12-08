@@ -25,6 +25,7 @@ import {
   recipeGet,
   settingGameGet,
   traitLevelValue,
+  itemCreate,
 } from '@lotr/content';
 import {
   transmissionSendResponseToAccount,
@@ -39,7 +40,6 @@ import {
 import { messageSendSimple } from '@lotr/messages';
 
 // functions related to MODIFYING an item
-// not to be confused with ItemCreator which is for HELPER FUNCTIONS that CREATE ITEMS
 
 @Injectable()
 export class ItemHelper extends BaseService implements IItemHelper {
@@ -106,7 +106,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
     upgradeItem: string,
     bypassLimit = false,
   ): boolean {
-    const upgradeRef = this.game.itemCreator.getSimpleItem(upgradeItem);
+    const upgradeRef = itemCreate(upgradeItem);
     if (!upgradeRef) return false;
     if (!itemCanBeUpgraded(baseItem, bypassLimit)) return false;
 
@@ -522,7 +522,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
       return;
     }
 
-    const itemRef = this.game.itemCreator.getSimpleItem(choice);
+    const itemRef = itemCreate(choice);
     this.game.characterHelper.setEquipmentSlot(player, source, itemRef);
 
     messageSendSimple(player, 'You got something out of the box!');

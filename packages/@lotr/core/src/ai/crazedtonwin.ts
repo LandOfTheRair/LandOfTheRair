@@ -6,6 +6,7 @@ import type { INPC } from '@lotr/interfaces';
 import { worldGetMapAndState } from '@lotr/world';
 import { DefaultAIBehavior } from './default';
 import { messageSendBannerToMap, messageSendToMap } from '@lotr/messages';
+import { itemCreate } from '@lotr/content';
 
 export class CrazedTonwinAIBehavior extends DefaultAIBehavior {
   private trigger75 = false;
@@ -88,7 +89,7 @@ export class CrazedTonwinAIBehavior extends DefaultAIBehavior {
       'Crazed Tonwin Shield',
       'Crazed Tonwin Flail',
     ]) as string;
-    const item = this.game.itemCreator.getSimpleItem(itemChoice);
+    const item = itemCreate(itemChoice);
     this.game.characterHelper.setLeftHand(this.npc, item);
   }
 

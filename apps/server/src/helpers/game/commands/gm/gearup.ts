@@ -1,4 +1,4 @@
-import { itemAllGet } from '@lotr/content';
+import { itemAllGet, itemCreate } from '@lotr/content';
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { EquipHash, ItemSlot, Stat } from '@lotr/interfaces';
@@ -54,7 +54,7 @@ export class GMGearUp extends MacroCommand {
       let chosenItem;
       const chosenItemDef = validItemsForSlot[0];
       if (chosenItemDef) {
-        chosenItem = this.game.itemCreator.getSimpleItem(chosenItemDef.name);
+        chosenItem = itemCreate(chosenItemDef.name);
         chosenItem.mods.owner = player.username;
       }
 

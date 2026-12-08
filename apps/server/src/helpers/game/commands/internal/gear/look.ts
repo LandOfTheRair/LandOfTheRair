@@ -2,6 +2,7 @@ import {
   itemPropertyGet,
   skillGetDescription,
   textGidDescriptionGet,
+  itemCreate,
 } from '@lotr/content';
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
@@ -141,7 +142,7 @@ export class LookCommand extends MacroCommand {
         }
 
         if (requireHeld) {
-          const itemRef = this.game.itemCreator.getSimpleItem(requireHeld);
+          const itemRef = itemCreate(requireHeld);
           if (itemRef) {
             unlockMethods.push(
               `could be unlocked by ${itemPropertyGet(itemRef, 'desc')}`,

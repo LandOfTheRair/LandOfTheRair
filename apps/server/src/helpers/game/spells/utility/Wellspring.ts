@@ -1,6 +1,7 @@
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { itemCreate } from '@lotr/content';
 
 export class Wellspring extends Spell {
   override cast(
@@ -21,7 +22,7 @@ export class Wellspring extends Spell {
       message: 'You channel holy energy into a bottle.',
     });
 
-    const wellspringItem = this.game.itemCreator.getSimpleItem('Holy Water');
+    const wellspringItem = itemCreate('Holy Water');
 
     this.game.characterHelper.setRightHand(caster, wellspringItem);
   }

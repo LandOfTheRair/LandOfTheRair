@@ -90,6 +90,7 @@ import {
   npcGet,
   settingGameGet,
   settingGetMaxLevel,
+  itemCreate,
 } from '@lotr/content';
 import { calculateSkillXPRequiredForLevel } from '@lotr/exp';
 import { initializeNPC } from '@lotr/initializers';
@@ -520,7 +521,7 @@ export class NPCCreator extends BaseService {
     const numPotions = random(0, potentialMaxPotions);
 
     for (let i = 0; i < numPotions; i++) {
-      const potion = this.game.itemCreator.getSimpleItem('Instant Heal Bottle');
+      const potion = itemCreate('Instant Heal Bottle');
       inventoryAddItemToSack(npc, potion);
     }
   }
@@ -672,7 +673,7 @@ export class NPCCreator extends BaseService {
   }
 
   private loadItem(itemName: string) {
-    return this.game.itemCreator.getSimpleItem(itemName);
+    return itemCreate(itemName);
   }
 
   private chooseSpriteFrom(choices: number | number[]) {

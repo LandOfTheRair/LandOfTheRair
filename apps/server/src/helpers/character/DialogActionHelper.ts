@@ -65,6 +65,7 @@ import {
   itemPropertyGet,
   questGet,
   settingGameGet,
+  itemCreate,
 } from '@lotr/content';
 import {
   transmissionSendResponseToAccount,
@@ -452,7 +453,7 @@ export class DialogActionHelper
     if (didSucceed) {
       const items: ISimpleItem[] = [];
       for (let i = 0; i < npcCount; i++) {
-        const itemRef = this.game.itemCreator.getSimpleItem(item);
+        const itemRef = itemCreate(item);
         items.push(itemRef);
       }
 
@@ -614,9 +615,7 @@ export class DialogActionHelper
       const slotItem = player.items.equipment[checkSlot];
       if (slotItem) return;
 
-      const simpleItem = this.game.itemCreator.getSimpleItem(
-        template(item.name)(player),
-      );
+      const simpleItem = itemCreate(template(item.name)(player));
       this.game.characterHelper.setEquipmentSlot(
         player,
         checkSlot as ItemSlot,
@@ -639,7 +638,7 @@ export class DialogActionHelper
 
     const items = Array(amount ?? 1)
       .fill(null)
-      .map((x) => this.game.itemCreator.getSimpleItem(item));
+      .map((x) => itemCreate(item));
     worldMapStateGetForCharacter(npc)?.addItemsToGround(npc.x, npc.y, items);
 
     return { messages: [], shouldContinue: true };
@@ -684,9 +683,7 @@ export class DialogActionHelper
       const slotItem = player.items.equipment[checkSlot];
       if (!slotItem) return;
 
-      const simpleItem = this.game.itemCreator.getSimpleItem(
-        template(item.name)(player),
-      );
+      const simpleItem = itemCreate(template(item.name)(player));
       this.game.characterHelper.setEquipmentSlot(
         player,
         checkSlot as ItemSlot,

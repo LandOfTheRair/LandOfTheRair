@@ -48,7 +48,6 @@ import {
   CorpseManager,
   EffectManager,
   GroundManager,
-  ItemCreator,
   NPCCreator,
   SpellManager,
   WorldManager,
@@ -124,7 +123,6 @@ export class Game implements IServerGame {
     public lobbyManager: LobbyManager,
     public subscriptionHelper: SubscriptionHelper,
     public characterRoller: CharacterRoller,
-    public itemCreator: ItemCreator,
     public dialogActionHelper: DialogActionHelper,
     public npcCreator: NPCCreator,
 
@@ -228,7 +226,6 @@ export class Game implements IServerGame {
         'migrationHelper',
         'corpseManager',
         'characterRoller',
-        'itemCreator',
         'dialogActionHelper',
         'npcCreator',
         'deathHelper',

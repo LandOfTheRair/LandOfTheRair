@@ -27,6 +27,7 @@ import {
   itemPropertySet,
   itemSetEncrust,
   settingGameGet,
+  itemCreate,
 } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
@@ -158,7 +159,7 @@ export class EncrusterBehavior implements IAIBehavior {
         }
 
         if (!leftHand && rightEncrustItem) {
-          const gemItem = game.itemCreator.getSimpleItem(rightEncrustItem);
+          const gemItem = itemCreate(rightEncrustItem);
 
           const { encrustGive: encrustEncrustGive, desc: encrustEncrustDesc } =
             itemPropertiesGet(gemItem, ['encrustGive', 'desc']);

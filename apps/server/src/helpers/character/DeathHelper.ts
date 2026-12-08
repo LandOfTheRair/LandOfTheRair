@@ -16,6 +16,8 @@ import {
   itemPropertyGet,
   settingGameGet,
   traitLevelValue,
+  itemCreate,
+  itemCreateGold,
 } from '@lotr/content';
 import { worldGetMapAndState, worldPartyXPMultiplier } from '@lotr/core';
 import { getCurrency, loseCurrency } from '@lotr/currency';
@@ -294,7 +296,7 @@ export class DeathHelper extends BaseService {
       // always drop gold
       const goldHeld = dead.currency?.[Currency.Gold] ?? 0;
       if (goldHeld > 0) {
-        const gold = this.game.itemCreator.getGold(goldHeld);
+        const gold = itemCreateGold(goldHeld);
         allItems.push(gold);
       }
 
@@ -491,7 +493,7 @@ export class DeathHelper extends BaseService {
     if (goldTotal > 0) {
       loseCurrency(character, goldTotal, Currency.Gold);
 
-      const goldItem = this.game.itemCreator.getGold(goldTotal);
+      const goldItem = itemCreateGold(goldTotal);
       allItemDrops.push({ ...pickSlot(), item: goldItem });
     }
 
@@ -558,7 +560,7 @@ export class DeathHelper extends BaseService {
 
   // make a default corpse
   private createPlayerCorpse(player: IPlayer): ISimpleItem {
-    const baseCorpse = this.game.itemCreator.getSimpleItem('Corpse');
+    const baseCorpse = itemCreate('Corpse');
     baseCorpse.mods.desc = `the corpse of ${player.name}`;
     baseCorpse.mods.corpseUsername = player.username;
     baseCorpse.mods.sprite = basePlayerSprite(player) + 4;
@@ -570,7 +572,7 @@ export class DeathHelper extends BaseService {
   private createNPCCorpse(npc: INPC): ISimpleItem | undefined {
     if (npc.noCorpseDrop) return undefined;
 
-    const baseCorpse = this.game.itemCreator.getSimpleItem('Corpse');
+    const baseCorpse = itemCreate('Corpse');
     baseCorpse.mods.desc = `the corpse of a ${npc.name}`;
     baseCorpse.mods.sprite = npc.sprite + 4;
 

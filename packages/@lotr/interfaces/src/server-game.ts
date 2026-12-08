@@ -584,19 +584,6 @@ export interface ICharacterRoller extends IGameService {
   };
 }
 
-export interface IItemCreator extends IGameService {
-  getSimpleItem(itemName: string): ISimpleItem;
-  getGold(value: number): ISimpleItem;
-  createSuccorItem(
-    map: string,
-    x: number,
-    y: number,
-    ounces?: number,
-  ): ISimpleItem;
-  rerollItem(item: ISimpleItem, rerollStats?: boolean): ISimpleItem;
-  resetUUID(item: ISimpleItem): void;
-}
-
 export interface IDialogActionHelper extends IGameService {
   handleDialog(
     player: IPlayer,
@@ -1275,7 +1262,6 @@ export interface IServerGame {
   lobbyManager: ILobbyManager;
   subscriptionHelper: ISubscriptionHelper;
   characterRoller: ICharacterRoller;
-  itemCreator: IItemCreator;
   dialogActionHelper: IDialogActionHelper;
   npcCreator: INPCCreator;
 

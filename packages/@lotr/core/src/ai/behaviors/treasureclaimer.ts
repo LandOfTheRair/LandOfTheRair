@@ -9,7 +9,7 @@ import type {
   ISimpleItem,
   ITreasureClaimer,
 } from '@lotr/interfaces';
-import { dailyQuestCanDo, dailyQuestFinish } from '@lotr/content';
+import { dailyQuestCanDo, dailyQuestFinish, itemCreate } from '@lotr/content';
 import { GameServerResponse, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
@@ -108,9 +108,7 @@ export class TreasureClaimerBehavior implements IAIBehavior {
           return '[The pylon finds your query confusing, and requests a different choice.]';
         }
 
-        const item: ISimpleItem = game.itemCreator.getSimpleItem(
-          randomItem.name,
-        );
+        const item: ISimpleItem = itemCreate(randomItem.name);
         game.characterHelper.setRightHand(player, item);
 
         dailyQuestFinish(player, claimKey);
