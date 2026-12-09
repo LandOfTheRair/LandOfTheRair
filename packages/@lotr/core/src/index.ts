@@ -27,3 +27,5 @@ export {
   wsSendToSocket,
   wsSetHandler,
 } from '@lotr/transmission';
+export * from './loot';
+export * from './npcdeath';

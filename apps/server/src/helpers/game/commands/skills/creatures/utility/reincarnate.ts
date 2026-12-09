@@ -1,4 +1,8 @@
-import { SpellCommand, worldGetMapAndState } from '@lotr/core';
+import {
+  SpellCommand,
+  worldGetMapAndState,
+  worldMapIsDungeon,
+} from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 
 export class Reincarnate extends SpellCommand {
@@ -12,7 +16,7 @@ export class Reincarnate extends SpellCommand {
     if (!mapRef) return;
 
     // in dungeon, fail
-    if (this.game.worldManager.isDungeon(player.map)) {
+    if (worldMapIsDungeon(player.map)) {
       return this.sendMessage(
         player,
         'The flow of ether disrupts your concentration.',

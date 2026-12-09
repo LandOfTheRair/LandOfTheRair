@@ -13,6 +13,7 @@ import {
   worldMapStateGetForCharacter,
   worldPartyIsInParty,
   worldPartyNameOf,
+  worldMapIsDungeon,
 } from '@lotr/core';
 import type { ICharacter, IDialogChatAction, IPlayer } from '@lotr/interfaces';
 import { GameAction, GameServerResponse } from '@lotr/interfaces';
@@ -69,7 +70,7 @@ export class TeleportHelper extends BaseService {
 
   // whether or not you can enter a map - instanced maps require you to be in a party
   public canEnterMap(player: Player, map: string): boolean {
-    if (this.game.worldManager.isDungeon(map)) {
+    if (worldMapIsDungeon(map)) {
       return worldPartyIsInParty(player);
     }
 
@@ -156,7 +157,7 @@ export class TeleportHelper extends BaseService {
       this.game.playerHelper.resetStatus(player, { sendFOV: false });
       transmissionMovementPatchSend(player);
 
-      if (this.game.worldManager.isDungeon(player.map)) {
+      if (worldMapIsDungeon(player.map)) {
         effectAdd(player, '', 'EtherManipulation');
       }
 

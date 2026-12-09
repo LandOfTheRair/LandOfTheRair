@@ -2,6 +2,7 @@ import { consoleError } from '@lotr/logger';
 import { Injectable } from 'injection-js';
 import { BaseService } from '../../../models/BaseService';
 import { Ground } from '../../../models/orm/Ground';
+import { worldMapIsDungeon } from '@lotr/core';
 
 @Injectable()
 export class GroundDB extends BaseService {
@@ -32,8 +33,7 @@ export class GroundDB extends BaseService {
   public async saveAllGrounds(grounds: Ground[]): Promise<any> {
     grounds = grounds.filter(
       (x) =>
-        !this.game.worldManager.isDungeon(x.map) ||
-        (this.game.worldManager.isDungeon(x.map) && x.partyName),
+        !worldMapIsDungeon(x.map) || (worldMapIsDungeon(x.map) && x.partyName),
     );
     if (grounds.length === 0) return;
 

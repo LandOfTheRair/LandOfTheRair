@@ -19,6 +19,7 @@ import { messageSendLogToPlayer, messageSendPrivate } from '@lotr/messages';
 import { worldPlayerGet } from '@lotr/world';
 import { itemCreate } from '@lotr/content';
 import { equipmentSlotSet } from '@lotr/equipment';
+import { npcDieFake } from '../../../npcdeath';
 
 export class ThanksgivingGunsBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -30,9 +31,7 @@ export class ThanksgivingGunsBehavior implements IAIBehavior {
 
     const cleanUpPlayerData = (uuid: string) => {
       if (currentNPCRefs[uuid]) {
-        currentNPCRefs[uuid].forEach((targ) =>
-          game.deathHelper.fakeNPCDie(targ),
-        );
+        currentNPCRefs[uuid].forEach((targ) => npcDieFake(targ));
       }
 
       if (clearTimers[uuid]) clearTimeout(clearTimers[uuid]);
@@ -124,9 +123,7 @@ export class ThanksgivingGunsBehavior implements IAIBehavior {
 
         setTimeout(() => {
           if (currentNPCRefs[uuid]) {
-            currentNPCRefs[uuid].forEach((targ) =>
-              game.deathHelper.fakeNPCDie(targ),
-            );
+            currentNPCRefs[uuid].forEach((targ) => npcDieFake(targ));
           }
 
           setTimeout(() => {

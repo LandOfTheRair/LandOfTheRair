@@ -578,8 +578,6 @@ export interface IDeathHelper extends IGameService {
     opts?: { x?: number; y?: number; map?: string; shouldRot?: boolean },
   ): void;
   die(dead: ICharacter, killer?: ICharacter): void;
-  fakeNPCDie(dead: INPC): void;
-  npcDie(dead: INPC, corpse?: ISimpleItem, killer?: ICharacter): void;
   kill(killer: ICharacter, dead: ICharacter): void;
 }
 
@@ -643,10 +641,6 @@ export interface ICombatHelper extends IGameService {
 export interface IQuestHelper extends IGameService {
   completeQuest(player: IPlayer, quest: string, questGiver?: string): void;
   giveQuestRewards(player: IPlayer, quest: string): void;
-}
-
-export interface ILootHelper extends IGameService {
-  getNPCLoot(npc: any, bonus?: number): any[];
 }
 
 export interface IHolidayHelper extends IGameService {
@@ -941,7 +935,6 @@ export interface IWorldManager extends IGameService {
     mapNameWithParty: string,
   ): void;
   isEtherForceMap(mapName: string): boolean;
-  isDungeon(mapName: string): boolean;
   getMapStateAndXYForCharacterItemDrop(
     character: ICharacter,
     defaultX: number,
@@ -1091,7 +1084,6 @@ export interface IServerGame {
   damageHelperPhysical: IDamageHelperPhysical;
   combatHelper: ICombatHelper;
   questHelper: IQuestHelper;
-  lootHelper: ILootHelper;
   holidayHelper: IHolidayHelper;
   movementHelper: IMovementHelper;
   interactionHelper: IInteractionHelper;

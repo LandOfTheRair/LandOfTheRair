@@ -42,6 +42,7 @@ import {
   worldPlayerMapRemove,
   worldPlayerMapSet,
   worldPartyNameOf,
+  worldMapIsDungeon,
 } from '@lotr/core';
 import type { IWorldManager } from '@lotr/interfaces';
 import {
@@ -142,7 +143,7 @@ export class WorldManager extends BaseService implements IWorldManager {
 
     timer.startTimer('loadmaps');
     loadedMaps.forEach(({ name, map }) => {
-      if (this.isDungeon(name)) {
+      if (worldMapIsDungeon(name)) {
         this.instancedMapPrototypes[name] = map;
         return;
       }
@@ -269,7 +270,7 @@ export class WorldManager extends BaseService implements IWorldManager {
   }
 
   public getDestinationMapName(player: IPlayer, mapName: string): string {
-    if (this.isDungeon(mapName)) {
+    if (worldMapIsDungeon(mapName)) {
       return `${mapName} (${worldPartyNameOf(player)})`;
     }
 
@@ -303,10 +304,6 @@ export class WorldManager extends BaseService implements IWorldManager {
       .includes(mapName);
   }
 
-  public isDungeon(mapName: string): boolean {
-    return mapName.includes('-Dungeon');
-  }
-
   public getMapStateAndXYForCharacterItemDrop(
     character: ICharacter,
     defaultX: number,
@@ -316,7 +313,7 @@ export class WorldManager extends BaseService implements IWorldManager {
     let x = defaultX;
     let y = defaultY;
 
-    if (this.isDungeon(character.map)) {
+    if (worldMapIsDungeon(character.map)) {
       const instanceRef = worldMapInstanceGet(character.map);
 
       const newMap = instanceRef?.properties.gearDropMap ?? character.map;
@@ -434,7 +431,7 @@ export class WorldManager extends BaseService implements IWorldManager {
     const mapData = worldGetMapAndState(oldMap);
 
     // people leaving dungeons (via slam) get banished to respawn
-    if (kickToRespawnPointIfInDungeon && this.isDungeon(oldMap)) {
+    if (kickToRespawnPointIfInDungeon && worldMapIsDungeon(oldMap)) {
       player.map = player.respawnPoint.map;
       player.x = player.respawnPoint.x;
       player.y = player.respawnPoint.y;
@@ -461,7 +458,7 @@ export class WorldManager extends BaseService implements IWorldManager {
     if (this.mapPlayerCounts[oldMap] <= 0) {
       this.activeMaps.delete(oldMap);
 
-      if (!this.isDungeon(oldMap)) {
+      if (!worldMapIsDungeon(oldMap)) {
         this.mapsInactiveSince[oldMap] = Date.now();
       }
     }
@@ -469,7 +466,7 @@ export class WorldManager extends BaseService implements IWorldManager {
     if (this.mapPlayerCounts[oldMap] === 0) {
       this.game.groundManager.saveSingleGround(oldMap);
 
-      if (this.isDungeon(oldMap)) {
+      if (worldMapIsDungeon(oldMap)) {
         this.cleanUpInstancedMap(oldMap);
 
         consoleLog('Map:Recycle', `Recycling instance map ${oldMap}.`);

@@ -11,7 +11,7 @@ import {
 import { ObjectId } from 'mongodb';
 
 import { itemPropertiesGet, settingGameGet, itemReroll } from '@lotr/content';
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, worldMapIsDungeon } from '@lotr/core';
 import type {
   IGround,
   IGroundItem,
@@ -87,7 +87,7 @@ export class GroundManager extends BaseService {
     grounds.forEach((groundEntity) => {
       // instances older than 24h will not be loaded on next reboot
       if (
-        this.game.worldManager.isDungeon(groundEntity.map) &&
+        worldMapIsDungeon(groundEntity.map) &&
         Date.now() > groundEntity.savedAt + 3600 * 1000 * 24
       ) {
         return;

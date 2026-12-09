@@ -1,5 +1,9 @@
 import { heal } from '@lotr/characters';
-import { worldGetMapAndState, worldMapStateGetForCharacter } from '@lotr/core';
+import {
+  worldGetMapAndState,
+  worldMapStateGetForCharacter,
+  worldMapIsDungeon,
+} from '@lotr/core';
 import type { ICharacter, INPC } from '@lotr/interfaces';
 import { Effect } from '../../../../models';
 
@@ -17,7 +21,7 @@ export class Dangerous extends Effect {
   }
 
   override unapply(char: ICharacter) {
-    if (this.game.worldManager.isDungeon(char.map)) return;
+    if (worldMapIsDungeon(char.map)) return;
 
     const anticipatedRespawn = new Date();
     const respawnSeconds =

@@ -1,4 +1,4 @@
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, npcDieFake } from '@lotr/core';
 import type { ICharacter, IMapScript, INPC } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 
@@ -49,7 +49,7 @@ export class RisanMinesScript implements IMapScript {
   }
 
   private transformMiner(game: IServerGame, npc: INPC) {
-    game.deathHelper.fakeNPCDie(npc);
+    npcDieFake(npc);
     worldGetMapAndState('RisanMines')
       .state?.getNPCSpawner(npc.uuid)
       ?.forceSpawnNPC({

@@ -3,7 +3,7 @@ import {
   itemPropertyGet,
   itemCreate,
 } from '@lotr/content';
-import { worldMapStateGetForCharacter } from '@lotr/core';
+import { worldMapStateGetForCharacter, npcDieFake } from '@lotr/core';
 import { getEffect, hasEffect } from '@lotr/effects';
 import type {
   ICharacter,
@@ -33,7 +33,7 @@ export class BanditWaves extends Effect {
 
     childSpawners.forEach((spawner) => {
       spawner.allNPCS.forEach((n) => {
-        this.game.deathHelper.fakeNPCDie(n);
+        npcDieFake(n);
       });
 
       spawner.forceSpawnNPC({
@@ -229,7 +229,7 @@ export class BanditWaves extends Effect {
 
   private removeAllNPCs(char: ICharacter) {
     worldMapStateGetForCharacter(char)?.allNPCS.forEach((target) => {
-      this.game.deathHelper.fakeNPCDie(target);
+      npcDieFake(target);
     });
   }
 

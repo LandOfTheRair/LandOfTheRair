@@ -79,6 +79,8 @@ import {
 import {
   transmissionSendResponseToAccount,
   worldMapStateGetForCharacter,
+  npcDieFake,
+  npcDie,
 } from '@lotr/core';
 import { gainCurrency } from '@lotr/currency';
 import { consoleError } from '@lotr/logger';
@@ -456,7 +458,7 @@ export class DialogActionHelper
       npcCount++;
       npcRef.hp.current = -1;
       npcRef.dir = Direction.Center;
-      this.game.deathHelper.npcDie(npcRef as INPC);
+      npcDie(npcRef as INPC);
     });
 
     const didSucceed = npcCount > 0;
@@ -665,7 +667,7 @@ export class DialogActionHelper
       });
     }
 
-    this.game.deathHelper.fakeNPCDie(npc);
+    npcDieFake(npc);
 
     return { messages: [returnMessage], shouldContinue: true };
   }

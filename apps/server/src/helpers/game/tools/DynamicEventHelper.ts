@@ -32,6 +32,7 @@ import {
   worldEventAdd,
   worldEventsSet,
   worldEventsGet,
+  npcDieFake,
 } from '@lotr/core';
 import { consoleError } from '@lotr/logger';
 import { oneInX } from '@lotr/rng';
@@ -380,7 +381,7 @@ export class DynamicEventHelper
 
     if (spawnerRef.allNPCS.length <= 1) return;
 
-    this.game.deathHelper.fakeNPCDie(spawnerRef.allNPCS[1]);
+    npcDieFake(spawnerRef.allNPCS[1]);
   }
 
   private canDoRareSpawn(): boolean {

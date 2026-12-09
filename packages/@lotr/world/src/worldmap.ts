@@ -642,3 +642,7 @@ export class InstancedWorldMap extends WorldMap {
     return false;
   }
 }
+
+export function worldMapIsDungeon(mapName: string): boolean {
+  return mapName.includes('-Dungeon');
+}
