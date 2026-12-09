@@ -74,6 +74,7 @@ import {
   questGet,
   settingGameGet,
   itemCreate,
+  itemUpgrade,
 } from '@lotr/content';
 import {
   transmissionSendResponseToAccount,
@@ -817,7 +818,7 @@ export class DialogActionHelper
       return { messages: ['Nothing to upgrade?'], shouldContinue: false };
     }
 
-    this.game.itemHelper.upgradeItem(checkItem, template(upgrade)(player));
+    itemUpgrade(checkItem, template(upgrade)(player));
 
     return { messages: [], shouldContinue: true };
   }

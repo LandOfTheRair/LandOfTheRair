@@ -758,15 +758,6 @@ export interface IInteractionHelper extends IGameService {
 }
 
 export interface IItemHelper extends IGameService {
-  upgradeItem(
-    baseItem: ISimpleItem,
-    upgradeItem: string,
-    bypassLimit?: boolean,
-  ): void;
-  mergeItemRequirements(
-    baseRequirements: IItemRequirements | undefined,
-    newRequirements: IItemRequirements,
-  ): IItemRequirements;
   gainCondition(
     item: ISimpleItem,
     conditionLoss: number,
@@ -784,7 +775,6 @@ export interface IItemHelper extends IGameService {
   tryToUseItem(player: IPlayer, item: ISimpleItem, source: ItemSlot): void;
   useBook(player: IPlayer, book: ISimpleItem, source: ItemSlot): void;
   useRNGBox(player: IPlayer, box: ISimpleItem, source: ItemSlot): void;
-  isEtherForceItem(itemName: string): boolean;
 }
 
 export interface INPCHelper extends IGameService {

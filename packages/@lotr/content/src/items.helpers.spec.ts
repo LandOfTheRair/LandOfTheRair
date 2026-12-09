@@ -1,7 +1,12 @@
 import type { ISimpleItem } from '@lotr/interfaces';
 import { ItemClass, Skill, Stat } from '@lotr/interfaces';
 import { describe, expect, it, vi } from 'vitest';
-import { getHandsItem, itemGetStat, itemGetStats } from './items.helpers';
+import {
+  getHandsItem,
+  itemGetStat,
+  itemGetStats,
+  itemIsEtherForce,
+} from './items.helpers';
 
 const defs: Record<string, object> = {
   Sword: { stats: { [Stat.STR]: 2, [Stat.DEX]: -1 } },
@@ -13,6 +18,11 @@ const defs: Record<string, object> = {
 };
 
 vi.mock('./items', () => ({ itemGet: (name: string) => defs[name] }));
+vi.mock('./core', () => ({
+  coreRNGDungeonConfig: () => ({
+    dungeonConfigs: [{ name: 'Frozen' }, { name: 'Ashen' }],
+  }),
+}));
 
 describe('Items Helpers', () => {
   describe('getHandsItem', () => {
@@ -209,5 +219,13 @@ describe('Items Helpers', () => {
         itemGetStats({ name: 'Nothing', mods: {} } as ISimpleItem),
       ).toEqual({});
     });
+  });
+});
+
+describe('itemIsEtherForce', () => {
+  it('matches items named after an ether force dungeon', () => {
+    expect(itemIsEtherForce('Ashen Halberd')).toBe(true);
+    expect(itemIsEtherForce('Frozen Ring')).toBe(true);
+    expect(itemIsEtherForce('Iron Halberd')).toBe(false);
   });
 });

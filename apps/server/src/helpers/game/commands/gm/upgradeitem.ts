@@ -1,6 +1,7 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
+import { itemUpgrade } from '@lotr/content';
 
 export class GMUpgradeItem extends MacroCommand {
   override aliases = ['@upgradeitem', '@ui'];
@@ -25,7 +26,7 @@ export class GMUpgradeItem extends MacroCommand {
       );
     }
 
-    this.game.itemHelper.upgradeItem(rightHand, leftHand.name, true);
+    itemUpgrade(rightHand, leftHand.name, true);
     this.game.characterHelper.setLeftHand(player, undefined);
 
     this.sendMessage(

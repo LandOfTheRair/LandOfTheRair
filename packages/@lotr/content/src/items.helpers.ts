@@ -6,6 +6,7 @@ import {
   Stat,
   WeaponClasses,
 } from '@lotr/interfaces';
+import { coreRNGDungeonConfig } from './core';
 import { itemGet } from './items';
 import { itemPropertyGet } from './items.properties';
 
@@ -96,4 +97,11 @@ export function isWeapon(item: ISimpleItem): boolean {
 export function isMartialWeapon(item: ISimpleItem): boolean {
   const itemType = itemPropertyGet(item, 'type');
   return itemType === Skill.Staff;
+}
+
+// check if the item comes from an "ether force" map
+export function itemIsEtherForce(itemName: string): boolean {
+  return coreRNGDungeonConfig()
+    .dungeonConfigs.map((x) => x.name)
+    .some((name) => itemName.includes(name));
 }

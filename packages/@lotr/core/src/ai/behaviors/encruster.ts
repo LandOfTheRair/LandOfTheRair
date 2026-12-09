@@ -28,6 +28,7 @@ import {
   itemSetEncrust,
   settingGameGet,
   itemCreate,
+  itemRequirementsMerge,
 } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
@@ -310,10 +311,7 @@ export class EncrusterBehavior implements IAIBehavior {
         itemPropertySet(
           rightHand,
           'requirements',
-          game.itemHelper.mergeItemRequirements(
-            leftRequirements,
-            rightRequirements,
-          ),
+          itemRequirementsMerge(leftRequirements, rightRequirements),
         );
 
         loseCurrency(player, encrustCost);

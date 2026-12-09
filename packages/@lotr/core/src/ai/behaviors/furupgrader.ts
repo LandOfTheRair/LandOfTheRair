@@ -23,6 +23,8 @@ import {
   itemPropertiesGet,
   itemPropertyGet,
   itemPropertySet,
+  itemUpgrade,
+  itemRequirementsMerge,
 } from '@lotr/content';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 
@@ -150,14 +152,11 @@ export class FurUpgraderBehavior implements IAIBehavior {
         itemPropertySet(
           rightHand,
           'requirements',
-          game.itemHelper.mergeItemRequirements(
-            leftRequirements,
-            rightRequirements,
-          ),
+          itemRequirementsMerge(leftRequirements, rightRequirements),
         );
         itemPropertySet(rightHand, 'owner', player.username);
 
-        game.itemHelper.upgradeItem(rightHand, leftHand.name, true);
+        itemUpgrade(rightHand, leftHand.name, true);
         game.characterHelper.setLeftHand(player, undefined);
 
         return 'Your item is upgraded!';

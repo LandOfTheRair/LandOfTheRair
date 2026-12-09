@@ -10,7 +10,12 @@ import type {
 import { ItemClass, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
-import { isWeapon, itemIsOwnedBy, itemPropertiesGet } from '@lotr/content';
+import {
+  isWeapon,
+  itemIsOwnedBy,
+  itemPropertiesGet,
+  itemIsEtherForce,
+} from '@lotr/content';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 
 export class RNGArtificerBehavior implements IAIBehavior {
@@ -63,7 +68,7 @@ export class RNGArtificerBehavior implements IAIBehavior {
         if (!itemIsOwnedBy(player, rightHand)) {
           return 'That item is not yours to upgrade!';
         }
-        if (!game.itemHelper.isEtherForceItem(name ?? '')) {
+        if (!itemIsEtherForce(name ?? '')) {
           return 'That item does not originate from the twisted ether!';
         }
 

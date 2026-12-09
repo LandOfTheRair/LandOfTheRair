@@ -4,10 +4,16 @@ import {
   itemCanBeUpgraded,
   itemCanBeUsedForUpgrade,
   itemMarkIdentified,
+  itemRequirementsMerge,
   itemSetEncrust,
+  itemUpgrade,
 } from './items.upgrades';
 
 // Mock dependencies
+vi.mock('./items.create', () => ({
+  itemCreate: (name: string) => (name === 'Missing' ? undefined : { name }),
+}));
+
 vi.mock('./items.properties', () => ({
   itemPropertiesGet: vi.fn(),
   itemPropertyGet: vi.fn(),
@@ -730,6 +736,66 @@ describe('Items Upgrades Functions', () => {
       itemMarkIdentified(corruptedItem, 1);
 
       expect(mockItemPropertySet).toHaveBeenCalledTimes(2);
+    });
+  });
+});
+
+describe('itemUpgrade', () => {
+  const sword = (upgrades?: string[]) =>
+    ({ name: 'Sword', mods: { upgrades } }) as ISimpleItem;
+
+  it('adds the upgrade when there is room or the limit is bypassed', () => {
+    const item = sword();
+    expect(itemUpgrade(item, 'Stone', true)).toBe(true);
+    expect(itemUpgrade(item, 'Gem', true)).toBe(true);
+    expect(item.mods.upgrades).toEqual(['Stone', 'Gem']);
+  });
+
+  it('refuses unknown upgrades and full items', () => {
+    const item = sword(['Stone']);
+    expect(itemUpgrade(item, 'Missing', true)).toBe(false);
+    expect(itemUpgrade(item, 'Gem')).toBe(false);
+    expect(item.mods.upgrades).toEqual(['Stone']);
+  });
+});
+
+describe('itemRequirementsMerge', () => {
+  it('returns whichever side exists when the other is missing', () => {
+    const only = { level: 3 };
+    expect(itemRequirementsMerge(only, undefined as never)).toBe(only);
+    expect(itemRequirementsMerge(undefined, only)).toBe(only);
+  });
+
+  it('fills gaps and keeps the higher level without touching the first', () => {
+    const first = { level: 5, baseClass: 'Mage' } as never;
+    const merged = itemRequirementsMerge(first, {
+      level: 10,
+      baseClass: 'Thief',
+      alignment: 'Good',
+      quest: 'Rats',
+    } as never);
+    expect(merged).toEqual({
+      level: 10,
+      baseClass: 'Mage',
+      alignment: 'Good',
+      quest: 'Rats',
+    });
+    expect(first).toEqual({ level: 5, baseClass: 'Mage' });
+  });
+
+  it('keeps existing values over new ones', () => {
+    const first = { level: 5, alignment: 'Evil', quest: 'Bats' } as never;
+    expect(
+      itemRequirementsMerge(first, {
+        level: 2,
+        alignment: 'Good',
+        quest: 'Rats',
+      } as never),
+    ).toEqual({ level: 5, alignment: 'Evil', quest: 'Bats' });
+    expect(itemRequirementsMerge({}, { level: 1 })).toEqual({});
+    expect(itemRequirementsMerge({}, { level: 2 })).toEqual({ level: 2 });
+    expect(itemRequirementsMerge({}, { baseClass: 'Thief' } as never)).toEqual({
+      baseClass: 'Thief',
     });
   });
 });

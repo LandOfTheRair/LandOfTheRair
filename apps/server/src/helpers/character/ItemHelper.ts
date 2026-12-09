@@ -5,7 +5,6 @@ import type {
   ICharacter,
   IDialogChatAction,
   IItemHelper,
-  IItemRequirements,
   IPlayer,
   ISimpleItem,
   ItemSlot,
@@ -14,8 +13,6 @@ import { GameServerResponse, ItemClass } from '@lotr/interfaces';
 import { BaseService } from '../../models/BaseService';
 
 import {
-  coreRNGDungeonConfig,
-  itemCanBeUpgraded,
   itemCanGetBenefitsFrom,
   itemGet,
   itemIsBroken,
@@ -98,55 +95,6 @@ export class ItemHelper extends BaseService implements IItemHelper {
       perfect: 4,
       heavenly: 5,
     };
-  }
-
-  // upgrade an item with another item
-  public upgradeItem(
-    baseItem: ISimpleItem,
-    upgradeItem: string,
-    bypassLimit = false,
-  ): boolean {
-    const upgradeRef = itemCreate(upgradeItem);
-    if (!upgradeRef) return false;
-    if (!itemCanBeUpgraded(baseItem, bypassLimit)) return false;
-
-    baseItem.mods.upgrades = baseItem.mods.upgrades || [];
-    baseItem.mods.upgrades.push(upgradeItem);
-
-    return true;
-  }
-
-  public mergeItemRequirements(
-    firstItemRequirements: IItemRequirements | undefined,
-    secondItemRequirements: IItemRequirements,
-  ): IItemRequirements {
-    if (!secondItemRequirements && firstItemRequirements) {
-      return firstItemRequirements;
-    }
-    if (!firstItemRequirements) {
-      return secondItemRequirements;
-    }
-
-    const requirements = cloneDeep(firstItemRequirements);
-    if (
-      secondItemRequirements?.alignment &&
-      !firstItemRequirements?.alignment
-    ) {
-      requirements.alignment = secondItemRequirements.alignment;
-    }
-    if (secondItemRequirements?.baseClass && !firstItemRequirements.baseClass) {
-      requirements.baseClass = secondItemRequirements.baseClass;
-    }
-    if (
-      (secondItemRequirements?.level ?? 1) > (firstItemRequirements?.level ?? 1)
-    ) {
-      requirements.level = secondItemRequirements.level ?? 0;
-    }
-    if (secondItemRequirements?.quest && !firstItemRequirements.quest) {
-      requirements.quest = secondItemRequirements.quest;
-    }
-
-    return requirements;
   }
 
   // gain or lose condition
@@ -526,12 +474,5 @@ export class ItemHelper extends BaseService implements IItemHelper {
     this.game.characterHelper.setEquipmentSlot(player, source, itemRef);
 
     messageSendSimple(player, 'You got something out of the box!');
-  }
-
-  // check if the item comes from an "ether force" map
-  public isEtherForceItem(itemName: string): boolean {
-    return coreRNGDungeonConfig()
-      .dungeonConfigs.map((x) => x.name)
-      .some((name) => itemName.includes(name));
   }
 }

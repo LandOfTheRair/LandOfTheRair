@@ -16,6 +16,8 @@ import {
   itemPropertiesGet,
   itemPropertyGet,
   itemPropertySet,
+  itemUpgrade,
+  itemRequirementsMerge,
 } from '@lotr/content';
 import { distanceFrom } from '@lotr/shared';
 
@@ -135,15 +137,12 @@ export class UpgraderBehavior implements IAIBehavior {
           return 'These items are not compatible!';
         }
 
-        game.itemHelper.upgradeItem(rightHand, leftHand.name, true);
+        itemUpgrade(rightHand, leftHand.name, true);
 
         itemPropertySet(
           rightHand,
           'requirements',
-          game.itemHelper.mergeItemRequirements(
-            leftRequirements,
-            rightRequirements,
-          )!,
+          itemRequirementsMerge(leftRequirements, rightRequirements)!,
         );
         itemPropertySet(rightHand, 'owner', player.username);
 
