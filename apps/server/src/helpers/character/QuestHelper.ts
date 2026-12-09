@@ -1,7 +1,14 @@
 import { Injectable } from 'injection-js';
 
-import { addStatistic, playerExpGain } from '@lotr/characters';
-import { questRecalculateKillsAndStats } from '@lotr/quests';
+import {
+  addStatistic,
+  playerExpGain,
+  playerReputationModify,
+} from '@lotr/characters';
+import {
+  questHolidayTokensGrant,
+  questRecalculateKillsAndStats,
+} from '@lotr/quests';
 import { dailyQuestFinish, questGet } from '@lotr/content';
 import { gainCurrency } from '@lotr/currency';
 import type { Allegiance, IPlayer } from '@lotr/interfaces';
@@ -102,7 +109,7 @@ export class QuestHelper extends BaseService {
       }
 
       if (reward.type === QuestRewardType.Reputation) {
-        this.game.playerHelper.modifyReputationForAllegiance(
+        playerReputationModify(
           player,
           reward.statName as Allegiance,
           reward.value,
@@ -114,7 +121,7 @@ export class QuestHelper extends BaseService {
       }
 
       if (reward.type === QuestRewardType.HolidayTokens) {
-        this.game.holidayHelper.tryGrantHolidayTokens(player, reward.value);
+        questHolidayTokensGrant(player, reward.value);
       }
     });
   }

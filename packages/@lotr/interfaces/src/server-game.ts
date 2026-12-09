@@ -641,10 +641,6 @@ export interface IQuestHelper extends IGameService {
   giveQuestRewards(player: IPlayer, quest: string): void;
 }
 
-export interface IHolidayHelper extends IGameService {
-  tryGrantHolidayTokens(player: IPlayer, amt: number): void;
-}
-
 export interface IMovementHelper extends IGameService {
   moveWithPathfinding(
     character: ICharacter,
@@ -723,11 +719,6 @@ export interface IPlayerHelper extends IGameService {
   gainSkill(player: IPlayer, skill: any, skillGained: number): void;
   gainTradeskill(player: IPlayer, tradeskill: any, amount: number): void;
   gainCurrentSkills(player: IPlayer, skillGained: number): void;
-  modifyReputationForAllegiance(
-    player: IPlayer,
-    allegiance: string,
-    modifier: number,
-  ): void;
   gainLevelStats(player: IPlayer): void;
   tryLevelUp(player: IPlayer, maxLevel?: number): void;
   doSuccor(player: IPlayer, succorInfo: any): void;
@@ -1066,7 +1057,6 @@ export interface IServerGame {
   damageHelperPhysical: IDamageHelperPhysical;
   combatHelper: ICombatHelper;
   questHelper: IQuestHelper;
-  holidayHelper: IHolidayHelper;
   movementHelper: IMovementHelper;
   interactionHelper: IInteractionHelper;
   itemHelper: IItemHelper;

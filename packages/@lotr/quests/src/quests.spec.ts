@@ -1,5 +1,6 @@
 import type { IPlayer } from '@lotr/interfaces';
 import {
+  Currency,
   MessageType,
   QuestRequirementType,
   QuestRewardType,
@@ -10,6 +11,10 @@ const state = vi.hoisted(() => ({
   quests: {} as Record<string, any>,
   holding: false,
   logs: [] as { message: string; types: unknown }[],
+  anyHoliday: false,
+  holiday: undefined as string | undefined,
+  simple: [] as string[],
+  gained: [] as { amount: number; currency: Currency }[],
 }));
 
 vi.mock('@lotr/messages', () => ({
@@ -18,10 +23,23 @@ vi.mock('@lotr/messages', () => ({
     { message }: { message: string },
     types: unknown,
   ) => state.logs.push({ message, types }),
+  messageSendSimple: (_: unknown, message: string) =>
+    state.simple.push(message),
+}));
+
+vi.mock('@lotr/currency', () => ({
+  gainCurrency: (_: unknown, amount: number, currency: Currency) =>
+    state.gained.push({ amount, currency }),
+}));
+
+vi.mock('@lotr/premium', () => ({
+  premiumHolidayTokensGained: (_: unknown, amt: number) => amt * 2,
 }));
 
 vi.mock('@lotr/content', () => ({
   questGet: (name: string) => state.quests[name],
+  isAnyHoliday: () => state.anyHoliday,
+  currentHoliday: () => state.holiday,
 }));
 
 vi.mock('@lotr/characters', () => ({
@@ -31,6 +49,7 @@ vi.mock('@lotr/characters', () => ({
 import {
   questCanStart,
   questDataUpdate,
+  questHolidayTokensGrant,
   questHas,
   questIsComplete,
   questIsPermanentlyComplete,
@@ -257,5 +276,44 @@ describe('quest kill progress', () => {
     questProgressKillTryUpdate(me, 'rat');
     expect(me.quests.activeQuestProgress).toEqual({});
     expect(state.logs).toEqual([]);
+  });
+});
+
+describe('questHolidayTokensGrant', () => {
+  beforeEach(() => {
+    state.anyHoliday = true;
+    state.holiday = undefined;
+    state.simple = [];
+    state.gained = [];
+  });
+
+  it('grants nothing outside a holiday', () => {
+    state.anyHoliday = false;
+    state.holiday = 'Halloween';
+
+    questHolidayTokensGrant({} as IPlayer, 5);
+
+    expect(state.gained).toEqual([]);
+    expect(state.simple).toEqual([]);
+  });
+
+  it('grants nothing for a holiday without its own currency', () => {
+    state.holiday = 'Easter';
+
+    questHolidayTokensGrant({} as IPlayer, 5);
+
+    expect(state.gained).toEqual([]);
+    expect(state.simple).toEqual([]);
+  });
+
+  it('grants the premium-adjusted tokens in the holiday currency', () => {
+    state.holiday = 'Halloween';
+
+    questHolidayTokensGrant({} as IPlayer, 5);
+
+    expect(state.gained).toEqual([
+      { amount: 10, currency: Currency.Halloween },
+    ]);
+    expect(state.simple).toEqual(['You also earned 10 pumpkin coins!']);
   });
 });

@@ -1,4 +1,5 @@
-import type { ICharacter, IPlayer } from '@lotr/interfaces';
+import type { Allegiance, ICharacter, IPlayer } from '@lotr/interfaces';
+import { worldEventIsActive } from '@lotr/world';
 import { DateTime } from 'luxon';
 
 // get the offset for players daily quests
@@ -24,4 +25,19 @@ export function playerGetCurrentDaily(player: IPlayer): number {
   const day = Math.floor(diff / oneDay);
 
   return day + playerDailyOffsetGet(player);
+}
+
+export function playerReputationModify(
+  player: IPlayer,
+  allegiance: Allegiance,
+  mod: number,
+): void {
+  // event that can double rep gain
+  if (worldEventIsActive('Friendship Festival')) {
+    mod *= 2;
+  }
+
+  player.allegianceReputation[allegiance] =
+    player.allegianceReputation[allegiance] ?? 0;
+  player.allegianceReputation[allegiance]! += mod;
 }

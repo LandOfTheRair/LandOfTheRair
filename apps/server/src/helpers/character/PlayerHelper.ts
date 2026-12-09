@@ -26,7 +26,6 @@ import {
   transmissionPlayerPatchMarkDirty,
   worldGetMapAndState,
   worldEventStatGet,
-  worldEventIsActive,
 } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import {
@@ -36,7 +35,6 @@ import {
   calculateXPRequiredForLevel,
 } from '@lotr/exp';
 import type {
-  Allegiance,
   BaseClass,
   BGM,
   Holiday,
@@ -545,22 +543,6 @@ export class PlayerHelper extends BaseService {
       const skillgain = settingGameGet('skillgain', 'one') ?? [];
       this.tryGainSkill(player, primary, skillGained * (skillgain[0] ?? 1));
     }
-  }
-
-  // modify rep for a faction
-  public modifyReputationForAllegiance(
-    player: IPlayer,
-    allegiance: Allegiance,
-    mod: number,
-  ): void {
-    // event that can double rep gain
-    if (worldEventIsActive('Friendship Festival')) {
-      mod *= 2;
-    }
-
-    player.allegianceReputation[allegiance] =
-      player.allegianceReputation[allegiance] ?? 0;
-    player.allegianceReputation[allegiance]! += mod;
   }
 
   // gain stats for leveling up

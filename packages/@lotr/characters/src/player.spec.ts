@@ -1,6 +1,13 @@
 import type { ICharacter, IPlayer } from '@lotr/interfaces';
-import { describe, expect, it } from 'vitest';
-import { isPlayer } from './player';
+import { Allegiance } from '@lotr/interfaces';
+import { describe, expect, it, vi } from 'vitest';
+import { isPlayer, playerReputationModify } from './player';
+
+const repMocks = vi.hoisted(() => ({ activeEvent: '' }));
+
+vi.mock('@lotr/world', () => ({
+  worldEventIsActive: (name: string) => name === repMocks.activeEvent,
+}));
 
 describe('Player Functions', () => {
   const createMockPlayer = (username?: string): IPlayer =>
@@ -95,5 +102,38 @@ describe('Player Functions', () => {
 
       expect(result).toBe(true);
     });
+  });
+});
+
+describe('playerReputationModify', () => {
+  const makeRepPlayer = (
+    allegianceReputation: Partial<Record<Allegiance, number>> = {},
+  ): IPlayer => ({ allegianceReputation }) as unknown as IPlayer;
+
+  it('starts a missing reputation from zero', () => {
+    repMocks.activeEvent = '';
+    const player = makeRepPlayer();
+
+    playerReputationModify(player, Allegiance.Townsfolk, 5);
+
+    expect(player.allegianceReputation[Allegiance.Townsfolk]).toBe(5);
+  });
+
+  it('adds to an existing reputation, including negative changes', () => {
+    repMocks.activeEvent = '';
+    const player = makeRepPlayer({ [Allegiance.Townsfolk]: 10 });
+
+    playerReputationModify(player, Allegiance.Townsfolk, -3);
+
+    expect(player.allegianceReputation[Allegiance.Townsfolk]).toBe(7);
+  });
+
+  it('doubles the change during the Friendship Festival', () => {
+    repMocks.activeEvent = 'Friendship Festival';
+    const player = makeRepPlayer({ [Allegiance.Townsfolk]: 10 });
+
+    playerReputationModify(player, Allegiance.Townsfolk, 5);
+
+    expect(player.allegianceReputation[Allegiance.Townsfolk]).toBe(20);
   });
 });

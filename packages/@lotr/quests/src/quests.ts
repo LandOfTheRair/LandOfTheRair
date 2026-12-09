@@ -1,6 +1,7 @@
 import { template } from 'lodash';
 
-import { questGet } from '@lotr/content';
+import { currentHoliday, isAnyHoliday, questGet } from '@lotr/content';
+import { gainCurrency } from '@lotr/currency';
 import type {
   IPlayer,
   IQuestRequirement,
@@ -11,11 +12,13 @@ import type {
   Stat,
 } from '@lotr/interfaces';
 import {
+  Currency,
   MessageType,
   QuestRequirementType,
   QuestRewardType,
 } from '@lotr/interfaces';
-import { messageSendLogToPlayer } from '@lotr/messages';
+import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
+import { premiumHolidayTokensGained } from '@lotr/premium';
 import { hasHeldItemInEitherHand } from '@lotr/characters';
 
 // used to calculate a hash of npcId:QuestName for when a player kills something, so it can easily be looked up
@@ -244,4 +247,16 @@ export function questProgressKillTryUpdate(
   updateQuests.forEach((quest) => {
     questProgressKillUpdate(player, quest);
   });
+}
+
+export function questHolidayTokensGrant(player: IPlayer, amt: number): void {
+  if (!isAnyHoliday() || !Currency[currentHoliday()]) return;
+
+  const tokensGained = premiumHolidayTokensGained(player, amt);
+
+  gainCurrency(player, tokensGained, Currency[currentHoliday()]);
+  messageSendSimple(
+    player,
+    `You also earned ${tokensGained} ${Currency[currentHoliday()]}!`,
+  );
 }

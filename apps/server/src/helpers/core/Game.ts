@@ -53,7 +53,7 @@ import {
 import { ModKitManager } from '../data/ModKitManager';
 import { TestHelper } from '../data/TestHelper';
 import { CommandHandler, MessageHelper, PlayerManager } from '../game';
-import { DynamicEventHelper, HolidayHelper } from '../game/tools';
+import { DynamicEventHelper } from '../game/tools';
 import { GuildManager } from '../guild';
 import { CharacterRoller, DiscordHelper, LobbyManager } from '../lobby';
 import { RNGDungeonGenerator, RNGDungeonManager } from '../rng';
@@ -131,7 +131,6 @@ export class Game implements IServerGame {
     public damageHelperPhysical: DamageHelperPhysical,
     public combatHelper: CombatHelper,
     public questHelper: QuestHelper,
-    public holidayHelper: HolidayHelper,
     public movementHelper: MovementHelper,
     public interactionHelper: InteractionHelper,
     public itemHelper: ItemHelper,
@@ -207,7 +206,6 @@ export class Game implements IServerGame {
       // these have init functions that do something, but nothing awaitable
       [GameEvent.InitNormal]: [
         'effectManager',
-        'holidayHelper',
         'playerHelper',
         'spellManager',
         'commandHandler',

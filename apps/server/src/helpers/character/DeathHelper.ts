@@ -12,6 +12,7 @@ import {
   playerAxpGain,
   playerExpGain,
   playerExpLose,
+  playerReputationModify,
 } from '@lotr/characters';
 import {
   itemPropertyGet,
@@ -344,11 +345,7 @@ export class DeathHelper extends BaseService {
       );
 
       npc.allegianceMods.forEach(({ delta, allegiance }) => {
-        this.game.playerHelper.modifyReputationForAllegiance(
-          rewarded,
-          allegiance,
-          delta,
-        );
+        playerReputationModify(rewarded, allegiance, delta);
       });
     };
 
