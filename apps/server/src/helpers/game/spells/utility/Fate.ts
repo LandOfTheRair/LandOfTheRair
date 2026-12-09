@@ -5,6 +5,7 @@ import {
   learnedState,
   recalculateLearnedSpells,
   statLosePermanent,
+  characterPermanentStatGain,
 } from '@lotr/characters';
 import { coreFate, settingClassConfigGet } from '@lotr/content';
 import { gainCurrency } from '@lotr/currency';
@@ -66,7 +67,7 @@ export class Fate extends Spell {
           return;
         }
 
-        this.game.characterHelper.gainPermanentStat(
+        characterPermanentStatGain(
           caster,
           statType as Stat,
           stats[statType] ?? 1,
@@ -139,11 +140,7 @@ export class Fate extends Spell {
       }
 
       if (good) {
-        this.game.characterHelper.gainPermanentStat(
-          caster,
-          stat as Stat,
-          statBoosting,
-        );
+        characterPermanentStatGain(caster, stat as Stat, statBoosting);
       } else {
         statLosePermanent(caster, stat as Stat, statBoosting);
       }

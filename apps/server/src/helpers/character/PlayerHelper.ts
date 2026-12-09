@@ -11,6 +11,7 @@ import {
   swimLevelGet,
   trinketExpGain,
   achievementsCheckAll,
+  characterPermanentStatGain,
 } from '@lotr/characters';
 import {
   isHoliday,
@@ -630,7 +631,7 @@ export class PlayerHelper extends BaseService {
     );
 
     if (hpGained > 0) {
-      this.game.characterHelper.gainPermanentStat(player, Stat.HP, hpGained);
+      characterPermanentStatGain(player, Stat.HP, hpGained);
 
       messageSendSimple(player, `You gained ${hpGained} max HP!`);
     }
@@ -643,7 +644,7 @@ export class PlayerHelper extends BaseService {
     );
 
     if (mpGained > 0 && mp.base > 0) {
-      this.game.characterHelper.gainPermanentStat(player, Stat.MP, mpGained);
+      characterPermanentStatGain(player, Stat.MP, mpGained);
 
       messageSendSimple(player, `You gained ${mpGained} max MP!`);
     }

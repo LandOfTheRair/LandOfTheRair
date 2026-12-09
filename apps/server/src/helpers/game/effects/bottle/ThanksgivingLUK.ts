@@ -1,4 +1,4 @@
-import { getBaseStat } from '@lotr/characters';
+import { getBaseStat, characterPermanentStatGain } from '@lotr/characters';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { Stat } from '@lotr/interfaces';
 import { rollInOneHundred } from '@lotr/rng';
@@ -19,7 +19,7 @@ export class ThanksgivingLUK extends Effect {
     });
 
     if (getBaseStat(char, Stat.LUK) < 17 && rollInOneHundred(1)) {
-      this.game.characterHelper.gainPermanentStat(char, Stat.LUK, 1);
+      characterPermanentStatGain(char, Stat.LUK, 1);
       this.sendMessage(char, { message: 'You feel more lucky!' });
     }
   }

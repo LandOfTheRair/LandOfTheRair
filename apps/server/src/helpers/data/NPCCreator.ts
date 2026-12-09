@@ -81,7 +81,12 @@ import {
 } from '@lotr/core';
 import { BaseService } from '../../models/BaseService';
 
-import { getBaseStat, healToFull, manaToFull } from '@lotr/characters';
+import {
+  getBaseStat,
+  healToFull,
+  manaToFull,
+  characterPermanentStatGain,
+} from '@lotr/characters';
 import {
   coreAttributeStats,
   coreChallenge,
@@ -348,11 +353,7 @@ export class NPCCreator extends BaseService {
       ];
 
       buffStats.forEach((stat) => {
-        this.game.characterHelper.gainPermanentStat(
-          baseChar,
-          stat as Stat,
-          statSet,
-        );
+        characterPermanentStatGain(baseChar, stat as Stat, statSet);
       });
 
       Object.values(Skill).forEach((skill) => {
@@ -576,7 +577,7 @@ export class NPCCreator extends BaseService {
     npc.giveXp.max *= attrMult;
 
     stats.forEach(({ stat, boost }) => {
-      this.game.characterHelper.gainPermanentStat(npc, stat as Stat, boost);
+      characterPermanentStatGain(npc, stat as Stat, boost);
     });
 
     effects.forEach((effect) => {
@@ -612,7 +613,7 @@ export class NPCCreator extends BaseService {
     ];
 
     buffStats.forEach((stat) => {
-      this.game.characterHelper.gainPermanentStat(
+      characterPermanentStatGain(
         npc,
         stat as Stat,
         Math.round(getBaseStat(npc, stat) / 3),

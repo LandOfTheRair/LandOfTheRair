@@ -1,4 +1,4 @@
-import { getBaseStat } from '@lotr/characters';
+import { getBaseStat, characterPermanentStatGain } from '@lotr/characters';
 import { settingGetPotionStats } from '@lotr/content';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { Stat } from '@lotr/interfaces';
@@ -11,11 +11,7 @@ export class PermanentWIL extends Effect {
       return this.sendMessage(char, { message: 'The fluid was tasteless.' });
     }
 
-    this.game.characterHelper.gainPermanentStat(
-      char,
-      Stat.WIL,
-      effect.effectInfo.potency,
-    );
+    characterPermanentStatGain(char, Stat.WIL, effect.effectInfo.potency);
     this.sendMessage(char, { message: 'Your aura grows stronger!' });
   }
 }

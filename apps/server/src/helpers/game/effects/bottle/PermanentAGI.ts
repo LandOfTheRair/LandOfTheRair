@@ -1,4 +1,4 @@
-import { getBaseStat } from '@lotr/characters';
+import { getBaseStat, characterPermanentStatGain } from '@lotr/characters';
 import { settingGetPotionStats } from '@lotr/content';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { Stat } from '@lotr/interfaces';
@@ -11,11 +11,7 @@ export class PermanentAGI extends Effect {
       return this.sendMessage(char, { message: 'The fluid was tasteless.' });
     }
 
-    this.game.characterHelper.gainPermanentStat(
-      char,
-      Stat.AGI,
-      effect.effectInfo.potency,
-    );
+    characterPermanentStatGain(char, Stat.AGI, effect.effectInfo.potency);
     this.sendMessage(char, { message: 'You feel like you could run faster!' });
   }
 }

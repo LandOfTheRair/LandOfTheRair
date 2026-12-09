@@ -1,4 +1,4 @@
-import { getBaseStat } from '@lotr/characters';
+import { getBaseStat, characterPermanentStatGain } from '@lotr/characters';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { Stat } from '@lotr/interfaces';
 import { Effect } from '../../../../models';
@@ -9,11 +9,7 @@ export class MinorHP extends Effect {
       return this.sendMessage(char, { message: 'The fluid was tasteless.' });
     }
 
-    this.game.characterHelper.gainPermanentStat(
-      char,
-      Stat.HP,
-      effect.effectInfo.potency,
-    );
+    characterPermanentStatGain(char, Stat.HP, effect.effectInfo.potency);
     this.sendMessage(char, {
       message: 'You feel like you could take on the world!',
     });

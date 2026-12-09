@@ -1,4 +1,4 @@
-import { getBaseStat } from '@lotr/characters';
+import { getBaseStat, characterPermanentStatGain } from '@lotr/characters';
 import { settingClassConfigGet, settingGetPotionStats } from '@lotr/content';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { Stat } from '@lotr/interfaces';
@@ -13,7 +13,7 @@ export class PermanentWIS extends Effect {
 
     const canGainMP = canGainMPFromWisPots && getBaseStat(char, Stat.MP) < 200;
     if (canGainMP) {
-      this.game.characterHelper.gainPermanentStat(char, Stat.MP, 2);
+      characterPermanentStatGain(char, Stat.MP, 2);
     }
 
     const max = settingGetPotionStats()[effect.effectInfo.tier as string] ?? 13;
@@ -21,11 +21,7 @@ export class PermanentWIS extends Effect {
       return this.sendMessage(char, { message: 'The fluid was tasteless.' });
     }
 
-    this.game.characterHelper.gainPermanentStat(
-      char,
-      Stat.WIS,
-      effect.effectInfo.potency,
-    );
+    characterPermanentStatGain(char, Stat.WIS, effect.effectInfo.potency);
     this.sendMessage(char, {
       message: 'You feel like you can make better decisions!',
     });

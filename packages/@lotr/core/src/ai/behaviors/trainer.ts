@@ -30,6 +30,7 @@ import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { worldGetMapAndState } from '@lotr/world';
 import { messageSendSimple } from '@lotr/messages';
 import { worldPlayerGet } from '@lotr/world';
+import { characterPermanentStatGain } from '@lotr/characters';
 
 function cantTrainReason(
   player: IPlayer,
@@ -519,7 +520,7 @@ export class TrainerBehavior implements IAIBehavior {
       messageSendSimple(player, `${npc.name} revived you!`);
 
       game.deathHelper.restore(player, { map: npc.map, x: npc.x, y: npc.y });
-      game.characterHelper.gainPermanentStat(player, Stat.CON, 1);
+      characterPermanentStatGain(player, Stat.CON, 1);
     });
   }
 }

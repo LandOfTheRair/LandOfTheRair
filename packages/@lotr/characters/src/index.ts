@@ -17,6 +17,7 @@ export * from './skills';
 export * from './spells';
 export * from './statistics';
 export * from './stats';
+export * from './stats.permanent';
 export * from './stattotals';
 export * from './status';
 export * from './stealth';

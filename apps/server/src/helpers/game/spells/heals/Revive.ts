@@ -4,6 +4,7 @@ import { ItemClass, SoundEffect, Stat } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { messageSendSimple } from '@lotr/messages';
 import { worldPlayerGet } from '@lotr/core';
+import { characterPermanentStatGain } from '@lotr/characters';
 
 export class Revive extends Spell {
   override cast(
@@ -43,7 +44,7 @@ export class Revive extends Spell {
         x: caster.x,
         y: caster.y,
       });
-      this.game.characterHelper.gainPermanentStat(player, Stat.CON, 1);
+      characterPermanentStatGain(player, Stat.CON, 1);
 
       didRevive = true;
 

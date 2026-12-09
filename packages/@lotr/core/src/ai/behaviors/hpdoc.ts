@@ -15,6 +15,7 @@ import {
   characterStatTotalsCalculate,
   getBaseStat,
   playerCalcRequiredGoldForNextHPMP,
+  characterPermanentStatGain,
 } from '@lotr/characters';
 import { settingClassConfigGet, settingGameGet } from '@lotr/content';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
@@ -119,7 +120,7 @@ export class HPDocBehavior implements IAIBehavior {
           totalAvailable -= cost;
           totalCost += cost;
           totalHPGained++;
-          game.characterHelper.gainPermanentStat(player, Stat.HP, 1);
+          characterPermanentStatGain(player, Stat.HP, 1);
           const hp = getBaseStat(player, Stat.HP);
 
           if (hp >= maxHpForTier) {

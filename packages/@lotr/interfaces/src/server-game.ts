@@ -807,7 +807,6 @@ export interface ICharacterHelper extends IGameService {
   setLeftHand(char: ICharacter, item: ISimpleItem | undefined): void;
   addAgro(char: ICharacter, target: ICharacter, amount: number): void;
   clearAgro(char: ICharacter, target: ICharacter): void;
-  gainPermanentStat(character: ICharacter, stat: Stat, value?: number): boolean;
   recalculateEverything(character: ICharacter): void;
   checkEncumberance(character: ICharacter): void;
   tick(character: ICharacter, tick: number): void;

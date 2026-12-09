@@ -38,11 +38,9 @@ import {
   itemPropertiesGet,
   itemPropertyGet,
   settingClassConfigGet,
-  settingGetMaxStats,
   traitLevelValue,
 } from '@lotr/content';
 import { rollInOneHundred } from '@lotr/rng';
-import { cleanNumber } from '@lotr/shared';
 import { worldPartyMembersInRange } from '@lotr/core';
 import { inventoryTryToBindItem } from '@lotr/inventory';
 
@@ -245,36 +243,6 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
         delete char.agro[otherPlayer.uuid];
       });
     }
-  }
-
-  // gain a permanent stat (from a bottle, or some other source)
-  public gainPermanentStat(
-    character: ICharacter,
-    stat: Stat,
-    value = 1,
-  ): boolean {
-    const cleanValue = cleanNumber(value, 0);
-
-    // hp/mp always go up with no limit
-    if (stat === Stat.HP || stat === Stat.MP) {
-      character.stats[stat] = (character.stats[stat] ?? 1) + cleanValue;
-      return true;
-    }
-
-    const curStat = character.stats[stat] ?? 1;
-
-    const hardBaseCap = settingGetMaxStats();
-
-    // cannot exceed the hard cap
-    if (curStat + cleanValue > hardBaseCap) return false;
-
-    // but if we're under it, we boost
-    character.stats[stat] = (character.stats[stat] ?? 1) + cleanValue;
-
-    // recalculate stats
-    characterStatTotalsCalculate(character);
-
-    return true;
   }
 
   // recalculate everything, basically when equipment changes usually
