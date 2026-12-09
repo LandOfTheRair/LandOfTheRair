@@ -12,6 +12,7 @@ export * from './npc.damage';
 export * from './pet';
 export * from './player';
 export * from './player.axp';
+export * from './player.exp';
 export * from './player.statbuys';
 export * from './regen';
 export * from './skills';

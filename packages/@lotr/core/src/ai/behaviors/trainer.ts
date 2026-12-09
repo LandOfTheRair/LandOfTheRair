@@ -30,7 +30,12 @@ import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { worldGetMapAndState } from '@lotr/world';
 import { messageSendSimple } from '@lotr/messages';
 import { worldPlayerGet } from '@lotr/world';
-import { characterPermanentStatGain } from '@lotr/characters';
+import {
+  characterPermanentStatGain,
+  playerSkillTrain,
+  playerExpGain,
+  playerAncientLevelUpTry,
+} from '@lotr/characters';
 import { equipmentSlotSet } from '@lotr/equipment';
 import { traitsReset } from '../../traits';
 
@@ -283,7 +288,7 @@ export class TrainerBehavior implements IAIBehavior {
           return 'I cannot train you for some reason!';
         }
 
-        game.playerHelper.trainSkill(player, skill, skillTrainingGained);
+        playerSkillTrain(player, skill, skillTrainingGained);
 
         // gain 1/10 of the gold as exp
         let expGained = 1;
@@ -294,7 +299,7 @@ export class TrainerBehavior implements IAIBehavior {
           if (isNaN(expGained)) expGained = 1;
         }
 
-        game.playerHelper.gainExp(player, expGained);
+        playerExpGain(player, expGained);
 
         // if we ran out of gold, banish it
         rightHand.mods.value -= coinsTaken;
@@ -359,7 +364,7 @@ export class TrainerBehavior implements IAIBehavior {
         if (player.level < 50) return 'You are not ready for my teachings.';
 
         const oldLevel = player.traits.ap;
-        game.playerHelper.tryAncientLevelUp(player);
+        playerAncientLevelUpTry(player);
         const newLevel = player.traits.ap;
 
         if (oldLevel === newLevel) {

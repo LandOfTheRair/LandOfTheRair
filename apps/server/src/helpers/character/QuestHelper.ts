@@ -1,6 +1,6 @@
 import { Injectable } from 'injection-js';
 
-import { addStatistic } from '@lotr/characters';
+import { addStatistic, playerExpGain } from '@lotr/characters';
 import { questRecalculateKillsAndStats } from '@lotr/quests';
 import { dailyQuestFinish, questGet } from '@lotr/content';
 import { gainCurrency } from '@lotr/currency';
@@ -78,7 +78,7 @@ export class QuestHelper extends BaseService {
 
     (questRef.rewards || []).forEach((reward) => {
       if (reward.type === QuestRewardType.XP) {
-        this.game.playerHelper.gainExp(player, reward.value);
+        playerExpGain(player, reward.value);
         messageSendSimple(
           player,
           `You gained ${reward.value.toLocaleString()} XP!`,

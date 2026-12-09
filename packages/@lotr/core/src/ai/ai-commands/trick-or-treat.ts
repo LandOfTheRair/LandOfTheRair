@@ -14,6 +14,7 @@ import { distanceFrom } from '@lotr/shared';
 import { isHoliday, itemCreate } from '@lotr/content';
 import { rollInOneHundred } from '@lotr/rng';
 import { equipmentSlotSet } from '@lotr/equipment';
+import { playerExpLose } from '@lotr/characters';
 
 export const trickOrTreat = (
   game: IServerGame,
@@ -53,7 +54,7 @@ export const trickOrTreat = (
 
       if (rollInOneHundred(20)) {
         if (rollInOneHundred(30) && player.exp > 5000) {
-          game.playerHelper.loseExp(player, random(100, 1000));
+          playerExpLose(player, random(100, 1000));
         } else {
           game.combatHelper.dealOnesidedDamage(player, {
             damage: 10,

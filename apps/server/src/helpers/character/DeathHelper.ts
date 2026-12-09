@@ -9,6 +9,9 @@ import {
   isPlayer,
   playerCalcAXPReward,
   statLosePermanent,
+  playerAxpGain,
+  playerExpGain,
+  playerExpLose,
 } from '@lotr/characters';
 import {
   itemPropertyGet,
@@ -324,13 +327,13 @@ export class DeathHelper extends BaseService {
       const axpRewardThreshold =
         settingGameGet('character', 'axpRewardThreshold') ?? 5;
       if (rewarded.level - npc.level <= axpRewardThreshold) {
-        this.game.playerHelper.gainAxp(rewarded, playerCalcAXPReward(npc));
+        playerAxpGain(rewarded, playerCalcAXPReward(npc));
       }
 
       questProgressKillTryUpdate(rewarded, npc.npcId);
 
       const mult = this.game.playerHelper.expMultiplierForMap(rewarded);
-      this.game.playerHelper.gainExp(rewarded, earnedExp * multiplier * mult);
+      playerExpGain(rewarded, earnedExp * multiplier * mult);
 
       rewarded.flaggedSkills = (rewarded.flaggedSkills || []).filter((x) =>
         this.game.playerHelper.canGainSkillOnMap(rewarded, x),
@@ -389,7 +392,7 @@ export class DeathHelper extends BaseService {
 
       statLosePermanent(dead, Stat.HP, Math.floor(eatTier));
 
-      this.game.playerHelper.loseExp(dead as IPlayer, lostXP);
+      playerExpLose(dead as IPlayer, lostXP);
       this.game.playerHelper.loseSkill(dead as IPlayer, randomSkill, lostSkill);
     }
   }

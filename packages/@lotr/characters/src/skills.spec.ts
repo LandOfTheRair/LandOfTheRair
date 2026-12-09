@@ -1,7 +1,7 @@
 import { calcSkillLevelForCharacter } from '@lotr/exp';
-import type { ICharacter, Skill } from '@lotr/interfaces';
+import type { ICharacter, IPlayer, Skill } from '@lotr/interfaces';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getSkillLevel } from './skills';
+import { getSkillLevel, playerSkillTrain } from './skills';
 import { getStat } from './stats';
 
 // Mock the dependencies
@@ -141,5 +141,28 @@ describe('Skill Functions', () => {
 
       expect(result).toBe(1099);
     });
+  });
+});
+
+describe('playerSkillTrain', () => {
+  const makeTrainee = (paidSkills: Record<string, number>): IPlayer =>
+    ({ paidSkills }) as unknown as IPlayer;
+
+  it('adds to existing paid skill', () => {
+    const player = makeTrainee({ Sword: 10 });
+    playerSkillTrain(player, 'Sword' as Skill, 5);
+    expect(player.paidSkills['Sword']).toBe(15);
+  });
+
+  it('starts missing paid skill at 0', () => {
+    const player = makeTrainee({});
+    playerSkillTrain(player, 'Sword' as Skill, 5);
+    expect(player.paidSkills['Sword']).toBe(5);
+  });
+
+  it('resets a NaN paid skill to the trained amount', () => {
+    const player = makeTrainee({ Sword: NaN });
+    playerSkillTrain(player, 'Sword' as Skill, 5);
+    expect(player.paidSkills['Sword']).toBe(5);
   });
 });

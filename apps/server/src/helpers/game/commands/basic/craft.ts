@@ -1,6 +1,6 @@
 import { clamp } from 'lodash';
 
-import { addStatistic, hasLearned } from '@lotr/characters';
+import { addStatistic, hasLearned, playerExpGain } from '@lotr/characters';
 import {
   coreMaterialStorage,
   itemIsOwnedBy,
@@ -219,7 +219,7 @@ export class Craft extends MacroCommand {
       );
     }
 
-    this.game.playerHelper.gainExp(player, recipe.xpGained);
+    playerExpGain(player, recipe.xpGained);
 
     messageSendLogToRadius(player, 4, {
       message: `${player.name} crafted ${recipe.name}.`,

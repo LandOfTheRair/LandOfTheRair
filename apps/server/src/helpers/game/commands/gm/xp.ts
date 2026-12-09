@@ -1,5 +1,6 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { playerExpGain } from '@lotr/characters';
 
 export class GMXP extends MacroCommand {
   override aliases = ['@gainexp', '@xp'];
@@ -14,7 +15,7 @@ export class GMXP extends MacroCommand {
     }
 
     const value = +args.stringArgs;
-    this.game.playerHelper.gainExp(player, value);
+    playerExpGain(player, value);
 
     this.sendMessage(player, `You gained ${value} XP.`);
   }

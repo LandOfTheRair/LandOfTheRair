@@ -9,7 +9,6 @@ import {
   isDead,
   isPlayer,
   swimLevelGet,
-  trinketExpGain,
   achievementsCheckAll,
   characterPermanentStatGain,
 } from '@lotr/characters';
@@ -17,7 +16,6 @@ import {
   isHoliday,
   settingClassConfigGet,
   settingGameGet,
-  settingGetMaxExp,
   settingGetMaxSkillExp,
   textGidDescriptionGet,
 } from '@lotr/content';
@@ -47,11 +45,7 @@ import type {
 } from '@lotr/interfaces';
 import { DamageClass, MessageType, Skill, Stat } from '@lotr/interfaces';
 import { consoleLog, logCrashContextEntry } from '@lotr/logger';
-import {
-  premiumAxpGained,
-  premiumSkillGained,
-  premiumXpGained,
-} from '@lotr/premium';
+import { premiumSkillGained } from '@lotr/premium';
 import { cleanNumber } from '@lotr/shared';
 import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
@@ -394,16 +388,6 @@ export class PlayerHelper extends BaseService {
     }
   }
 
-  // flag a certain skill for a player
-  public trainSkill(player: IPlayer, skill: Skill, amt: number): void {
-    player.paidSkills[skill] = player.paidSkills[skill] || 0;
-
-    const baseVal = player.paidSkills[skill] ?? 0;
-    player.paidSkills[skill] = baseVal + amt;
-
-    if (isNaN(baseVal + amt)) player.paidSkills[skill] = amt;
-  }
-
   // whether or not the player can get skill on the current map
   public canGainSkillOnMap(player: IPlayer, skill: Skill): boolean {
     const map = worldGetMapAndState(player.map)?.map;
@@ -429,45 +413,6 @@ export class PlayerHelper extends BaseService {
     if (player.exp < map.maxLevelExp) return this.mapXPMultiplier.secondSoftCut;
 
     return this.mapXPMultiplier.hardCut;
-  }
-
-  // lose exp (eat, suck)
-  public loseExp(player: IPlayer, xpLost: number): void {
-    this.gainExp(player, -xpLost);
-  }
-
-  // gain exp for a player
-  public gainExp(player: IPlayer, xpGained: number): void {
-    if (player.gainingAXP && xpGained > 0) return;
-    if (isDead(player) && xpGained > 0) return;
-
-    if (xpGained > 0) {
-      const xpGainBoostPercent =
-        getStat(player, Stat.XPBonusPercent) +
-        worldEventStatGet(Stat.XPBonusPercent);
-      xpGained += Math.floor((xpGainBoostPercent / 100) * xpGained);
-      xpGained = premiumXpGained(player, xpGained);
-      xpGained = cleanNumber(xpGained, 0, {
-        floor: true,
-      });
-    }
-
-    player.exp = Math.max(Math.floor(player.exp + xpGained), 1);
-    player.exp = Math.min(player.exp, settingGetMaxExp());
-
-    trinketExpGain(player, xpGained);
-  }
-
-  // gain axp for a player
-  public gainAxp(player: IPlayer, axpGained: number): void {
-    if (!player.gainingAXP && axpGained > 0) return;
-    if (isDead(player) && axpGained > 0) return;
-
-    axpGained = premiumAxpGained(player, axpGained);
-    axpGained = cleanNumber(axpGained, 0, {
-      floor: true,
-    });
-    player.axp = Math.max(Math.floor(player.axp + axpGained), 0);
   }
 
   // try to gain skill based on the current map etc
@@ -677,16 +622,6 @@ export class PlayerHelper extends BaseService {
 
     achievementsCheckAll(player as Player);
     this.game.guildManager.syncPlayerWithGuild(player as Player);
-  }
-
-  public tryAncientLevelUp(player: IPlayer): void {
-    const maxPerLevel = settingGameGet('character', 'axpPerLevel') ?? 500;
-
-    while (player.axp > maxPerLevel) {
-      player.axp -= maxPerLevel;
-      player.ancientLevel += 1;
-      player.traits.ap += 1;
-    }
   }
 
   // teleport the player to the succor location

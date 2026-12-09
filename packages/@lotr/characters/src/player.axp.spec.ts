@@ -1,10 +1,30 @@
-import type { ICharacter } from '@lotr/interfaces';
+import type { ICharacter, IPlayer } from '@lotr/interfaces';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { playerCalcAXPReward } from './player.axp';
+import {
+  playerAncientLevelUpTry,
+  playerAxpGain,
+  playerCalcAXPReward,
+} from './player.axp';
+
+const axpMocks = vi.hoisted(() => ({
+  dead: false,
+  premiumMult: 1,
+  axpPerLevel: undefined as number | undefined,
+}));
 
 // Mock dependencies
 vi.mock('@lotr/effects', () => ({
   hasEffect: vi.fn(),
+}));
+vi.mock('./status', () => ({ isDead: () => axpMocks.dead }));
+vi.mock('@lotr/premium', () => ({
+  premiumAxpGained: (_p: IPlayer, v: number) => v * axpMocks.premiumMult,
+}));
+vi.mock('@lotr/content', () => ({
+  settingGameGet: (cat: string, key: string) =>
+    cat === 'character' && key === 'axpPerLevel'
+      ? axpMocks.axpPerLevel
+      : undefined,
 }));
 
 describe('Player AXP Functions', () => {
@@ -406,5 +426,75 @@ describe('Player AXP Functions', () => {
         expect(originalChar).toEqual(charCopy);
       });
     });
+  });
+});
+
+const makeAxpPlayer = (axp = 100): IPlayer =>
+  ({
+    axp,
+    gainingAXP: true,
+    ancientLevel: 0,
+    traits: { ap: 0 },
+  }) as unknown as IPlayer;
+
+describe('playerAxpGain', () => {
+  beforeEach(() => {
+    Object.assign(axpMocks, { dead: false, premiumMult: 1 });
+  });
+
+  it('adds premium-boosted axp and floors it', () => {
+    axpMocks.premiumMult = 1.5;
+    const player = makeAxpPlayer();
+    playerAxpGain(player, 7);
+    expect(player.axp).toBe(110);
+  });
+
+  it('floors the gain before adding it', () => {
+    const player = makeAxpPlayer(0.5);
+    playerAxpGain(player, 0.5);
+    expect(player.axp).toBe(0);
+  });
+
+  it('ignores gains when not gaining axp or dead', () => {
+    const off = makeAxpPlayer();
+    off.gainingAXP = false;
+    playerAxpGain(off, 5);
+    axpMocks.dead = true;
+    const dead = makeAxpPlayer();
+    playerAxpGain(dead, 5);
+    expect([off.axp, dead.axp]).toEqual([100, 100]);
+  });
+
+  it('applies losses when not gaining axp or dead, never below 0', () => {
+    axpMocks.dead = true;
+    const player = makeAxpPlayer();
+    player.gainingAXP = false;
+    playerAxpGain(player, -30);
+    expect(player.axp).toBe(70);
+    playerAxpGain(player, -500);
+    expect(player.axp).toBe(0);
+  });
+});
+
+describe('playerAncientLevelUpTry', () => {
+  beforeEach(() => {
+    axpMocks.axpPerLevel = undefined;
+  });
+
+  it('levels up once per 500 axp by default, only while strictly above', () => {
+    const player = makeAxpPlayer(1500);
+    playerAncientLevelUpTry(player);
+    expect([player.axp, player.ancientLevel, player.traits.ap]).toEqual([
+      500, 2, 2,
+    ]);
+  });
+
+  it('uses the configured axp per level', () => {
+    axpMocks.axpPerLevel = 100;
+    const player = makeAxpPlayer(250);
+    playerAncientLevelUpTry(player);
+    expect([player.axp, player.ancientLevel, player.traits.ap]).toEqual([
+      50, 2, 2,
+    ]);
   });
 });

@@ -6,6 +6,7 @@ import {
   recalculateLearnedSpells,
   statLosePermanent,
   characterPermanentStatGain,
+  playerExpGain,
 } from '@lotr/characters';
 import { coreFate, settingClassConfigGet } from '@lotr/content';
 import { gainCurrency } from '@lotr/currency';
@@ -114,7 +115,7 @@ export class Fate extends Spell {
           }
         }
 
-        this.game.playerHelper.gainExp(player, xpChange);
+        playerExpGain(player, xpChange);
       }
     }
 

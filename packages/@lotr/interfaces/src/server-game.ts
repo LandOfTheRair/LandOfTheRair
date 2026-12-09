@@ -720,13 +720,9 @@ export interface IPlayerHelper extends IGameService {
     opts?: { ignoreMessages?: boolean; sendFOV?: boolean },
   ): void;
   flagSkill(player: IPlayer, skill: any): void;
-  trainSkill(player: IPlayer, skill: any, amt: number): void;
   canGainSkillOnMap(player: IPlayer, skill: any): boolean;
   canGainExpOnMap(player: IPlayer): boolean;
   expMultiplierForMap(player: IPlayer): number;
-  loseExp(player: IPlayer, xpLost: number): void;
-  gainExp(player: IPlayer, xpGained: number): void;
-  gainAxp(player: IPlayer, axpGained: number): void;
   tryGainSkill(player: IPlayer, skill: any, skillGained: number): void;
   loseSkill(player: IPlayer, skill: any, skillLost: number): void;
   gainSkill(player: IPlayer, skill: any, skillGained: number): void;
@@ -739,7 +735,6 @@ export interface IPlayerHelper extends IGameService {
   ): void;
   gainLevelStats(player: IPlayer): void;
   tryLevelUp(player: IPlayer, maxLevel?: number): void;
-  tryAncientLevelUp(player: IPlayer): void;
   doSuccor(player: IPlayer, succorInfo: any): void;
   refreshPlayerMapState(player: any): void;
   resetSpawnPointToDefault(player: any): void;

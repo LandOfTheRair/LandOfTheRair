@@ -1,6 +1,6 @@
 import { random, sample } from 'lodash';
 
-import { getStat, isPlayer } from '@lotr/characters';
+import { getStat, isPlayer, playerExpLose } from '@lotr/characters';
 import { SpellCommand } from '@lotr/core';
 import type { ICharacter, IPlayer, Skill } from '@lotr/interfaces';
 import { DamageClass, Stat } from '@lotr/interfaces';
@@ -25,7 +25,7 @@ export class SkillSuckStrong extends SpellCommand {
     const damage = diceRoll(6, getStat(executor, Stat.STR));
 
     if (isPlayer(target)) {
-      this.game.playerHelper.loseExp(target as IPlayer, random(35000, 52500));
+      playerExpLose(target as IPlayer, random(35000, 52500));
       this.game.playerHelper.loseSkill(
         target as IPlayer,
         sample(Object.keys(target.skills)) as Skill,
