@@ -404,13 +404,7 @@ export interface IMarketDB extends IGameService {
   ): Promise<any>;
 }
 
-export interface IGroundDB extends IGameService {
-  loadAllGrounds(): Promise<any[]>;
-  saveSingleGround(ground: any): Promise<any>;
-  removeGround(map: string): Promise<any>;
-  removeAllGroundsByParty(partyName: string): Promise<any>;
-  saveAllGrounds(grounds: any[]): Promise<any>;
-}
+export interface IGroundDB extends IGameService {}
 
 export interface IEventsDB extends IGameService {}
 

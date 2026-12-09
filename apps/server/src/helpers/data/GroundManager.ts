@@ -8,7 +8,14 @@ import {
   sortBy,
   updateWith,
 } from 'lodash';
-import { ObjectId, Ground } from '@lotr/db';
+import {
+  ObjectId,
+  Ground,
+  dbFindMany,
+  dbGroundRemove,
+  dbGroundsRemoveByParty,
+  dbGroundsSave,
+} from '@lotr/db';
 
 import { itemPropertiesGet, settingGameGet, itemReroll } from '@lotr/content';
 import { worldGetMapAndState, worldMapIsDungeon } from '@lotr/core';
@@ -56,7 +63,7 @@ export class GroundManager extends BaseService {
   }
 
   public async removeGroundsForParties(partyName: string): Promise<void> {
-    await this.game.groundDB.removeAllGroundsByParty(partyName);
+    await dbGroundsRemoveByParty(partyName);
 
     Object.keys(this.groundEntities).forEach((groundName) => {
       if (this.groundEntities[groundName].partyName !== partyName) return;
@@ -82,7 +89,7 @@ export class GroundManager extends BaseService {
 
   // load the ground from the db and sort it out
   public async loadGround() {
-    const grounds = await this.game.groundDB.loadAllGrounds();
+    const grounds = await dbFindMany<Ground>(Ground, {});
     grounds.forEach((groundEntity) => {
       // instances older than 24h will not be loaded on next reboot
       if (
@@ -128,7 +135,7 @@ export class GroundManager extends BaseService {
     const save = this.getSaveGround(mapName);
     if (!save) return;
 
-    return this.game.groundDB.saveSingleGround(save);
+    return this.persistGrounds([save]);
   }
 
   public async saveAllGround(): Promise<any> {
@@ -144,7 +151,17 @@ export class GroundManager extends BaseService {
     const allSaves = maps
       .map((map) => this.getSaveGround(map))
       .filter(Boolean) as Ground[];
-    return this.game.groundDB.saveAllGrounds(allSaves);
+    return this.persistGrounds(allSaves);
+  }
+
+  // unclaimed dungeon instances are never saved
+  private async persistGrounds(grounds: Ground[]): Promise<any> {
+    grounds = grounds.filter(
+      (x) =>
+        !worldMapIsDungeon(x.map) || (worldMapIsDungeon(x.map) && x.partyName),
+    );
+
+    return dbGroundsSave(grounds);
   }
 
   private getSaveGround(mapName: string): Ground | undefined {
@@ -443,7 +460,7 @@ export class GroundManager extends BaseService {
 
   // used to remove RNG dungeon grounds - not for anywhere else
   public async removeGround(mapName: string): Promise<void> {
-    await this.game.groundDB.removeGround(mapName);
+    await dbGroundRemove(mapName);
 
     this.ground[mapName] = {};
     this.saveableGround[mapName] = {};

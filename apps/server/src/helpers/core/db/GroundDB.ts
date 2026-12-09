@@ -1,66 +1,11 @@
-import { consoleError } from '@lotr/logger';
 import { Injectable } from 'injection-js';
 import { BaseService } from '../../../models/BaseService';
-import { Ground, dbCollectionGet, dbFindMany } from '@lotr/db';
-import { worldMapIsDungeon } from '@lotr/core';
+import { Ground, dbCollectionGet } from '@lotr/db';
 
 @Injectable()
 export class GroundDB extends BaseService {
   public async init() {
     const coll = dbCollectionGet(Ground);
     coll.createIndex({ map: 1, partyName: 1 }, { unique: true });
-  }
-
-  public async loadAllGrounds(): Promise<Ground[]> {
-    return dbFindMany<Ground>(Ground, {});
-  }
-
-  public async saveSingleGround(ground: Ground): Promise<any> {
-    if (!ground) return;
-    return this.saveAllGrounds([ground]);
-  }
-
-  public async removeGround(map: string): Promise<any> {
-    const groundColl = dbCollectionGet(Ground);
-    return groundColl.deleteOne({ map });
-  }
-
-  public async removeAllGroundsByParty(partyName: string): Promise<any> {
-    const groundColl = dbCollectionGet(Ground);
-    return groundColl.deleteMany({ partyName });
-  }
-
-  public async saveAllGrounds(grounds: Ground[]): Promise<any> {
-    grounds = grounds.filter(
-      (x) =>
-        !worldMapIsDungeon(x.map) || (worldMapIsDungeon(x.map) && x.partyName),
-    );
-    if (grounds.length === 0) return;
-
-    const groundColl = dbCollectionGet(Ground);
-
-    const massOp = groundColl.initializeUnorderedBulkOp();
-    grounds.forEach((ground) => {
-      massOp
-        .find({ map: ground.map })
-        .upsert()
-        .updateOne({
-          $set: {
-            ground: ground.ground,
-            spawners: ground.spawners,
-            savedAt: Date.now(),
-          },
-        });
-    });
-
-    try {
-      return await massOp.execute();
-    } catch (e) {
-      consoleError(
-        'GroundSave',
-        e as Error,
-        `There was an error saving the ground. Typically, this is some awkward error with Solokar and not having a party name.`,
-      );
-    }
   }
 }
