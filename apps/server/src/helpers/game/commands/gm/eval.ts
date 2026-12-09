@@ -1,7 +1,53 @@
 import { MacroCommand, worldPlayerGet, worldPlayersAll } from '@lotr/core';
-import * as effectsEngine from '@lotr/effects-engine';
+import * as lotrCharacters from '@lotr/characters';
+import * as lotrContent from '@lotr/content';
+import * as lotrCore from '@lotr/core';
+import * as lotrCurrency from '@lotr/currency';
+import * as lotrEffects from '@lotr/effects';
+import * as lotrEffectsEngine from '@lotr/effects-engine';
+import * as lotrEquipment from '@lotr/equipment';
+import * as lotrExp from '@lotr/exp';
+import * as lotrInitializers from '@lotr/initializers';
+import * as lotrInterfaces from '@lotr/interfaces';
+import * as lotrInventory from '@lotr/inventory';
+import * as lotrLobby from '@lotr/lobby';
+import * as lotrLogger from '@lotr/logger';
+import * as lotrMessages from '@lotr/messages';
+import * as lotrPremium from '@lotr/premium';
+import * as lotrProcgen from '@lotr/procgen';
+import * as lotrQuests from '@lotr/quests';
+import * as lotrRng from '@lotr/rng';
+import * as lotrShared from '@lotr/shared';
+import * as lotrTransmission from '@lotr/transmission';
+import * as lotrVisibility from '@lotr/visibility';
+import * as lotrWorld from '@lotr/world';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { GameServerResponse } from '@lotr/interfaces';
+
+const lotrPackages = {
+  characters: lotrCharacters,
+  content: lotrContent,
+  core: lotrCore,
+  currency: lotrCurrency,
+  effects: lotrEffects,
+  effectsEngine: lotrEffectsEngine,
+  equipment: lotrEquipment,
+  exp: lotrExp,
+  initializers: lotrInitializers,
+  interfaces: lotrInterfaces,
+  inventory: lotrInventory,
+  lobby: lotrLobby,
+  logger: lotrLogger,
+  messages: lotrMessages,
+  premium: lotrPremium,
+  procgen: lotrProcgen,
+  quests: lotrQuests,
+  rng: lotrRng,
+  shared: lotrShared,
+  transmission: lotrTransmission,
+  visibility: lotrVisibility,
+  world: lotrWorld,
+};
 
 export class GMEval extends MacroCommand {
   override aliases = ['@eval', '@exec', '@evalj'];
@@ -56,6 +102,7 @@ export class GMEval extends MacroCommand {
    * * me - this is the player executing the function
    * * game - a reference to the game object, which should let you do basically anything
    * * effects - the effect engine functions, such as effects.effectAdd(me, '', 'Name')
+   * * lotr - every @lotr package by camelCased name, such as lotr.core.npcMakeElite(me)
    *
    * Functions you'll have access to when you write a js function:
    * * json(obj) - serialize an object to a json string
@@ -66,7 +113,8 @@ export class GMEval extends MacroCommand {
   myEval(this: any, script: string, context: any) {
     const me = context.player;
     const game = context.game;
-    const effects = effectsEngine;
+    const effects = lotrEffectsEngine;
+    const lotr = lotrPackages;
     const json = (obj: any) => JSON.stringify(obj, null, 2);
     const props = (obj: any) => Object.getOwnPropertyNames(obj);
     const players = () => worldPlayersAll();
