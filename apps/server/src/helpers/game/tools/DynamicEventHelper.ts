@@ -110,6 +110,7 @@ export class DynamicEventHelper
     merge(setEvent, event);
 
     worldEventAdd(setEvent);
+    worldEventsRecalculateStatTotals();
     this.game.eventsDB.createEvent(setEvent);
 
     wsBroadcast({
@@ -125,13 +126,12 @@ export class DynamicEventHelper
     if (ref && startMessage) {
       this.game.messageHelper.broadcastSystemMessage(startMessage);
     }
-
-    worldEventsRecalculateStatTotals();
   }
 
   // stop an event
   public stopEvent(event: IDynamicEvent): void {
     worldEventsSet(worldEventsGet().filter((x) => x !== event));
+    worldEventsRecalculateStatTotals();
     this.game.eventsDB.deleteEvent(event as DynamicEvent);
 
     wsBroadcast({
@@ -150,7 +150,6 @@ export class DynamicEventHelper
     }
 
     this.handleSpecialEventsEnd(event);
-    worldEventsRecalculateStatTotals();
 
     this.tryToStartFollowUpEvent(event);
   }
