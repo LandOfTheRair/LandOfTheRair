@@ -7,7 +7,7 @@ import {
   AccountPremium,
   dbCollectionGet,
   dbFindSingle,
-  dbSave,
+  dbAccountSave,
 } from '@lotr/db';
 
 import type { IAccount } from '@lotr/interfaces';
@@ -21,47 +21,6 @@ export class AccountDB extends BaseService {
     const coll = dbCollectionGet(Account);
     coll.createIndex({ username: 1 }, { unique: true });
     coll.createIndex({ email: 1 }, { unique: true });
-  }
-
-  public async doesAccountExist(username: string): Promise<Account | null> {
-    return dbCollectionGet(Account).findOne(
-      { username },
-      { projection: { username: 1 } },
-    );
-  }
-
-  public async doesAccountExistEmail(email: string): Promise<Account | null> {
-    return dbCollectionGet(Account).findOne(
-      { email },
-      { projection: { email: 1 } },
-    );
-  }
-
-  public async doesDiscordTagExist(
-    discordTag: string,
-  ): Promise<Account | null> {
-    return dbCollectionGet(Account).findOne(
-      { discordTag },
-      { projection: { username: 1 } },
-    );
-  }
-
-  // get an unpopulated account for login purposes
-  // possibly this should take in a password and query the db instead of doing the checks later
-  public async getAccountForLoggingIn(
-    username: string,
-  ): Promise<Account | null> {
-    return dbCollectionGet(Account).findOne(
-      { username },
-      { projection: { username: 1, password: 1, temporaryPassword: 1 } },
-    );
-  }
-
-  public async getAccountUsernameForEmail(email: string): Promise<string> {
-    const account = await dbFindSingle<Account>(Account, { email });
-    if (!account) return '';
-
-    return account.username;
   }
 
   // get a fully populated account object post-signin validation
@@ -104,14 +63,6 @@ export class AccountDB extends BaseService {
     return account;
   }
 
-  // register an IP with an account
-  public async registerIP(username: string, ip: string): Promise<any> {
-    return dbCollectionGet(Account).updateOne(
-      { username },
-      { $addToSet: { ips: ip } },
-    );
-  }
-
   // create a new account from the info given
   public async createAccount(accountInfo: IAccount): Promise<Account | null> {
     const account = new Account();
@@ -133,7 +84,7 @@ export class AccountDB extends BaseService {
       password: this.bcryptPassword(accountInfo.password as string),
     });
 
-    await this.saveAccount(account);
+    await dbAccountSave(account);
 
     return this.getAccount(account.username);
   }
@@ -168,100 +119,11 @@ export class AccountDB extends BaseService {
     return bcrypt.compareSync(passwordCheck, account.password);
   }
 
-  public async saveAccount(account: Account): Promise<void> {
-    const promises = [dbSave(account)];
-
-    if (account.premium) {
-      promises.push(dbSave(account.premium as AccountPremium));
-    }
-
-    await Promise.all(promises);
-  }
-
   public async changePassword(
     account: Account,
     newPassword: string,
   ): Promise<void> {
     account.password = this.bcryptPassword(newPassword);
-    await this.saveAccount(account);
-  }
-
-  public async changeEmail(account: Account, newEmail: string): Promise<void> {
-    const { email, emailVerified } = account;
-    account.email = newEmail;
-    account.emailVerified = false;
-
-    try {
-      await this.saveAccount(account);
-    } catch (e) {
-      // a failed save would otherwise leave every later save of this account failing too
-      account.email = email;
-      account.emailVerified = emailVerified;
-      throw e;
-    }
-  }
-
-  public async verifyEmail(account: Account): Promise<void> {
-    account.emailVerified = true;
-    await this.saveAccount(account);
-  }
-
-  public async changeAlwaysOnline(
-    account: Account,
-    alwaysOnline: boolean,
-  ): Promise<void> {
-    account.alwaysOnline = alwaysOnline;
-    await this.saveAccount(account);
-  }
-
-  public async changeEventWatcher(
-    account: Account,
-    eventWatcher: boolean,
-  ): Promise<void> {
-    account.eventWatcher = eventWatcher;
-    await this.saveAccount(account);
-  }
-
-  public async toggleTester(account: Account): Promise<void> {
-    account.isTester = !account.isTester;
-    await this.saveAccount(account);
-  }
-
-  public async toggleGM(account: Account): Promise<void> {
-    account.isGameMaster = !account.isGameMaster;
-    await this.saveAccount(account);
-  }
-
-  public async toggleMute(account: Account): Promise<void> {
-    account.isMuted = !account.isMuted;
-    await this.saveAccount(account);
-  }
-
-  public async ban(account: Account): Promise<void> {
-    account.isBanned = true;
-    await this.saveAccount(account);
-  }
-
-  public async changeDiscordTag(
-    account: Account,
-    discordTag: string,
-  ): Promise<void> {
-    if (discordTag) {
-      const doesTagExist = await this.doesDiscordTagExist(discordTag);
-      if (doesTagExist) throw new Error('Discord tag already taken.');
-    }
-
-    account.discordTag = discordTag;
-    await this.saveAccount(account);
-  }
-
-  public async setTemporaryPassword(
-    email: string,
-    password: string,
-  ): Promise<any> {
-    return dbCollectionGet(Account).updateOne(
-      { email },
-      { $set: { temporaryPassword: password } },
-    );
+    await dbAccountSave(account);
   }
 }

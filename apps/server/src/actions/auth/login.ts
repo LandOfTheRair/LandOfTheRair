@@ -11,7 +11,11 @@ import { isString } from 'lodash';
 import { consoleError, consoleLog } from '@lotr/logger';
 import { ServerAction } from '../../models/ServerAction';
 import { LogoutAction } from './logout';
-import { dbPrepareForTransmission } from '@lotr/db';
+import {
+  dbPrepareForTransmission,
+  dbAccountGetForLogin,
+  dbAccountIPRegister,
+} from '@lotr/db';
 
 export class LoginAction extends ServerAction {
   override type = GameServerEvent.Login;
@@ -33,7 +37,7 @@ export class LoginAction extends ServerAction {
 
     let account;
     try {
-      account = await game.accountDB.getAccountForLoggingIn(data.username);
+      account = await dbAccountGetForLogin(data.username);
     } catch (e) {
       consoleError('LoginAction#getAccount', e as Error);
       return {
@@ -69,7 +73,7 @@ export class LoginAction extends ServerAction {
         return { message: 'Could not get real account from login.' };
       }
 
-      game.accountDB.registerIP(data.username, data.socketIp);
+      dbAccountIPRegister(data.username, data.socketIp);
 
       if (game.lobbyManager.hasJoinedGame(data.username)) {
         game.lobbyManager.leaveGame(data.username);

@@ -1,6 +1,7 @@
 import { lobbyGetAccount } from '@lotr/lobby';
 import type { ILobbyCommand } from '../../../interfaces';
 import type { Account } from '@lotr/db';
+import { dbAccountGMToggle } from '@lotr/db';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';
@@ -18,7 +19,7 @@ export class CreateGMCommand implements ILobbyCommand {
     const account = lobbyGetAccount(rest);
     if (!account) return false;
 
-    game.accountDB.toggleGM(account as Account);
+    dbAccountGMToggle(account as Account);
 
     emit(
       messageGetSystemObject(

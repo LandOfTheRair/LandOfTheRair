@@ -3,6 +3,7 @@ import { isString } from 'lodash';
 import type { IServerGame } from '@lotr/interfaces';
 import { GameServerEvent } from '@lotr/interfaces';
 import { ServerAction } from '../../models/ServerAction';
+import { dbAccountExistsByEmail, dbAccountEmailChange } from '@lotr/db';
 
 export class ChangeEmailAction extends ServerAction {
   override type = GameServerEvent.ChangeEmail;
@@ -17,13 +18,11 @@ export class ChangeEmailAction extends ServerAction {
       return { message: 'Email must match basic format.' };
     }
 
-    const doesExistEmail = await game.accountDB.doesAccountExistEmail(
-      data.newEmail,
-    );
+    const doesExistEmail = await dbAccountExistsByEmail(data.newEmail);
     if (doesExistEmail) return { message: 'Email already registered.' };
 
     try {
-      await game.accountDB.changeEmail(data.account, data.newEmail);
+      await dbAccountEmailChange(data.account, data.newEmail);
     } catch {
       return {
         wasSuccess: false,

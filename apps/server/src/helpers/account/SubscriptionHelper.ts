@@ -13,6 +13,7 @@ import { GameServerResponse, SubscriptionTier } from '@lotr/interfaces';
 import { lobbyGetAccount } from '@lotr/lobby';
 import { consoleLog } from '@lotr/logger';
 import type { Account } from '@lotr/db';
+import { dbAccountSave } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 
 const Stripe = (stripe as any)(process.env.STRIPE_TOKEN);
@@ -26,7 +27,7 @@ export class SubscriptionHelper extends BaseService {
 
     const amount = account.premium.silverPurchases[cosmetic] ?? 1;
     account.premium.silverPurchases[cosmetic] = amount - 1;
-    this.game.accountDB.saveAccount(account as Account);
+    dbAccountSave(account as Account);
   }
 
   public async checkAccountForExpiration(account: IAccount) {
@@ -116,7 +117,7 @@ export class SubscriptionHelper extends BaseService {
 
   // update functions
   private async saveAndUpdateAccount(account: IAccount): Promise<void> {
-    await this.game.accountDB.saveAccount(account as Account);
+    await dbAccountSave(account as Account);
     this.game.lobbyManager.updateAccount(account);
   }
 

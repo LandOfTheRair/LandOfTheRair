@@ -1,6 +1,7 @@
 import { lobbyGetAccount } from '@lotr/lobby';
 import type { ILobbyCommand } from '../../../interfaces';
 import type { Account } from '@lotr/db';
+import { dbAccountTesterToggle } from '@lotr/db';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';
@@ -18,7 +19,7 @@ export class CreateTesterCommand implements ILobbyCommand {
     const account = lobbyGetAccount(rest);
     if (!account) return false;
 
-    game.accountDB.toggleTester(account as Account);
+    dbAccountTesterToggle(account as Account);
 
     emit(
       messageGetSystemObject(

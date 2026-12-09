@@ -2,6 +2,7 @@ import type { IServerGame } from '@lotr/interfaces';
 import { GameServerEvent } from '@lotr/interfaces';
 import { consoleError, consoleLog } from '@lotr/logger';
 import { ServerAction } from '../../models/ServerAction';
+import { dbAccountDiscordTagChange } from '@lotr/db';
 
 export class ChangeDiscordTagAction extends ServerAction {
   override type = GameServerEvent.ChangeDiscordTag;
@@ -24,7 +25,7 @@ export class ChangeDiscordTagAction extends ServerAction {
           };
         }
 
-        await game.accountDB.changeDiscordTag(data.account, data.discordTag);
+        await dbAccountDiscordTagChange(data.account, data.discordTag);
         await game.discordHelper.updateDiscordRoles(data.account);
       } catch {
         return {

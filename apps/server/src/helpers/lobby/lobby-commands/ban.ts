@@ -1,6 +1,7 @@
 import { lobbyGetAccount } from '@lotr/lobby';
 import type { ILobbyCommand } from '../../../interfaces';
 import type { Account } from '@lotr/db';
+import { dbAccountBan } from '@lotr/db';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';
@@ -18,7 +19,7 @@ export class BanCommand implements ILobbyCommand {
     const account = lobbyGetAccount(rest);
     if (!account) return false;
 
-    game.accountDB.ban(account as Account);
+    dbAccountBan(account as Account);
 
     emit(messageGetSystemObject(`${account.username} is banned.`));
 

@@ -3,6 +3,7 @@ import { GameServerEvent } from '@lotr/interfaces';
 
 import { consoleError, consoleLog } from '@lotr/logger';
 import { ServerAction } from '../../models/ServerAction';
+import { dbAccountEventWatcherSet } from '@lotr/db';
 
 export class ChangeEventWatcherAction extends ServerAction {
   override type = GameServerEvent.ChangeEventWatcher;
@@ -11,7 +12,7 @@ export class ChangeEventWatcherAction extends ServerAction {
 
   override async act(game: IServerGame, callbacks, data) {
     try {
-      await game.accountDB.changeEventWatcher(data.account, data.eventWatcher);
+      await dbAccountEventWatcherSet(data.account, data.eventWatcher);
       await game.discordHelper.updateDiscordRoles(data.account);
       consoleLog(
         'Auth:ChangeEventWatcher',

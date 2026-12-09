@@ -3,6 +3,8 @@ import { Allegiance, BaseClass } from '@lotr/interfaces';
 import { consoleError, consoleLog } from '@lotr/logger';
 import { Injectable } from 'injection-js';
 import { BaseService } from '../../models/BaseService';
+import type { Account } from '@lotr/db';
+import { dbAccountGMToggle } from '@lotr/db';
 
 @Injectable()
 export class TestHelper extends BaseService {
@@ -53,7 +55,7 @@ export class TestHelper extends BaseService {
       return;
     }
 
-    await this.game.accountDB.toggleGM(account);
+    await dbAccountGMToggle(account as Account);
 
     consoleLog(
       'Game:TestMode',

@@ -352,29 +352,12 @@ export interface ILogsDB extends IGameService {
 }
 
 export interface IAccountDB extends IGameService {
-  doesAccountExist(username: string): Promise<IAccount | null>;
-  doesAccountExistEmail(email: string): Promise<IAccount | null>;
-  doesDiscordTagExist(discordTag: string): Promise<IAccount | null>;
-  getAccountForLoggingIn(username: string): Promise<IAccount | null>;
-  getAccountUsernameForEmail(email: string): Promise<string>;
   getAccount(username: string): Promise<IAccount | null>;
-  registerIP(username: string, ip: string): Promise<any>;
   createAccount(accountInfo: IAccount): Promise<IAccount | null>;
   simpleAccount(account: IAccount): Partial<IAccount>;
   checkPassword(accountInfo: IAccount, account: IAccount): boolean;
   checkPasswordString(account: IAccount, passwordCheck: string): boolean;
-  saveAccount(account: IAccount): Promise<void>;
   changePassword(account: IAccount, newPassword: string): Promise<void>;
-  changeEmail(account: IAccount, newEmail: string): Promise<void>;
-  verifyEmail(account: IAccount): Promise<void>;
-  changeAlwaysOnline(account: IAccount, alwaysOnline: boolean): Promise<void>;
-  changeEventWatcher(account: IAccount, eventWatcher: boolean): Promise<void>;
-  toggleTester(account: IAccount): Promise<void>;
-  toggleGM(account: IAccount): Promise<void>;
-  toggleMute(account: IAccount): Promise<void>;
-  ban(account: IAccount): Promise<void>;
-  changeDiscordTag(account: IAccount, discordTag: string): Promise<void>;
-  setTemporaryPassword(email: string, password: string): Promise<any>;
 }
 
 export interface ICharacterDB extends IGameService {

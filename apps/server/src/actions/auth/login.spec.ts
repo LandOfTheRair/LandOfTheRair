@@ -3,11 +3,19 @@ import {
   GameServerEvent,
   GameServerResponse,
 } from '@lotr/interfaces';
-import { dbPrepareForTransmission } from '@lotr/db';
+import {
+  dbAccountGetForLogin,
+  dbAccountIPRegister,
+  dbPrepareForTransmission,
+} from '@lotr/db';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LoginAction } from './login';
 
-vi.mock('@lotr/db', () => ({ dbPrepareForTransmission: vi.fn() }));
+vi.mock('@lotr/db', () => ({
+  dbAccountGetForLogin: vi.fn(),
+  dbAccountIPRegister: vi.fn(),
+  dbPrepareForTransmission: vi.fn(),
+}));
 
 // Mock the meta.json import
 vi.mock('../../../content/_output/meta.json', () => ({
@@ -18,10 +26,8 @@ vi.mock('../../../content/_output/meta.json', () => ({
 // Create mock game object with all required methods
 const createMockGame = () => ({
   accountDB: {
-    getAccountForLoggingIn: vi.fn(),
     checkPassword: vi.fn(),
     getAccount: vi.fn(),
-    registerIP: vi.fn(),
     simpleAccount: vi.fn(),
     changePassword: vi.fn(),
   },
@@ -146,7 +152,7 @@ describe('LoginAction', () => {
   describe('account retrieval errors', () => {
     it('should handle database error when getting account for logging in', async () => {
       const data = { username: 'testuser', password: 'test123' };
-      mockGame.accountDB.getAccountForLoggingIn.mockRejectedValue(
+      vi.mocked(dbAccountGetForLogin).mockRejectedValue(
         new Error('Database error'),
       );
 
@@ -164,7 +170,7 @@ describe('LoginAction', () => {
 
     it('should return error when account does not exist', async () => {
       const data = { username: 'nonexistent', password: 'test123' };
-      mockGame.accountDB.getAccountForLoggingIn.mockResolvedValue(null);
+      vi.mocked(dbAccountGetForLogin).mockResolvedValue(null);
 
       const result = await loginAction.act(
         mockGame as any,
@@ -184,7 +190,7 @@ describe('LoginAction', () => {
       const data = { username: 'testuser', password: 'wrongpassword' };
       const mockAccount = createMockAccount();
 
-      mockGame.accountDB.getAccountForLoggingIn.mockResolvedValue(mockAccount);
+      vi.mocked(dbAccountGetForLogin).mockResolvedValue(mockAccount);
       mockGame.accountDB.checkPassword.mockReturnValue(false);
 
       const result = await loginAction.act(
@@ -207,7 +213,7 @@ describe('LoginAction', () => {
       const data = { username: 'banneduser', password: 'test123' };
       const mockAccount = createMockAccount({ isBanned: true });
 
-      mockGame.accountDB.getAccountForLoggingIn.mockResolvedValue(mockAccount);
+      vi.mocked(dbAccountGetForLogin).mockResolvedValue(mockAccount);
       mockGame.accountDB.checkPassword.mockReturnValue(true);
 
       const result = await loginAction.act(
@@ -234,7 +240,7 @@ describe('LoginAction', () => {
       const mockRealAccount = createMockAccount();
       const mockSimpleAccount = { username: 'testuser', isGM: false };
 
-      mockGame.accountDB.getAccountForLoggingIn.mockResolvedValue(mockAccount);
+      vi.mocked(dbAccountGetForLogin).mockResolvedValue(mockAccount);
       mockGame.accountDB.checkPassword.mockReturnValue(true);
       mockGame.accountDB.getAccount.mockResolvedValue(mockRealAccount);
       mockGame.accountDB.simpleAccount.mockReturnValue(mockSimpleAccount);
@@ -257,10 +263,7 @@ describe('LoginAction', () => {
       );
 
       expect(result).toEqual({});
-      expect(mockGame.accountDB.registerIP).toHaveBeenCalledWith(
-        'testuser',
-        '127.0.0.1',
-      );
+      expect(dbAccountIPRegister).toHaveBeenCalledWith('testuser', '127.0.0.1');
       expect(mockCallbacks.register).toHaveBeenCalledWith('testuser');
       expect(
         mockGame.subscriptionHelper.checkAccountForExpiration,
@@ -447,7 +450,7 @@ describe('LoginAction', () => {
       const data = { username: 'testuser', password: 'test123' };
       const mockAccount = createMockAccount();
 
-      mockGame.accountDB.getAccountForLoggingIn.mockResolvedValue(mockAccount);
+      vi.mocked(dbAccountGetForLogin).mockResolvedValue(mockAccount);
       mockGame.accountDB.checkPassword.mockReturnValue(true);
       mockGame.accountDB.getAccount.mockResolvedValue(null);
 
@@ -466,7 +469,7 @@ describe('LoginAction', () => {
       const data = { username: 'testuser', password: 'test123' };
       const mockAccount = createMockAccount();
 
-      mockGame.accountDB.getAccountForLoggingIn.mockResolvedValue(mockAccount);
+      vi.mocked(dbAccountGetForLogin).mockResolvedValue(mockAccount);
       mockGame.accountDB.checkPassword.mockReturnValue(true);
       mockGame.accountDB.getAccount.mockRejectedValue(
         new Error('Database connection failed'),
@@ -489,7 +492,7 @@ describe('LoginAction', () => {
       const mockRealAccount = createMockAccount();
       const mockSimpleAccount = { username: 'testuser', isGM: false };
 
-      mockGame.accountDB.getAccountForLoggingIn.mockResolvedValue(mockAccount);
+      vi.mocked(dbAccountGetForLogin).mockResolvedValue(mockAccount);
       mockGame.accountDB.checkPassword.mockReturnValue(true);
       mockGame.accountDB.getAccount.mockResolvedValue(mockRealAccount);
       mockGame.accountDB.simpleAccount.mockReturnValue(mockSimpleAccount);
@@ -562,10 +565,7 @@ describe('LoginAction', () => {
       );
 
       expect(result).toEqual({});
-      expect(mockGame.accountDB.registerIP).toHaveBeenCalledWith(
-        'testuser',
-        undefined,
-      );
+      expect(dbAccountIPRegister).toHaveBeenCalledWith('testuser', undefined);
     });
   });
 });

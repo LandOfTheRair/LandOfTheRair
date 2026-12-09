@@ -12,6 +12,7 @@ import { consoleError, consoleLog } from '@lotr/logger';
 import { hasProfanity } from '@lotr/shared';
 import { isString } from 'lodash';
 import * as meta from '../../../content/_output/meta.json';
+import { dbAccountExists, dbAccountExistsByEmail } from '@lotr/db';
 
 export class RegisterAction extends ServerAction {
   override type = GameServerEvent.Register;
@@ -59,12 +60,10 @@ export class RegisterAction extends ServerAction {
       return { message: 'Pick a different username.' };
     }
 
-    const doesExist = await game.accountDB.doesAccountExist(data.username);
+    const doesExist = await dbAccountExists(data.username);
     if (doesExist) return { message: 'Username already registered.' };
 
-    const doesExistEmail = await game.accountDB.doesAccountExistEmail(
-      data.email,
-    );
+    const doesExistEmail = await dbAccountExistsByEmail(data.email);
     if (doesExistEmail) return { message: 'Email already registered.' };
 
     try {

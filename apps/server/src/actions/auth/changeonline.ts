@@ -3,6 +3,7 @@ import { GameServerEvent } from '@lotr/interfaces';
 
 import { consoleError, consoleLog } from '@lotr/logger';
 import { ServerAction } from '../../models/ServerAction';
+import { dbAccountAlwaysOnlineSet } from '@lotr/db';
 
 export class ChangeAlwaysOnlineAction extends ServerAction {
   override type = GameServerEvent.ChangeAlwaysOnline;
@@ -11,7 +12,7 @@ export class ChangeAlwaysOnlineAction extends ServerAction {
 
   override async act(game: IServerGame, callbacks, data) {
     try {
-      await game.accountDB.changeAlwaysOnline(data.account, data.alwaysOnline);
+      await dbAccountAlwaysOnlineSet(data.account, data.alwaysOnline);
       await game.discordHelper.updateDiscordRoles(data.account);
       consoleLog(
         'Auth:ChangeAlwaysOnline',
