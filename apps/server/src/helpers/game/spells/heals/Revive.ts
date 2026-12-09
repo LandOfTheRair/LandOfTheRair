@@ -3,7 +3,7 @@ import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { ItemClass, SoundEffect, Stat } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { messageSendSimple } from '@lotr/messages';
-import { worldPlayerGet } from '@lotr/core';
+import { worldPlayerGet, commandRegistryGet } from '@lotr/core';
 import { characterPermanentStatGain } from '@lotr/characters';
 import { effectAdd } from '@lotr/effects-engine';
 
@@ -52,7 +52,7 @@ export class Revive extends Spell {
       effectAdd(player, '', 'EtherSickness');
 
       if (traitLevel(caster, 'SnapHeal') && traitLevel(caster, 'Cure')) {
-        this.game.commandHandler.getSkillRef('Cure').use(caster, player);
+        commandRegistryGet('Cure').use(caster, player);
       }
 
       this.game.playerHelper.refreshPlayerMapState(player);

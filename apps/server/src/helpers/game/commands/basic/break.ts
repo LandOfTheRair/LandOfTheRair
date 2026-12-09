@@ -1,5 +1,5 @@
 import { itemIsOwnedBy, itemPropertyGet } from '@lotr/content';
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, commandRegistryGet } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot, SoundEffect } from '@lotr/interfaces';
 import { equipmentSlotSet } from '@lotr/equipment';
@@ -58,9 +58,12 @@ export class Break extends MacroCommand {
     if (effect) {
       this.sendMessage(player, 'You unleash a powerful magical force!');
 
-      this.game.commandHandler
-        .getSkillRef(effect.name)
-        .use(undefined, undefined, { overrideEffect: effect }, player);
+      commandRegistryGet(effect.name).use(
+        undefined,
+        undefined,
+        { overrideEffect: effect },
+        player,
+      );
     }
   }
 }

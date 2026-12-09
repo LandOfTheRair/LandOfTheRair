@@ -64,6 +64,7 @@ import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 import { messageSendLogToRadius } from '@lotr/messages';
 import { equipmentSlotSet } from '@lotr/equipment';
 import { agroAdd } from '../agro';
+import { commandRegistryGet } from '../commandregistry';
 
 export class DefaultAIBehavior implements IAI {
   private path!: Array<{ x: number; y: number }>;
@@ -322,7 +323,7 @@ export class DefaultAIBehavior implements IAI {
       if (chosenSkill) return;
 
       // if it's a buff, it works slightly differently
-      const skillRef = this.game.commandHandler.getSkillRef(skill);
+      const skillRef = commandRegistryGet(skill);
       if (skillRef?.targetsFriendly) {
         const newTarget = this.findValidAllyInView(skillRef);
         if (!newTarget) return;
@@ -678,7 +679,7 @@ export class DefaultAIBehavior implements IAI {
   ) {
     if ((target as INPC).allegiance === Allegiance.NaturalResource) return null;
 
-    const skillRef = this.game.commandHandler.getSkillRef(skillName);
+    const skillRef = commandRegistryGet(skillName);
     if (!skillRef) {
       consoleWarn(`NPC:${npc.name}`, `NPC using unknown skill ${skillName}.`);
       return null;

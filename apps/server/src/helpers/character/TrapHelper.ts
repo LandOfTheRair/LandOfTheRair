@@ -9,7 +9,7 @@ import {
   traitLevelValue,
   itemReroll,
 } from '@lotr/content';
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, commandRegistryGet } from '@lotr/core';
 import type {
   ICharacter,
   IGroundItem,
@@ -73,7 +73,7 @@ export class TrapHelper extends BaseService {
 
     const isAOE = (trapEffect.range ?? 0) > 0;
     if (isAOE) {
-      this.game.commandHandler.getSkillRef(trapEffect.name).use(
+      commandRegistryGet(trapEffect.name).use(
         caster,
         undefined,
         {

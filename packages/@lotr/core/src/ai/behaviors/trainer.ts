@@ -38,6 +38,7 @@ import {
 } from '@lotr/characters';
 import { equipmentSlotSet } from '@lotr/equipment';
 import { traitsReset } from '../../traits';
+import { commandRegistryGet } from '../../commandregistry';
 
 function cantTrainReason(
   player: IPlayer,
@@ -384,7 +385,7 @@ export class TrainerBehavior implements IAIBehavior {
           const player = env?.player;
           if (distanceFrom(player, npc) > 0) return 'Please come closer.';
 
-          game.commandHandler.getSkillRef('Cleanse').use(undefined, player);
+          commandRegistryGet('Cleanse').use(undefined, player);
 
           env?.callbacks.emit({
             type: GameServerResponse.SendAlert,

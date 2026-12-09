@@ -896,7 +896,6 @@ export interface IStealHelper extends IGameService {
 }
 
 export interface ICommandHandler extends IGameService {
-  getSkillRef(name: string): any;
   doCommand(player: IPlayer, data: any, callbacks: any): Promise<void>;
 }
 

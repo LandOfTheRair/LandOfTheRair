@@ -6,6 +6,7 @@ import { Effect } from '../../../../../models';
 import { messageSendLogToRadius } from '@lotr/messages';
 import { spellGet } from '@lotr/content';
 import { effectRemoveByName } from '@lotr/effects-engine';
+import { commandRegistryGet } from '@lotr/core';
 
 // missiles can't carry the reflect flag, so two wizards would retaliate forever
 const retaliatingUUIDs = new Set<string>();
@@ -62,9 +63,7 @@ export class WizardStance extends Effect {
     if (hasEffect(char, 'ImbueEnergy') && hasLearned(char, 'MagicMissile')) {
       retaliatingUUIDs.add(char.uuid);
       try {
-        this.game.commandHandler
-          .getSkillRef('MagicMissile')
-          .use(char, attacker);
+        commandRegistryGet('MagicMissile').use(char, attacker);
       } finally {
         retaliatingUUIDs.delete(char.uuid);
       }

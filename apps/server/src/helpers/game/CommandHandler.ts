@@ -3,8 +3,12 @@ import { cloneDeep, isObject, isString } from 'lodash';
 
 import { canAct, isDead } from '@lotr/characters';
 import { spellGetAll } from '@lotr/content';
-import type { MacroCommand, SkillCommand } from '@lotr/core';
-import { SpellCommand } from '@lotr/core';
+import {
+  SpellCommand,
+  commandRegistryAdd,
+  commandRegistryGet,
+  commandRegistryNames,
+} from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs } from '@lotr/interfaces';
 import { consoleDebug, consoleLog } from '@lotr/logger';
 import type { Player } from '../../models';
@@ -17,8 +21,6 @@ const didYouMean = require('didyoumean2').default;
 
 @Injectable()
 export class CommandHandler extends BaseService {
-  // no prototype, so names like constructor don't resolve to a command
-  private commands: Record<string, MacroCommand> = Object.create(null);
   private commandStrings: string[] = [];
 
   private parseArgs(args: string): string[] {
@@ -42,7 +44,7 @@ export class CommandHandler extends BaseService {
           delete baseSpellList[spellRef];
         }
 
-        this.addCommandAliases(command);
+        commandRegistryAdd(command);
       });
 
     const remainingSpellsByName = Object.keys(baseSpellList).sort();
@@ -77,24 +79,10 @@ export class CommandHandler extends BaseService {
         `cast ${spellName.toLowerCase()}`,
       ];
 
-      this.addCommandAliases(spellCommand);
+      commandRegistryAdd(spellCommand);
     });
 
-    this.commandStrings = Object.keys(this.commands);
-  }
-
-  private addCommandAliases(command: MacroCommand): void {
-    const aliases = command.aliases.filter(Boolean);
-
-    aliases.forEach((alias) => {
-      this.commands[alias.toLowerCase()] = command;
-      this.commands[alias.toLowerCase().split(' ').join('')] = command;
-    });
-  }
-
-  // get a ref to a skill
-  public getSkillRef(name: string): SkillCommand {
-    return this.commands[name.toLowerCase()] as SkillCommand;
+    this.commandStrings = commandRegistryNames();
   }
 
   // do the command for the player
@@ -141,7 +129,7 @@ export class CommandHandler extends BaseService {
     }
 
     // validate the command / prefixes
-    const commandRef = this.getSkillRef(command);
+    const commandRef = commandRegistryGet(command);
     if (!commandRef) {
       const didyoumean = didYouMean(command, this.commandStrings);
       let message = `Command "${command}" does not exist.`;

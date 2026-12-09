@@ -1,4 +1,4 @@
-import { SpellCommand } from '@lotr/core';
+import { SpellCommand, commandRegistryGet } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
@@ -22,8 +22,11 @@ export class HolyFire extends SpellCommand {
   override use(caster: ICharacter, target: ICharacter): void {
     super.use(caster, target);
 
-    this.game.commandHandler.getSkillRef('Light').execute(caster, {
-      overrideEffect: { range: 0, name: 'Light', potency: 1 },
-    });
+    commandRegistryGet('Light').execute(
+      caster as IPlayer,
+      {
+        overrideEffect: { range: 0, name: 'Light', potency: 1 },
+      } as IMacroCommandArgs,
+    );
   }
 }

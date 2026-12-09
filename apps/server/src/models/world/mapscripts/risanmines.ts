@@ -1,4 +1,8 @@
-import { worldGetMapAndState, npcDieFake } from '@lotr/core';
+import {
+  worldGetMapAndState,
+  npcDieFake,
+  commandRegistryGet,
+} from '@lotr/core';
 import type { ICharacter, IMapScript, INPC } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 
@@ -23,7 +27,7 @@ export class RisanMinesScript implements IMapScript {
 
       messageSendSimple(trigger, 'You feel a rush of heat!');
 
-      game.commandHandler.getSkillRef('FireMist').use(
+      commandRegistryGet('FireMist').use(
         trigger,
         trigger,
         {
