@@ -1,6 +1,8 @@
 import { SpellCommand } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { targetCheckForHostility } from '@lotr/characters';
+import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 export class Cover extends SpellCommand {
   override aliases = ['art cover'];
@@ -14,7 +16,7 @@ export class Cover extends SpellCommand {
   }
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
+    const target = targetGetFirstPossibleInViewRange(
       player as IPlayer,
       args.stringArgs,
     );
@@ -23,7 +25,7 @@ export class Cover extends SpellCommand {
       return this.youDontSeeThatPerson(player as IPlayer, args.stringArgs);
     }
 
-    if (this.game.targettingHelper.checkTargetForHostility(player, target)) {
+    if (targetCheckForHostility(player, target)) {
       return this.sendMessage(player, "You can't cover an enemy!");
     }
 

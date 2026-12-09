@@ -18,6 +18,7 @@ import { rollInOneHundred } from '@lotr/rng';
 import { sample } from 'lodash';
 import { Effect } from '../../../../../models';
 import { messageSendLogToRadius } from '@lotr/messages';
+import { targetGetPossibleInViewRange } from '@lotr/visibility';
 
 export class Berserk extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -201,17 +202,15 @@ export class Berserk extends Effect {
     char: ICharacter,
     targetString = '',
   ): ICharacter[] {
-    return this.game.targettingHelper
-      .getPossibleTargetsInViewRange(char, targetString)
-      .filter((target) => {
-        if (target === char) return false;
-        if (isPlayer(target)) return false;
-        if ((target as INPC).owner && isPlayer((target as INPC).owner!)) {
-          return false;
-        }
+    return targetGetPossibleInViewRange(char, targetString).filter((target) => {
+      if (target === char) return false;
+      if (isPlayer(target)) return false;
+      if ((target as INPC).owner && isPlayer((target as INPC).owner!)) {
+        return false;
+      }
 
-        return true;
-      });
+      return true;
+    });
   }
 
   private acquireHeadToSmash(

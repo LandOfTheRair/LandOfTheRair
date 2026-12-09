@@ -3,6 +3,7 @@ import { sample } from 'lodash';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { rollTraitValue } from '@lotr/rng';
 import { Spell } from '../../../../models/world/Spell';
+import { targetGetPossibleAOE } from '@lotr/visibility';
 
 export class MagicMissile extends Spell {
   override cast(
@@ -12,9 +13,9 @@ export class MagicMissile extends Spell {
   ): void {
     // try to bounce to a nearby target
     if (caster && target && rollTraitValue(caster, 'BouncingMissiles')) {
-      const nearby = this.game.targettingHelper
-        .getPossibleAOETargets(caster, caster, 4)
-        .filter((x) => x !== target);
+      const nearby = targetGetPossibleAOE(caster, caster, 4).filter(
+        (x) => x !== target,
+      );
 
       const bounceTo = sample(nearby);
       if (bounceTo) {

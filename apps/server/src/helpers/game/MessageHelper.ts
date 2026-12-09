@@ -1,7 +1,7 @@
 import { Injectable } from 'injection-js';
 import { set } from 'lodash';
 
-import { wsBroadcast } from '@lotr/core';
+import { wsBroadcast, worldNumStepsTo } from '@lotr/core';
 import type { ICharacter, IMessageHelper } from '@lotr/interfaces';
 import { GameAction, GameServerResponse } from '@lotr/interfaces';
 import { lobbyGetAccount } from '@lotr/lobby';
@@ -21,7 +21,7 @@ export class MessageHelper extends BaseService implements IMessageHelper {
 
     for (let x = center.x - radius; x <= center.x + radius; x++) {
       for (let y = center.y - radius; y <= center.y + radius; y++) {
-        const numStepsTo = this.game.movementHelper.numStepsTo(center, {
+        const numStepsTo = worldNumStepsTo(center, {
           x,
           y,
         });

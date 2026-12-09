@@ -11,7 +11,7 @@ import {
 } from '@lotr/interfaces';
 import { isHostileTo } from '@lotr/shared';
 
-// any changes here _might_ need to be made to server/checkTargetForHostility
+// any changes here _might_ need to be made to @lotr/characters targetCheckForHostility
 export function hostilityLevelFor(
   origin: ICharacter,
   compare: ICharacter,

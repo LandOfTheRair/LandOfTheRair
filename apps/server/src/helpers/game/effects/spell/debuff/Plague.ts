@@ -6,6 +6,7 @@ import { hasEffect } from '@lotr/effects';
 import type { ICharacter, IPlayer, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
+import { targetCheckForHostility } from '@lotr/characters';
 
 export class Plague extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -71,7 +72,7 @@ export class Plague extends Effect {
         (x) =>
           x !== char &&
           !hasEffect(x, 'Plague') &&
-          this.game.targettingHelper.checkTargetForHostility(caster, x),
+          targetCheckForHostility(caster, x),
       );
 
     if (nearby.length === 0) return;

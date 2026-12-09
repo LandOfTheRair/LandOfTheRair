@@ -136,3 +136,24 @@ export function worldPlayersInMap(mapName: string): ICharacter[] {
     .filter((x) => worldState.playerMaps[x] === mapName)
     .map((x) => worldPlayerGet(x)) as ICharacter[];
 }
+
+export function worldNumStepsTo(
+  source: { x: number; y: number; map: string },
+  target: { x: number; y: number },
+): number {
+  const xDiff = target.x - source.x;
+  const yDiff = target.y - source.y;
+
+  const map = worldGetMapAndState(source.map)?.map;
+  if (!map) return 0;
+
+  const steps =
+    map.findPathExcludingWalls(
+      source.x,
+      source.y,
+      source.x + xDiff,
+      source.y + yDiff,
+    ) ?? [];
+
+  return steps.length;
+}

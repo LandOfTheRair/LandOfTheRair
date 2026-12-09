@@ -2,6 +2,7 @@ import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, INPC, IPlayer } from '@lotr/interfaces';
 import { cleanMessage, truncateMessage } from '@lotr/shared';
 import { messageSendPrivate } from '@lotr/messages';
+import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 export class PrivateSay extends MacroCommand {
   override aliases = ['privatesay'];
@@ -12,10 +13,7 @@ export class PrivateSay extends MacroCommand {
     const aargs = args.stringArgs.split(',').map((x) => x.trim());
     if (aargs.length < 2) return;
 
-    const target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-      player,
-      aargs[0],
-    );
+    const target = targetGetFirstPossibleInViewRange(player, aargs[0]);
     if (!target) return this.youDontSeeThatPerson(player, args.stringArgs);
 
     if ((target as any).dialogParser) {

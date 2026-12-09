@@ -1,6 +1,7 @@
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { messageSendLogToPlayer } from '@lotr/messages';
+import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 export class PetTarget extends MacroCommand {
   override aliases = ['pettarget'];
@@ -13,10 +14,7 @@ export class PetTarget extends MacroCommand {
       return;
     }
 
-    const target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-      player,
-      args.stringArgs,
-    );
+    const target = targetGetFirstPossibleInViewRange(player, args.stringArgs);
 
     if (!target || target === player) {
       player.pets.forEach((pet) => {

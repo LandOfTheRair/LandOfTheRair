@@ -2,6 +2,7 @@ import { worldGetMapAndState } from '@lotr/core';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
+import { targetGetPossibleAOE } from '@lotr/visibility';
 
 export class TeslaCoil extends Effect {
   override tick(char: ICharacter, effect: IStatusEffect) {
@@ -13,9 +14,9 @@ export class TeslaCoil extends Effect {
       caster = mapState?.getCharacterByUUID(effect.sourceUUID);
     }
 
-    const nearby = this.game.targettingHelper
-      .getPossibleAOETargets(caster, char, 4, 8)
-      .filter((x) => x !== caster && x !== char);
+    const nearby = targetGetPossibleAOE(caster, char, 4, 8).filter(
+      (x) => x !== caster && x !== char,
+    );
 
     nearby.forEach((target) => {
       this.game.combatHelper.magicalAttack(char, target, {

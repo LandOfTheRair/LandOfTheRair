@@ -10,7 +10,7 @@ import type {
   IWorldMap,
 } from '@lotr/interfaces';
 
-import { isDead, isPlayer } from '@lotr/characters';
+import { isDead, isPlayer, targetCheckForHostility } from '@lotr/characters';
 import { itemPropertyGet, npcScriptGet, spawnerGet } from '@lotr/content';
 import type {
   ICharacter,
@@ -555,7 +555,7 @@ export class MapState implements IMapState {
   ): ICharacter[] {
     const targets = this.getAllInRange(ref, radius, [], useSight);
     return targets.filter((target: ICharacter) =>
-      this.game.targettingHelper.checkTargetForHostility(ref, target),
+      targetCheckForHostility(ref, target),
     );
   }
 
@@ -566,7 +566,7 @@ export class MapState implements IMapState {
   ): ICharacter[] {
     const targets = this.getAllInRangeWithoutVisibilityTo(ref, radius);
     return targets.filter((target: ICharacter) =>
-      this.game.targettingHelper.checkTargetForHostility(ref, target),
+      targetCheckForHostility(ref, target),
     );
   }
 
@@ -581,9 +581,7 @@ export class MapState implements IMapState {
       const inFOV =
         get(ref.fov, [target.x - ref.x, target.y - ref.y]) ===
         FOVVisibility.CanSee;
-      return (
-        inFOV && this.game.targettingHelper.checkTargetForHostility(ref, target)
-      );
+      return inFOV && targetCheckForHostility(ref, target);
     });
   }
 
@@ -591,8 +589,7 @@ export class MapState implements IMapState {
   public getAllAlliesInRange(ref: ICharacter, radius: number): ICharacter[] {
     const targets = this.getAllInRange(ref, radius);
     return targets.filter(
-      (target: ICharacter) =>
-        !this.game.targettingHelper.checkTargetForHostility(ref, target),
+      (target: ICharacter) => !targetCheckForHostility(ref, target),
     );
   }
 
@@ -608,7 +605,7 @@ export class MapState implements IMapState {
         return false;
       }
 
-      if (this.game.targettingHelper.checkTargetForHostility(me, char)) {
+      if (targetCheckForHostility(me, char)) {
         return true;
       }
 

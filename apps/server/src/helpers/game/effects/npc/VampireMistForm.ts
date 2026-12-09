@@ -1,5 +1,6 @@
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { Effect } from '../../../../models';
+import { targetGetPossibleAOE } from '@lotr/visibility';
 
 export class VampireMistForm extends Effect {
   public override apply(char: ICharacter) {
@@ -17,20 +18,14 @@ export class VampireMistForm extends Effect {
   public override tick(char: ICharacter, effect: IStatusEffect) {
     super.tick(char, effect);
 
-    this.game.targettingHelper
-      .getPossibleAOETargets(char, char, 0)
-      .forEach((target) => {
-        this.game.commandHandler
-          .getSkillRef('Asper')
-          .use(char, target, {
-            overrideEffect: { name: 'Asper', extra: { potency: 50 } },
-          });
-        this.game.commandHandler
-          .getSkillRef('Disease')
-          .use(char, target, {
-            overrideEffect: { name: 'Disease', extra: { potency: 50 } },
-          });
+    targetGetPossibleAOE(char, char, 0).forEach((target) => {
+      this.game.commandHandler.getSkillRef('Asper').use(char, target, {
+        overrideEffect: { name: 'Asper', extra: { potency: 50 } },
       });
+      this.game.commandHandler.getSkillRef('Disease').use(char, target, {
+        overrideEffect: { name: 'Disease', extra: { potency: 50 } },
+      });
+    });
   }
 
   public override unapply(char: ICharacter) {

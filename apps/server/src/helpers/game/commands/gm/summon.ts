@@ -2,6 +2,7 @@ import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import type { Player } from '../../../../models';
 import { worldPlayersAll } from '@lotr/core';
+import { targetMatchesSearch } from '@lotr/visibility';
 
 export class GMSummon extends MacroCommand {
   override aliases = ['@summon', '@s'];
@@ -17,7 +18,7 @@ export class GMSummon extends MacroCommand {
     }
 
     const targetRefs = worldPlayersAll().filter((checkPlayer) =>
-      this.game.targettingHelper.doesTargetMatchSearch(checkPlayer, target),
+      targetMatchesSearch(checkPlayer, target),
     );
 
     if (targetRefs.length === 0) {

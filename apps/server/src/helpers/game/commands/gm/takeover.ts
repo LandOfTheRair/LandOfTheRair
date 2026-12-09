@@ -2,6 +2,7 @@ import { isPlayer } from '@lotr/characters';
 import { MacroCommand, wsSendToSocket } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { GameAction } from '@lotr/interfaces';
+import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 export class GMTakeover extends MacroCommand {
   override aliases = ['@takeover'];
@@ -13,10 +14,7 @@ export class GMTakeover extends MacroCommand {
     let target: ICharacter | undefined;
 
     if (args.stringArgs) {
-      target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-        player,
-        args.stringArgs,
-      );
+      target = targetGetFirstPossibleInViewRange(player, args.stringArgs);
 
       if (!target) return this.youDontSeeThatPerson(player, args.stringArgs);
     }

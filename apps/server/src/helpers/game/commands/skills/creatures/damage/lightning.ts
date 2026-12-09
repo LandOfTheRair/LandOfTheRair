@@ -2,6 +2,7 @@ import { SpellCommand } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { SoundEffect } from '@lotr/interfaces';
 import { messageSendLogToRadius } from '@lotr/messages';
+import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 export class Lightning extends SpellCommand {
   override aliases = ['lightning', 'cast lightning'];
@@ -13,10 +14,7 @@ export class Lightning extends SpellCommand {
   override execute(player: IPlayer, args: IMacroCommandArgs) {
     if (!args.stringArgs) return false;
 
-    const target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-      player,
-      args.stringArgs,
-    );
+    const target = targetGetFirstPossibleInViewRange(player, args.stringArgs);
     if (!target) return this.youDontSeeThatPerson(player, args.stringArgs);
 
     if (target === player) return;

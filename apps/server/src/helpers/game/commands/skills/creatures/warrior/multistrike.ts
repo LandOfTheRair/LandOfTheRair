@@ -7,6 +7,7 @@ import type {
   PhysicalAttackArgs,
 } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
+import { targetGetPossibleAOE } from '@lotr/visibility';
 
 export class Multistrike extends SpellCommand {
   override aliases = ['multistrike', 'art multistrike'];
@@ -61,12 +62,7 @@ export class Multistrike extends SpellCommand {
 
     const numTargets = 4 + traitLevelValue(user, 'Multitarget');
 
-    const foundTargets = this.game.targettingHelper.getPossibleAOETargets(
-      user,
-      user,
-      0,
-      numTargets,
-    );
+    const foundTargets = targetGetPossibleAOE(user, user, 0, numTargets);
 
     if (foundTargets.length === 0) {
       this.sendMessage(user, 'You swing your weapon wildly, hitting no one!');

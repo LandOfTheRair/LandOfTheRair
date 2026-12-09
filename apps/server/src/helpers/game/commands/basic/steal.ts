@@ -5,6 +5,7 @@ import { getCurrency } from '@lotr/currency';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
+import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 export class Steal extends SkillCommand {
   override aliases = ['steal'];
@@ -34,7 +35,7 @@ export class Steal extends SkillCommand {
   }
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
+    const target = targetGetFirstPossibleInViewRange(
       player as IPlayer,
       args.stringArgs,
     );

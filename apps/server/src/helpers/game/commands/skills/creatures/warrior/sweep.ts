@@ -6,6 +6,7 @@ import type {
   IPlayer,
   PhysicalAttackArgs,
 } from '@lotr/interfaces';
+import { targetGetPossibleAOE } from '@lotr/visibility';
 
 export class Sweep extends SpellCommand {
   override aliases = ['sweep', 'art sweep'];
@@ -35,12 +36,7 @@ export class Sweep extends SpellCommand {
     const state = worldMapStateGetForCharacter(user);
     if (!state) return;
 
-    const foundTargets = this.game.targettingHelper.getPossibleAOETargets(
-      user,
-      user,
-      0,
-      8,
-    );
+    const foundTargets = targetGetPossibleAOE(user, user, 0, 8);
 
     if (foundTargets.length === 0) {
       this.sendMessage(user, 'You kick around wildly, hitting no one!');

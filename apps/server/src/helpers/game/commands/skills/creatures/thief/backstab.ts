@@ -8,7 +8,10 @@ import type {
   PhysicalAttackArgs,
 } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
-import { visibilityCanSeeThroughStealthOf } from '@lotr/visibility';
+import {
+  visibilityCanSeeThroughStealthOf,
+  targetGetFirstPossibleInViewRange,
+} from '@lotr/visibility';
 
 export class Backstab extends SkillCommand {
   override aliases = ['bs', 'backstab'];
@@ -53,10 +56,7 @@ export class Backstab extends SkillCommand {
       );
     }
 
-    const target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-      player,
-      args.stringArgs,
-    );
+    const target = targetGetFirstPossibleInViewRange(player, args.stringArgs);
     if (!target) return this.youDontSeeThatPerson(player, args.stringArgs);
 
     if (visibilityCanSeeThroughStealthOf(target, player)) {

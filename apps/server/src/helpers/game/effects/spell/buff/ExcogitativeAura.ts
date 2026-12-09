@@ -7,6 +7,7 @@ import {
 import { distanceFrom } from '@lotr/shared';
 import { Effect } from '../../../../../models';
 import { messageSendLogToRadius, messageSendVFXToRadius } from '@lotr/messages';
+import { targetGetPossibleFriendlyAOE } from '@lotr/visibility';
 
 export class ExcogitativeAura extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -29,22 +30,20 @@ export class ExcogitativeAura extends Effect {
 
     const center = effect.effectInfo.center;
     if (center) {
-      this.game.targettingHelper
-        .getPossibleFriendlyAOETargets(char, center, 2)
-        .forEach((target) => {
-          const gotEffect = getEffect(target, 'Excogitation');
-          if (!gotEffect) {
-            this.game.effectHelper.addEffect(target, char, 'Excogitation', {
-              effect: {
-                extra: {
-                  potency: effect.effectInfo.potency,
-                },
+      targetGetPossibleFriendlyAOE(char, center, 2).forEach((target) => {
+        const gotEffect = getEffect(target, 'Excogitation');
+        if (!gotEffect) {
+          this.game.effectHelper.addEffect(target, char, 'Excogitation', {
+            effect: {
+              extra: {
+                potency: effect.effectInfo.potency,
               },
-            });
-          } else {
-            gotEffect.endsAt = Date.now() + 10_000;
-          }
-        });
+            },
+          });
+        } else {
+          gotEffect.endsAt = Date.now() + 10_000;
+        }
+      });
 
       if (distanceFrom(char, center) > 5) {
         this.game.effectHelper.removeEffect(char, effect);

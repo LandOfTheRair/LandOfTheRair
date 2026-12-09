@@ -3,6 +3,7 @@ import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { isUndefined } from 'lodash';
 import type { Player } from '../../../../models';
 import { worldPlayersAll } from '@lotr/core';
+import { targetMatchesSearch } from '@lotr/visibility';
 
 export class GMTeleportTo extends MacroCommand {
   override aliases = ['@teleportto', '@tt'];
@@ -20,7 +21,7 @@ export class GMTeleportTo extends MacroCommand {
       if (!mapData.state) return;
 
       const validNPCs = mapData.state.allNPCS.filter((npc) =>
-        this.game.targettingHelper.doesTargetMatchSearch(npc, search, true),
+        targetMatchesSearch(npc, search, true),
       );
 
       allPossibleTargets.push(...validNPCs);
@@ -28,7 +29,7 @@ export class GMTeleportTo extends MacroCommand {
 
     const allPlayers = worldPlayersAll();
     const matchingPlayers = allPlayers.filter((p) =>
-      this.game.targettingHelper.doesTargetMatchSearch(p, search, true),
+      targetMatchesSearch(p, search, true),
     );
     allPossibleTargets.push(...matchingPlayers);
 

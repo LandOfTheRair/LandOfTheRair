@@ -6,6 +6,7 @@ import {
 } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
 import { messageSendLogToRadius, messageSendVFXToRadius } from '@lotr/messages';
+import { targetGetPossibleAOE } from '@lotr/visibility';
 
 export class Heathaze extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -21,38 +22,36 @@ export class Heathaze extends Effect {
 
     this.sendVFX(char, effect);
 
-    this.game.targettingHelper
-      .getPossibleAOETargets(char, char, 1, 4)
-      .forEach((target) => {
-        const existingEffect = getEffect(target, 'BuildupHeat');
-        if (existingEffect) {
-          existingEffect.effectInfo.buildUpCurrent ??= 0;
-          existingEffect.effectInfo.buildUpCurrent += 5;
-        } else {
-          this.game.effectHelper.addEffect(target, char, 'BuildupHeat', {
-            effect: {
-              extra: {
-                buildUpDecay: 3,
-                buildUpCurrent: 25,
-                buildUpMax: 200 + target.level * 5,
-              },
+    targetGetPossibleAOE(char, char, 1, 4).forEach((target) => {
+      const existingEffect = getEffect(target, 'BuildupHeat');
+      if (existingEffect) {
+        existingEffect.effectInfo.buildUpCurrent ??= 0;
+        existingEffect.effectInfo.buildUpCurrent += 5;
+      } else {
+        this.game.effectHelper.addEffect(target, char, 'BuildupHeat', {
+          effect: {
+            extra: {
+              buildUpDecay: 3,
+              buildUpCurrent: 25,
+              buildUpMax: 200 + target.level * 5,
             },
-          });
-        }
+          },
+        });
+      }
 
-        const gotEffect = getEffect(target, 'Braindaze');
-        if (!gotEffect) {
-          this.game.effectHelper.addEffect(target, char, 'Braindaze', {
-            effect: {
-              extra: {
-                potency: effect.effectInfo.potency,
-              },
+      const gotEffect = getEffect(target, 'Braindaze');
+      if (!gotEffect) {
+        this.game.effectHelper.addEffect(target, char, 'Braindaze', {
+          effect: {
+            extra: {
+              potency: effect.effectInfo.potency,
             },
-          });
-        } else {
-          gotEffect.endsAt = Date.now() + 10_000;
-        }
-      });
+          },
+        });
+      } else {
+        gotEffect.endsAt = Date.now() + 10_000;
+      }
+    });
   }
 
   private sendVFX(char: ICharacter, effect: IStatusEffect) {

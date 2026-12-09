@@ -614,42 +614,6 @@ export interface IDeathHelper extends IGameService {
   kill(killer: ICharacter, dead: ICharacter): void;
 }
 
-export interface ITargettingHelper extends IGameService {
-  checkTargetForHostility(attacker: ICharacter, target: ICharacter): boolean;
-  getFirstPossibleTargetInViewRange(
-    player: ICharacter,
-    findStr: string,
-    useSight?: boolean,
-  ): ICharacter;
-  getFirstPossibleTargetInViewRangeThatIsntSelf(
-    player: ICharacter,
-    findStr: string,
-    useSight?: boolean,
-  ): ICharacter;
-  getPossibleTargetsInViewRange(
-    player: ICharacter,
-    findStr: string,
-    useSight?: boolean,
-  ): ICharacter[];
-  getPossibleAOETargets(
-    caster: ICharacter | undefined,
-    center: ICharacter | { x: number; y: number; map: string },
-    radius?: number,
-    maxTargets?: number,
-  ): ICharacter[];
-  getPossibleFriendlyAOETargets(
-    caster: ICharacter,
-    target: ICharacter | { x: number; y: number; map: string },
-    radius: number,
-    maxTargets?: number,
-  ): ICharacter[];
-  doesTargetMatchSearch(
-    searcher: ICharacter,
-    target: ICharacter | string,
-    includes?: boolean,
-  ): boolean;
-}
-
 export interface ITeleportHelper extends IGameService {
   setCharXY(char: ICharacter, x: number, y: number): void;
   teleportToRespawnPoint(player: IPlayer): void;
@@ -721,7 +685,6 @@ export interface IHolidayHelper extends IGameService {
 }
 
 export interface IMovementHelper extends IGameService {
-  numStepsTo(from: IMapPosition, to: IPosition): number;
   moveWithPathfinding(
     character: ICharacter,
     direction: { xDiff: number; yDiff: number },
@@ -1209,7 +1172,6 @@ export interface IServerGame {
 
   // Combat and character helpers
   deathHelper: IDeathHelper;
-  targettingHelper: ITargettingHelper;
   teleportHelper: ITeleportHelper;
   damageHelperOnesided: IDamageHelperOnesided;
   damageHelperMagic: IDamageHelperMagic;

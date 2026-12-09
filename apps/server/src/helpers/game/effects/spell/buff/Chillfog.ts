@@ -7,6 +7,7 @@ import {
 import { distanceFrom } from '@lotr/shared';
 import { Effect } from '../../../../../models';
 import { messageSendLogToRadius, messageSendVFXToRadius } from '@lotr/messages';
+import { targetGetPossibleAOE } from '@lotr/visibility';
 
 export class Chillfog extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -29,35 +30,33 @@ export class Chillfog extends Effect {
 
     const center = effect.effectInfo.center;
     if (center) {
-      this.game.targettingHelper
-        .getPossibleAOETargets(char, center, 2, 8)
-        .forEach((target) => {
-          const existingEffect = getEffect(target, 'BuildupChill');
-          if (existingEffect) {
-            existingEffect.effectInfo.buildUpCurrent ??= 0;
-            existingEffect.effectInfo.buildUpCurrent += 5;
-          } else {
-            this.game.effectHelper.addEffect(target, char, 'BuildupChill', {
-              effect: {
-                extra: {
-                  buildUpDecay: 3,
-                  buildUpCurrent: 25,
-                  buildUpMax: 200 + target.level * 5,
-                },
+      targetGetPossibleAOE(char, center, 2, 8).forEach((target) => {
+        const existingEffect = getEffect(target, 'BuildupChill');
+        if (existingEffect) {
+          existingEffect.effectInfo.buildUpCurrent ??= 0;
+          existingEffect.effectInfo.buildUpCurrent += 5;
+        } else {
+          this.game.effectHelper.addEffect(target, char, 'BuildupChill', {
+            effect: {
+              extra: {
+                buildUpDecay: 3,
+                buildUpCurrent: 25,
+                buildUpMax: 200 + target.level * 5,
               },
-            });
-          }
+            },
+          });
+        }
 
-          if (!hasEffect(target, 'Brainchill')) {
-            this.game.effectHelper.addEffect(target, char, 'Brainchill', {
-              effect: {
-                extra: {
-                  potency: effect.effectInfo.potency,
-                },
+        if (!hasEffect(target, 'Brainchill')) {
+          this.game.effectHelper.addEffect(target, char, 'Brainchill', {
+            effect: {
+              extra: {
+                potency: effect.effectInfo.potency,
               },
-            });
-          }
-        });
+            },
+          });
+        }
+      });
 
       if (distanceFrom(char, center) > 5) {
         this.game.effectHelper.removeEffect(char, effect);

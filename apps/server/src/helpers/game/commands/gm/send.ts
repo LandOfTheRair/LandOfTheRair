@@ -2,6 +2,7 @@ import { isPlayer } from '@lotr/characters';
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import type { Player } from '../../../../models';
+import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 export class GMSend extends MacroCommand {
   override aliases = ['@send'];
@@ -17,10 +18,7 @@ export class GMSend extends MacroCommand {
       return;
     }
 
-    const target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-      player,
-      targetName,
-    );
+    const target = targetGetFirstPossibleInViewRange(player, targetName);
     if (!target) return this.youDontSeeThatPerson(player, targetName);
 
     if (!isPlayer(target)) {

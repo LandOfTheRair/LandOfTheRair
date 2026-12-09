@@ -6,6 +6,7 @@ import type {
   PhysicalAttackArgs,
 } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
+import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 export class KickCommand extends SkillCommand {
   override aliases = ['k', 'kick'];
@@ -20,10 +21,7 @@ export class KickCommand extends SkillCommand {
     const range = this.range(player);
     if (range === -1) return;
 
-    const target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-      player,
-      args.stringArgs,
-    );
+    const target = targetGetFirstPossibleInViewRange(player, args.stringArgs);
     if (!target) return this.youDontSeeThatPerson(player, args.stringArgs);
 
     if (target === player) return;

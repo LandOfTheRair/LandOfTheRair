@@ -1,5 +1,6 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 export class GMRemoveEffect extends MacroCommand {
   override aliases = ['@removeeffect', '@remeff', '@re'];
@@ -10,10 +11,7 @@ export class GMRemoveEffect extends MacroCommand {
   override execute(player: IPlayer, args: IMacroCommandArgs) {
     const [creature, effect] = args.arrayArgs;
 
-    const target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-      player,
-      creature,
-    );
+    const target = targetGetFirstPossibleInViewRange(player, creature);
     if (!target) return this.youDontSeeThatPerson(player, creature);
 
     const effectData = target.effects._hash[effect];

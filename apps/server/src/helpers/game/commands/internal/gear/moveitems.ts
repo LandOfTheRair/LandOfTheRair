@@ -64,6 +64,7 @@ import {
   inventoryAddItemToSack,
   inventorySellItem,
 } from '@lotr/inventory';
+import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 const origins = [
   'R', // right hand
@@ -210,11 +211,10 @@ export class MoveItems extends MacroCommand {
         return false;
       }
 
-      const npc: INPC =
-        this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-          player,
-          destSlot,
-        ) as INPC;
+      const npc: INPC = targetGetFirstPossibleInViewRange(
+        player,
+        destSlot,
+      ) as INPC;
       if (!npc) {
         this.sendMessage(player, 'You do not see that person.');
         return false;
@@ -254,10 +254,7 @@ export class MoveItems extends MacroCommand {
       const [npcUUID, itemSlot] = srcSlot.split(':');
 
       // make sure npc is nearby
-      const npc = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-        player,
-        npcUUID,
-      );
+      const npc = targetGetFirstPossibleInViewRange(player, npcUUID);
       if (!npc) {
         this.sendMessage(player, 'You do not see that person.');
         return false;
@@ -1971,11 +1968,10 @@ export class MoveItems extends MacroCommand {
     }
 
     const [npcUUID, subtype, subslot] = origSlot.split(':');
-    const npc: INPC =
-      this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-        player,
-        npcUUID,
-      ) as INPC;
+    const npc: INPC = targetGetFirstPossibleInViewRange(
+      player,
+      npcUUID,
+    ) as INPC;
 
     if (!npc) {
       this.sendMessage(player, 'You do not see that person.');

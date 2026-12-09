@@ -6,6 +6,7 @@ import {
 } from '@lotr/interfaces';
 import { sample, sortBy } from 'lodash';
 import { Effect } from '../../../../../models';
+import { targetGetPossibleFriendlyAOE } from '@lotr/visibility';
 
 export class Chainheal extends Effect {
   public override tick(char: ICharacter, effect: IStatusEffect) {
@@ -29,9 +30,7 @@ export class Chainheal extends Effect {
       const newDuration = ticksLeft - ticksLeft / 5 - 150;
       if (newDuration > 0) {
         const possibleTargets = sortBy(
-          this.game.targettingHelper
-            .getPossibleFriendlyAOETargets(char, char, 4)
-            .filter((t) => t !== char),
+          targetGetPossibleFriendlyAOE(char, char, 4).filter((t) => t !== char),
           (c) => c.hp.current / c.hp.maximum,
         );
 

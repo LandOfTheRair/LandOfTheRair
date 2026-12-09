@@ -1,5 +1,6 @@
 import { MacroCommand, worldMapStateGetForCharacter } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 export class HailEmote extends MacroCommand {
   override aliases = ['hail'];
@@ -11,10 +12,7 @@ export class HailEmote extends MacroCommand {
     if (!state) return;
 
     const playersInView = state.getAllPlayersInRange(player, 4);
-    const target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-      player,
-      args.stringArgs,
-    );
+    const target = targetGetFirstPossibleInViewRange(player, args.stringArgs);
 
     if (!target || args.arrayArgs.length === 0 || target === player) {
       this.sendChatMessage(player, 'You hail!');

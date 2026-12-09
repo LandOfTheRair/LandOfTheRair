@@ -11,6 +11,10 @@ import type {
 import { ItemSlot } from '@lotr/interfaces';
 import { rollTraitValue } from '@lotr/rng';
 import { distanceFrom } from '@lotr/shared';
+import {
+  targetGetFirstPossibleInViewRange,
+  targetGetPossibleAOE,
+} from '@lotr/visibility';
 
 export class ThrowCommand extends SkillCommand {
   override aliases = ['t', 'throw'];
@@ -22,10 +26,7 @@ export class ThrowCommand extends SkillCommand {
   override execute(player: IPlayer, args: IMacroCommandArgs) {
     const [hand, char] = args.arrayArgs;
 
-    const target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-      player,
-      char,
-    );
+    const target = targetGetFirstPossibleInViewRange(player, char);
     if (!target) return this.youDontSeeThatPerson(player, args.stringArgs);
 
     if (target === player) return;
@@ -59,9 +60,9 @@ export class ThrowCommand extends SkillCommand {
       this.game.combatHelper.physicalAttack(user, target, opts);
 
       if (user && target && rollTraitValue(user, 'BouncingThrows')) {
-        const nearby = this.game.targettingHelper
-          .getPossibleAOETargets(user, user, 4)
-          .filter((x) => x !== target);
+        const nearby = targetGetPossibleAOE(user, user, 4).filter(
+          (x) => x !== target,
+        );
 
         const bounceTo = sample(nearby);
         if (bounceTo) {

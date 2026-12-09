@@ -7,6 +7,7 @@ import {
   getStat,
   isDead,
   isPlayer,
+  targetCheckForHostility,
 } from '@lotr/characters';
 import {
   itemPropertiesGet,
@@ -328,7 +329,7 @@ export class SpellManager extends BaseService {
       caster &&
       target &&
       noHostileTarget &&
-      this.game.targettingHelper.checkTargetForHostility(caster, target) &&
+      targetCheckForHostility(caster, target) &&
       !isPlayer(target)
     ) {
       messageSendSimple(

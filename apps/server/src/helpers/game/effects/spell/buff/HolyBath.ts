@@ -7,6 +7,7 @@ import {
 import { distanceFrom } from '@lotr/shared';
 import { Effect } from '../../../../../models';
 import { messageSendLogToRadius, messageSendVFXToRadius } from '@lotr/messages';
+import { targetGetPossibleFriendlyAOE } from '@lotr/visibility';
 
 export class HolyBath extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -29,16 +30,14 @@ export class HolyBath extends Effect {
 
     const center = effect.effectInfo.center;
     if (center) {
-      this.game.targettingHelper
-        .getPossibleFriendlyAOETargets(char, center, 2)
-        .forEach((target) => {
-          this.game.combatHelper.magicalAttack(char, target, {
-            atkMsg: 'You bathe %0 in a warm light!',
-            defMsg: 'You feel a warm light heal your wounds.',
-            damage: -Math.abs(effect.effectInfo.potency),
-            damageClass: DamageClass.Heal,
-          });
+      targetGetPossibleFriendlyAOE(char, center, 2).forEach((target) => {
+        this.game.combatHelper.magicalAttack(char, target, {
+          atkMsg: 'You bathe %0 in a warm light!',
+          defMsg: 'You feel a warm light heal your wounds.',
+          damage: -Math.abs(effect.effectInfo.potency),
+          damageClass: DamageClass.Heal,
         });
+      });
 
       if (distanceFrom(char, center) > 5) {
         this.game.effectHelper.removeEffect(char, effect);

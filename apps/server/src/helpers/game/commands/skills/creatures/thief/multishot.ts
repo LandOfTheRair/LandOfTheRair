@@ -2,6 +2,7 @@ import { itemPropertyGet, traitLevelValue } from '@lotr/content';
 import { SpellCommand } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
+import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 export class Multishot extends SpellCommand {
   override aliases = ['multishot', 'cast multishot'];
@@ -26,7 +27,7 @@ export class Multishot extends SpellCommand {
   }
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
+    const target = targetGetFirstPossibleInViewRange(
       player as IPlayer,
       args.stringArgs,
     );

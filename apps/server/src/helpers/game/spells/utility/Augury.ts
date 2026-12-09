@@ -2,6 +2,7 @@ import { worldGetMapAndState } from '@lotr/core';
 import type { ICharacter, INPC, SpellCastArgs } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 import { Spell } from '../../../../models/world/Spell';
+import { targetMatchesSearch } from '@lotr/visibility';
 
 export class Augury extends Spell {
   override cast(
@@ -27,13 +28,7 @@ export class Augury extends Spell {
       if (!mapData) return;
 
       mapData.state?.allNPCS.forEach((npc) => {
-        if (
-          !this.game.targettingHelper.doesTargetMatchSearch(
-            npc,
-            targetName,
-            true,
-          )
-        ) {
+        if (!targetMatchesSearch(npc, targetName, true)) {
           return;
         }
 

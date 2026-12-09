@@ -3,6 +3,7 @@ import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { SoundEffect, Stat } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { messageSendLogToRadius } from '@lotr/messages';
+import { targetGetPossibleAOE } from '@lotr/visibility';
 
 export class PiercingScream extends Spell {
   override cast(
@@ -12,12 +13,7 @@ export class PiercingScream extends Spell {
   ): void {
     if (!caster) return;
 
-    const enemies = this.game.targettingHelper.getPossibleAOETargets(
-      caster,
-      caster,
-      4,
-      6,
-    );
+    const enemies = targetGetPossibleAOE(caster, caster, 4, 6);
     if (enemies.length === 0) return;
 
     messageSendLogToRadius(caster, 8, {

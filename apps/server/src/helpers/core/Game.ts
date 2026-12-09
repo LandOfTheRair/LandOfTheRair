@@ -37,7 +37,6 @@ import {
   PlayerHelper,
   QuestHelper,
   StealHelper,
-  TargettingHelper,
   TeleportHelper,
   TraitHelper,
   TrapHelper,
@@ -127,7 +126,6 @@ export class Game implements IServerGame {
     public npcCreator: NPCCreator,
 
     public deathHelper: DeathHelper,
-    public targettingHelper: TargettingHelper,
     public teleportHelper: TeleportHelper,
     public damageHelperOnesided: DamageHelperOnesided,
     public damageHelperMagic: DamageHelperMagic,
@@ -229,7 +227,6 @@ export class Game implements IServerGame {
         'dialogActionHelper',
         'npcCreator',
         'deathHelper',
-        'targettingHelper',
         'teleportHelper',
         'damageHelperOnesided',
         'damageHelperMagic',

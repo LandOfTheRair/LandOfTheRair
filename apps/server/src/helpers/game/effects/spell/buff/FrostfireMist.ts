@@ -7,6 +7,7 @@ import {
 import { distanceFrom } from '@lotr/shared';
 import { Effect } from '../../../../../models';
 import { messageSendLogToRadius, messageSendVFXToRadius } from '@lotr/messages';
+import { targetGetPossibleAOE } from '@lotr/visibility';
 
 export class FrostfireMist extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -29,19 +30,17 @@ export class FrostfireMist extends Effect {
 
     const center = effect.effectInfo.center;
     if (center) {
-      this.game.targettingHelper
-        .getPossibleAOETargets(char, center, 2, 8)
-        .forEach((target) => {
-          this.game.combatHelper.magicalAttack(char, target, {
-            atkMsg: 'You envelop %0 in a cold heat!',
-            defMsg: 'You are overtaken by a cold heat.',
-            damage: effect.effectInfo.potency,
-            damageClass:
-              (effect.effectInfo.currentTick ?? 0) % 2 === 0
-                ? DamageClass.Fire
-                : DamageClass.Ice,
-          });
+      targetGetPossibleAOE(char, center, 2, 8).forEach((target) => {
+        this.game.combatHelper.magicalAttack(char, target, {
+          atkMsg: 'You envelop %0 in a cold heat!',
+          defMsg: 'You are overtaken by a cold heat.',
+          damage: effect.effectInfo.potency,
+          damageClass:
+            (effect.effectInfo.currentTick ?? 0) % 2 === 0
+              ? DamageClass.Fire
+              : DamageClass.Ice,
         });
+      });
 
       if (distanceFrom(char, center) > 5) {
         this.game.effectHelper.removeEffect(char, effect);

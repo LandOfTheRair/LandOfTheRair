@@ -3,6 +3,7 @@ import { itemPropertiesGet } from '@lotr/content';
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemClass, ItemSlot } from '@lotr/interfaces';
+import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 export class TradeCommand extends MacroCommand {
   override aliases = ['dotrade'];
@@ -31,10 +32,7 @@ export class TradeCommand extends MacroCommand {
       return this.sendMessage(player, 'You cannot trade that item.');
     }
 
-    const target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-      player,
-      targetName,
-    );
+    const target = targetGetFirstPossibleInViewRange(player, targetName);
     if (!target) return this.youDontSeeThatPerson(player, targetName);
 
     const hasEmpty = hasEmptyHand(target);

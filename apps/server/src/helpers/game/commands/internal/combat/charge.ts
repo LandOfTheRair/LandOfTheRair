@@ -9,6 +9,7 @@ import type {
 } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
+import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 export class ChargeCommand extends SkillCommand {
   override aliases = ['c', 'charge'];
@@ -46,10 +47,7 @@ export class ChargeCommand extends SkillCommand {
       );
     }
 
-    const target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-      player,
-      args.stringArgs,
-    );
+    const target = targetGetFirstPossibleInViewRange(player, args.stringArgs);
     if (!target) return this.youDontSeeThatPerson(player, args.stringArgs);
 
     if (target === player) return;

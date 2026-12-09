@@ -2,7 +2,7 @@ import { sample } from 'lodash';
 
 import { isDead } from '@lotr/characters';
 import { traitLevelValue } from '@lotr/content';
-import { worldMapStateGetForCharacter } from '@lotr/core';
+import { worldMapStateGetForCharacter, worldNumStepsTo } from '@lotr/core';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
@@ -22,9 +22,7 @@ export class DeadlyDirgeSong extends Song {
         4,
       ) ?? []
     ).filter(
-      (enemy) =>
-        this.game.movementHelper.numStepsTo(char, enemy) ===
-        distanceFrom(char, enemy),
+      (enemy) => worldNumStepsTo(char, enemy) === distanceFrom(char, enemy),
     );
 
     if (enemies.length === 0) return;

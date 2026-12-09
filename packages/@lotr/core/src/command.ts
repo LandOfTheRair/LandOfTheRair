@@ -28,6 +28,7 @@ import {
   isPlayer,
   manaDamage,
   takeDamage,
+  targetCheckForHostility,
 } from '@lotr/characters';
 import {
   effectGet,
@@ -48,7 +49,11 @@ import {
   messageSendSimple,
 } from '@lotr/messages';
 import { worldPartyMembersInRange } from '@lotr/world';
-import { visibilityIsTargetInViewRange } from '@lotr/visibility';
+import {
+  visibilityIsTargetInViewRange,
+  targetGetFirstPossibleInViewRange,
+  targetGetPossibleAOE,
+} from '@lotr/visibility';
 
 export abstract class MacroCommand implements IMacroCommand {
   abstract aliases: string[]; // the aliases representing this command
@@ -153,10 +158,7 @@ export abstract class MacroCommand implements IMacroCommand {
     }
 
     if (args && target !== user) {
-      target = this.game.targettingHelper.getFirstPossibleTargetInViewRange(
-        user,
-        args,
-      );
+      target = targetGetFirstPossibleInViewRange(user, args);
     }
 
     if (allowSelf && !target) {
@@ -423,7 +425,7 @@ export class SpellCommand extends SkillCommand {
         rangeBoost = traitLevelValue(caster, spellData.spellMeta.aoeRangeTrait);
       }
 
-      targets = this.game.targettingHelper.getPossibleAOETargets(
+      targets = targetGetPossibleAOE(
         caster,
         primaryTarget,
         (spellData.spellMeta.range ?? 0) + rangeBoost,
@@ -482,7 +484,7 @@ export class SpellCommand extends SkillCommand {
       caster &&
       noHostileTarget &&
       !areBothPlayers &&
-      this.game.targettingHelper.checkTargetForHostility(caster, target)
+      targetCheckForHostility(caster, target)
     ) {
       return false;
     }

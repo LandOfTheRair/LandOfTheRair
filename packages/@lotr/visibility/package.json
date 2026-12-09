@@ -19,6 +19,7 @@
     "@lotr/effects": "*",
     "@lotr/eslint-config": "*",
     "@lotr/interfaces": "*",
+    "@lotr/shared": "*",
     "@lotr/world": "*",
     "lodash": "^4.17.21"
   }

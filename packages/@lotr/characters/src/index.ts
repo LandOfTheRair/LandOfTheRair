@@ -4,6 +4,7 @@ export * from './combat';
 export * from './equipment';
 export * from './hands';
 export * from './health';
+export * from './hostility';
 export * from './interactions';
 export * from './learning';
 export * from './mana';

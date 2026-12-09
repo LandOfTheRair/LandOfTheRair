@@ -47,6 +47,7 @@ import {
   messageSendLogToPlayer,
   messageSendLogToRadius,
 } from '@lotr/messages';
+import { targetGetPossibleAOE } from '@lotr/visibility';
 
 @Injectable()
 export class CombatHelper extends BaseService {
@@ -596,9 +597,9 @@ export class CombatHelper extends BaseService {
     }
 
     // bouncing arrows
-    const nearby = this.game.targettingHelper
-      .getPossibleAOETargets(attacker, attacker, 4)
-      .filter((x) => x !== defender);
+    const nearby = targetGetPossibleAOE(attacker, attacker, 4).filter(
+      (x) => x !== defender,
+    );
 
     const bounceTo = sample(nearby);
     if (bounceTo) {
