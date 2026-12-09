@@ -43,6 +43,7 @@ import {
   manaDamage,
   manaToFull,
   npcAttackDamageGet,
+  npcTick,
   npcZeroTimesGet,
 } from '@lotr/characters';
 import { isShield, itemPropertyGet, itemReroll } from '@lotr/content';
@@ -112,7 +113,7 @@ export class DefaultAIBehavior implements IAI {
 
     (npc.behaviors || []).forEach((beh) => beh.tick(this.game, npc));
 
-    this.game.npcHelper.tick(npc, this.currentTick);
+    npcTick(npc, this.currentTick);
 
     if (canAct(npc)) {
       this.adjustTargetting();

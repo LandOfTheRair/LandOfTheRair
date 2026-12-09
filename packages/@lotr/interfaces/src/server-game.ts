@@ -692,8 +692,6 @@ export interface IItemHelper extends IGameService {
 }
 
 export interface INPCHelper extends IGameService {
-  isNaturalResource(npc: INPC): boolean;
-  tick(npc: INPC, tick: number): void;
   searchNPCs(search: string): string[];
 }
 
@@ -701,7 +699,6 @@ export interface ICharacterHelper extends IGameService {
   tryDance(char: ICharacter): void;
   dropHand(char: ICharacter, hand: 'left' | 'right'): void;
   dropHands(char: ICharacter): void;
-  tick(character: ICharacter, tick: number): void;
   abuseItemsForLearnedSkillAndGetEffect(
     character: ICharacter,
     spell: string,

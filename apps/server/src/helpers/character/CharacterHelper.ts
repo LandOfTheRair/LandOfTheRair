@@ -10,14 +10,7 @@ import type {
 import { ItemClass, ItemSlot, LearnedSpell } from '@lotr/interfaces';
 import { BaseService } from '../../models/BaseService';
 
-import {
-  heal,
-  isDead,
-  isPlayer,
-  mana,
-  regenHPGet,
-  regenMPGet,
-} from '@lotr/characters';
+import { isPlayer } from '@lotr/characters';
 import { itemPropertiesGet, traitLevelValue } from '@lotr/content';
 import { rollInOneHundred } from '@lotr/rng';
 
@@ -71,31 +64,6 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
 
     this.dropHand(char, 'left');
     this.dropHand(char, 'right');
-  }
-
-  // tick the character - do regen
-  public tick(character: ICharacter, tick: number): void {
-    if (isDead(character)) return;
-
-    if (character.combatTicks > 0) {
-      character.combatTicks--;
-    }
-
-    if (character.spellChannel) {
-      character.spellChannel.ticks--;
-      if (character.spellChannel.ticks <= 0) {
-        character.spellChannel.callback();
-        delete character.spellChannel;
-      }
-    }
-
-    if (tick % 5 === 0) {
-      const hpRegen = regenHPGet(character);
-      const mpRegen = regenMPGet(character);
-
-      if (character.hp.current + hpRegen > 0) heal(character, hpRegen);
-      mana(character, mpRegen);
-    }
   }
 
   // try to break items that have a limited number of uses

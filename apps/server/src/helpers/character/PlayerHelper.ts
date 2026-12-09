@@ -11,6 +11,7 @@ import {
   swimLevelGet,
   achievementsCheckAll,
   characterPermanentStatGain,
+  characterTick,
 } from '@lotr/characters';
 import {
   isHoliday,
@@ -130,7 +131,7 @@ export class PlayerHelper extends BaseService {
 
   public tick(player: Player, type: 'fast' | 'slow', tick: number): void {
     if (type === 'slow') {
-      this.game.characterHelper.tick(player, tick);
+      characterTick(player, tick);
       transmissionPlayerPatchMarkDirty(player);
 
       if (player.skillTicks > 0) {

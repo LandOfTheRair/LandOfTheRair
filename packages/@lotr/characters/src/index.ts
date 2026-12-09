@@ -24,5 +24,6 @@ export * from './stattotals';
 export * from './status';
 export * from './stealth';
 export * from './swimming';
+export * from './tick';
 export * from './trait';
 export * from './trinket';
