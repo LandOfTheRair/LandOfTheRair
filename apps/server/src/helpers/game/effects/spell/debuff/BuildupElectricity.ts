@@ -3,6 +3,7 @@ import { random } from 'lodash';
 import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
+import { effectAdd, effectRemove } from '@lotr/effects-engine';
 
 export class BuildupElectricity extends Effect {
   override tick(char: ICharacter, effect: IStatusEffect) {
@@ -13,7 +14,7 @@ export class BuildupElectricity extends Effect {
     if (effect.effectInfo.buildUpCurrent) {
       effect.effectInfo.buildUpCurrent -= effect.effectInfo.buildUpDecay ?? 3;
       if (effect.effectInfo.buildUpCurrent <= 0) {
-        this.game.effectHelper.removeEffect(char, effect);
+        effectRemove(char, effect);
       }
     }
   }
@@ -38,10 +39,10 @@ export class BuildupElectricity extends Effect {
         effect.effectInfo.buildUpCurrent >=
         (effect.effectInfo.buildUpMax ?? 100)
       ) {
-        this.game.effectHelper.removeEffect(char, effect);
+        effectRemove(char, effect);
 
         const shockTotal = effect.effectInfo.potency;
-        this.game.effectHelper.addEffect(
+        effectAdd(
           char,
           { name: effect.sourceName, uuid: effect.sourceUUID ?? '' },
           'TeslaCoil',

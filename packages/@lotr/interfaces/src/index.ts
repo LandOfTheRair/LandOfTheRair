@@ -17,6 +17,7 @@ export * from './dialog';
 export * from './direction';
 export * from './dynamicevent';
 export * from './effect';
+export * from './effect-ref';
 export * from './game';
 export * from './ground';
 export * from './guild';

@@ -2,6 +2,7 @@ import { getStat } from '@lotr/characters';
 import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass, Stat } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
+import { effectRemoveByName } from '@lotr/effects-engine';
 
 export class Overcharged extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -18,9 +19,9 @@ export class Overcharged extends Effect {
   override apply(char: ICharacter, effect: IStatusEffect) {
     effect.effectInfo.isFrozen = true;
 
-    this.game.effectHelper.removeEffectByName(char, 'Absorption');
-    this.game.effectHelper.removeEffectByName(char, 'Spellshield');
-    this.game.effectHelper.removeEffectByName(char, 'Protection');
+    effectRemoveByName(char, 'Absorption');
+    effectRemoveByName(char, 'Spellshield');
+    effectRemoveByName(char, 'Protection');
   }
 
   override tick(char: ICharacter, effect: IStatusEffect) {

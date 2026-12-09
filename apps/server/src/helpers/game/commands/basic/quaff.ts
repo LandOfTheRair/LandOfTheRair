@@ -2,6 +2,7 @@ import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ObjectType, SwimLevel } from '@lotr/interfaces';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class Quaff extends MacroCommand {
   override aliases = ['quaff'];
@@ -44,6 +45,6 @@ export class Quaff extends MacroCommand {
       return;
     }
 
-    this.game.effectHelper.addEffect(player, player, effect);
+    effectAdd(player, player, effect);
   }
 }

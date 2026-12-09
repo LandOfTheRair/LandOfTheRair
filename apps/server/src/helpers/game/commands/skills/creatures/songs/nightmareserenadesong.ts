@@ -1,6 +1,7 @@
 import { hasEffect } from '@lotr/effects';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { Song } from './song';
+import { effectRemoveByName } from '@lotr/effects-engine';
 
 export class NightmareSerenadeSong extends Song {
   override aliases = ['song nightmareserenadesong'];
@@ -8,10 +9,7 @@ export class NightmareSerenadeSong extends Song {
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
     if (hasEffect(player, 'NightmareSerenadeSong')) {
-      this.game.effectHelper.removeEffectByName(
-        player,
-        'NightmareSerenadeSong',
-      );
+      effectRemoveByName(player, 'NightmareSerenadeSong');
       this.sendMessage(player, 'You stop singing.');
       return;
     }

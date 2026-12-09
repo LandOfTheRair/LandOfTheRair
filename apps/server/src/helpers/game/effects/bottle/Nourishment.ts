@@ -2,6 +2,7 @@ import { traitLevelValue } from '@lotr/content';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { Stat } from '@lotr/interfaces';
 import { Effect } from '../../../../models';
+import { effectAdd, effectRemoveByName } from '@lotr/effects-engine';
 
 export class Nourishment extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -34,12 +35,12 @@ export class Nourishment extends Effect {
       this.sendMessage(char, { message: effect.effectInfo.message });
     }
 
-    this.game.effectHelper.removeEffectByName(char, 'Malnourished');
-    this.game.effectHelper.removeEffectByName(char, 'Sated');
+    effectRemoveByName(char, 'Malnourished');
+    effectRemoveByName(char, 'Sated');
   }
 
   override unapply(char: ICharacter) {
-    this.game.effectHelper.addEffect(char, '', 'Sated', {
+    effectAdd(char, '', 'Sated', {
       effect: { duration: 21600 },
     });
   }

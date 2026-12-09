@@ -9,6 +9,7 @@ import {
 } from '@lotr/interfaces';
 import { Effect } from '../../../../models';
 import { messageSendLogToRadius } from '@lotr/messages';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class ZombieScratch extends Effect {
   public override apply(char: ICharacter) {
@@ -73,6 +74,6 @@ export class ZombieScratch extends Effect {
       { result: 'Halloween Moon Boots', chance: 1, maxChance: 75000 },
     );
 
-    this.game.effectHelper.addEffect(npc, '', 'DecayingCorpse');
+    effectAdd(npc, '', 'DecayingCorpse');
   }
 }

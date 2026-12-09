@@ -17,6 +17,7 @@ import { consoleError } from '@lotr/logger';
 import { rollInOneHundred, rngLootChooseWithReplacement } from '@lotr/rng';
 import { visibilityCalculateFOV } from '@lotr/visibility';
 import { AllAIBehaviors } from './ai';
+import { effectsTick, effectAdd } from '@lotr/effects-engine';
 
 // the knowledge radius is 8, the rest is lead so a walking player finds the area refilled
 const DORMANT_WAKE_RANGE = 18;
@@ -346,7 +347,7 @@ export class Spawner implements ISpawner {
 
       // expired effects come off before the ai acts on an npc that slept
       if (this.sleepingNPCs.delete(npc.uuid)) {
-        this.game.effectHelper.tickEffects(npc);
+        effectsTick(npc);
       }
 
       this.npcAI[npc.uuid]!.tick();
@@ -389,7 +390,7 @@ export class Spawner implements ISpawner {
       }
 
       this.sleepingNPCs.delete(npc.uuid);
-      this.game.effectHelper.tickEffects(npc);
+      effectsTick(npc);
     });
   }
 
@@ -537,7 +538,7 @@ export class Spawner implements ISpawner {
     npc.stripY = this.stripY || this.y;
 
     if (this.isDangerous) {
-      this.game.effectHelper.addEffect(npc, '', 'Dangerous');
+      effectAdd(npc, '', 'Dangerous');
     }
 
     this.game.characterHelper.tryToCastEquipmentEffects(npc);

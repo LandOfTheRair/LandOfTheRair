@@ -8,6 +8,7 @@ import { distanceFrom } from '@lotr/shared';
 import { Effect } from '../../../../../models';
 import { messageSendLogToRadius, messageSendVFXToRadius } from '@lotr/messages';
 import { targetGetPossibleFriendlyAOE } from '@lotr/visibility';
+import { effectAdd, effectRemove } from '@lotr/effects-engine';
 
 export class ExcogitativeAura extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -33,7 +34,7 @@ export class ExcogitativeAura extends Effect {
       targetGetPossibleFriendlyAOE(char, center, 2).forEach((target) => {
         const gotEffect = getEffect(target, 'Excogitation');
         if (!gotEffect) {
-          this.game.effectHelper.addEffect(target, char, 'Excogitation', {
+          effectAdd(target, char, 'Excogitation', {
             effect: {
               extra: {
                 potency: effect.effectInfo.potency,
@@ -46,7 +47,7 @@ export class ExcogitativeAura extends Effect {
       });
 
       if (distanceFrom(char, center) > 5) {
-        this.game.effectHelper.removeEffect(char, effect);
+        effectRemove(char, effect);
         this.sendMessage(char, { message: 'Your powerful light dissipates!' });
         return;
       }

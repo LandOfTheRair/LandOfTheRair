@@ -36,6 +36,7 @@ import type { IMovementHelper } from '@lotr/interfaces';
 import { isAtLeastTester, isPlayerSubscribed } from '@lotr/premium';
 import { directionDiagonalToWestEast, directionFromOffset } from '@lotr/shared';
 import { messageSendLogToPlayer } from '@lotr/messages';
+import { effectAdd } from '@lotr/effects-engine';
 
 @Injectable()
 export class MovementHelper extends BaseService implements IMovementHelper {
@@ -438,7 +439,7 @@ export class MovementHelper extends BaseService implements IMovementHelper {
     if (!didTeleport) return;
 
     if (applyEffect) {
-      this.game.effectHelper.addEffect(player, '', applyEffect);
+      effectAdd(player, '', applyEffect);
     }
 
     if (isFall) {

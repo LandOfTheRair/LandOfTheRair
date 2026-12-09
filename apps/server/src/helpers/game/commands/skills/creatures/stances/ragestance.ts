@@ -3,6 +3,7 @@ import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 
 import { hasEffect } from '@lotr/effects';
+import { effectRemoveByName } from '@lotr/effects-engine';
 export class RageStance extends SpellCommand {
   override aliases = ['ragestance', 'art ragestance'];
   override requiresLearn = true;
@@ -21,7 +22,7 @@ export class RageStance extends SpellCommand {
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
     if (hasEffect(player, 'RageStance')) {
-      this.game.effectHelper.removeEffectByName(player, 'RageStance');
+      effectRemoveByName(player, 'RageStance');
       this.sendMessage(player, 'You return to a normal stance.');
       return;
     }

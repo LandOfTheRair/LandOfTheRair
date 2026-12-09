@@ -1,6 +1,7 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
+import { effectRemove } from '@lotr/effects-engine';
 
 export class GMRemoveEffect extends MacroCommand {
   override aliases = ['@removeeffect', '@remeff', '@re'];
@@ -19,7 +20,7 @@ export class GMRemoveEffect extends MacroCommand {
       return this.sendMessage(player, 'Could not find that effect.');
     }
 
-    this.game.effectHelper.removeEffect(target, effectData);
+    effectRemove(target, effectData);
     delete target.effects._hash[effect];
   }
 }

@@ -51,6 +51,11 @@ import {
 import { messageSendLogToPlayer } from '@lotr/messages';
 import { worldPartyMembersInRange } from '@lotr/core';
 import { questProgressKillTryUpdate } from '@lotr/quests';
+import {
+  effectAdd,
+  effectRemoveByName,
+  effectsClearForDeath,
+} from '@lotr/effects-engine';
 
 @Injectable()
 export class DeathHelper extends BaseService {
@@ -111,7 +116,7 @@ export class DeathHelper extends BaseService {
     player.dir = Direction.South;
 
     // we *must* remove the Dead effect before reviving, otherwise the handlers for leaving maps etc will go bonkers
-    this.game.effectHelper.removeEffectByName(player, 'Dead');
+    effectRemoveByName(player, 'Dead');
 
     // we're being revived
     if (x && y && map) {
@@ -152,7 +157,7 @@ export class DeathHelper extends BaseService {
       settingGameGet('character', 'defaultInvulnDuration') ?? 3;
     const invulnDuration =
       defaultInvulnDuration + traitLevelValue(player, 'RecombobulativeBarrier');
-    this.game.effectHelper.addEffect(player, '', 'LimitedInvulnerability', {
+    effectAdd(player, '', 'LimitedInvulnerability', {
       effect: { duration: invulnDuration },
     });
 
@@ -193,7 +198,7 @@ export class DeathHelper extends BaseService {
     dead.hp.current = -1;
     delete dead.spellChannel;
 
-    this.game.effectHelper.clearEffectsForDeath(dead);
+    effectsClearForDeath(dead);
     dead.dir = Direction.Center;
     dead.combatTicks = 0;
 
@@ -228,7 +233,7 @@ export class DeathHelper extends BaseService {
 
     dead.lastDeathLocation = { map: dead.map, x: dead.x, y: dead.y };
     const deathTimer = settingGameGet('corpse', 'playerExpire') ?? 500;
-    this.game.effectHelper.addEffect(dead, killer?.name ?? '', 'Dead', {
+    effectAdd(dead, killer?.name ?? '', 'Dead', {
       effect: { duration: deathTimer },
     });
     dead.dir = Direction.Center;
@@ -246,7 +251,7 @@ export class DeathHelper extends BaseService {
 
     // get a warning if your CON is too low
     if (getBaseStat(dead, Stat.CON) <= 3) {
-      this.game.effectHelper.addEffect(dead, '', 'LowCON');
+      effectAdd(dead, '', 'LowCON');
 
       // and lose max hp if you keep dying
       const lowCONHPLossThreshold =
@@ -266,7 +271,7 @@ export class DeathHelper extends BaseService {
 
   // fake kill an NPC - good for removing them with dropping no loot
   public fakeNPCDie(dead: INPC): void {
-    this.game.effectHelper.clearEffectsForDeath(dead);
+    effectsClearForDeath(dead);
     dead.hp.current = -1;
     dead.dir = Direction.Center;
     dead.noItemDrop = true;

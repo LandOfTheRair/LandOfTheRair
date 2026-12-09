@@ -3,6 +3,7 @@ import { SpellCommand } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter, INPC } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class HalloweenZombieScratch extends SpellCommand {
   override aliases = ['halloweenzombiescratch'];
@@ -26,6 +27,6 @@ export class HalloweenZombieScratch extends SpellCommand {
   override use(executor: ICharacter, target: ICharacter) {
     if (isPlayer(executor)) return;
 
-    this.game.effectHelper.addEffect(target, executor, 'ZombieScratch');
+    effectAdd(target, executor, 'ZombieScratch');
   }
 }

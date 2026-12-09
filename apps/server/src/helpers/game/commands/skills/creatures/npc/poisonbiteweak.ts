@@ -7,6 +7,7 @@ import type { ICharacter } from '@lotr/interfaces';
 import { DamageClass, Stat } from '@lotr/interfaces';
 import { diceRoll } from '@lotr/rng';
 import { distanceFrom } from '@lotr/shared';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class PoisonBiteWeak extends SpellCommand {
   override aliases = ['poisonbiteweak'];
@@ -32,7 +33,7 @@ export class PoisonBiteWeak extends SpellCommand {
       defMsg: '%0 bit you!',
     });
 
-    this.game.effectHelper.addEffect(target, executor, 'Poison', {
+    effectAdd(target, executor, 'Poison', {
       effect: {
         duration: 10,
         extra: {

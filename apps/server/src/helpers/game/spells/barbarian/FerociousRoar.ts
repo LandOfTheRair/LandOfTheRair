@@ -5,6 +5,7 @@ import {
   targetGetPossibleAOE,
   targetGetPossibleFriendlyAOE,
 } from '@lotr/visibility';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class FerociousRoar extends Spell {
   override cast(
@@ -23,7 +24,7 @@ export class FerociousRoar extends Spell {
     });
 
     enemies.forEach((enemy) => {
-      this.game.effectHelper.addEffect(enemy, caster, 'FerociousRoarDread', {
+      effectAdd(enemy, caster, 'FerociousRoarDread', {
         effect: {
           duration: 300,
           extra: {
@@ -34,7 +35,7 @@ export class FerociousRoar extends Spell {
     });
 
     allies.forEach((ally) => {
-      this.game.effectHelper.addEffect(ally, caster, 'FerociousRoarVigor', {
+      effectAdd(ally, caster, 'FerociousRoarVigor', {
         effect: {
           duration: 300,
           extra: {

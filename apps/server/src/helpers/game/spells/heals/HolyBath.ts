@@ -1,5 +1,6 @@
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class HolyBath extends Spell {
   override cast(
@@ -15,7 +16,7 @@ export class HolyBath extends Spell {
       map: caster.map ?? '',
     };
 
-    this.game.effectHelper.addEffect(caster, caster, 'HolyBath', {
+    effectAdd(caster, caster, 'HolyBath', {
       effect: {
         duration: 60,
         extra: {

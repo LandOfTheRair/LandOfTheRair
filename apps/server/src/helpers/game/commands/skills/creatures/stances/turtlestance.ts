@@ -4,6 +4,7 @@ import { SpellCommand } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
+import { effectRemoveByName } from '@lotr/effects-engine';
 
 export class TurtleStance extends SpellCommand {
   override aliases = ['turtlestance', 'art turtlestance'];
@@ -27,7 +28,7 @@ export class TurtleStance extends SpellCommand {
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
     if (hasEffect(player, 'TurtleStance')) {
-      this.game.effectHelper.removeEffectByName(player, 'TurtleStance');
+      effectRemoveByName(player, 'TurtleStance');
       this.sendMessage(player, 'You return to a normal stance.');
       return;
     }

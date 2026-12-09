@@ -20,6 +20,7 @@ import { logCrashContextEntry } from '@lotr/logger';
 import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
+import { effectAdd } from '@lotr/effects-engine';
 
 @Injectable()
 export class TeleportHelper extends BaseService {
@@ -156,11 +157,11 @@ export class TeleportHelper extends BaseService {
       transmissionMovementPatchSend(player);
 
       if (this.game.worldManager.isDungeon(player.map)) {
-        this.game.effectHelper.addEffect(player, '', 'EtherManipulation');
+        effectAdd(player, '', 'EtherManipulation');
       }
 
       if (this.game.worldDB.isMapBonusXPSkillGain(player.map)) {
-        this.game.effectHelper.addEffect(player, '', 'BonusGains');
+        effectAdd(player, '', 'BonusGains');
       }
     }
 

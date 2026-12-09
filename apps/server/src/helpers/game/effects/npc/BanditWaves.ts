@@ -21,6 +21,7 @@ import {
   messageSendToMap,
 } from '@lotr/messages';
 import { achievementEarn } from '@lotr/characters';
+import { effectAdd } from '@lotr/effects-engine';
 
 type LootTier = 'I' | 'II' | 'III';
 
@@ -58,7 +59,7 @@ export class BanditWaves extends Effect {
 
     this.allPlayers(char).forEach((p) => {
       if (!hasEffect(p, 'BanditWavesPlayerInfo')) {
-        this.game.effectHelper.addEffect(p, char, 'BanditWavesPlayerInfo', {
+        effectAdd(p, char, 'BanditWavesPlayerInfo', {
           effect: {
             duration: 1800,
           },

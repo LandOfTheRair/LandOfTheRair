@@ -5,6 +5,7 @@ import type { ICharacter, INPC, SpellCastArgs } from '@lotr/interfaces';
 import { Allegiance, Hostility } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { messageSendLogToRadius } from '@lotr/messages';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class Push extends Spell {
   override cast(
@@ -77,7 +78,7 @@ export class Push extends Spell {
         message: `${target.name} was knocked over${extraText}!`,
       });
 
-      this.game.effectHelper.addEffect(target, target, 'Stun', {
+      effectAdd(target, target, 'Stun', {
         effect: {
           duration: 1,
           extra: { disableMessages: true, disableRecently: true },

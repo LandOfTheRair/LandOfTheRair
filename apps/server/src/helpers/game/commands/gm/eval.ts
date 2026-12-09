@@ -1,4 +1,5 @@
 import { MacroCommand, worldPlayerGet, worldPlayersAll } from '@lotr/core';
+import * as effectsEngine from '@lotr/effects-engine';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { GameServerResponse } from '@lotr/interfaces';
 
@@ -54,6 +55,7 @@ export class GMEval extends MacroCommand {
    * Properties you'll have access to when you write a js function:
    * * me - this is the player executing the function
    * * game - a reference to the game object, which should let you do basically anything
+   * * effects - the effect engine functions, such as effects.effectAdd(me, '', 'Name')
    *
    * Functions you'll have access to when you write a js function:
    * * json(obj) - serialize an object to a json string
@@ -64,6 +66,7 @@ export class GMEval extends MacroCommand {
   myEval(this: any, script: string, context: any) {
     const me = context.player;
     const game = context.game;
+    const effects = effectsEngine;
     const json = (obj: any) => JSON.stringify(obj, null, 2);
     const props = (obj: any) => Object.getOwnPropertyNames(obj);
     const players = () => worldPlayersAll();

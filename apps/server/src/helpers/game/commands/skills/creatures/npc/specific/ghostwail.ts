@@ -6,6 +6,7 @@ import type { ICharacter } from '@lotr/interfaces';
 import { Stat } from '@lotr/interfaces';
 import { rollInOneHundred } from '@lotr/rng';
 import { messageSendLogToRadius, messageSendSimple } from '@lotr/messages';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class GhostWail extends SpellCommand {
   override aliases = ['ghostwail'];
@@ -37,14 +38,14 @@ export class GhostWail extends SpellCommand {
           return;
         }
 
-        this.game.effectHelper.addEffect(char, executor, 'Fear', {
+        effectAdd(char, executor, 'Fear', {
           effect: {
             duration: 5,
             extra: { disableMessages: true, disableRecently: true },
           },
         });
 
-        this.game.effectHelper.addEffect(char, executor, 'Chilled', {
+        effectAdd(char, executor, 'Chilled', {
           effect: {
             duration: 25,
             extra: { disableMessages: true, disableRecently: true },

@@ -1,6 +1,7 @@
 import { SpellCommand } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { effectRemoveByName } from '@lotr/effects-engine';
 
 export class WizardStance extends SpellCommand {
   override aliases = ['wizardstance', 'cast wizardstance'];
@@ -15,7 +16,7 @@ export class WizardStance extends SpellCommand {
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
     if (hasEffect(player, 'WizardStance')) {
-      this.game.effectHelper.removeEffectByName(player, 'WizardStance');
+      effectRemoveByName(player, 'WizardStance');
       this.sendMessage(player, 'You return to a normal stance.');
       return;
     }

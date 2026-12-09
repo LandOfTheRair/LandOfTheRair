@@ -7,6 +7,7 @@ import type {
   PhysicalAttackArgs,
 } from '@lotr/interfaces';
 import { targetGetPossibleAOE } from '@lotr/visibility';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class Sweep extends SpellCommand {
   override aliases = ['sweep', 'art sweep'];
@@ -57,7 +58,7 @@ export class Sweep extends SpellCommand {
 
     const defensePenalty = 25;
     if (defensePenalty > 0) {
-      this.game.effectHelper.addEffect(user, user, 'LoweredDefenses', {
+      effectAdd(user, user, 'LoweredDefenses', {
         effect: { extra: { potency: defensePenalty } },
       });
     }

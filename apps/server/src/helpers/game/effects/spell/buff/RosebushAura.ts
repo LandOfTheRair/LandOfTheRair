@@ -3,6 +3,7 @@ import { hasEffect } from '@lotr/effects';
 import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class RosebushAura extends Effect {
   public override incoming(
@@ -20,7 +21,7 @@ export class RosebushAura extends Effect {
 
     if (!hasEffect(attacker, 'Venom')) {
       const spellData = spellGet('Venom', 'T:RA')!;
-      this.game.effectHelper.addEffect(attacker, char, 'Venom', {
+      effectAdd(attacker, char, 'Venom', {
         effectMeta: {
           effectRef: 'Venom',
         },

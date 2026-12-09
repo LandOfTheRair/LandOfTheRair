@@ -4,6 +4,7 @@ import type { INPC } from '@lotr/interfaces';
 import { worldGetMapAndState } from '@lotr/world';
 import { DefaultAIBehavior } from './default';
 import { messageSendBannerToMap, messageSendToMap } from '@lotr/messages';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class CrazedSaraxaAIBehavior extends DefaultAIBehavior {
   private trigger75 = false;
@@ -104,7 +105,7 @@ export class CrazedSaraxaAIBehavior extends DefaultAIBehavior {
     });
 
     if (!hasEffect(npc, 'AcolyteOverseer')) {
-      this.game.effectHelper.addEffect(npc, npc, 'AcolyteOverseer');
+      effectAdd(npc, npc, 'AcolyteOverseer');
     }
   }
 }

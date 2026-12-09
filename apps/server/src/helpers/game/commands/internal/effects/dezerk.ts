@@ -2,6 +2,7 @@ import { hasLearned } from '@lotr/characters';
 import { MacroCommand } from '@lotr/core';
 import { getEffect } from '@lotr/effects';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { effectRefGet } from '@lotr/effects-engine';
 
 export class DezerkCommand extends MacroCommand {
   override aliases = ['dezerk'];
@@ -19,7 +20,7 @@ export class DezerkCommand extends MacroCommand {
       return;
     }
 
-    const berserkRef = this.game.effectManager.getEffectRef('Berserk');
+    const berserkRef = effectRefGet('Berserk')!;
     berserkRef.downcast(existingBerserk, player, player);
   }
 }

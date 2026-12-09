@@ -8,6 +8,7 @@ import { distanceFrom } from '@lotr/shared';
 import { Effect } from '../../../../../models';
 import { messageSendLogToRadius, messageSendVFXToRadius } from '@lotr/messages';
 import { targetGetPossibleAOE } from '@lotr/visibility';
+import { effectAdd, effectRemove } from '@lotr/effects-engine';
 
 export class Chillfog extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -36,7 +37,7 @@ export class Chillfog extends Effect {
           existingEffect.effectInfo.buildUpCurrent ??= 0;
           existingEffect.effectInfo.buildUpCurrent += 5;
         } else {
-          this.game.effectHelper.addEffect(target, char, 'BuildupChill', {
+          effectAdd(target, char, 'BuildupChill', {
             effect: {
               extra: {
                 buildUpDecay: 3,
@@ -48,7 +49,7 @@ export class Chillfog extends Effect {
         }
 
         if (!hasEffect(target, 'Brainchill')) {
-          this.game.effectHelper.addEffect(target, char, 'Brainchill', {
+          effectAdd(target, char, 'Brainchill', {
             effect: {
               extra: {
                 potency: effect.effectInfo.potency,
@@ -59,7 +60,7 @@ export class Chillfog extends Effect {
       });
 
       if (distanceFrom(char, center) > 5) {
-        this.game.effectHelper.removeEffect(char, effect);
+        effectRemove(char, effect);
         this.sendMessage(char, {
           message: 'Your bone-chilling fog dissipates!',
         });

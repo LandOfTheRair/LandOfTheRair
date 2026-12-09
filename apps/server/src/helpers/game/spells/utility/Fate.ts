@@ -14,6 +14,7 @@ import type { ICharacter, IPlayer, SpellCastArgs } from '@lotr/interfaces';
 import { Currency, LearnedSpell, Stat } from '@lotr/interfaces';
 import { rollInOneHundred, rngLootChooseWithoutReplacement } from '@lotr/rng';
 import { Spell } from '../../../../models/world/Spell';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class Fate extends Spell {
   override cast(
@@ -82,7 +83,7 @@ export class Fate extends Spell {
     }
 
     if (effect) {
-      this.game.effectHelper.addEffect(caster, 'Fate', effect.name, {
+      effectAdd(caster, 'Fate', effect.name, {
         effect: {
           duration: effect.duration,
           extra: { potency: effect.potency },

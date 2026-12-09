@@ -12,6 +12,7 @@ import { distanceFrom } from '@lotr/shared';
 
 import { settingGameGet } from '@lotr/content';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class BufferBehavior implements IAIBehavior {
   init(
@@ -76,7 +77,7 @@ export class BufferBehavior implements IAIBehavior {
 
           if (distanceFrom(player, npc) > 0) return 'Please come closer.';
 
-          game.effectHelper.addEffect(player, npc, buff, {
+          effectAdd(player, npc, buff, {
             effect: { duration },
           });
 

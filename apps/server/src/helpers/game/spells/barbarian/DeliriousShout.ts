@@ -2,6 +2,7 @@ import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { messageSendLogToRadius } from '@lotr/messages';
 import { targetGetPossibleAOE } from '@lotr/visibility';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class DeliriousShout extends Spell {
   override cast(
@@ -20,7 +21,7 @@ export class DeliriousShout extends Spell {
     });
 
     enemies.forEach((enemy) => {
-      this.game.effectHelper.addEffect(enemy, caster, 'DeliriousShout', {
+      effectAdd(enemy, caster, 'DeliriousShout', {
         effect: {
           duration: 300,
           extra: {

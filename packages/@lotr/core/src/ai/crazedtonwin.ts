@@ -7,6 +7,7 @@ import { worldGetMapAndState } from '@lotr/world';
 import { DefaultAIBehavior } from './default';
 import { messageSendBannerToMap, messageSendToMap } from '@lotr/messages';
 import { itemCreate } from '@lotr/content';
+import { effectAdd, effectRemoveByName } from '@lotr/effects-engine';
 
 export class CrazedTonwinAIBehavior extends DefaultAIBehavior {
   private trigger75 = false;
@@ -61,7 +62,7 @@ export class CrazedTonwinAIBehavior extends DefaultAIBehavior {
     }
 
     if (hasEffect(npc, 'Invulnerable') && this.livingBrothers.length === 0) {
-      this.game.effectHelper.removeEffectByName(npc, 'Invulnerable');
+      effectRemoveByName(npc, 'Invulnerable');
     }
   }
 
@@ -127,9 +128,9 @@ export class CrazedTonwinAIBehavior extends DefaultAIBehavior {
     if (brother!) {
       this.brothers[spawnLoc] = brother;
 
-      this.game.effectHelper.addEffect(brother, brother, effect);
-      this.game.effectHelper.addEffect(npc, brother, effect);
-      this.game.effectHelper.addEffect(npc, brother, 'Invulnerable');
+      effectAdd(brother, brother, effect);
+      effectAdd(npc, brother, effect);
+      effectAdd(npc, brother, 'Invulnerable');
 
       const mapRef = worldGetMapAndState(npc.map);
       mapRef.state?.openDoor(

@@ -4,6 +4,7 @@ import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass, ItemSlot, Skill, Stat } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
 import { messageSendLogToRadius } from '@lotr/messages';
+import { effectRemove } from '@lotr/effects-engine';
 
 export class TigerStance extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -33,7 +34,7 @@ export class TigerStance extends Effect {
       traitHasLearned(char, 'MartialWeapons') && isUtilizingMartialWeapon(char);
 
     if (weapon && !canUseMartialWeapon) {
-      this.game.effectHelper.removeEffect(char, effect);
+      effectRemove(char, effect);
     }
   }
 

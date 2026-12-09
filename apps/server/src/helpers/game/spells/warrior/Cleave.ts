@@ -2,6 +2,7 @@ import { traitLevelValue } from '@lotr/content';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { rollInOneHundred } from '@lotr/rng';
 import { Spell } from '../../../../models/world/Spell';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class Cleave extends Spell {
   override cast(
@@ -15,7 +16,7 @@ export class Cleave extends Spell {
       const bleedPercent = traitLevelValue(caster, 'DeepCuts');
 
       if (bleedPercent > 0) {
-        this.game.effectHelper.addEffect(target, caster, 'Bleeding', {
+        effectAdd(target, caster, 'Bleeding', {
           effect: {
             duration: 15,
             extra: {

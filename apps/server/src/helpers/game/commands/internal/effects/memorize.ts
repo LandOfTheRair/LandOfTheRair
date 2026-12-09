@@ -2,6 +2,7 @@ import { hasLearned } from '@lotr/characters';
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { GameServerResponse } from '@lotr/interfaces';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class MemorizeCommand extends MacroCommand {
   override aliases = ['memorize'];
@@ -37,7 +38,7 @@ export class MemorizeCommand extends MacroCommand {
       'You spend a moment taking in your surroundings...',
     );
 
-    this.game.effectHelper.addEffect(player, '', 'Stun', {
+    effectAdd(player, '', 'Stun', {
       effect: {
         duration: 5,
         extra: { disableMessages: true, disableRecently: true },

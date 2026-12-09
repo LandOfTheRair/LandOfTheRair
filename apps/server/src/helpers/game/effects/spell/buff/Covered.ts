@@ -2,6 +2,7 @@ import { getEffect } from '@lotr/effects';
 import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 import { Effect } from '../../../../../models';
+import { effectRemove } from '@lotr/effects-engine';
 
 export class Covered extends Effect {
   public override incoming(
@@ -41,7 +42,7 @@ export class Covered extends Effect {
       const target = this.getLinkedTarget(char, effect);
       if (!target || distanceFrom(char, target) > 4) {
         this.sendMessage(char, { message: 'Your protector is too far away!' });
-        this.game.effectHelper.removeEffect(char, effect);
+        effectRemove(char, effect);
         return;
       }
 
@@ -50,7 +51,7 @@ export class Covered extends Effect {
         this.sendMessage(char, {
           message: 'Your protector is no longer covering you!',
         });
-        this.game.effectHelper.removeEffect(char, effect);
+        effectRemove(char, effect);
         return;
       }
     }

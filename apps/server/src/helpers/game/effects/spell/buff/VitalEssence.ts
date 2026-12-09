@@ -1,6 +1,7 @@
 import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { Stat } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
+import { effectRemove } from '@lotr/effects-engine';
 
 export class VitalEssence extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -29,7 +30,7 @@ export class VitalEssence extends Effect {
     if (effect.effectInfo.charges) {
       effect.effectInfo.charges -= 1;
       if (effect.effectInfo.charges <= 0) {
-        this.game.effectHelper.removeEffect(char, effect);
+        effectRemove(char, effect);
       }
     }
 

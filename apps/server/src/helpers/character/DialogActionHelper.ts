@@ -86,6 +86,7 @@ import { distanceFrom } from '@lotr/shared';
 import { visibilityCanSeeThroughStealthOf } from '@lotr/visibility';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
+import { effectAdd } from '@lotr/effects-engine';
 
 interface IActionResult {
   messages: string[];
@@ -831,7 +832,7 @@ export class DialogActionHelper
   ): IActionResult {
     const { effect, duration, potency } = action;
 
-    this.game.effectHelper.addEffect(player, npc, effect, {
+    effectAdd(player, npc, effect, {
       effect: { duration, extra: { potency } },
     });
 
@@ -846,7 +847,7 @@ export class DialogActionHelper
   ): IActionResult {
     const { effect, duration, potency } = action;
 
-    this.game.effectHelper.addEffect(npc, player, effect, {
+    effectAdd(npc, player, effect, {
       effect: { duration, extra: { potency } },
     });
 

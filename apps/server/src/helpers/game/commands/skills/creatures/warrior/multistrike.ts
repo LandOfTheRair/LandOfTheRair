@@ -8,6 +8,7 @@ import type {
 } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { targetGetPossibleAOE } from '@lotr/visibility';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class Multistrike extends SpellCommand {
   override aliases = ['multistrike', 'art multistrike'];
@@ -80,7 +81,7 @@ export class Multistrike extends SpellCommand {
 
     const defensePenalty = 50 - traitLevelValue(user, 'Multifocus');
     if (defensePenalty > 0) {
-      this.game.effectHelper.addEffect(user, user, 'LoweredDefenses', {
+      effectAdd(user, user, 'LoweredDefenses', {
         effect: { extra: { potency: defensePenalty } },
       });
     }

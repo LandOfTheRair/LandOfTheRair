@@ -3,10 +3,11 @@ import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { Stat } from '@lotr/interfaces';
 import { rollInOneHundred } from '@lotr/rng';
 import { Effect } from '../../../../models';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class ThanksgivingLUK extends Effect {
   override apply(char: ICharacter, effect: IStatusEffect) {
-    this.game.effectHelper.addEffect(char, 'Cornbread', 'Nourishment', {
+    effectAdd(char, 'Cornbread', 'Nourishment', {
       effect: {
         duration: 14400,
         extra: {

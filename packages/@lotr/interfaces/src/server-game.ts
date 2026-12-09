@@ -478,36 +478,7 @@ export interface IMigrationHelper extends IGameService {
   migrate(player: IPlayer, playerAccount: IAccount): void;
 }
 
-export interface IEffectManager extends IGameService {
-  getEffectData(effectName: string, context: string): any;
-  getEffectRef(effectName: string): any;
-  getEffectName(target: ICharacter, effect: any): string;
-  effectCreate(
-    effectName: string,
-    character: ICharacter,
-    effect: IStatusEffect,
-  ): void;
-  effectApply(
-    effectName: string,
-    character: ICharacter,
-    effect: IStatusEffect,
-  ): void;
-  effectTick(
-    effectName: string,
-    character: ICharacter,
-    effect: IStatusEffect,
-  ): void;
-  effectUnapply(
-    effectName: string,
-    character: ICharacter,
-    effect: IStatusEffect,
-  ): void;
-  effectExpire(
-    effectName: string,
-    character: ICharacter,
-    effect: IStatusEffect,
-  ): void;
-}
+export interface IEffectManager extends IGameService {}
 
 export interface ICorpseManager extends IGameService {
   tick(timer: any): void;
@@ -793,44 +764,6 @@ export interface IPlayerHelper extends IGameService {
   doSuccor(player: IPlayer, succorInfo: any): void;
   refreshPlayerMapState(player: any): void;
   resetSpawnPointToDefault(player: any): void;
-}
-
-export interface IEffectHelper extends IGameService {
-  tickEffect(character: ICharacter, effect: any): void;
-  tickEffects(character: ICharacter): void;
-  addEffect(
-    character: ICharacter,
-    source: string | { name: string; uuid: string },
-    effectName: string,
-    modifyEffectInfo?: any,
-    recalculateStats?: boolean,
-  ): void;
-  removeEffect(character: ICharacter, effect: any): void;
-  removeEffectByName(character: ICharacter, effectName: string): void;
-  removeEffectManually(
-    character: ICharacter,
-    effectName: string,
-    force?: boolean,
-  ): void;
-  clearEffectsForDeath(character: ICharacter): void;
-  modifyIncomingDamage(
-    character: ICharacter,
-    attacker: ICharacter | undefined,
-    damageArgs: any,
-  ): any;
-  handleOutgoingEffects(
-    character: ICharacter,
-    target: ICharacter | undefined,
-    args: any,
-  ): void;
-  hasSimilarEffects(character: ICharacter, effect: any): boolean;
-  removeSimilarEffects(
-    char: ICharacter,
-    query: string,
-    except: string,
-    cancelPerms?: boolean,
-    force?: boolean,
-  ): void;
 }
 
 export interface IGroundManager extends IGameService {
@@ -1186,7 +1119,6 @@ export interface IServerGame {
   npcHelper: INPCHelper;
   characterHelper: ICharacterHelper;
   playerHelper: IPlayerHelper;
-  effectHelper: IEffectHelper;
   groundManager: IGroundManager;
   spellManager: ISpellManager;
   lockerHelper: ILockerHelper;

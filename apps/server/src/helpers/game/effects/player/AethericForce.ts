@@ -3,6 +3,7 @@ import { worldGetMapAndState } from '@lotr/core';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import type { Player } from '../../../../models';
 import { Effect } from '../../../../models';
+import { effectRemoveByName } from '@lotr/effects-engine';
 
 export class AethericForce extends Effect {
   override create(char: ICharacter, effect: IStatusEffect) {
@@ -12,7 +13,7 @@ export class AethericForce extends Effect {
 
   override tick(char: ICharacter) {
     if (this.game.worldManager.isEtherForceMap(char.map)) return;
-    this.game.effectHelper.removeEffectByName(char, 'AethericForce');
+    effectRemoveByName(char, 'AethericForce');
   }
 
   override expire(char: ICharacter) {

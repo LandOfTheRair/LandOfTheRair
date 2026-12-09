@@ -6,6 +6,7 @@ import { rollTraitValue } from '@lotr/rng';
 import { distanceFrom } from '@lotr/shared';
 import { Effect } from '../../../../../models';
 import { messageSendLogToRadius } from '@lotr/messages';
+import { effectRemove } from '@lotr/effects-engine';
 
 export class RageStance extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -42,7 +43,7 @@ export class RageStance extends Effect {
       effect.effectInfo.usedWeapon !==
       char.items.equipment[ItemSlot.RightHand]?.uuid
     ) {
-      this.game.effectHelper.removeEffect(char, effect);
+      effectRemove(char, effect);
     }
   }
 

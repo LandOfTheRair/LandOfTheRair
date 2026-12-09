@@ -7,6 +7,7 @@ import {
 import { Effect } from '../../../../../models';
 import { messageSendLogToRadius, messageSendVFXToRadius } from '@lotr/messages';
 import { targetGetPossibleAOE } from '@lotr/visibility';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class Heathaze extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -28,7 +29,7 @@ export class Heathaze extends Effect {
         existingEffect.effectInfo.buildUpCurrent ??= 0;
         existingEffect.effectInfo.buildUpCurrent += 5;
       } else {
-        this.game.effectHelper.addEffect(target, char, 'BuildupHeat', {
+        effectAdd(target, char, 'BuildupHeat', {
           effect: {
             extra: {
               buildUpDecay: 3,
@@ -41,7 +42,7 @@ export class Heathaze extends Effect {
 
       const gotEffect = getEffect(target, 'Braindaze');
       if (!gotEffect) {
-        this.game.effectHelper.addEffect(target, char, 'Braindaze', {
+        effectAdd(target, char, 'Braindaze', {
           effect: {
             extra: {
               potency: effect.effectInfo.potency,

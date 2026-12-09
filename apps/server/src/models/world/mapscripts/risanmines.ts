@@ -4,6 +4,7 @@ import { ItemSlot } from '@lotr/interfaces';
 
 import type { IServerGame } from '@lotr/interfaces';
 import { messageSendSimple } from '@lotr/messages';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class RisanMinesScript implements IMapScript {
   readonly name = 'RisanMines';
@@ -44,7 +45,7 @@ export class RisanMinesScript implements IMapScript {
   }
 
   private applyDebuff(game: IServerGame, char: ICharacter) {
-    game.effectHelper.addEffect(char, '', 'MinerFever');
+    effectAdd(char, '', 'MinerFever');
   }
 
   private transformMiner(game: IServerGame, npc: INPC) {

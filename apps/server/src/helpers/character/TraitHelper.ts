@@ -12,6 +12,7 @@ import { traitRunesLearnedOnly } from '@lotr/characters';
 import { traitGet, traitLevel, traitTreeGet } from '@lotr/content';
 import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer } from '@lotr/messages';
+import { effectRemoveSimilar } from '@lotr/effects-engine';
 
 @Injectable()
 export class TraitHelper extends BaseService {
@@ -102,7 +103,7 @@ export class TraitHelper extends BaseService {
     player.traits.tp = (player.level || 1) + 1;
 
     // remove effects that might cause problems
-    this.game.effectHelper.removeSimilarEffects(player, 'Stance', '', true);
+    effectRemoveSimilar(player, 'Stance', '', true);
 
     // last, recalculate stats because lots of traits affect stats
     this.game.characterHelper.recalculateEverything(player);

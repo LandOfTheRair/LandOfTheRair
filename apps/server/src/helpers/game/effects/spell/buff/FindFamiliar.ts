@@ -22,6 +22,7 @@ import type { ICharacter, INPC, IStatusEffect, Skill } from '@lotr/interfaces';
 import { Hostility, ItemSlot, Stat } from '@lotr/interfaces';
 import { isArray } from 'lodash';
 import { Effect } from '../../../../../models';
+import { effectAdd, effectRemove } from '@lotr/effects-engine';
 
 export class FindFamiliar extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -136,10 +137,10 @@ export class FindFamiliar extends Effect {
       addPet(char, npc);
 
       // give it an effect to mark it as a pet
-      this.game.effectHelper.addEffect(npc, char, 'SummonedPet', {
+      effectAdd(npc, char, 'SummonedPet', {
         tooltip: { desc: `Summoned by ${char.name}.` },
       });
-      this.game.effectHelper.addEffect(npc, char, 'DarkVision', {
+      effectAdd(npc, char, 'DarkVision', {
         effect: { duration: -1 },
       });
     };
@@ -189,7 +190,7 @@ export class FindFamiliar extends Effect {
     const pets = char.pets;
 
     if (!pets || !pets.length || pets.every((x) => isDead(x))) {
-      this.game.effectHelper.removeEffect(char, effect);
+      effectRemove(char, effect);
       return;
     }
 

@@ -74,6 +74,7 @@ import {
 } from '@lotr/rng';
 import { distanceFrom } from '@lotr/shared';
 import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
+import { effectAdd, effectRemove } from '@lotr/effects-engine';
 
 interface WeaponAttackStats {
   damage: number[];
@@ -777,7 +778,7 @@ export class DamageHelperPhysical extends BaseService {
       mirrorImageEffect.effectInfo.charges ??= 0;
       mirrorImageEffect.effectInfo.charges--;
       if (mirrorImageEffect.effectInfo.charges <= 0) {
-        this.game.effectHelper.removeEffect(defender, mirrorImageEffect);
+        effectRemove(defender, mirrorImageEffect);
       }
     }
 
@@ -1283,7 +1284,7 @@ export class DamageHelperPhysical extends BaseService {
         [MessageType.Combat],
       );
 
-      this.game.effectHelper.addEffect(defender, attacker, 'Stun', {
+      effectAdd(defender, attacker, 'Stun', {
         effect: {
           duration: 3,
           extra: { disableMessages: true, disableRecently: true },
@@ -1299,7 +1300,7 @@ export class DamageHelperPhysical extends BaseService {
     messageSendLogToPlayer(attacker, {
       message: 'You swap places with your shadow!',
     });
-    this.game.effectHelper.addEffect(attacker, '', 'Hidden', {
+    effectAdd(attacker, '', 'Hidden', {
       effect: { duration: -1 },
     });
   }
@@ -1753,7 +1754,7 @@ export class DamageHelperPhysical extends BaseService {
   ) {
     if (effectExists(effect.name)) {
       if (rollInOneHundred(effect.chance ?? 100)) {
-        this.game.effectHelper.addEffect(defender, attacker, effect.name, {
+        effectAdd(defender, attacker, effect.name, {
           effect: {
             duration: effect.duration,
             extra: {

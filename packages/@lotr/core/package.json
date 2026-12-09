@@ -21,6 +21,7 @@
     "@lotr/content": "*",
     "@lotr/currency": "*",
     "@lotr/effects": "*",
+    "@lotr/effects-engine": "*",
     "@lotr/exp": "*",
     "@lotr/interfaces": "*",
     "@lotr/inventory": "*",

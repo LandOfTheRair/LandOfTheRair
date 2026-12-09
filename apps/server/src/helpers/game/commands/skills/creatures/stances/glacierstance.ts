@@ -1,6 +1,7 @@
 import { SpellCommand } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { effectRemoveByName } from '@lotr/effects-engine';
 
 export class GlacierStance extends SpellCommand {
   override aliases = ['glacierstance', 'cast glacierstance'];
@@ -15,7 +16,7 @@ export class GlacierStance extends SpellCommand {
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
     if (hasEffect(player, 'GlacierStance')) {
-      this.game.effectHelper.removeEffectByName(player, 'GlacierStance');
+      effectRemoveByName(player, 'GlacierStance');
       this.sendMessage(player, 'You return to a normal stance.');
       return;
     }

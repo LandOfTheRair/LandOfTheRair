@@ -5,6 +5,7 @@ import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { rollTraitValue } from '@lotr/rng';
 import { Effect } from '../../../../../models';
+import { effectAdd, effectRemove } from '@lotr/effects-engine';
 
 export class BuildupChill extends Effect {
   override tick(char: ICharacter, effect: IStatusEffect) {
@@ -13,7 +14,7 @@ export class BuildupChill extends Effect {
     if (effect.effectInfo.buildUpCurrent) {
       effect.effectInfo.buildUpCurrent -= effect.effectInfo.buildUpDecay ?? 3;
       if (effect.effectInfo.buildUpCurrent <= 0) {
-        this.game.effectHelper.removeEffect(char, effect);
+        effectRemove(char, effect);
       }
     }
   }
@@ -40,21 +41,21 @@ export class BuildupChill extends Effect {
         effect.effectInfo.buildUpCurrent >=
         (effect.effectInfo.buildUpMax ?? 200)
       ) {
-        this.game.effectHelper.removeEffect(char, effect);
+        effectRemove(char, effect);
 
         // try to freeze them solid
         if (attacker && rollTraitValue(attacker, 'WintersEmbrace')) {
           this.sendMessage(attacker, {
             message: `You froze ${char.name} solid!`,
           });
-          this.game.effectHelper.addEffect(
+          effectAdd(
             char,
             { name: effect.sourceName, uuid: effect.sourceUUID ?? '' },
             'Frozen',
             { effect: { extra: { potency: effect.effectInfo.potency } } },
           );
         } else {
-          this.game.effectHelper.addEffect(
+          effectAdd(
             char,
             { name: effect.sourceName, uuid: effect.sourceUUID ?? '' },
             'Chilled',

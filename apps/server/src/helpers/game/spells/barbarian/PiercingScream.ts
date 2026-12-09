@@ -4,6 +4,7 @@ import { SoundEffect, Stat } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { messageSendLogToRadius } from '@lotr/messages';
 import { targetGetPossibleAOE } from '@lotr/visibility';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class PiercingScream extends Spell {
   override cast(
@@ -22,7 +23,7 @@ export class PiercingScream extends Spell {
     });
 
     enemies.forEach((enemy) => {
-      this.game.effectHelper.addEffect(enemy, caster, 'PiercingScream', {
+      effectAdd(enemy, caster, 'PiercingScream', {
         effect: {
           duration: 3 + getStat(caster, Stat.STR),
           extra: {

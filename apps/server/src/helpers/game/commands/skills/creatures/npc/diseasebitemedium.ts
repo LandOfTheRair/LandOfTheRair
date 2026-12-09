@@ -7,6 +7,7 @@ import type { ICharacter } from '@lotr/interfaces';
 import { DamageClass, Stat } from '@lotr/interfaces';
 import { diceRoll } from '@lotr/rng';
 import { distanceFrom } from '@lotr/shared';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class DiseaseBiteMedium extends SpellCommand {
   override aliases = ['diseasebitemedium'];
@@ -32,7 +33,7 @@ export class DiseaseBiteMedium extends SpellCommand {
       defMsg: '%0 bit you!',
     });
 
-    this.game.effectHelper.addEffect(target, executor, 'Disease', {
+    effectAdd(target, executor, 'Disease', {
       effect: {
         duration: 10,
         extra: {

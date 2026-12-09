@@ -2,6 +2,7 @@ import { isDead } from '@lotr/characters';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { Effect } from '../../../../models';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class FillLava extends Effect {
   override apply(char: ICharacter, effect: IStatusEffect) {
@@ -14,7 +15,7 @@ export class FillLava extends Effect {
     });
 
     if (!isDead(char)) {
-      this.game.effectHelper.addEffect(char, char, 'BarFire', {
+      effectAdd(char, char, 'BarFire', {
         effect: { duration: 7200, extra: { potency: damage } },
       });
     }

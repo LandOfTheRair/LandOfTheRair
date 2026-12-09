@@ -1,5 +1,6 @@
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class FrostfireMist extends Spell {
   override cast(
@@ -15,7 +16,7 @@ export class FrostfireMist extends Spell {
       map: caster.map ?? '',
     };
 
-    this.game.effectHelper.addEffect(caster, caster, 'FrostfireMist', {
+    effectAdd(caster, caster, 'FrostfireMist', {
       effect: {
         duration: 60,
         extra: {

@@ -1,5 +1,6 @@
 import { SpellCommand } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
+import { effectHasSimilar } from '@lotr/effects-engine';
 
 export class IndomitableAura extends SpellCommand {
   override aliases = ['indomitableaura', 'cast indomitableaura'];
@@ -10,8 +11,7 @@ export class IndomitableAura extends SpellCommand {
 
   override canUse(caster: ICharacter, target: ICharacter): boolean {
     return (
-      super.canUse(caster, target) &&
-      !this.game.effectHelper.hasSimilarEffects(target, 'PersistentAOE')
+      super.canUse(caster, target) && !effectHasSimilar(target, 'PersistentAOE')
     );
   }
 

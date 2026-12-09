@@ -16,6 +16,7 @@ import {
   spellGet,
   spellGetAll,
   traitLevelValue,
+  effectGet,
 } from '@lotr/content';
 import { getEffect, getEffectPotency, hasEffect } from '@lotr/effects';
 import { calcSkillLevelForCharacter } from '@lotr/exp';
@@ -44,6 +45,7 @@ import { BaseService } from '../../models/BaseService';
 import { Spell } from '../../models/world/Spell';
 import * as allSpellRefs from '../game/spells';
 import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
+import { effectAdd } from '@lotr/effects-engine';
 
 @Injectable()
 export class SpellManager extends BaseService {
@@ -402,12 +404,7 @@ export class SpellManager extends BaseService {
         );
       }
 
-      this.game.effectHelper.addEffect(
-        target,
-        caster ?? 'somebody',
-        spell,
-        spellEffInfo,
-      );
+      effectAdd(target, caster ?? 'somebody', spell, spellEffInfo);
     }
 
     // try to summon creatures if possible
@@ -419,10 +416,7 @@ export class SpellManager extends BaseService {
         override,
       );
       const ffEffectData: IStatusEffectData = cloneDeep(
-        this.game.effectManager.getEffectData(
-          spell,
-          `FF:${caster?.name}:${spellData.spellName}`,
-        ),
+        effectGet(spell, `FF:${caster?.name}:${spellData.spellName}`)!,
       );
       ffEffectData.effect.duration = spellEffInfo.effect?.duration ?? 10;
       ffEffectData.effect.extra.potency =
@@ -431,12 +425,7 @@ export class SpellManager extends BaseService {
       ffEffectData.effect.extra.summonCreatures = spellData.spellMeta
         .creatureSummoned ?? ['Mage Summon Deer'];
 
-      this.game.effectHelper.addEffect(
-        target,
-        caster ?? 'somebody',
-        'FindFamiliar',
-        ffEffectData,
-      );
+      effectAdd(target, caster ?? 'somebody', 'FindFamiliar', ffEffectData);
     }
 
     // cast the spell however many number of times
@@ -522,7 +511,7 @@ export class SpellManager extends BaseService {
         1 + (existingEffect?.effectInfo.charges ?? 0),
       );
 
-      this.game.effectHelper.addEffect(caster, caster, 'ArcaneHunger', {
+      effectAdd(caster, caster, 'ArcaneHunger', {
         effect: {
           extra: {
             charges: chargeSet,

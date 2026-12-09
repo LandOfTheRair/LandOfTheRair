@@ -105,6 +105,7 @@ import {
   rngLootChooseWithReplacement,
 } from '@lotr/rng';
 import { inventoryAddItemToSack } from '@lotr/inventory';
+import { effectAdd } from '@lotr/effects-engine';
 
 // functions related to CREATING an NPC
 // not to be confused with NPCHelper which is for HELPER FUNCTIONS that MODIFY NPCs
@@ -484,13 +485,7 @@ export class NPCCreator extends BaseService {
       };
 
       // stats are recalculated once below, after every base effect is added
-      this.game.effectHelper.addEffect(
-        baseChar,
-        '',
-        effect.name,
-        { effect: effectData },
-        false,
-      );
+      effectAdd(baseChar, '', effect.name, { effect: effectData }, false);
     });
 
     this.game.characterHelper.recalculateEverything(baseChar);
@@ -590,7 +585,7 @@ export class NPCCreator extends BaseService {
         duration: -1,
       };
 
-      this.game.effectHelper.addEffect(npc, '', effect.name, {
+      effectAdd(npc, '', effect.name, {
         effect: effectData,
       });
     });

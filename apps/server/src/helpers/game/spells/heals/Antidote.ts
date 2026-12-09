@@ -1,6 +1,7 @@
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { effectRemoveByName } from '@lotr/effects-engine';
 
 export class Antidote extends Spell {
   override cast(
@@ -20,10 +21,10 @@ export class Antidote extends Spell {
       return;
     }
 
-    if (hasPoison) this.game.effectHelper.removeEffectByName(target, 'Poison');
+    if (hasPoison) effectRemoveByName(target, 'Poison');
     if (hasDisease) {
-      this.game.effectHelper.removeEffectByName(target, 'Disease');
+      effectRemoveByName(target, 'Disease');
     }
-    if (hasVenom) this.game.effectHelper.removeEffectByName(target, 'Venom');
+    if (hasVenom) effectRemoveByName(target, 'Venom');
   }
 }

@@ -4,6 +4,7 @@ import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { Stat } from '@lotr/interfaces';
 import { sampleSize } from 'lodash';
 import { Song } from './Song';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class NightmareSerenadeSong extends Song {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -29,7 +30,7 @@ export class NightmareSerenadeSong extends Song {
           });
         }
 
-        this.game.effectHelper.addEffect(enemy, char, 'TargetSong', {
+        effectAdd(enemy, char, 'TargetSong', {
           effect: {
             duration: 10,
             extra: {

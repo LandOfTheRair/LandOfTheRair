@@ -10,6 +10,7 @@ import {
   messageSendBannerToPlayer,
   messageSendToMap,
 } from '@lotr/messages';
+import { effectAdd, effectRemoveByName } from '@lotr/effects-engine';
 
 export class InsaneRanataAIBehavior extends DefaultAIBehavior {
   private spawnTicks: boolean[] = [];
@@ -44,7 +45,7 @@ export class InsaneRanataAIBehavior extends DefaultAIBehavior {
     }
 
     if (hasEffect(npc, 'Invulnerable') && this.livingInsanes.length === 0) {
-      this.game.effectHelper.removeEffectByName(npc, 'Invulnerable');
+      effectRemoveByName(npc, 'Invulnerable');
     }
   }
 
@@ -97,7 +98,7 @@ export class InsaneRanataAIBehavior extends DefaultAIBehavior {
   private spawnInsanes() {
     const npc = this.npc;
 
-    this.game.effectHelper.addEffect(npc, npc, 'Invulnerable');
+    effectAdd(npc, npc, 'Invulnerable');
     messageSendToMap(npc.map, {
       from: npc.name,
       message: 'Gwahahaha, come forth, my experiments!',

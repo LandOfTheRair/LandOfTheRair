@@ -1,11 +1,7 @@
-import type {
-  DamageArgs,
-  ICharacter,
-  IStatusEffect } from '@lotr/interfaces';
-import {
-  DamageClass
-} from '@lotr/interfaces';
+import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
+import { DamageClass } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class Applied extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -25,12 +21,12 @@ export class Applied extends Effect {
       damageArgs.damageClass !== DamageClass.Physical ||
       !effect.effectInfo.applyEffect
     ) {
-return;
-}
+      return;
+    }
 
     const aEffect = effect.effectInfo.applyEffect;
 
-    this.game.effectHelper.addEffect(target, char, aEffect.name, {
+    effectAdd(target, char, aEffect.name, {
       effect: {
         duration: aEffect.duration,
         extra: { potency: aEffect.potency },

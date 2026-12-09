@@ -18,6 +18,7 @@ import { characterLocation, consoleError } from '@lotr/logger';
 import type { Player } from '../../models';
 import { PlayerState } from '../../models';
 import { BaseService } from '../../models/BaseService';
+import { effectsTick } from '@lotr/effects-engine';
 
 const playerLogTag = (player: Player) =>
   `${player.username}/${player.name} @ ${characterLocation(player)}`;
@@ -105,7 +106,7 @@ export class PlayerManager extends BaseService {
     // effects tick at most once per second
     if (type === 'slow') {
       timer.startTimer(`slow-- ${player.username}/${player.name} --${now}`);
-      this.game.effectHelper.tickEffects(player);
+      effectsTick(player);
       timer.stopTimer(`slow-- ${player.username}/${player.name} --${now}`);
     }
 

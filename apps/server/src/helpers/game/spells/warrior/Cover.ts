@@ -1,6 +1,7 @@
 import { getEffect } from '@lotr/effects';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { effectAdd, effectRefGet } from '@lotr/effects-engine';
 
 export class Cover extends Spell {
   override cast(
@@ -11,14 +12,14 @@ export class Cover extends Spell {
     if (!caster) return;
 
     const existingCover = getEffect(caster, 'Cover');
-    const coverRef = this.game.effectManager.getEffectRef('Cover');
+    const coverRef = effectRefGet('Cover')!;
 
     if (existingCover) {
       coverRef.unapply(caster, existingCover);
       return;
     }
 
-    this.game.effectHelper.addEffect(caster, caster, 'Cover', {
+    effectAdd(caster, caster, 'Cover', {
       effect: {
         duration: -1,
         extra: {

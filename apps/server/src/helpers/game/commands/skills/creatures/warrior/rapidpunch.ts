@@ -10,6 +10,7 @@ import type {
 import { ItemSlot, Stat } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class Rapidpunch extends SpellCommand {
   override aliases = ['rapidpunch', 'art rapidpunch'];
@@ -79,7 +80,7 @@ export class Rapidpunch extends SpellCommand {
 
     const defensePenalty = 25;
     if (defensePenalty > 0) {
-      this.game.effectHelper.addEffect(user, user, 'LoweredDefenses', {
+      effectAdd(user, user, 'LoweredDefenses', {
         effect: { extra: { potency: defensePenalty } },
       });
     }

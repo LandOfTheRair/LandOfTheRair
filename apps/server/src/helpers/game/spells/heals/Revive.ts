@@ -5,6 +5,7 @@ import { Spell } from '../../../../models/world/Spell';
 import { messageSendSimple } from '@lotr/messages';
 import { worldPlayerGet } from '@lotr/core';
 import { characterPermanentStatGain } from '@lotr/characters';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class Revive extends Spell {
   override cast(
@@ -48,7 +49,7 @@ export class Revive extends Spell {
 
       didRevive = true;
 
-      this.game.effectHelper.addEffect(player, '', 'EtherSickness');
+      effectAdd(player, '', 'EtherSickness');
 
       if (traitLevel(caster, 'SnapHeal') && traitLevel(caster, 'Cure')) {
         this.game.commandHandler.getSkillRef('Cure').use(caster, player);

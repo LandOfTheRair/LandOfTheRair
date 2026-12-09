@@ -48,6 +48,11 @@ import {
   messageSendLogToRadius,
 } from '@lotr/messages';
 import { targetGetPossibleAOE } from '@lotr/visibility';
+import {
+  effectAdd,
+  effectsModifyIncomingDamage,
+  effectsHandleOutgoing,
+} from '@lotr/effects-engine';
 
 @Injectable()
 export class CombatHelper extends BaseService {
@@ -191,11 +196,7 @@ export class CombatHelper extends BaseService {
     // clone the args so we dont accidentally override something
     const damageArgs = Object.assign({}, args);
     damageArgs.damage = totalDamage;
-    totalDamage = this.game.effectHelper.modifyIncomingDamage(
-      defender,
-      attacker,
-      damageArgs,
-    );
+    totalDamage = effectsModifyIncomingDamage(defender, attacker, damageArgs);
 
     if (isNaN(totalDamage)) totalDamage = 0;
 
@@ -375,7 +376,7 @@ export class CombatHelper extends BaseService {
 
     // handle outgoing effects that happen post-damage
     if (attacker && !hasBeenReflected) {
-      this.game.effectHelper.handleOutgoingEffects(attacker, defender, args);
+      effectsHandleOutgoing(attacker, defender, args);
     }
 
     // try to do some debuffing based on damage element
@@ -574,7 +575,7 @@ export class CombatHelper extends BaseService {
       const { buildUpDecay, buildUpCurrent, buildUpMax, buildUpScale } =
         settingGameGet('combat');
 
-      this.game.effectHelper.addEffect(defender, source ?? '', buildup, {
+      effectAdd(defender, source ?? '', buildup, {
         effect: {
           extra: {
             buildUpDecay: buildUpDecay ?? 3,

@@ -19,6 +19,7 @@ import {
   inventoryRemoveItemsFromSackByUUID,
 } from '@lotr/inventory';
 import { messageSendLogToPlayer } from '@lotr/messages';
+import { effectAdd } from '@lotr/effects-engine';
 
 @Injectable()
 export class MigrationHelper extends BaseService {
@@ -147,7 +148,7 @@ export class MigrationHelper extends BaseService {
       !hasEffect(player, 'Nourished') &&
       !hasEffect(player, 'Malnourished')
     ) {
-      this.game.effectHelper.addEffect(player, '', 'Sated', {
+      effectAdd(player, '', 'Sated', {
         effect: { duration: 21600 },
       });
     }

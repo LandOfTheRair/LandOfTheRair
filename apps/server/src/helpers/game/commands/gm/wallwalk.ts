@@ -1,6 +1,7 @@
 import { MacroCommand } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { effectAdd, effectRemoveByName } from '@lotr/effects-engine';
 
 export class GMWallWalk extends MacroCommand {
   override aliases = ['@wallwalk', '@ww'];
@@ -10,10 +11,10 @@ export class GMWallWalk extends MacroCommand {
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
     if (hasEffect(player, 'WallWalk')) {
-      this.game.effectHelper.removeEffectByName(player, 'WallWalk');
+      effectRemoveByName(player, 'WallWalk');
       return;
     }
 
-    this.game.effectHelper.addEffect(player, '', 'WallWalk');
+    effectAdd(player, '', 'WallWalk');
   }
 }

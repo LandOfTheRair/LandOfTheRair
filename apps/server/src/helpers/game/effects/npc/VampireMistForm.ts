@@ -1,16 +1,17 @@
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { Effect } from '../../../../models';
 import { targetGetPossibleAOE } from '@lotr/visibility';
+import { effectAdd, effectRemoveByName } from '@lotr/effects-engine';
 
 export class VampireMistForm extends Effect {
   public override apply(char: ICharacter) {
-    this.game.effectHelper.addEffect(char, char, 'Invulnerable');
+    effectAdd(char, char, 'Invulnerable');
     const summonCreatures = [
       'Summoned Vampire Bat',
       'Summoned Vampire Bat',
       'Summoned Vampire Bat',
     ];
-    this.game.effectHelper.addEffect(char, char, 'FindFamiliar', {
+    effectAdd(char, char, 'FindFamiliar', {
       effect: { duration: -1, extra: { summonCreatures } },
     });
   }
@@ -29,6 +30,6 @@ export class VampireMistForm extends Effect {
   }
 
   public override unapply(char: ICharacter) {
-    this.game.effectHelper.removeEffectByName(char, 'Invulnerable');
+    effectRemoveByName(char, 'Invulnerable');
   }
 }

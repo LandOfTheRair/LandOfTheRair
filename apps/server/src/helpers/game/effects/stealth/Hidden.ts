@@ -5,10 +5,11 @@ import type { ICharacter, IPlayer, IStatusEffect } from '@lotr/interfaces';
 import { Skill, Stat } from '@lotr/interfaces';
 import { Effect } from '../../../../models';
 import { visibilityCanContinueHidingAtSpot } from '@lotr/visibility';
+import { effectRemoveByName } from '@lotr/effects-engine';
 
 export class Hidden extends Effect {
   private breakHide(char: ICharacter) {
-    this.game.effectHelper.removeEffectByName(char, 'Hidden');
+    effectRemoveByName(char, 'Hidden');
   }
 
   override create(char: ICharacter, effect: IStatusEffect) {

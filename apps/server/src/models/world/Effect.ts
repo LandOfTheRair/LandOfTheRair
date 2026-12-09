@@ -7,11 +7,10 @@ import type {
 import { MessageType } from '@lotr/interfaces';
 
 import { worldMapStateGetForCharacter } from '@lotr/core';
-import type { IServerGame } from '@lotr/interfaces';
-import type { BaseEffect } from '../BaseEffect';
+import type { IEffectRef, IServerGame } from '@lotr/interfaces';
 import { messageSendLogToPlayer } from '@lotr/messages';
 
-export class Effect implements BaseEffect {
+export class Effect implements IEffectRef {
   constructor(protected game: IServerGame) {}
 
   public sendMessage(character: ICharacter | string, message: MessageInfo) {

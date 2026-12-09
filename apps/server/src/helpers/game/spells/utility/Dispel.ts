@@ -7,6 +7,7 @@ import type {
   SpellCastArgs,
 } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { effectRemove } from '@lotr/effects-engine';
 
 export class Dispel extends Spell {
   override cast(
@@ -27,7 +28,7 @@ export class Dispel extends Spell {
     }
 
     const lostEffect = sample(effects) as IStatusEffect;
-    this.game.effectHelper.removeEffect(target, lostEffect);
+    effectRemove(target, lostEffect);
 
     if (caster) {
       this.sendMessage(caster, {

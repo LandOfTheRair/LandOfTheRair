@@ -3,12 +3,13 @@ import type { ICharacter, IPlayer } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import type { Player } from '../../../../../models';
 import { Effect } from '../../../../../models';
+import { effectRemoveByName } from '@lotr/effects-engine';
 
 export class LavaBreathing extends Effect {
   override apply(char: ICharacter) {
     if ((char as IPlayer).swimElement === DamageClass.Fire) {
-      this.game.effectHelper.removeEffectByName(char, 'Swimming');
-      this.game.effectHelper.removeEffectByName(char, 'Drowning');
+      effectRemoveByName(char, 'Swimming');
+      effectRemoveByName(char, 'Drowning');
     }
   }
 

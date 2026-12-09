@@ -5,6 +5,7 @@ import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { Skill, Stat } from '@lotr/interfaces';
 import { sampleSize } from 'lodash';
 import { Song } from './Song';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class PowerBalladSong extends Song {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -34,7 +35,7 @@ export class PowerBalladSong extends Song {
           this.sendMessage(ally, { message: 'You hear a ballad of power!' });
         }
 
-        this.game.effectHelper.addEffect(ally, char, 'TargetSong', {
+        effectAdd(ally, char, 'TargetSong', {
           effect: {
             duration: 10,
             extra: {

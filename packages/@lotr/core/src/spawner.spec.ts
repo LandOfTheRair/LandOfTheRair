@@ -16,13 +16,16 @@ interface World {
 let world: World;
 let npcCount = 0;
 
+vi.mock('@lotr/effects-engine', () => ({
+  effectsTick: (npc: INPC) => world.tickEffects(npc),
+}));
+
 function makeNPC(x = 0, y = 0, agro: Record<string, number> = {}): INPC {
   return { uuid: `npc${npcCount++}`, x, y, agro, hp: { current: 10 } } as any;
 }
 
 function makeSpawner(opts: SpawnerOpts = {}): Spawner {
   const game = {
-    effectHelper: { tickEffects: world.tickEffects },
     dynamicEventHelper: { getStat: () => 0, isEventActive: () => true },
   };
   const mapRef = { canSpawnCreatures: true, disableCreatureRespawn: false };

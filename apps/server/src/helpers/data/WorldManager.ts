@@ -51,6 +51,7 @@ import {
   logCrashContextEntry,
 } from '@lotr/logger';
 import * as MapScripts from '../../models/world/mapscripts';
+import { effectRemoveByName } from '@lotr/effects-engine';
 
 @Injectable()
 export class WorldManager extends BaseService implements IWorldManager {
@@ -447,7 +448,7 @@ export class WorldManager extends BaseService implements IWorldManager {
 
     // cannot keep summons when going between maps
     if (hasEffect(player, 'FindFamiliar')) {
-      this.game.effectHelper.removeEffectByName(player, 'FindFamiliar');
+      effectRemoveByName(player, 'FindFamiliar');
     }
 
     worldPlayerMapRemove(player.username);

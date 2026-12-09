@@ -23,6 +23,7 @@ import {
   settingGameGet,
   traitLevelValue,
   itemCreate,
+  effectGet,
 } from '@lotr/content';
 import {
   transmissionSendResponseToAccount,
@@ -36,6 +37,7 @@ import {
 } from '@lotr/inventory';
 import { messageSendSimple } from '@lotr/messages';
 import { rngLootChooseWithReplacement } from '@lotr/rng';
+import { effectAdd } from '@lotr/effects-engine';
 
 // functions related to MODIFYING an item
 
@@ -324,12 +326,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
     ]);
 
     if (useEffect && (useEffect.uses || (ounces && ounces !== 0))) {
-      if (
-        !this.game.effectManager.getEffectData(
-          useEffect.name,
-          `TTUI:USE:${item.name}`,
-        )
-      ) {
+      if (!effectGet(useEffect.name, `TTUI:USE:${item.name}`)!) {
         return false;
       }
 
@@ -347,7 +344,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
 
         // an item without uses (and has ounces, such as bottles) will apply the effect directly
       } else {
-        this.game.effectHelper.addEffect(player, '', useEffect.name, {
+        effectAdd(player, '', useEffect.name, {
           effect: { duration: duration ?? 10, extra: extraData },
         });
       }

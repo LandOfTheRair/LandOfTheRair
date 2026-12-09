@@ -1,5 +1,6 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { effectRemoveManually } from '@lotr/effects-engine';
 
 export class RemoveSongCommand extends MacroCommand {
   override aliases = ['removesong'];
@@ -7,6 +8,6 @@ export class RemoveSongCommand extends MacroCommand {
   override canBeFast = true;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    this.game.effectHelper.removeEffectManually(player, args.stringArgs.trim());
+    effectRemoveManually(player, args.stringArgs.trim());
   }
 }

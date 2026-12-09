@@ -5,6 +5,7 @@ import { ItemSlot } from '@lotr/interfaces';
 import { isUtilizingMartialWeapon } from '@lotr/characters';
 import { traitHasLearned } from '@lotr/content';
 import { hasEffect } from '@lotr/effects';
+import { effectRemoveByName } from '@lotr/effects-engine';
 export class TigerStance extends SpellCommand {
   override aliases = ['tigerstance', 'art tigerstance'];
   override requiresLearn = true;
@@ -27,7 +28,7 @@ export class TigerStance extends SpellCommand {
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
     if (hasEffect(player, 'TigerStance')) {
-      this.game.effectHelper.removeEffectByName(player, 'TigerStance');
+      effectRemoveByName(player, 'TigerStance');
       this.sendMessage(player, 'You return to a normal stance.');
       return;
     }

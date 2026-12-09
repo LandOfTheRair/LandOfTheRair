@@ -7,6 +7,7 @@ import {
 import { sample, sortBy } from 'lodash';
 import { Effect } from '../../../../../models';
 import { targetGetPossibleFriendlyAOE } from '@lotr/visibility';
+import { effectAdd, effectRemove } from '@lotr/effects-engine';
 
 export class Chainheal extends Effect {
   public override tick(char: ICharacter, effect: IStatusEffect) {
@@ -36,7 +37,7 @@ export class Chainheal extends Effect {
 
         const target = sample(possibleTargets);
         if (target) {
-          this.game.effectHelper.addEffect(target, caster ?? '', 'Chainheal', {
+          effectAdd(target, caster ?? '', 'Chainheal', {
             effect: {
               duration: Math.max(5, newDuration),
               extra: {
@@ -47,7 +48,7 @@ export class Chainheal extends Effect {
         }
       }
 
-      this.game.effectHelper.removeEffect(char, effect);
+      effectRemove(char, effect);
     }
   }
 }

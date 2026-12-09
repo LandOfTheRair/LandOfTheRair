@@ -7,6 +7,7 @@ import type { ICharacter, IPlayer, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
 import { targetCheckForHostility } from '@lotr/characters';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class Plague extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -79,26 +80,21 @@ export class Plague extends Effect {
 
     const spreadTo = sample(nearby);
     if (spreadTo) {
-      this.game.effectHelper.addEffect(
-        spreadTo,
-        caster ?? 'somebody',
-        'Plague',
-        {
-          effectMeta: {
-            effectRef: 'Plague',
-          },
-          effect: {
-            duration: Math.max(
-              1,
-              Math.floor((effect.endsAt - Date.now()) / 1000),
-            ),
-            extra: {
-              ...effect.effectInfo,
-              isSpreadEffect: true,
-            },
+      effectAdd(spreadTo, caster ?? 'somebody', 'Plague', {
+        effectMeta: {
+          effectRef: 'Plague',
+        },
+        effect: {
+          duration: Math.max(
+            1,
+            Math.floor((effect.endsAt - Date.now()) / 1000),
+          ),
+          extra: {
+            ...effect.effectInfo,
+            isSpreadEffect: true,
           },
         },
-      );
+      });
     }
   }
 }

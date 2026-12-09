@@ -1,6 +1,7 @@
 import { SpellCommand } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { effectRemoveByName } from '@lotr/effects-engine';
 
 export class FindFamiliar extends SpellCommand {
   override aliases = [''];
@@ -17,7 +18,7 @@ export class FindFamiliar extends SpellCommand {
   }
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    this.game.effectHelper.removeEffectByName(player, 'FindFamiliar');
+    effectRemoveByName(player, 'FindFamiliar');
     this.castSpellAt(player, player, args);
   }
 

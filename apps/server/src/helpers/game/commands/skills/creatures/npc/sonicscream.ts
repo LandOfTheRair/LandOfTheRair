@@ -2,6 +2,7 @@ import { isPlayer } from '@lotr/characters';
 import { SpellCommand, worldMapStateGetForCharacter } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class SonicScream extends SpellCommand {
   override aliases = ['sonicscream'];
@@ -21,7 +22,7 @@ export class SonicScream extends SpellCommand {
     worldMapStateGetForCharacter(executor)
       ?.getAllPlayersInRange(executor, 5)
       .forEach((char) => {
-        this.game.effectHelper.addEffect(char, executor, 'Fear', {
+        effectAdd(char, executor, 'Fear', {
           effect: {
             duration: 5,
             extra: { disableMessages: true, disableRecently: true },

@@ -2,6 +2,7 @@ import { getEffectLike, hasEffectLike } from '@lotr/effects';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { sample } from 'lodash';
 import { Spell } from '../../../../models/world/Spell';
+import { effectRemoveByName } from '@lotr/effects-engine';
 
 export class Cleanse extends Spell {
   override cast(
@@ -26,7 +27,7 @@ export class Cleanse extends Spell {
       const curses = getEffectLike(target, 'Curse');
       const curse = sample(curses);
       if (curse) {
-        this.game.effectHelper.removeEffectByName(target, curse.effectName);
+        effectRemoveByName(target, curse.effectName);
       }
     }
   }

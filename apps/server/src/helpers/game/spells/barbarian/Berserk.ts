@@ -1,6 +1,7 @@
 import { getEffect } from '@lotr/effects';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { effectAdd, effectRefGet } from '@lotr/effects-engine';
 
 export class Berserk extends Spell {
   override cast(
@@ -13,13 +14,13 @@ export class Berserk extends Spell {
     const existingBerserk = getEffect(caster, 'Berserk');
 
     if (!existingBerserk) {
-      this.game.effectHelper.addEffect(caster, caster, 'Berserk', {
+      effectAdd(caster, caster, 'Berserk', {
         effect: { duration: 30 },
       });
       return;
     }
 
-    const berserkRef = this.game.effectManager.getEffectRef('Berserk');
+    const berserkRef = effectRefGet('Berserk')!;
     berserkRef.recast(existingBerserk, caster, caster);
   }
 }

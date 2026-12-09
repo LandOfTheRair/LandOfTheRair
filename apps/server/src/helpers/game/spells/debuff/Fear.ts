@@ -2,6 +2,7 @@ import { hasEffect } from '@lotr/effects';
 import type { ICharacter, INPC, SpellCastArgs } from '@lotr/interfaces';
 import { Allegiance, Hostility } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class Fear extends Spell {
   override getDuration(caster: ICharacter | undefined) {
@@ -20,7 +21,7 @@ export class Fear extends Spell {
     const hasUnshakeable = hasEffect(target, 'Unshakeable');
     if (hasUnshakeable) return;
 
-    this.game.effectHelper.addEffect(target, target, 'Fear', {
+    effectAdd(target, target, 'Fear', {
       effect: {
         duration: 10,
       },

@@ -2,6 +2,7 @@ import { SpellCommand } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
+import { effectRemoveByName } from '@lotr/effects-engine';
 
 export class ParryStance extends SpellCommand {
   override aliases = ['parrystance', 'art parrystance'];
@@ -21,7 +22,7 @@ export class ParryStance extends SpellCommand {
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
     if (hasEffect(player, 'ParryStance')) {
-      this.game.effectHelper.removeEffectByName(player, 'ParryStance');
+      effectRemoveByName(player, 'ParryStance');
       this.sendMessage(player, 'You return to a normal stance.');
       return;
     }

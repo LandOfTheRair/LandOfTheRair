@@ -1,5 +1,6 @@
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class Heathaze extends Spell {
   override cast(
@@ -9,7 +10,7 @@ export class Heathaze extends Spell {
   ): void {
     if (!caster) return;
 
-    this.game.effectHelper.addEffect(caster, caster, 'Heathaze', {
+    effectAdd(caster, caster, 'Heathaze', {
       effect: {
         duration: 60,
         extra: {

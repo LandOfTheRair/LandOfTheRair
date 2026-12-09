@@ -1,6 +1,7 @@
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { effectRemoveByName } from '@lotr/effects-engine';
 
 export class Vision extends Spell {
   override cast(
@@ -16,6 +17,6 @@ export class Vision extends Spell {
       return;
     }
 
-    this.game.effectHelper.removeEffectByName(target, 'Blind');
+    effectRemoveByName(target, 'Blind');
   }
 }

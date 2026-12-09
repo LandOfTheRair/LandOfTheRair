@@ -1,15 +1,16 @@
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { Effect } from '../../../../models';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class ChristmasCarrot extends Effect {
   override apply(char: ICharacter, effect: IStatusEffect) {
-    this.game.effectHelper.addEffect(char, 'Carrot', 'DarkVision', {
+    effectAdd(char, 'Carrot', 'DarkVision', {
       effect: { duration: 7200 },
     });
-    this.game.effectHelper.addEffect(char, 'Carrot', 'EagleEye', {
+    effectAdd(char, 'Carrot', 'EagleEye', {
       effect: { duration: 7200 },
     });
-    this.game.effectHelper.addEffect(char, 'Carrot', 'TrueSight', {
+    effectAdd(char, 'Carrot', 'TrueSight', {
       effect: { duration: 7200 },
     });
 

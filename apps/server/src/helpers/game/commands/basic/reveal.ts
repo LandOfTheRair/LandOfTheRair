@@ -1,6 +1,7 @@
 import { SkillCommand } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter } from '@lotr/interfaces';
+import { effectRemoveByName } from '@lotr/effects-engine';
 
 export class Reveal extends SkillCommand {
   override aliases = ['reveal'];
@@ -17,7 +18,7 @@ export class Reveal extends SkillCommand {
       return;
     }
 
-    this.game.effectHelper.removeEffectByName(char, 'Hidden');
-    this.game.effectHelper.removeEffectByName(char, 'Shadowmeld');
+    effectRemoveByName(char, 'Hidden');
+    effectRemoveByName(char, 'Shadowmeld');
   }
 }

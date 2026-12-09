@@ -39,10 +39,16 @@ import {
   itemPropertyGet,
   settingClassConfigGet,
   traitLevelValue,
+  effectGet,
 } from '@lotr/content';
 import { rollInOneHundred } from '@lotr/rng';
 import { worldPartyMembersInRange } from '@lotr/core';
 import { inventoryTryToBindItem } from '@lotr/inventory';
+import {
+  effectAdd,
+  effectRemoveByName,
+  effectHasSimilar,
+} from '@lotr/effects-engine';
 
 @Injectable()
 export class CharacterHelper extends BaseService implements ICharacterHelper {
@@ -77,7 +83,7 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
       if (equipEffect) {
         const oldEffectCount = effectCountEquipment(char, equipEffect.name);
         if (oldEffectCount <= 1) {
-          this.game.effectHelper.removeEffectByName(char, equipEffect.name);
+          effectRemoveByName(char, equipEffect.name);
         }
       }
 
@@ -187,11 +193,11 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
     amount *= amountMult;
 
     if (hasEffect(char, 'Invisibility')) {
-      this.game.effectHelper.removeEffectByName(char, 'Invisibility');
+      effectRemoveByName(char, 'Invisibility');
     }
 
     if (hasEffect(char, 'Shadowmeld')) {
-      this.game.effectHelper.removeEffectByName(char, 'Shadowmeld');
+      effectRemoveByName(char, 'Shadowmeld');
     }
 
     if (amount < 0) return;
@@ -270,7 +276,7 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
 
     // lightenarmor trait means no encumber as well, also clear encumber in rare cases that it matters
     if (traitLevelValue(character, 'LightenArmor')) {
-      this.game.effectHelper.removeEffectByName(character, 'Encumbered');
+      effectRemoveByName(character, 'Encumbered');
       return;
     }
 
@@ -283,9 +289,9 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
     });
 
     if (castEncumber) {
-      this.game.effectHelper.addEffect(character, '', 'Encumbered');
+      effectAdd(character, '', 'Encumbered');
     } else if (hasEffect(character, 'Encumbered')) {
-      this.game.effectHelper.removeEffectByName(character, 'Encumbered');
+      effectRemoveByName(character, 'Encumbered');
     }
   }
 
@@ -338,24 +344,18 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
       const existingEffect = getEffect(character, equipEffect.name);
       if (existingEffect && existingEffect.endsAt === -1) return;
 
-      const effectData = this.game.effectManager.getEffectData(
-        equipEffect.name,
-        'TTCEE',
-      );
+      const effectData = effectGet(equipEffect.name, 'TTCEE')!;
 
       if (effectData.effect.extra.unique) {
         const query = isString(effectData.effect.extra.unique)
           ? effectData.effect.extra.unique
           : equipEffect.name;
-        const hasSimilar = this.game.effectHelper.hasSimilarEffects(
-          character,
-          query,
-        );
+        const hasSimilar = effectHasSimilar(character, query);
 
         if (hasSimilar) return;
       }
 
-      this.game.effectHelper.addEffect(character, '', equipEffect.name, {
+      effectAdd(character, '', equipEffect.name, {
         effect: {
           duration: -1,
           extra: {

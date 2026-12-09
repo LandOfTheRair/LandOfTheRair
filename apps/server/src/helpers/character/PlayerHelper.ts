@@ -54,6 +54,7 @@ import { cleanNumber } from '@lotr/shared';
 import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
+import { effectAdd, effectRemoveByName } from '@lotr/effects-engine';
 
 @Injectable()
 export class PlayerHelper extends BaseService {
@@ -276,7 +277,7 @@ export class PlayerHelper extends BaseService {
         if (hasEffect(player, 'WaterBreathing')) return;
 
         const swimDuration = getStat(player, Stat.STR);
-        this.game.effectHelper.addEffect(player, '', 'Swimming', {
+        effectAdd(player, '', 'Swimming', {
           effect: { duration: swimDuration },
         });
 
@@ -286,7 +287,7 @@ export class PlayerHelper extends BaseService {
       if (element === DamageClass.Fire) {
         if (hasEffect(player, 'LavaBreathing')) return;
 
-        this.game.effectHelper.addEffect(player, '', 'Drowning', {
+        effectAdd(player, '', 'Drowning', {
           effect: { duration: -1 },
         });
         return;
@@ -316,8 +317,8 @@ export class PlayerHelper extends BaseService {
       player.swimElement = '';
       player.swimLevel = 0;
 
-      this.game.effectHelper.removeEffectByName(player, 'Swimming');
-      this.game.effectHelper.removeEffectByName(player, 'Drowning');
+      effectRemoveByName(player, 'Swimming');
+      effectRemoveByName(player, 'Drowning');
     }
 
     // update the players BGM

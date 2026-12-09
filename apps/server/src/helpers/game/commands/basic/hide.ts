@@ -4,6 +4,7 @@ import {
   visibilityCanHide,
   visibilityReasonUnableToHide,
 } from '@lotr/visibility';
+import { effectAdd } from '@lotr/effects-engine';
 
 export class Hide extends SkillCommand {
   override aliases = ['hide'];
@@ -24,7 +25,7 @@ export class Hide extends SkillCommand {
       return;
     }
 
-    this.game.effectHelper.addEffect(char, '', 'Hidden', {
+    effectAdd(char, '', 'Hidden', {
       effect: { duration: -1 },
     });
   }
