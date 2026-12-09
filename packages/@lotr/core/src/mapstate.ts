@@ -42,7 +42,11 @@ import {
   transmissionPlayerPatchMarkDirty,
   transmissionPlayerStateMarkDirty,
 } from '@lotr/transmission';
-import { worldCharacterAdd, worldCharacterRemove } from '@lotr/world';
+import {
+  worldCharacterAdd,
+  worldCharacterRemove,
+  worldPlayerStateGet,
+} from '@lotr/world';
 
 const PLAYER_KEYS = pickPathsCompile([
   'dir',
@@ -678,7 +682,7 @@ export class MapState implements IMapState {
 
   // update the entire gamestate for the players fov
   public updateStateForPlayer(player: IPlayer) {
-    const state = this.game.playerManager.getPlayerState(player);
+    const state = worldPlayerStateGet(player);
     if (!state) return;
 
     // update players
@@ -700,7 +704,7 @@ export class MapState implements IMapState {
   }
 
   private triggerPlayerUpdateForPlayer(player: IPlayer) {
-    const state = this.game.playerManager.getPlayerState(player);
+    const state = worldPlayerStateGet(player);
     if (!state) return;
 
     const playerX = player.takingOver?.x ?? player.x;
@@ -727,7 +731,7 @@ export class MapState implements IMapState {
   }
 
   private triggerNPCUpdateForPlayer(player: IPlayer) {
-    const state = this.game.playerManager.getPlayerState(player);
+    const state = worldPlayerStateGet(player);
     if (!state) return;
 
     const playerX = player.takingOver?.x ?? player.x;
@@ -753,7 +757,7 @@ export class MapState implements IMapState {
   private triggerGroundUpdateForPlayer(player: IPlayer) {
     if (!player) return;
 
-    const state = this.game.playerManager.getPlayerState(player);
+    const state = worldPlayerStateGet(player);
     if (!state) return;
 
     const playerX = player.takingOver?.x ?? player.x;

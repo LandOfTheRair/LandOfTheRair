@@ -21,6 +21,7 @@ import { consoleError, consoleLog, consoleWarn } from '@lotr/logger';
 import { isSubscribed } from '@lotr/premium';
 import type { IDiscordCommand } from '../../interfaces';
 import * as commands from './discord-commands';
+import { worldPlayerStateGet } from '@lotr/core';
 
 @Injectable()
 export class DiscordHelper extends BaseService {
@@ -458,9 +459,7 @@ export class DiscordHelper extends BaseService {
     );
 
     const pStateJsonAttachment = new Discord.AttachmentBuilder(
-      Buffer.from(
-        JSON.stringify(this.game.playerManager.getPlayerState(player), null, 2),
-      ),
+      Buffer.from(JSON.stringify(worldPlayerStateGet(player), null, 2)),
       {
         name: `${player.name}-state.json`,
         description: `${player.name}'s current game state`,

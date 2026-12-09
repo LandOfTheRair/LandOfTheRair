@@ -11,8 +11,10 @@ import {
   worldPlayerAdd,
   worldPlayerRemove,
   worldPlayersAll,
+  worldPlayerStateSet,
+  worldPlayerStateRemove,
 } from '@lotr/core';
-import type { ICharacter, IPlayer } from '@lotr/interfaces';
+import type { ICharacter } from '@lotr/interfaces';
 import { GameAction } from '@lotr/interfaces';
 import { characterLocation, consoleError } from '@lotr/logger';
 import type { Player } from '../../models';
@@ -29,15 +31,8 @@ export class PlayerManager extends BaseService {
   private currentSlowTick = 0;
   private saveTicks = 150;
 
-  private playerStates: Record<string, PlayerState> = {};
-
   public init() {
     this.saveTicks = settingGameGet('timers', 'saveTicks') ?? 150;
-  }
-
-  // get a player state based on the player
-  public getPlayerState(player: IPlayer): PlayerState | undefined {
-    return this.playerStates?.[player?.username];
   }
 
   // add a player to the game
@@ -46,7 +41,7 @@ export class PlayerManager extends BaseService {
     worldPlayerAdd(player);
 
     const state = new PlayerState();
-    this.playerStates[username] = state;
+    worldPlayerStateSet(username, state);
     transmissionStartWatching(player, state);
 
     this.game.playerHelper.resetStatus(player);
@@ -57,7 +52,7 @@ export class PlayerManager extends BaseService {
   public async removePlayerFromGame(player: Player) {
     const username = player.username;
     worldPlayerRemove(username);
-    delete this.playerStates[username];
+    worldPlayerStateRemove(username);
     transmissionStopWatching(player);
 
     transmissionActionSendAccount(username, GameAction.GameSetPlayer, {

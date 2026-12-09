@@ -3,19 +3,23 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as Visibility from '@lotr/visibility';
 import { fovInputsRecord, fovInputsUnchanged } from '@lotr/visibility';
 
+let states: Record<string, { ground?: object }>;
+
 vi.mock('@lotr/visibility', async (importOriginal) => ({
   ...(await importOriginal<typeof Visibility>()),
   visibilityCanSeeThroughStealthOf: () => true,
 }));
+vi.mock('@lotr/world', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  worldPlayerStateGet: (p: IPlayer) => states[p.uuid],
+}));
 
 import { groundViewKey, MapState } from './mapstate';
 
-let states: Record<string, { ground?: object }>;
 let getGroundAround: ReturnType<typeof vi.fn>;
 
 function makeMapState(name = 'Map'): MapState {
   const game = {
-    playerManager: { getPlayerState: (p: IPlayer) => states[p.uuid] },
     groundManager: { getGroundAround },
   };
   return new MapState(game as any, { name } as any);
