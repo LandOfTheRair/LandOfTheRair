@@ -18,6 +18,7 @@ import {
 import {
   transmissionResponseSendPlayer,
   worldGetMapAndState,
+  agroAdd,
 } from '@lotr/core';
 import { getEffect, hasEffect } from '@lotr/effects';
 import type {
@@ -283,7 +284,7 @@ export class CombatHelper extends BaseService {
         [MessageType.Combat, MessageType.Self, MessageType.Blocked],
       );
 
-      this.game.characterHelper.addAgro(defender, attacker, 1);
+      agroAdd(defender, attacker, 1);
     }
 
     const absDmg = Math.round(Math.abs(damage));
@@ -368,7 +369,7 @@ export class CombatHelper extends BaseService {
 
     // add agro = to damage
     if (attacker && args.damage > 0) {
-      this.game.characterHelper.addAgro(attacker, defender, args.damage ?? 1);
+      agroAdd(attacker, defender, args.damage ?? 1);
     }
 
     // finally, absolutely finally, we can do some damage

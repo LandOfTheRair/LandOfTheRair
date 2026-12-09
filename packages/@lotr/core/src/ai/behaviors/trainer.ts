@@ -32,6 +32,7 @@ import { messageSendSimple } from '@lotr/messages';
 import { worldPlayerGet } from '@lotr/world';
 import { characterPermanentStatGain } from '@lotr/characters';
 import { equipmentSlotSet } from '@lotr/equipment';
+import { traitsReset } from '../../traits';
 
 function cantTrainReason(
   player: IPlayer,
@@ -493,7 +494,7 @@ export class TrainerBehavior implements IAIBehavior {
           loseCurrency(player, resetCost);
         }
 
-        game.traitHelper.resetTraits(player);
+        traitsReset(player);
 
         return 'Your traits have been reset.';
       });

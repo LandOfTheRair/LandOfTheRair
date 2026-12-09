@@ -1,4 +1,8 @@
-import { MacroCommand, worldMapStateGetForCharacter } from '@lotr/core';
+import {
+  MacroCommand,
+  worldMapStateGetForCharacter,
+  agroClear,
+} from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
@@ -24,7 +28,7 @@ export class HugEmote extends MacroCommand {
       return;
     }
 
-    this.game.characterHelper.clearAgro(player, target);
+    agroClear(player, target);
     this.sendChatMessage(player, `You hug ${target.name}!`);
     this.sendChatMessage(target, `${player.name} hugs you!`);
     playersInView

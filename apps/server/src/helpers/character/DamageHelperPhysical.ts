@@ -76,6 +76,7 @@ import { distanceFrom } from '@lotr/shared';
 import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
 import { effectAdd, effectRemove } from '@lotr/effects-engine';
 import { equipmentSlotSet } from '@lotr/equipment';
+import { agroAdd } from '@lotr/core';
 
 interface WeaponAttackStats {
   damage: number[];
@@ -1454,7 +1455,7 @@ export class DamageHelperPhysical extends BaseService {
     );
     const defenderScope = this.getDefenderScope(defender);
 
-    this.game.characterHelper.addAgro(attacker, defender, 1);
+    agroAdd(attacker, defender, 1);
 
     const lostAtkCondition = 1;
     this.game.itemHelper.loseCondition(

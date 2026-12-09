@@ -15,6 +15,7 @@ import {
   worldPartyRemove,
   worldPlayerGet,
   wsSendToSocket,
+  agroClear,
 } from '@lotr/core';
 
 @Injectable()
@@ -177,8 +178,8 @@ export class PartyManager extends BaseService {
       const playerRef = worldPlayerGet(member);
       if (!playerRef) return;
 
-      this.game.characterHelper.clearAgro(newJoiner, playerRef);
-      this.game.characterHelper.clearAgro(playerRef, newJoiner);
+      agroClear(newJoiner, playerRef);
+      agroClear(playerRef, newJoiner);
     });
   }
 }

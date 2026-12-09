@@ -20,7 +20,11 @@ import {
   itemCreateGold,
   npcGet,
 } from '@lotr/content';
-import { worldGetMapAndState, worldPartyXPMultiplier } from '@lotr/core';
+import {
+  worldGetMapAndState,
+  worldPartyXPMultiplier,
+  agroClear,
+} from '@lotr/core';
 import { getCurrency, loseCurrency } from '@lotr/currency';
 import { hasEffect } from '@lotr/effects';
 import { calculateXPRequiredForLevel } from '@lotr/exp';
@@ -204,8 +208,8 @@ export class DeathHelper extends BaseService {
     dead.combatTicks = 0;
 
     if (killer) {
-      this.game.characterHelper.clearAgro(dead, killer);
-      this.game.characterHelper.clearAgro(killer, dead);
+      agroClear(dead, killer);
+      agroClear(killer, dead);
     }
 
     const corpse = this.createCorpse(dead, killer);
@@ -432,8 +436,8 @@ export class DeathHelper extends BaseService {
   // try to strip, try to eat
   private npcKill(killer: INPC, dead: ICharacter): void {
     // clear the agro when something is killed by an npc
-    this.game.characterHelper.clearAgro(killer, dead);
-    this.game.characterHelper.clearAgro(dead, killer);
+    agroClear(killer, dead);
+    agroClear(dead, killer);
 
     // if they can strip, they strip
     if (killer.shouldStrip && killer.stripX && killer.stripY) {

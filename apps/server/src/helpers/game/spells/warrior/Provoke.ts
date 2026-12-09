@@ -2,6 +2,7 @@ import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { MessageType } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
+import { agroAdd } from '@lotr/core';
 
 export class Provoke extends Spell {
   override cast(
@@ -24,7 +25,7 @@ export class Provoke extends Spell {
 
     target.lastTargetUUID = caster.uuid;
 
-    this.game.characterHelper.addAgro(
+    agroAdd(
       caster,
       target,
       this.game.spellManager.getPotency(

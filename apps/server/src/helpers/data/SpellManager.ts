@@ -46,6 +46,7 @@ import { Spell } from '../../models/world/Spell';
 import * as allSpellRefs from '../game/spells';
 import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
 import { effectAdd } from '@lotr/effects-engine';
+import { agroAdd } from '@lotr/core';
 
 @Injectable()
 export class SpellManager extends BaseService {
@@ -358,7 +359,7 @@ export class SpellManager extends BaseService {
 
     // always apply agro
     if (bonusAgro && caster && target) {
-      this.game.characterHelper.addAgro(caster, target, bonusAgro);
+      agroAdd(caster, target, bonusAgro);
     }
 
     // try to resist the spell

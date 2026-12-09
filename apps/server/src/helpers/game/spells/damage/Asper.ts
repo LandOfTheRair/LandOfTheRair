@@ -1,6 +1,7 @@
 import { mana, manaDamage } from '@lotr/characters';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { agroAdd } from '@lotr/core';
 
 export class Asper extends Spell {
   override cast(
@@ -27,6 +28,6 @@ export class Asper extends Spell {
     mana(caster, totalDrain);
     manaDamage(target, totalDrain);
 
-    this.game.characterHelper.addAgro(caster, target, totalDrain);
+    agroAdd(caster, target, totalDrain);
   }
 }

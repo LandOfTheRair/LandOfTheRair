@@ -11,6 +11,7 @@ import {
   messageSendToMap,
 } from '@lotr/messages';
 import { effectAdd, effectRemoveByName } from '@lotr/effects-engine';
+import { agroAdd } from '../agro';
 
 export class InsaneRanataAIBehavior extends DefaultAIBehavior {
   private spawnTicks: boolean[] = [];
@@ -84,7 +85,7 @@ export class InsaneRanataAIBehavior extends DefaultAIBehavior {
     }
 
     const target = sample(hostiles) as ICharacter;
-    this.game.characterHelper.addAgro(npc, target, 100000);
+    agroAdd(npc, target, 100000);
 
     messageSendToMap(npc.map, {
       from: npc.name,

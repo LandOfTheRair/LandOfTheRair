@@ -1,4 +1,8 @@
-import { MacroCommand, worldMapStateGetForCharacter } from '@lotr/core';
+import {
+  MacroCommand,
+  worldMapStateGetForCharacter,
+  agroAdd,
+} from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
@@ -27,7 +31,7 @@ export class ScratchEmote extends MacroCommand {
       return;
     }
 
-    this.game.characterHelper.addAgro(player, target, 1);
+    agroAdd(player, target, 1);
     this.sendChatMessage(player, `You scratch ${target.name}!`);
     this.sendChatMessage(target, `${player.name} scratches you!`);
     playersInView

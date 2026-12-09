@@ -709,8 +709,6 @@ export interface ICharacterHelper extends IGameService {
   tryDance(char: ICharacter): void;
   dropHand(char: ICharacter, hand: 'left' | 'right'): void;
   dropHands(char: ICharacter): void;
-  addAgro(char: ICharacter, target: ICharacter, amount: number): void;
-  clearAgro(char: ICharacter, target: ICharacter): void;
   tick(character: ICharacter, tick: number): void;
   abuseItemsForLearnedSkillAndGetEffect(
     character: ICharacter,
@@ -904,7 +902,6 @@ export interface ITraitHelper extends IGameService {
   canLearnTrait(player: IPlayer, trait: string): boolean;
   learnTrait(player: IPlayer, trait: string, sendMessage?: boolean): void;
   unlearnTrait(player: IPlayer, trait: string): void;
-  resetTraits(player: IPlayer): void;
   saveBuild(player: IPlayer, buildSlot: number): void;
   hasBuild(player: IPlayer, buildSlot: number): boolean;
   loadBuild(player: IPlayer, buildSlot: number): void;

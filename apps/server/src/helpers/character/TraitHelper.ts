@@ -12,8 +12,8 @@ import { traitRunesLearnedOnly } from '@lotr/characters';
 import { traitGet, traitLevel, traitTreeGet } from '@lotr/content';
 import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer } from '@lotr/messages';
-import { effectRemoveSimilar } from '@lotr/effects-engine';
 import { characterRecalculateEverything } from '@lotr/equipment';
+import { traitsReset } from '@lotr/core';
 
 @Injectable()
 export class TraitHelper extends BaseService {
@@ -90,26 +90,6 @@ export class TraitHelper extends BaseService {
     characterRecalculateEverything(player);
   }
 
-  // reset all traits. since everything costs 1 tp, we can sum up all of our learned traits and get the right number.
-  public resetTraits(player: IPlayer): void {
-    // unlearn them all (unless ancient) and recalculate the max tp
-    Object.keys(player.traits.traitsLearned).forEach((trait) => {
-      const traitRef = traitGet(trait, `RT:${player.name}`);
-      if (!traitRef) return;
-      if (traitRef.isAncient) return;
-
-      delete player.traits.traitsLearned[trait];
-    });
-
-    player.traits.tp = (player.level || 1) + 1;
-
-    // remove effects that might cause problems
-    effectRemoveSimilar(player, 'Stance', '', true);
-
-    // last, recalculate stats because lots of traits affect stats
-    characterRecalculateEverything(player);
-  }
-
   // build management
   public saveBuild(player: IPlayer, buildSlot: number): void {
     player.traits.savedBuilds[buildSlot] = {
@@ -130,7 +110,7 @@ export class TraitHelper extends BaseService {
   public loadBuild(player: IPlayer, buildSlot: number): void {
     if (!this.hasBuild(player, buildSlot)) return;
 
-    this.resetTraits(player);
+    traitsReset(player);
 
     const loadBuild = player.traits.savedBuilds[buildSlot];
     messageSendLogToPlayer(player, {

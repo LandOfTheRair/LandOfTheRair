@@ -1,5 +1,5 @@
 import { healToFull, isDead } from '@lotr/characters';
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, agroClear } from '@lotr/core';
 import type { ICharacter, INPC, IStatusEffect } from '@lotr/interfaces';
 import {
   Alignment,
@@ -38,7 +38,7 @@ export class ZombieScratch extends Effect {
       const caster = mapState?.getCharacterByUUID(effect.sourceUUID);
 
       if (caster) {
-        this.game.characterHelper.clearAgro(caster, char);
+        agroClear(caster, char);
       }
     }
 

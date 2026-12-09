@@ -1,7 +1,7 @@
 import { traitRunesLearnedOnly, achievementsCheckAll } from '@lotr/characters';
 import { questRecalculateKillsAndStats } from '@lotr/quests';
 import { effectExists, itemGet, traitGet } from '@lotr/content';
-import { wsSendToSocket } from '@lotr/core';
+import { wsSendToSocket, traitsReset } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import { initializePlayer } from '@lotr/initializers';
 import type { IPlayer } from '@lotr/interfaces';
@@ -55,7 +55,7 @@ export class MigrationHelper extends BaseService {
 
     // fix traits if needed
     if (!player.traits.tp && size(player.traits.traitsLearned) === 0) {
-      this.game.traitHelper.resetTraits(player);
+      traitsReset(player);
     }
 
     Object.keys(player.traits.traitsLearned ?? {}).forEach((trait) => {

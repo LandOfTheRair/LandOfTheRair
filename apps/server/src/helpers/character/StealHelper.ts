@@ -21,6 +21,7 @@ import { BaseService } from '../../models/BaseService';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
 import { equipmentSlotSet } from '@lotr/equipment';
+import { agroAdd } from '@lotr/core';
 
 @Injectable()
 export class StealHelper extends BaseService {
@@ -62,7 +63,7 @@ export class StealHelper extends BaseService {
 
     // if they have nothing to steal, we bail
     if (target.items.sack.items.length === 0 && targetGold <= 0) {
-      this.game.characterHelper.addAgro(char, target, 1);
+      agroAdd(char, target, 1);
       this.sendMessage(
         char,
         target,
@@ -105,7 +106,7 @@ export class StealHelper extends BaseService {
 
       if (stealRoll + stealMod - difficulty < 0) {
         this.gainThiefSkill(char, 1);
-        this.game.characterHelper.addAgro(char, target, 1);
+        agroAdd(char, target, 1);
         this.sendMessage(
           char,
           target,
@@ -154,7 +155,7 @@ export class StealHelper extends BaseService {
 
       if (stealRoll + stealMod - difficulty < 0) {
         this.gainThiefSkill(char, 1);
-        this.game.characterHelper.addAgro(char, target, 1);
+        agroAdd(char, target, 1);
         this.sendMessage(
           char,
           target,

@@ -1,4 +1,4 @@
-import { worldMapStateGetForCharacter } from '@lotr/core';
+import { worldMapStateGetForCharacter, agroAdd } from '@lotr/core';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { messageSendSimple } from '@lotr/messages';
@@ -20,7 +20,7 @@ export class MockingShout extends Spell {
       .getAllHostilesWithoutVisibilityTo(caster, 4)
       .forEach((foundTarget) => {
         messageSendSimple(foundTarget, `${caster.name} is mocking you!`);
-        this.game.characterHelper.addAgro(
+        agroAdd(
           caster,
           foundTarget,
           this.game.spellManager.getPotency(

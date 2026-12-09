@@ -1,6 +1,7 @@
 import { heal, takeDamage } from '@lotr/characters';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { agroAdd } from '@lotr/core';
 
 export class Drain extends Spell {
   override cast(
@@ -29,6 +30,6 @@ export class Drain extends Spell {
     heal(caster, totalDrain);
     takeDamage(target, totalDrain);
 
-    this.game.characterHelper.addAgro(caster, target, totalDrain);
+    agroAdd(caster, target, totalDrain);
   }
 }

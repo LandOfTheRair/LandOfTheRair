@@ -1,4 +1,5 @@
 export * from './ai';
+export * from './agro';
 export * from './ai/ai-commands';
 export * from './ai/behaviors';
 export * from './command';
@@ -7,6 +8,7 @@ export * from './playerfov';
 export * from './spawner';
 export * from '@lotr/world';
 export * from './tickprofiler';
+export * from './traits';
 export {
   stateScopeRun,
   transmissionActionSendAccount,

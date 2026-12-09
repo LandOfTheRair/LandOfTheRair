@@ -63,6 +63,7 @@ import { wsSendToSocket } from '@lotr/transmission';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 import { messageSendLogToRadius } from '@lotr/messages';
 import { equipmentSlotSet } from '@lotr/equipment';
+import { agroAdd } from '../agro';
 
 export class DefaultAIBehavior implements IAI {
   private path!: Array<{ x: number; y: number }>;
@@ -227,7 +228,7 @@ export class DefaultAIBehavior implements IAI {
 
       this.currentTarget = this.highestAgro;
       if (this.currentTarget) {
-        this.game.characterHelper.addAgro(this.npc, this.currentTarget, 1);
+        agroAdd(this.npc, this.currentTarget, 1);
       }
 
       this.attemptToRemoveAgroFromUnseenCreatures(targetsInRange);
