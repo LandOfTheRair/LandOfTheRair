@@ -3,6 +3,7 @@ import type { IMapScript } from '@lotr/interfaces';
 import type { MapState, WorldMap } from '@lotr/core';
 import type { IServerGame } from '@lotr/interfaces';
 import { itemCreate } from '@lotr/content';
+import { rngLootChooseWithReplacement } from '@lotr/rng';
 
 export class YzaltBasementScript implements IMapScript {
   readonly name = 'Yzalt Basement';
@@ -27,9 +28,9 @@ export class YzaltBasementScript implements IMapScript {
         'Steffen Wisdom Amulet',
       ];
 
-      const items = game.lootHelper
-        .chooseWithReplacement(possibleItems)
-        .map((x) => itemCreate(x));
+      const items = rngLootChooseWithReplacement(possibleItems).map((x) =>
+        itemCreate(x),
+      );
       const chest1 = map.findInteractableByName('Chest 1');
       chest1.searchItems = items;
     }

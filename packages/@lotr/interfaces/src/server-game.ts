@@ -713,16 +713,6 @@ export interface IQuestHelper extends IGameService {
 }
 
 export interface ILootHelper extends IGameService {
-  chooseWithReplacement(
-    choices: Rollable[] | string[],
-    number?: number,
-    bonus?: number,
-  ): any[];
-  chooseWithoutReplacement(
-    choices: Rollable[] | string[],
-    number?: number,
-    bonus?: number,
-  ): any[];
   getNPCLoot(npc: any, bonus?: number): any[];
 }
 

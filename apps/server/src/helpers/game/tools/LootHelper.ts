@@ -1,67 +1,21 @@
 import { Injectable } from 'injection-js';
-import { get, isString, random } from 'lodash';
-import { LootTable } from 'lootastic';
+import { get, random } from 'lodash';
 
 import { isHoliday, settingGameGet, itemCreate } from '@lotr/content';
 import { worldGetMapAndState } from '@lotr/core';
 import type { INPC, ISimpleItem, Rollable } from '@lotr/interfaces';
 import { Allegiance, ItemSlot } from '@lotr/interfaces';
-import { rollTraitValue } from '@lotr/rng';
+import {
+  rngLootChooseWithReplacement,
+  rngLootChooseWithoutReplacement,
+  rngLootTryEachItem,
+  rollTraitValue,
+} from '@lotr/rng';
 import { BaseService } from '../../../models/BaseService';
 
 @Injectable()
 export class LootHelper extends BaseService {
   public init() {}
-
-  // choose items to drop with replacing, aka, pick from the same pool each time (no removals)
-  public chooseWithReplacement(
-    choices: Rollable[] | string[],
-    number = 1,
-    bonus = 0,
-  ) {
-    if (choices.length === 0) return [];
-    const table = new LootTable(this.applyBonusToTable(choices, bonus));
-    return table.chooseWithReplacement(number);
-  }
-
-  // choose items to drop without replacing, aka, keep taking from the pool
-  public chooseWithoutReplacement(
-    choices: Rollable[] | string[],
-    number = 1,
-    bonus = 0,
-  ) {
-    if (choices.length === 0) return [];
-    const table = new LootTable(this.applyBonusToTable(choices, bonus));
-    return table.chooseWithoutReplacement(number);
-  }
-
-  // try to drop each item in the loot table
-  private tryEachItem(choices: Rollable[] | string[], bonus = 0) {
-    if (choices.length === 0) return [];
-    const table = new LootTable(this.applyBonusToTable(choices, bonus));
-    return table.tryToDropEachItem(0);
-  }
-
-  private applyBonusToTable(
-    dropTable: any[],
-    bonus = 0,
-  ): Rollable[] | string[] {
-    return dropTable.map((dt) => {
-      if (isString(dt)) return dt;
-
-      if (dt.noLuckBonus) return dt;
-
-      const ref = { ...dt };
-
-      if (ref.maxChance) {
-        ref.chance = Math.min(dt.maxChance, dt.chance + bonus);
-      } else {
-        ref.chance += bonus;
-      }
-
-      return ref;
-    });
-  }
 
   // filter out things that can't actually drop. basically, just holiday stuff
   private filterDropTable(dropTable: Rollable[]) {
@@ -94,21 +48,21 @@ export class LootHelper extends BaseService {
     // get region drops
     if (!isNaturalResource && regionDroptables.drops?.length > 0) {
       rolledResults.push(
-        ...this.tryEachItem(this.filterDropTable(regionDroptables.drops)),
+        ...rngLootTryEachItem(this.filterDropTable(regionDroptables.drops)),
       );
     }
 
     // get map drops
     if (!isNaturalResource && mapDroptables.drops?.length > 0) {
       rolledResults.push(
-        ...this.tryEachItem(this.filterDropTable(mapDroptables.drops)),
+        ...rngLootTryEachItem(this.filterDropTable(mapDroptables.drops)),
       );
     }
 
     // get npc drops
     if ((npc.drops?.length ?? 0) > 0) {
       rolledResults.push(
-        ...this.tryEachItem(this.filterDropTable(npc.drops ?? [])),
+        ...rngLootTryEachItem(this.filterDropTable(npc.drops ?? [])),
       );
 
       // non-dungeon resources get a harvest moon bonus of a double roll
@@ -118,7 +72,7 @@ export class LootHelper extends BaseService {
         !this.game.worldManager.isDungeon(npc.map)
       ) {
         rolledResults.push(
-          ...this.tryEachItem(this.filterDropTable(npc.drops ?? [])),
+          ...rngLootTryEachItem(this.filterDropTable(npc.drops ?? [])),
         );
       }
     }
@@ -142,7 +96,7 @@ export class LootHelper extends BaseService {
       // roll the drops if we have any
       if (drops.length > 0) {
         rolledResults.push(
-          ...this.tryEachItem(this.filterDropTable(drops as Rollable[])),
+          ...rngLootTryEachItem(this.filterDropTable(drops as Rollable[])),
         );
       }
     }
@@ -156,8 +110,8 @@ export class LootHelper extends BaseService {
       while (numChoices > 0 && items.length > 0) {
         const filtered = this.filterDropTable(items);
         const results = replace
-          ? this.chooseWithReplacement(filtered)
-          : this.chooseWithoutReplacement(filtered);
+          ? rngLootChooseWithReplacement(filtered)
+          : rngLootChooseWithoutReplacement(filtered);
 
         rolledResults.push(...results);
         numChoices--;

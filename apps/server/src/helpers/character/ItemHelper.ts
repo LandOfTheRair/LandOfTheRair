@@ -35,6 +35,7 @@ import {
   inventoryRemoveItemsFromSackByUUID,
 } from '@lotr/inventory';
 import { messageSendSimple } from '@lotr/messages';
+import { rngLootChooseWithReplacement } from '@lotr/rng';
 
 // functions related to MODIFYING an item
 
@@ -461,10 +462,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
       return;
     }
 
-    const choice = this.game.lootHelper.chooseWithReplacement(
-      containedItems,
-      1,
-    )[0];
+    const choice = rngLootChooseWithReplacement(containedItems, 1)[0];
     if (choice === 'none') {
       messageSendSimple(player, 'The box was empty! Better luck next time!');
       return;

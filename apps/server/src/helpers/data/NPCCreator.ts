@@ -99,7 +99,11 @@ import {
 } from '@lotr/content';
 import { calculateSkillXPRequiredForLevel } from '@lotr/exp';
 import { initializeNPC } from '@lotr/initializers';
-import { rollInOneHundred, rollInY } from '@lotr/rng';
+import {
+  rollInOneHundred,
+  rollInY,
+  rngLootChooseWithReplacement,
+} from '@lotr/rng';
 import { inventoryAddItemToSack } from '@lotr/inventory';
 
 // functions related to CREATING an NPC
@@ -657,7 +661,7 @@ export class NPCCreator extends BaseService {
     if (!choices) return '';
     if (isString(choices)) return choices as string;
 
-    const chosenItem = this.game.lootHelper.chooseWithReplacement(
+    const chosenItem = rngLootChooseWithReplacement(
       choices as string[] | any[],
       1,
     );

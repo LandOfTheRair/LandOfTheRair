@@ -6,7 +6,7 @@ import { Currency, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { gainCurrency } from '@lotr/currency';
-import { rollInOneHundred } from '@lotr/rng';
+import { rollInOneHundred, rngLootChooseWithoutReplacement } from '@lotr/rng';
 import { worldGetMapAndState } from '@lotr/world';
 import { messageSendLogToPlayer } from '@lotr/messages';
 import { itemCreate } from '@lotr/content';
@@ -68,8 +68,7 @@ export class ThanksgivingTurkeyBehavior implements IAIBehavior {
             game.characterHelper.setRightHand(player, undefined);
 
             if (rollInOneHundred(90)) {
-              const results =
-                game.lootHelper.chooseWithoutReplacement(tokenTable);
+              const results = rngLootChooseWithoutReplacement(tokenTable);
               const tokens = results[0] as unknown as number;
 
               messageSendLogToPlayer(player, {
@@ -77,9 +76,8 @@ export class ThanksgivingTurkeyBehavior implements IAIBehavior {
               });
               gainCurrency(player, tokens, Currency.Thanksgiving);
             } else {
-              const results =
-                game.lootHelper.chooseWithoutReplacement(itemTable);
-              const item = results[0];
+              const results = rngLootChooseWithoutReplacement(itemTable);
+              const item = results[0] as string;
 
               const rawItem = itemCreate(item);
               if (rawItem.name === 'Gold Coin') {

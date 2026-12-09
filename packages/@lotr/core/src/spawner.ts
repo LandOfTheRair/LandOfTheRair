@@ -14,7 +14,7 @@ import { FestivalStat, Hostility } from '@lotr/interfaces';
 import { characterStatTotalsCalculate, isDead } from '@lotr/characters';
 import { isHoliday, npcGet } from '@lotr/content';
 import { consoleError } from '@lotr/logger';
-import { rollInOneHundred } from '@lotr/rng';
+import { rollInOneHundred, rngLootChooseWithReplacement } from '@lotr/rng';
 import { visibilityCalculateFOV } from '@lotr/visibility';
 import { AllAIBehaviors } from './ai';
 
@@ -444,10 +444,7 @@ export class Spawner implements ISpawner {
     if (!chosenNPCDef) {
       let chosenNPCId = npcId;
       if (!chosenNPCId) {
-        chosenNPCId = this.game.lootHelper.chooseWithReplacement(
-          this.npcIds,
-          1,
-        )[0];
+        chosenNPCId = rngLootChooseWithReplacement(this.npcIds, 1)[0];
       }
 
       if (chosenNPCId) {

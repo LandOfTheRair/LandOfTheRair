@@ -12,7 +12,7 @@ import { gainCurrency } from '@lotr/currency';
 import { calculateXPRequiredForLevel } from '@lotr/exp';
 import type { ICharacter, IPlayer, SpellCastArgs } from '@lotr/interfaces';
 import { Currency, LearnedSpell, Stat } from '@lotr/interfaces';
-import { rollInOneHundred } from '@lotr/rng';
+import { rollInOneHundred, rngLootChooseWithoutReplacement } from '@lotr/rng';
 import { Spell } from '../../../../models/world/Spell';
 
 export class Fate extends Spell {
@@ -31,9 +31,7 @@ export class Fate extends Spell {
     }
 
     const fateData = coreFate();
-    const res: any = this.game.lootHelper.chooseWithoutReplacement(
-      fateData.event,
-    );
+    const res: any = rngLootChooseWithoutReplacement(fateData.event);
 
     let message = res[0].message || '';
     const {
@@ -119,9 +117,7 @@ export class Fate extends Spell {
     }
 
     if (statBoost) {
-      const boostRes: any = this.game.lootHelper.chooseWithoutReplacement(
-        fateData.stat,
-      );
+      const boostRes: any = rngLootChooseWithoutReplacement(fateData.stat);
       const { stat, divisor, goodmessage, antimessage } = boostRes[0];
 
       const base = getBaseStat(caster, stat as Stat);

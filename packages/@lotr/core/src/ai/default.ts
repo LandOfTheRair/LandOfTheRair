@@ -47,7 +47,11 @@ import {
 } from '@lotr/characters';
 import { isShield, itemPropertyGet, itemReroll } from '@lotr/content';
 import { consoleWarn, logCrashContextEntry } from '@lotr/logger';
-import { oneInX, rollInOneHundred } from '@lotr/rng';
+import {
+  oneInX,
+  rollInOneHundred,
+  rngLootChooseWithReplacement,
+} from '@lotr/rng';
 import {
   directionFromText,
   directionToOffset,
@@ -308,7 +312,7 @@ export class DefaultAIBehavior implements IAI {
     let isThrowing = false;
 
     const rolledSkills = shuffle(
-      uniq(this.game.lootHelper.chooseWithReplacement(npc.usableSkills, 3)),
+      uniq(rngLootChooseWithReplacement(npc.usableSkills, 3)),
     );
 
     // pick a skill out of the ones we rolled
