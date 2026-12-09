@@ -17,6 +17,22 @@ import { isString } from 'lodash';
 import { corpseMarkHeld, corpseMoveOntoMap } from './corpses';
 import { characterRecalculateEverything } from './recalculate';
 
+// ring and robe are slot types; the items are worn in these numbered slots
+const wearableSlots: Partial<Record<ItemSlot, ItemSlot[]>> = {
+  [ItemSlot.Ring]: [ItemSlot.Ring1, ItemSlot.Ring2],
+  [ItemSlot.Robe]: [ItemSlot.Robe1, ItemSlot.Robe2, ItemSlot.Armor],
+};
+
+function equipmentSlotFitsItemClass(
+  itemClass: ItemClass,
+  slot: ItemSlot,
+): boolean {
+  const equipSlot = EquipHash[itemClass];
+  if (!equipSlot) return true;
+
+  return (wearableSlots[equipSlot] ?? [equipSlot]).includes(slot);
+}
+
 // check gear and try to cast effects
 export function equipmentEffectsTryCast(character: ICharacter) {
   Object.keys(character.items.equipment).forEach((itemSlot) => {
@@ -30,8 +46,7 @@ export function equipmentEffectsTryCast(character: ICharacter) {
     if (!equipEffect) return;
 
     if (
-      EquipHash[itemClass as ItemClass] &&
-      EquipHash[itemClass as ItemClass] !== itemSlot
+      !equipmentSlotFitsItemClass(itemClass as ItemClass, itemSlot as ItemSlot)
     ) {
       return;
     }

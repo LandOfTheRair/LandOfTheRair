@@ -237,13 +237,33 @@ describe('equipmentEffectsTryCast', () => {
     equipmentEffectsTryCast(
       character({
         [ItemSlot.Armor]: makeItem('Amulet', potion('Glow')),
-        [ItemSlot.Ring1]: makeItem('Ring', potion('Ring', 1, ItemClass.Ring)),
+        [ItemSlot.Neck]: makeItem('Ring', potion('Ring', 1, ItemClass.Ring)),
+        [ItemSlot.Ring1]: makeItem('Robe', potion('Robe', 1, ItemClass.Robe)),
         [ItemSlot.RightHand]: makeItem('Hand', {
           equipEffect: { name: 'Shine' },
         }),
       }),
     );
     expect(state.log.map((l) => l.split(':')[1])).toEqual(['Shine']);
+  });
+
+  it('casts from rings and robes in their numbered slots and robes as armor', () => {
+    equipmentEffectsTryCast(
+      character({
+        [ItemSlot.Ring1]: makeItem('R1', potion('R1', 1, ItemClass.Ring)),
+        [ItemSlot.Ring2]: makeItem('R2', potion('R2', 1, ItemClass.Ring)),
+        [ItemSlot.Robe1]: makeItem('C1', potion('C1', 1, ItemClass.Cloak)),
+        [ItemSlot.Robe2]: makeItem('C2', potion('C2', 1, ItemClass.Robe)),
+        [ItemSlot.Armor]: makeItem('C3', potion('C3', 1, ItemClass.Robe)),
+      }),
+    );
+    expect(state.log.map((l) => l.split(':')[1])).toEqual([
+      'R1',
+      'R2',
+      'C1',
+      'C2',
+      'C3',
+    ]);
   });
 
   it('skips items without benefits and effects already permanent', () => {
