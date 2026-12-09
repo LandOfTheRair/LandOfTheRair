@@ -110,3 +110,34 @@ export function visibilityCanSee(
 ): boolean {
   return get(char.fov, [xOffset, yOffset]) >= FOVVisibility.CanSee;
 }
+
+export function visibilityIsVisibleTo(
+  ref: ICharacter,
+  target: ICharacter,
+  useSight = true,
+): boolean {
+  if (!ref.fov && useSight) return false;
+
+  if (ref.fov && useSight) {
+    const offsetX = target.x - ref.x;
+    const offsetY = target.y - ref.y;
+    return visibilityCanSee(ref, offsetX, offsetY);
+  }
+
+  return true;
+}
+
+export function visibilityIsTargetInViewRange(
+  player: ICharacter,
+  target: ICharacter,
+  useSight = true,
+): boolean {
+  const diffX = target.x - player.x;
+  const diffY = target.y - player.y;
+
+  if (useSight && !visibilityCanSee(player, diffX, diffY)) {
+    return false;
+  }
+
+  return true;
+}

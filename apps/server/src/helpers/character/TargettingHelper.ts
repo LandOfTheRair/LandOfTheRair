@@ -21,22 +21,6 @@ interface TargettingOpts {
 export class TargettingHelper extends BaseService {
   public init() {}
 
-  public isVisibleTo(
-    ref: ICharacter,
-    target: ICharacter,
-    useSight = true,
-  ): boolean {
-    if (!ref.fov && useSight) return false;
-
-    if (ref.fov && useSight) {
-      const offsetX = target.x - ref.x;
-      const offsetY = target.y - ref.y;
-      return visibilityCanSee(ref, offsetX, offsetY);
-    }
-
-    return true;
-  }
-
   // hostility check: order is important
   // important: updates to this _might_ need to be made to client/hostilityLevelFor()
   public checkTargetForHostility(
@@ -165,21 +149,6 @@ export class TargettingHelper extends BaseService {
     }
 
     return false;
-  }
-
-  public isTargetInViewRange(
-    player: ICharacter,
-    target: ICharacter,
-    useSight = true,
-  ): boolean {
-    const diffX = target.x - player.x;
-    const diffY = target.y - player.y;
-
-    if (useSight && !visibilityCanSee(player, diffX, diffY)) {
-      return false;
-    }
-
-    return true;
   }
 
   public getFirstPossibleTargetInViewRange(

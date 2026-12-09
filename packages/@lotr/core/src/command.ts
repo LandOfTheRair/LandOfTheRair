@@ -48,6 +48,7 @@ import {
   messageSendSimple,
 } from '@lotr/messages';
 import { worldPartyMembersInRange } from '@lotr/world';
+import { visibilityIsTargetInViewRange } from '@lotr/visibility';
 
 export abstract class MacroCommand implements IMacroCommand {
   abstract aliases: string[]; // the aliases representing this command
@@ -523,7 +524,7 @@ export class SpellCommand extends SkillCommand {
           caster !== target &&
           target &&
           !isNumber(args?.targetNumber) &&
-          !this.game.targettingHelper.isTargetInViewRange(caster, target)
+          !visibilityIsTargetInViewRange(caster, target)
         ) {
           this.youDontSeeThatPerson(caster as IPlayer, args?.stringArgs ?? '');
           return false;

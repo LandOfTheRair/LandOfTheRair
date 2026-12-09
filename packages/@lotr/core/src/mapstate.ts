@@ -32,6 +32,7 @@ import {
 import {
   fovSourcesChanged,
   visibilityCanSeeThroughStealthOf,
+  visibilityIsVisibleTo,
 } from '@lotr/visibility';
 import { playerFOVCalculate } from './playerfov';
 import { Spawner } from './spawner';
@@ -493,7 +494,7 @@ export class MapState implements IMapState {
         char &&
         !isDead(char) &&
         !except.includes(char.uuid) &&
-        this.game.targettingHelper.isVisibleTo(ref, char, useSight),
+        visibilityIsVisibleTo(ref, char, useSight),
     );
   }
 
@@ -520,7 +521,7 @@ export class MapState implements IMapState {
         char &&
         !isDead(char) &&
         !except.includes(char.uuid) &&
-        this.game.targettingHelper.isVisibleTo(ref, char, useSight),
+        visibilityIsVisibleTo(ref, char, useSight),
     );
   }
 

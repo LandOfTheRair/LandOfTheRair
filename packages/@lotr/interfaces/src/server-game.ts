@@ -615,13 +615,7 @@ export interface IDeathHelper extends IGameService {
 }
 
 export interface ITargettingHelper extends IGameService {
-  isVisibleTo(ref: ICharacter, target: ICharacter, useSight?: boolean): boolean;
   checkTargetForHostility(attacker: ICharacter, target: ICharacter): boolean;
-  isTargetInViewRange(
-    player: ICharacter,
-    target: ICharacter,
-    useSight?: boolean,
-  ): boolean;
   getFirstPossibleTargetInViewRange(
     player: ICharacter,
     findStr: string,

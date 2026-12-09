@@ -6,6 +6,7 @@ import {
 } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { cleanPartyName } from '@lotr/shared';
+import { visibilityIsVisibleTo } from '@lotr/visibility';
 
 export class PartyJoin extends MacroCommand {
   override aliases = ['party join'];
@@ -25,7 +26,7 @@ export class PartyJoin extends MacroCommand {
       return this.sendMessage(player, 'Somehow, that person is not in game!');
     }
 
-    if (!this.game.targettingHelper.isVisibleTo(player, leaderPlayer, true)) {
+    if (!visibilityIsVisibleTo(player, leaderPlayer, true)) {
       return this.sendMessage(player, 'You do not see the leader!');
     }
 

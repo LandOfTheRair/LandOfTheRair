@@ -23,7 +23,12 @@ vi.mock('@lotr/characters', () => ({
 }));
 
 import { darknessCreatePermanent } from './darkness';
-import { visibilityCalculateFOV, visibilityCanSee } from './fov';
+import {
+  visibilityCalculateFOV,
+  visibilityCanSee,
+  visibilityIsTargetInViewRange,
+  visibilityIsVisibleTo,
+} from './fov';
 import {
   visibilityCanHide,
   visibilityCanSeeThroughStealthOf,
@@ -205,5 +210,29 @@ describe('visibilityCanSeeThroughStealthOf', () => {
     expect(visibilityCanSeeThroughStealthOf(looker, hidden(9))).toBe(true);
     expect(visibilityCanSeeThroughStealthOf(looker, hidden(10))).toBe(false);
     expect(visibilityCanSeeThroughStealthOf(looker, makeChar())).toBe(true);
+  });
+});
+
+describe('visibilityIsVisibleTo and visibilityIsTargetInViewRange', () => {
+  const at = (x: number, y: number, fov?: ICharacter['fov']) =>
+    ({ x, y, fov }) as ICharacter;
+  const looker = at(5, 5, { 1: { [-1]: FOVVisibility.CanSee } });
+
+  it('checks the target offset against the looker fov', () => {
+    expect(visibilityIsVisibleTo(looker, at(6, 4))).toBe(true);
+    expect(visibilityIsVisibleTo(looker, at(4, 6))).toBe(false);
+    expect(visibilityIsTargetInViewRange(looker, at(6, 4))).toBe(true);
+    expect(visibilityIsTargetInViewRange(looker, at(4, 6))).toBe(false);
+  });
+
+  it('skips sight checks when asked', () => {
+    expect(visibilityIsVisibleTo(looker, at(4, 6), false)).toBe(true);
+    expect(visibilityIsTargetInViewRange(looker, at(4, 6), false)).toBe(true);
+    expect(visibilityIsVisibleTo(at(0, 0), at(0, 0), false)).toBe(true);
+  });
+
+  it('sees nothing without a fov', () => {
+    expect(visibilityIsVisibleTo(at(0, 0), at(0, 0))).toBe(false);
+    expect(visibilityIsTargetInViewRange(at(0, 0), at(0, 0))).toBe(false);
   });
 });
