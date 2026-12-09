@@ -412,11 +412,7 @@ export interface IGroundDB extends IGameService {
   saveAllGrounds(grounds: any[]): Promise<any>;
 }
 
-export interface IEventsDB extends IGameService {
-  loadEvents(): Promise<any[]>;
-  createEvent(event: any): Promise<void>;
-  deleteEvent(event: any): Promise<void>;
-}
+export interface IEventsDB extends IGameService {}
 
 export interface IRedeemableDB extends IGameService {
   addRedeemable(opts: Partial<IRedeemable>): Promise<IRedeemable>;

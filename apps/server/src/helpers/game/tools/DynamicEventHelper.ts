@@ -1,5 +1,12 @@
 /* eslint-disable brace-style */
-import { ObjectId, DynamicEvent, dbPrepareForTransmission } from '@lotr/db';
+import {
+  ObjectId,
+  DynamicEvent,
+  dbPrepareForTransmission,
+  dbDelete,
+  dbFindMany,
+  dbSave,
+} from '@lotr/db';
 import { Injectable } from 'injection-js';
 import { cloneDeep, merge, random, sample } from 'lodash';
 
@@ -46,7 +53,7 @@ export class DynamicEventHelper
   private eventCooldowns: Record<string, number> = {};
 
   public async init() {
-    worldEventsSet(await this.game.eventsDB.loadEvents());
+    worldEventsSet(await dbFindMany<DynamicEvent>(DynamicEvent, {}));
     this.cleanStaleEvents();
     worldEventsRecalculateStatTotals();
   }
@@ -111,7 +118,7 @@ export class DynamicEventHelper
 
     worldEventAdd(setEvent);
     worldEventsRecalculateStatTotals();
-    this.game.eventsDB.createEvent(setEvent);
+    dbSave(setEvent);
 
     wsBroadcast({
       action: GameAction.EventCreate,
@@ -132,7 +139,7 @@ export class DynamicEventHelper
   public stopEvent(event: IDynamicEvent): void {
     worldEventsSet(worldEventsGet().filter((x) => x !== event));
     worldEventsRecalculateStatTotals();
-    this.game.eventsDB.deleteEvent(event as DynamicEvent);
+    dbDelete(event as DynamicEvent);
 
     wsBroadcast({
       action: GameAction.EventDelete,
@@ -161,7 +168,7 @@ export class DynamicEventHelper
 
     merge(updEvent, event);
 
-    this.game.eventsDB.createEvent(updEvent as DynamicEvent);
+    dbSave(updEvent as DynamicEvent);
 
     wsBroadcast({
       action: GameAction.EventCreate,
