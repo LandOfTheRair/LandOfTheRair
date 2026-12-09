@@ -1,32 +1,38 @@
 import { Injectable } from 'injection-js';
-import { ObjectId } from 'mongodb';
-
-import { healToFull, syncBaseStatistics } from '@lotr/characters';
-import { settingGameGet, itemCreate } from '@lotr/content';
-import { initializeCharacter } from '@lotr/initializers';
-import type { IPlayer } from '@lotr/interfaces';
-import type { Account } from '../../../models';
+import type { Account } from '@lotr/db';
 import {
+  ObjectId,
   AccountAchievements,
   AccountBank,
   AccountDaily,
   AccountLockers,
   Player,
   PlayerQuests,
-} from '../../../models';
+  PlayerItems,
+  PlayerLockers,
+  PlayerStatistics,
+  PlayerTraits,
+  dbCollectionGet,
+  dbFindMany,
+  dbFindSingle,
+  dbSave,
+  dbDelete,
+  dbPersistObjectGet,
+} from '@lotr/db';
+
+import { healToFull, syncBaseStatistics } from '@lotr/characters';
+import { settingGameGet, itemCreate } from '@lotr/content';
+import { initializeCharacter } from '@lotr/initializers';
+import type { IPlayer } from '@lotr/interfaces';
 import { BaseService } from '../../../models/BaseService';
-import { PlayerItems } from '../../../models/orm/PlayerItems';
-import { PlayerLockers } from '../../../models/orm/PlayerLockers';
-import { PlayerStatistics } from '../../../models/orm/PlayerStatistics';
-import { PlayerTraits } from '../../../models/orm/PlayerTraits';
 
 @Injectable()
 export class CharacterDB extends BaseService {
   public async init() {
-    const coll = this.game.db.getCollection(Player);
+    const coll = dbCollectionGet(Player);
     coll.createIndex({ name: 1 });
 
-    const stats = this.game.db.getCollection(PlayerStatistics);
+    const stats = dbCollectionGet(PlayerStatistics);
     stats.createIndex({ name: 1 });
   }
 
@@ -107,7 +113,7 @@ export class CharacterDB extends BaseService {
   }
 
   public async loadPlayers(account: Account): Promise<Player[]> {
-    const players = await this.game.db.findMany<Player>(Player, {
+    const players = await dbFindMany<Player>(Player, {
       _account: account._id,
     });
 
@@ -123,13 +129,13 @@ export class CharacterDB extends BaseService {
     account: Account,
   ): Promise<void> {
     const results = await Promise.all([
-      this.game.db.findSingle<AccountBank>(AccountBank, {
+      dbFindSingle<AccountBank>(AccountBank, {
         _account: account._id,
       }),
-      this.game.db.findSingle<AccountLockers>(AccountLockers, {
+      dbFindSingle<AccountLockers>(AccountLockers, {
         _account: account._id,
       }),
-      this.game.db.findSingle<AccountAchievements>(AccountAchievements, {
+      dbFindSingle<AccountAchievements>(AccountAchievements, {
         _account: account._id,
       }),
     ]);
@@ -169,14 +175,14 @@ export class CharacterDB extends BaseService {
     player: Player,
     account: Account,
   ): Promise<void> {
-    const daily = await this.game.db.findSingle<AccountDaily>(AccountDaily, {
+    const daily = await dbFindSingle<AccountDaily>(AccountDaily, {
       _account: account._id,
     });
     if (!daily) {
       const newDaily = new AccountDaily();
       newDaily._id = new ObjectId();
       newDaily._account = account._id;
-      this.game.db.save(newDaily);
+      dbSave(newDaily);
     }
 
     player.dailyItems = daily?.daily?.[player.charSlot]?.items ?? {};
@@ -186,17 +192,17 @@ export class CharacterDB extends BaseService {
 
   public async populatePlayer(player: Player, account: Account): Promise<void> {
     const results = await Promise.all([
-      this.game.db.findSingle<PlayerItems>(PlayerItems, { _id: player._items }),
-      this.game.db.findSingle<PlayerTraits>(PlayerTraits, {
+      dbFindSingle<PlayerItems>(PlayerItems, { _id: player._items }),
+      dbFindSingle<PlayerTraits>(PlayerTraits, {
         _id: player._traits,
       }),
-      this.game.db.findSingle<PlayerQuests>(PlayerQuests, {
+      dbFindSingle<PlayerQuests>(PlayerQuests, {
         _id: player._quests,
       }),
-      this.game.db.findSingle<PlayerStatistics>(PlayerStatistics, {
+      dbFindSingle<PlayerStatistics>(PlayerStatistics, {
         _id: player._statistics,
       }),
-      this.game.db.findSingle<PlayerLockers>(PlayerLockers, {
+      dbFindSingle<PlayerLockers>(PlayerLockers, {
         _id: player._lockers,
       }),
     ]);
@@ -252,28 +258,28 @@ export class CharacterDB extends BaseService {
 
   public async deletePlayer(player: Player): Promise<void> {
     await Promise.all([
-      this.game.db.delete(player),
-      this.game.db.delete(player.items as PlayerItems),
-      this.game.db.delete(player.traits as PlayerTraits),
-      this.game.db.delete(player.quests as PlayerQuests),
-      this.game.db.delete(player.statistics as PlayerStatistics),
-      this.game.db.delete(player.lockers as PlayerLockers),
+      dbDelete(player),
+      dbDelete(player.items as PlayerItems),
+      dbDelete(player.traits as PlayerTraits),
+      dbDelete(player.quests as PlayerQuests),
+      dbDelete(player.statistics as PlayerStatistics),
+      dbDelete(player.lockers as PlayerLockers),
     ]);
   }
 
   public async saveAllPlayers(players: Player[]): Promise<any> {
     if (players.length === 0) return;
 
-    const playerColl = this.game.db.getCollection(Player);
-    const itemsColl = this.game.db.getCollection(PlayerItems);
-    const traitsColl = this.game.db.getCollection(PlayerTraits);
-    const questsColl = this.game.db.getCollection(PlayerQuests);
-    const statsColl = this.game.db.getCollection(PlayerStatistics);
-    const lockersColl = this.game.db.getCollection(PlayerLockers);
-    const bankColl = this.game.db.getCollection(AccountBank);
-    const acctLockerColl = this.game.db.getCollection(AccountLockers);
-    const acctDailyColl = this.game.db.getCollection(AccountDaily);
-    const achievementsColl = this.game.db.getCollection(AccountAchievements);
+    const playerColl = dbCollectionGet(Player);
+    const itemsColl = dbCollectionGet(PlayerItems);
+    const traitsColl = dbCollectionGet(PlayerTraits);
+    const questsColl = dbCollectionGet(PlayerQuests);
+    const statsColl = dbCollectionGet(PlayerStatistics);
+    const lockersColl = dbCollectionGet(PlayerLockers);
+    const bankColl = dbCollectionGet(AccountBank);
+    const acctLockerColl = dbCollectionGet(AccountLockers);
+    const acctDailyColl = dbCollectionGet(AccountDaily);
+    const achievementsColl = dbCollectionGet(AccountAchievements);
 
     const playerOp = playerColl.initializeUnorderedBulkOp();
     const itemOp = itemsColl.initializeUnorderedBulkOp();
@@ -293,53 +299,43 @@ export class CharacterDB extends BaseService {
       playerOp
         .find({ _id: player._id })
         .upsert()
-        .replaceOne(this.game.db.getPersistObject(player));
+        .replaceOne(dbPersistObjectGet(player));
 
       itemOp
         .find({ _id: (player.items as PlayerItems)._id })
         .upsert()
-        .replaceOne(this.game.db.getPersistObject(player.items as PlayerItems));
+        .replaceOne(dbPersistObjectGet(player.items as PlayerItems));
 
       traitOp
         .find({ _id: (player.traits as PlayerTraits)._id })
         .upsert()
-        .replaceOne(
-          this.game.db.getPersistObject(player.traits as PlayerTraits),
-        );
+        .replaceOne(dbPersistObjectGet(player.traits as PlayerTraits));
 
       questOp
         .find({ _id: (player.quests as PlayerQuests)._id })
         .upsert()
-        .replaceOne(
-          this.game.db.getPersistObject(player.quests as PlayerQuests),
-        );
+        .replaceOne(dbPersistObjectGet(player.quests as PlayerQuests));
 
       statsOp
         .find({ _id: (player.statistics as PlayerStatistics)._id })
         .upsert()
-        .replaceOne(
-          this.game.db.getPersistObject(player.statistics as PlayerStatistics),
-        );
+        .replaceOne(dbPersistObjectGet(player.statistics as PlayerStatistics));
 
       lockersOp
         .find({ _id: (player.lockers as PlayerLockers)._id })
         .upsert()
-        .replaceOne(
-          this.game.db.getPersistObject(player.lockers as PlayerLockers),
-        );
+        .replaceOne(dbPersistObjectGet(player.lockers as PlayerLockers));
 
       bankOp
         .find({ _account: player._account })
         .upsert()
-        .replaceOne(this.game.db.getPersistObject(player.bank as AccountBank));
+        .replaceOne(dbPersistObjectGet(player.bank as AccountBank));
 
       acctLockerOp
         .find({ _account: player._account })
         .upsert()
         .replaceOne(
-          this.game.db.getPersistObject(
-            player.accountLockers as AccountLockers,
-          ),
+          dbPersistObjectGet(player.accountLockers as AccountLockers),
         );
 
       acctDailyOp
@@ -358,9 +354,7 @@ export class CharacterDB extends BaseService {
         .find({ _account: player._account })
         .upsert()
         .replaceOne(
-          this.game.db.getPersistObject(
-            player.achievements as AccountAchievements,
-          ),
+          dbPersistObjectGet(player.achievements as AccountAchievements),
         );
     });
 
@@ -383,13 +377,13 @@ export class CharacterDB extends BaseService {
     syncBaseStatistics(player);
 
     const saves = [
-      this.game.db.save(player),
-      this.game.db.save(player.items as PlayerItems),
-      this.game.db.save(player.traits as PlayerTraits),
-      this.game.db.save(player.quests as PlayerQuests),
-      this.game.db.save(player.statistics as PlayerStatistics),
-      this.game.db.save(player.lockers as PlayerLockers),
-      this.game.db.getCollection(AccountDaily).updateOne(
+      dbSave(player),
+      dbSave(player.items as PlayerItems),
+      dbSave(player.traits as PlayerTraits),
+      dbSave(player.quests as PlayerQuests),
+      dbSave(player.statistics as PlayerStatistics),
+      dbSave(player.lockers as PlayerLockers),
+      dbCollectionGet(AccountDaily).updateOne(
         { _account: player._account },
         {
           $set: {
@@ -402,14 +396,14 @@ export class CharacterDB extends BaseService {
       ),
     ];
 
-    if (player.bank) saves.push(this.game.db.save(player.bank as AccountBank));
+    if (player.bank) saves.push(dbSave(player.bank as AccountBank));
 
     if (player.accountLockers) {
-      saves.push(this.game.db.save(player.accountLockers as AccountLockers));
+      saves.push(dbSave(player.accountLockers as AccountLockers));
     }
 
     if (player.achievements) {
-      saves.push(this.game.db.save(player.achievements as AccountAchievements));
+      saves.push(dbSave(player.achievements as AccountAchievements));
     }
 
     await Promise.all(saves);

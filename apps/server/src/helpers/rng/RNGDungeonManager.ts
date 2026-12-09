@@ -1,6 +1,6 @@
 import type { IRNGDungeonMetaConfig } from '@lotr/interfaces';
 import { Injectable } from 'injection-js';
-import type { Player } from '../../models';
+import type { Player } from '@lotr/db';
 
 import { coreRNGDungeonConfig, dailyResetTime } from '@lotr/content';
 import { worldGetMapAndState } from '@lotr/core';

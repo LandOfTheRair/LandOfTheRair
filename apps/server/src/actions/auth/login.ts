@@ -11,6 +11,7 @@ import { isString } from 'lodash';
 import { consoleError, consoleLog } from '@lotr/logger';
 import { ServerAction } from '../../models/ServerAction';
 import { LogoutAction } from './logout';
+import { dbPrepareForTransmission } from '@lotr/db';
 
 export class LoginAction extends ServerAction {
   override type = GameServerEvent.Login;
@@ -100,7 +101,7 @@ export class LoginAction extends ServerAction {
       emit({
         type: GameServerResponse.Login,
         account: {
-          ...game.db.prepareForTransmission(realAccount),
+          ...dbPrepareForTransmission(realAccount),
           players: sortedPlayers,
         },
         motd: game.worldDB.motd,

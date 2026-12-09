@@ -1,8 +1,7 @@
 import { Injectable } from 'injection-js';
-import { ObjectId } from 'mongodb';
+import type { Guild } from '@lotr/db';
+import { ObjectId, GuildLogEntry, dbSave, dbFindMany } from '@lotr/db';
 
-import type { Guild } from '../../../models';
-import { GuildLogEntry } from '../../../models';
 import { BaseService } from '../../../models/BaseService';
 
 @Injectable()
@@ -20,11 +19,11 @@ export class GuildLogsDB extends BaseService {
     entry.action = action;
     entry.actor = actor;
 
-    await this.game.db.save(entry);
+    await dbSave(entry);
   }
 
   public async getEntriesForGuild(guild: Guild) {
-    return this.game.db.findMany<GuildLogEntry>(GuildLogEntry, {
+    return dbFindMany<GuildLogEntry>(GuildLogEntry, {
       guildId: guild._id,
     });
   }

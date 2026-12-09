@@ -40,7 +40,7 @@ import {
 } from '@lotr/interfaces';
 import { consoleError } from '@lotr/logger';
 import { diceRoll, oneToStat, rollInOneHundred } from '@lotr/rng';
-import type { Player } from '../../models';
+import type { Player } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 import { Spell } from '../../models/world/Spell';
 import * as allSpellRefs from '../game/spells';

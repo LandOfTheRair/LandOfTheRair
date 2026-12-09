@@ -7,7 +7,7 @@ import type {
   ISimpleItem,
 } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
-import type { Player } from '../../../../models';
+import type { Player } from '@lotr/db';
 import {
   inventoryAddItemToBelt,
   inventoryAddItemToPouch,

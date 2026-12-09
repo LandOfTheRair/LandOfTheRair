@@ -1,6 +1,6 @@
 import type { IAccountAchievements, IEarnedAchievement } from '@lotr/interfaces';
 import type { ObjectId } from 'mongodb';
-import { Entity, Property } from '../../helpers/core/db/decorators';
+import { Entity, Property } from '../../decorators';
 import { BaseEntity, PROP_SERVER_ONLY } from '../BaseEntity';
 
 @Entity()

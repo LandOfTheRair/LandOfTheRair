@@ -1,6 +1,6 @@
 import { isDead } from '@lotr/characters';
 import type { ICharacter, IPlayer, IStatusEffect } from '@lotr/interfaces';
-import type { Player } from '../../../../models';
+import type { Player } from '@lotr/db';
 import { Effect } from '../../../../models';
 
 export class Dead extends Effect {

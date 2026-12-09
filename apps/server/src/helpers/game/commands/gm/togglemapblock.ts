@@ -1,6 +1,6 @@
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
-import type { Player } from '../../../../models';
+import type { Player } from '@lotr/db';
 import { worldPlayersInMap } from '@lotr/core';
 
 export class GMToggleMapBlock extends MacroCommand {

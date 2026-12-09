@@ -2,7 +2,7 @@ import { Injectable } from 'injection-js';
 import { random } from 'lodash';
 import nodemailer from 'nodemailer';
 import uuid from 'uuid/v4';
-import type { Account } from '../../models';
+import type { Account } from '@lotr/db';
 
 import { settingGameGet } from '@lotr/content';
 import type { IEmailHelper } from '@lotr/interfaces';

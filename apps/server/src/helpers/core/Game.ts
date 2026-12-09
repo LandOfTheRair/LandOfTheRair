@@ -57,7 +57,6 @@ import { DynamicEventHelper } from '../game/tools';
 import { GuildManager } from '../guild';
 import { CharacterRoller, DiscordHelper, LobbyManager } from '../lobby';
 import { RNGDungeonGenerator, RNGDungeonManager } from '../rng';
-import { Database } from './Database';
 import {
   AccountDB,
   CharacterDB,
@@ -72,6 +71,7 @@ import {
 } from './db';
 import { LoggerInitializer } from './LoggerInitializer';
 import { worldPlayerCount } from '@lotr/core';
+import { dbConnect } from '@lotr/db';
 
 @Injectable()
 export class Game implements IServerGame {
@@ -99,8 +99,6 @@ export class Game implements IServerGame {
 
     public modkitManager: ModKitManager,
     public contentLoader: ContentLoader,
-
-    public db: Database,
 
     public logsDB: LogsDB,
     public accountDB: AccountDB,
@@ -163,7 +161,7 @@ export class Game implements IServerGame {
   public async init(wsCmdHandler: IWebsocketCommandHandler) {
     // this.gameEvents.setMaxListeners(100);
 
-    await this.db.tryConnect('GAME');
+    await dbConnect('GAME');
     consoleLog('Game:Init', 'Initializing game...');
 
     wsSetHandler(wsCmdHandler);
@@ -174,7 +172,6 @@ export class Game implements IServerGame {
         'loggerInitializer',
         'modkitManager',
         'contentLoader',
-        'db',
       ],
 
       // these come second, and are fairly important. right now, that is relegated to databases

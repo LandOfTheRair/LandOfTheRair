@@ -8,7 +8,7 @@ import {
   sortBy,
   updateWith,
 } from 'lodash';
-import { ObjectId } from 'mongodb';
+import { ObjectId, Ground } from '@lotr/db';
 
 import { itemPropertiesGet, settingGameGet, itemReroll } from '@lotr/content';
 import { worldGetMapAndState, worldMapIsDungeon } from '@lotr/core';
@@ -20,7 +20,6 @@ import type {
 } from '@lotr/interfaces';
 import { ItemClass } from '@lotr/interfaces';
 import { BaseService } from '../../models/BaseService';
-import { Ground } from '../../models/orm/Ground';
 
 @Injectable()
 export class GroundManager extends BaseService {

@@ -18,7 +18,7 @@ import {
 import type { ICharacter, IDialogChatAction, IPlayer } from '@lotr/interfaces';
 import { GameAction, GameServerResponse } from '@lotr/interfaces';
 import { logCrashContextEntry } from '@lotr/logger';
-import type { Player } from '../../models';
+import type { Player } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
 import { effectAdd } from '@lotr/effects-engine';

@@ -2,7 +2,7 @@ import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { IMacroCommandArgs } from '@lotr/interfaces';
 import { SoundEffect } from '@lotr/interfaces';
-import type { Player } from '../../../../../models';
+import type { Player } from '@lotr/db';
 import { messageSendLogToPlayer } from '@lotr/messages';
 
 export class Stairs extends MacroCommand {

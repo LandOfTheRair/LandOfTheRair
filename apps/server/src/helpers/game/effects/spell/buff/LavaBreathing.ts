@@ -1,7 +1,7 @@
 import { isPlayer } from '@lotr/characters';
 import type { ICharacter, IPlayer } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
-import type { Player } from '../../../../../models';
+import type { Player } from '@lotr/db';
 import { Effect } from '../../../../../models';
 import { effectRemoveByName } from '@lotr/effects-engine';
 

@@ -2,7 +2,7 @@ import { itemPropertiesGet } from '@lotr/content';
 import { MacroCommand } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
-import type { Player } from '../../../../models';
+import type { Player } from '@lotr/db';
 
 export class Wield extends MacroCommand {
   override aliases = ['wield'];

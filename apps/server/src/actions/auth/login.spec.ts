@@ -3,8 +3,11 @@ import {
   GameServerEvent,
   GameServerResponse,
 } from '@lotr/interfaces';
+import { dbPrepareForTransmission } from '@lotr/db';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LoginAction } from './login';
+
+vi.mock('@lotr/db', () => ({ dbPrepareForTransmission: vi.fn() }));
 
 // Mock the meta.json import
 vi.mock('../../../content/_output/meta.json', () => ({
@@ -46,9 +49,6 @@ const createMockGame = () => ({
   },
   dynamicEventHelper: {
     getEventsForPlayer: vi.fn(),
-  },
-  db: {
-    prepareForTransmission: vi.fn(),
   },
 });
 
@@ -241,7 +241,7 @@ describe('LoginAction', () => {
       mockGame.lobbyManager.hasJoinedGame.mockReturnValue(false);
       mockGame.holidayHelper.currentHoliday.mockReturnValue('Halloween');
       mockGame.dynamicEventHelper.getEventsForPlayer.mockReturnValue([]);
-      mockGame.db.prepareForTransmission.mockReturnValue(mockRealAccount);
+      vi.mocked(dbPrepareForTransmission).mockReturnValue(mockRealAccount);
 
       return { data, mockAccount, mockRealAccount, mockSimpleAccount };
     };
@@ -423,7 +423,7 @@ describe('LoginAction', () => {
       mockGame.accountDB.getAccount.mockResolvedValue(
         mockRealAccountWithUnsortedPlayers,
       );
-      mockGame.db.prepareForTransmission.mockReturnValue(
+      vi.mocked(dbPrepareForTransmission).mockReturnValue(
         mockRealAccountWithUnsortedPlayers,
       );
 
@@ -496,7 +496,7 @@ describe('LoginAction', () => {
       mockGame.lobbyManager.hasJoinedGame.mockReturnValue(false);
       mockGame.holidayHelper.currentHoliday.mockReturnValue('Halloween');
       mockGame.dynamicEventHelper.getEventsForPlayer.mockReturnValue([]);
-      mockGame.db.prepareForTransmission.mockReturnValue(mockRealAccount);
+      vi.mocked(dbPrepareForTransmission).mockReturnValue(mockRealAccount);
 
       return { data, mockAccount, mockRealAccount, mockSimpleAccount };
     };
@@ -536,7 +536,7 @@ describe('LoginAction', () => {
       const mockRealAccountNoPlayers = createMockAccount({ players: [] });
 
       mockGame.accountDB.getAccount.mockResolvedValue(mockRealAccountNoPlayers);
-      mockGame.db.prepareForTransmission.mockReturnValue(
+      vi.mocked(dbPrepareForTransmission).mockReturnValue(
         mockRealAccountNoPlayers,
       );
 

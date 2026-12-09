@@ -1,13 +1,12 @@
 import { Injectable } from 'injection-js';
-import { ObjectId } from 'mongodb';
+import { ObjectId, LogEntry, dbCollectionGet, dbSave } from '@lotr/db';
 
-import { LogEntry } from '../../../models';
 import { BaseService } from '../../../models/BaseService';
 
 @Injectable()
 export class LogsDB extends BaseService {
   public async init() {
-    const coll = this.game.db.getCollection(LogEntry);
+    const coll = dbCollectionGet(LogEntry);
 
     // old TTL index on a string field, which never expired anything
     coll.dropIndex('message_1').catch(() => {});
@@ -23,6 +22,6 @@ export class LogsDB extends BaseService {
     entry.message = message;
     entry.extraData = extraData;
 
-    await this.game.db.save(entry);
+    await dbSave(entry);
   }
 }

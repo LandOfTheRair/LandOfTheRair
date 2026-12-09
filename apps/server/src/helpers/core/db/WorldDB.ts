@@ -1,6 +1,6 @@
 import { Injectable } from 'injection-js';
 
-import { WorldSettings } from '../../../models';
+import { WorldSettings, dbFindSingle, dbSave } from '@lotr/db';
 import { BaseService } from '../../../models/BaseService';
 
 @Injectable()
@@ -20,12 +20,9 @@ export class WorldDB extends BaseService {
   }
 
   public async loadSettings() {
-    this.settings = (await this.game.db.findSingle<WorldSettings>(
-      WorldSettings,
-      {
-        _id: { $exists: true },
-      },
-    )) as WorldSettings;
+    this.settings = (await dbFindSingle<WorldSettings>(WorldSettings, {
+      _id: { $exists: true },
+    })) as WorldSettings;
 
     if (!this.settings) {
       this.settings = new WorldSettings();
@@ -35,17 +32,17 @@ export class WorldDB extends BaseService {
   }
 
   private async saveSettings() {
-    await this.game.db.save(this.settings);
+    await dbSave(this.settings);
   }
 
   public async saveRunning() {
     this.settings.running = true;
-    await this.game.db.save(this.settings);
+    await dbSave(this.settings);
   }
 
   public async saveStopped() {
     this.settings.running = false;
-    await this.game.db.save(this.settings);
+    await dbSave(this.settings);
   }
 
   public setMOTD(motd: string) {

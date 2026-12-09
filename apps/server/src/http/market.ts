@@ -2,12 +2,12 @@ import { escapeRegExp } from 'lodash';
 
 import { cleanNumber } from '@lotr/shared';
 
-import type { Database } from '../helpers';
+import { dbCollectionByNameGet } from '@lotr/db';
 
 export class MarketRoute {
-  static setup(fastify: any, { database }: { database: Database }) {
-    const listings = database.getCollectionByName('market-listing');
-    const pickups = database.getCollectionByName('market-pickup');
+  static setup(fastify: any) {
+    const listings = dbCollectionByNameGet('market-listing');
+    const pickups = dbCollectionByNameGet('market-pickup');
 
     fastify.all('/market/listings/all', async (req, res) => {
       const page = Math.max(0, cleanNumber(req.query.page, 0, { floor: true }));

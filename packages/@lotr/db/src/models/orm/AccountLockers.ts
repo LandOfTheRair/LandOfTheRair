@@ -5,7 +5,7 @@ import type {
   IMaterialStorage,
 } from '@lotr/interfaces';
 import type { ObjectId } from 'bson';
-import { Entity, Property } from '../../helpers/core/db/decorators';
+import { Entity, Property } from '../../decorators';
 import { BaseEntity, PROP_SERVER_ONLY } from '../BaseEntity';
 
 @Entity()

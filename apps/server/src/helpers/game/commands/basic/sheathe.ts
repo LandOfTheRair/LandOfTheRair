@@ -2,7 +2,7 @@ import { capitalize } from 'lodash';
 
 import { MacroCommand } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs } from '@lotr/interfaces';
-import type { Player } from '../../../../models';
+import type { Player } from '@lotr/db';
 
 export class Sheathe extends MacroCommand {
   override aliases = ['sheathe'];

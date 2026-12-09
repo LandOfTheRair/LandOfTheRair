@@ -6,7 +6,7 @@ import type { ICharacter, IMessageHelper } from '@lotr/interfaces';
 import { GameAction, GameServerResponse } from '@lotr/interfaces';
 import { lobbyGetAccount } from '@lotr/lobby';
 import { distanceFrom } from '@lotr/shared';
-import type { Player } from '../../models';
+import type { Player } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 
 @Injectable()

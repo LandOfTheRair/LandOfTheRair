@@ -48,7 +48,7 @@ import {
   MonsterClass,
   TrackedStatistic,
 } from '@lotr/interfaces';
-import type { Player } from '../../models';
+import type { Player } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 
 import {

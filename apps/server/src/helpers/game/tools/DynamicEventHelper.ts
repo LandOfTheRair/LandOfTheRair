@@ -1,5 +1,5 @@
 /* eslint-disable brace-style */
-import { ObjectId } from 'bson';
+import { ObjectId, DynamicEvent, dbPrepareForTransmission } from '@lotr/db';
 import { Injectable } from 'injection-js';
 import { cloneDeep, merge, random, sample } from 'lodash';
 
@@ -14,7 +14,6 @@ import type {
   Stat,
 } from '@lotr/interfaces';
 import { DynamicEventSuccessType, GameAction } from '@lotr/interfaces';
-import { DynamicEvent } from '../../../models';
 
 import {
   coreEvents,
@@ -116,7 +115,7 @@ export class DynamicEventHelper
 
     wsBroadcast({
       action: GameAction.EventCreate,
-      event: this.game.db.prepareForTransmission(setEvent),
+      event: dbPrepareForTransmission(setEvent),
     });
 
     const eventRef = event.eventRef ?? '';
@@ -137,7 +136,7 @@ export class DynamicEventHelper
 
     wsBroadcast({
       action: GameAction.EventDelete,
-      event: this.game.db.prepareForTransmission(event),
+      event: dbPrepareForTransmission(event),
     });
 
     const eventRef = event.eventRef ?? '';
@@ -166,7 +165,7 @@ export class DynamicEventHelper
 
     wsBroadcast({
       action: GameAction.EventCreate,
-      event: this.game.db.prepareForTransmission(updEvent),
+      event: dbPrepareForTransmission(updEvent),
     });
 
     worldEventsRecalculateStatTotals();
@@ -179,7 +178,7 @@ export class DynamicEventHelper
 
   // get events formatted to send to a player
   public getEventsForPlayer(): IDynamicEvent[] {
-    return worldEventsGet().map((x) => this.game.db.prepareForTransmission(x));
+    return worldEventsGet().map((x) => dbPrepareForTransmission(x));
   }
 
   // start a dynamic event

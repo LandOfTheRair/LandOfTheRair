@@ -1,12 +1,12 @@
 import { escapeRegExp } from 'lodash';
 
-import type { Database } from '../helpers';
+import { dbCollectionByNameGet } from '@lotr/db';
 
 export class LogsRoute {
 
-  static setup(fastify: any, { database }: { database: Database }) {
+  static setup(fastify: any) {
 
-    const entries = database.getCollectionByName('log-entry');
+    const entries = dbCollectionByNameGet('log-entry');
 
     fastify.all('/debug/logs/all', async (req, res) => {
 

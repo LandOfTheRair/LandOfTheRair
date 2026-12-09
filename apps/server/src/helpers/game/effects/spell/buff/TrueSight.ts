@@ -1,6 +1,6 @@
 import { isPlayer } from '@lotr/characters';
 import type { ICharacter } from '@lotr/interfaces';
-import type { Player } from '../../../../../models';
+import type { Player } from '@lotr/db';
 import { Effect } from '../../../../../models';
 
 export class TrueSight extends Effect {

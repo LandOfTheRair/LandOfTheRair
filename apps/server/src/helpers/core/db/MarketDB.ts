@@ -10,9 +10,16 @@ import type {
 import { Currency, ItemClass } from '@lotr/interfaces';
 import { calculateListingFee } from '@lotr/shared';
 import { Injectable } from 'injection-js';
-import { ObjectId } from 'mongodb';
-import type { Redeemable } from '../../../models';
-import { MarketListing, MarketPickup } from '../../../models';
+import type { Redeemable } from '@lotr/db';
+import {
+  ObjectId,
+  MarketListing,
+  MarketPickup,
+  dbFindSingle,
+  dbRemoveSingle,
+  dbFindMany,
+  dbSave,
+} from '@lotr/db';
 import { BaseService } from '../../../models/BaseService';
 import { messageSendSimple } from '@lotr/messages';
 
@@ -23,7 +30,7 @@ export class MarketDB extends BaseService {
   public async getListingById(id: string): Promise<MarketListing | null> {
     if (!ObjectId.isValid(id)) return null;
 
-    return this.game.db.findSingle<MarketListing>(MarketListing, {
+    return dbFindSingle<MarketListing>(MarketListing, {
       _id: new ObjectId(id),
     });
   }
@@ -31,29 +38,28 @@ export class MarketDB extends BaseService {
   public async getPickupById(id: string): Promise<MarketPickup | null> {
     if (!ObjectId.isValid(id)) return null;
 
-    return this.game.db.findSingle<MarketPickup>(MarketPickup, {
+    return dbFindSingle<MarketPickup>(MarketPickup, {
       _id: new ObjectId(id),
     });
   }
 
   // false if a concurrent request already removed it
   public async removeListingById(id: string): Promise<boolean> {
-    const result = await this.game.db.removeSingle<MarketListing>(
-      MarketListing,
-      { _id: new ObjectId(id) },
-    );
+    const result = await dbRemoveSingle<MarketListing>(MarketListing, {
+      _id: new ObjectId(id),
+    });
     return result.deletedCount === 1;
   }
 
   public async removePickupById(id: string): Promise<boolean> {
-    const result = await this.game.db.removeSingle<MarketPickup>(MarketPickup, {
+    const result = await dbRemoveSingle<MarketPickup>(MarketPickup, {
       _id: new ObjectId(id),
     });
     return result.deletedCount === 1;
   }
 
   public async numberOfListings(username: string): Promise<number> {
-    const listings = await this.game.db.findMany<MarketListing>(MarketListing, {
+    const listings = await dbFindMany<MarketListing>(MarketListing, {
       'listingInfo.seller': username,
     });
     return listings.length;
@@ -62,7 +68,7 @@ export class MarketDB extends BaseService {
   public async getPickupsByUsername(
     username: string,
   ): Promise<MarketPickup[] | null> {
-    return this.game.db.findMany<MarketPickup>(MarketPickup, { username });
+    return dbFindMany<MarketPickup>(MarketPickup, { username });
   }
 
   public async listItem(
@@ -101,7 +107,7 @@ export class MarketDB extends BaseService {
       }) as IItemDefinition & Partial<IItem> & ISimpleItem,
     };
 
-    return this.game.db.save(listing);
+    return dbSave(listing);
   }
 
   public async createPickupFromItemInfo(
@@ -115,7 +121,7 @@ export class MarketDB extends BaseService {
     pickup.itemInfo = itemInfo;
     pickup.username = username;
 
-    return this.game.db.save(pickup);
+    return dbSave(pickup);
   }
 
   public async createPickupFromSale(
@@ -128,7 +134,7 @@ export class MarketDB extends BaseService {
     pickup.gold = saleValue;
     pickup.username = username;
 
-    return this.game.db.save(pickup);
+    return dbSave(pickup);
   }
 
   public async createPickupFromRedeemable(
@@ -141,7 +147,7 @@ export class MarketDB extends BaseService {
       pickup.username = username;
       pickup.gold = redeemable.gold;
 
-      await this.game.db.save(pickup);
+      await dbSave(pickup);
     }
 
     if (redeemable.item) {
@@ -162,7 +168,7 @@ export class MarketDB extends BaseService {
         itemOverride: Object.assign({}, itemDefinition, item),
       };
 
-      await this.game.db.save(pickup);
+      await dbSave(pickup);
     }
   }
 }

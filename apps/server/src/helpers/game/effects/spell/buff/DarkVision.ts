@@ -1,7 +1,7 @@
 import { isPlayer } from '@lotr/characters';
 import { playerFOVCalculate } from '@lotr/core';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
-import type { Player } from '../../../../../models';
+import type { Player } from '@lotr/db';
 import { Effect } from '../../../../../models';
 
 export class DarkVision extends Effect {

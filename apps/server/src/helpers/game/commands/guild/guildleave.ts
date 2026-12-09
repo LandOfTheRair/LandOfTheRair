@@ -1,6 +1,6 @@
 import { MacroCommand } from '@lotr/core';
 import type { IPlayer } from '@lotr/interfaces';
-import type { Player } from '../../../../models';
+import type { Player } from '@lotr/db';
 
 export class GuildLeave extends MacroCommand {
   override aliases = ['guild leave'];

@@ -2,7 +2,7 @@ import { isPlayer, achievementEarn, achievementUnearn } from '@lotr/characters';
 import { achievementExists, achievementHas } from '@lotr/content';
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
-import type { Player } from '../../../../models';
+import type { Player } from '@lotr/db';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 export class GMToggleAchievement extends MacroCommand {

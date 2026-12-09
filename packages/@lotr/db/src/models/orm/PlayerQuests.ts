@@ -1,5 +1,5 @@
 import type { ICharacterQuests, Stat } from '@lotr/interfaces';
-import { Entity, Property } from '../../helpers/core/db/decorators';
+import { Entity, Property } from '../../decorators';
 import { BaseEntity, PROP_TEMPORARY, PROP_UNSAVED_SHARED } from '../BaseEntity';
 
 @Entity()

@@ -2,7 +2,8 @@ import { Injectable } from 'injection-js';
 
 import type { IAccount } from '@lotr/interfaces';
 import { GameAction, GameServerResponse } from '@lotr/interfaces';
-import type { Account, Player } from '../../models';
+import type { Account, Player } from '@lotr/db';
+import { dbPrepareForTransmission } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 
 import { wsBroadcast, wsSendToSocket } from '@lotr/core';
@@ -145,7 +146,7 @@ export class LobbyManager extends BaseService {
   public updateAccount(account: IAccount): void {
     wsSendToSocket(account.username, {
       action: GameAction.SetAccount,
-      account: this.game.db.prepareForTransmission(account),
+      account: dbPrepareForTransmission(account),
     });
   }
 

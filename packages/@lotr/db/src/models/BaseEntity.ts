@@ -1,5 +1,5 @@
 import type { ObjectId } from 'mongodb';
-import { Property } from '../helpers/core/db/decorators';
+import { Property } from '../decorators';
 
 // temporary props will not be saved and will be hidden from the client (agro, combat ticks)
 export const PROP_TEMPORARY = () => ({ hidden: true, persist: false });

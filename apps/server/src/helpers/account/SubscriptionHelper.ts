@@ -12,7 +12,7 @@ import type {
 import { GameServerResponse, SubscriptionTier } from '@lotr/interfaces';
 import { lobbyGetAccount } from '@lotr/lobby';
 import { consoleLog } from '@lotr/logger';
-import type { Account } from '../../models';
+import type { Account } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 
 const Stripe = (stripe as any)(process.env.STRIPE_TOKEN);

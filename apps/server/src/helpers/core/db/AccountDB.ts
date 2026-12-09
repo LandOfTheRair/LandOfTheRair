@@ -1,40 +1,49 @@
 import bcrypt from 'bcrypt';
 import { Injectable } from 'injection-js';
 import { cloneDeep, merge, pick } from 'lodash';
-import { ObjectId } from 'mongodb';
+import {
+  ObjectId,
+  Account,
+  AccountPremium,
+  dbCollectionGet,
+  dbFindSingle,
+  dbSave,
+} from '@lotr/db';
 
 import type { IAccount } from '@lotr/interfaces';
 import { SubscriptionTier } from '@lotr/interfaces';
 import { premiumMaxCharacters } from '@lotr/premium';
-import { Account, AccountPremium } from '../../../models';
 import { BaseService } from '../../../models/BaseService';
 
 @Injectable()
 export class AccountDB extends BaseService {
   public async init() {
-    const coll = this.game.db.getCollection(Account);
+    const coll = dbCollectionGet(Account);
     coll.createIndex({ username: 1 }, { unique: true });
     coll.createIndex({ email: 1 }, { unique: true });
   }
 
   public async doesAccountExist(username: string): Promise<Account | null> {
-    return this.game.db
-      .getCollection(Account)
-      .findOne({ username }, { projection: { username: 1 } });
+    return dbCollectionGet(Account).findOne(
+      { username },
+      { projection: { username: 1 } },
+    );
   }
 
   public async doesAccountExistEmail(email: string): Promise<Account | null> {
-    return this.game.db
-      .getCollection(Account)
-      .findOne({ email }, { projection: { email: 1 } });
+    return dbCollectionGet(Account).findOne(
+      { email },
+      { projection: { email: 1 } },
+    );
   }
 
   public async doesDiscordTagExist(
     discordTag: string,
   ): Promise<Account | null> {
-    return this.game.db
-      .getCollection(Account)
-      .findOne({ discordTag }, { projection: { username: 1 } });
+    return dbCollectionGet(Account).findOne(
+      { discordTag },
+      { projection: { username: 1 } },
+    );
   }
 
   // get an unpopulated account for login purposes
@@ -42,16 +51,14 @@ export class AccountDB extends BaseService {
   public async getAccountForLoggingIn(
     username: string,
   ): Promise<Account | null> {
-    return this.game.db
-      .getCollection(Account)
-      .findOne(
-        { username },
-        { projection: { username: 1, password: 1, temporaryPassword: 1 } },
-      );
+    return dbCollectionGet(Account).findOne(
+      { username },
+      { projection: { username: 1, password: 1, temporaryPassword: 1 } },
+    );
   }
 
   public async getAccountUsernameForEmail(email: string): Promise<string> {
-    const account = await this.game.db.findSingle<Account>(Account, { email });
+    const account = await dbFindSingle<Account>(Account, { email });
     if (!account) return '';
 
     return account.username;
@@ -59,7 +66,7 @@ export class AccountDB extends BaseService {
 
   // get a fully populated account object post-signin validation
   public async getAccount(username: string): Promise<Account | null> {
-    const account = await this.game.db.findSingle<Account>(Account, {
+    const account = await dbFindSingle<Account>(Account, {
       username,
     });
     if (!account) return null;
@@ -70,7 +77,7 @@ export class AccountDB extends BaseService {
     if (!account.originalEmail) account.originalEmail = account.email;
 
     let [premium] = await Promise.all([
-      this.game.db.findSingle<AccountPremium>(AccountPremium, {
+      dbFindSingle<AccountPremium>(AccountPremium, {
         _account: account._id,
       }),
     ]);
@@ -99,9 +106,10 @@ export class AccountDB extends BaseService {
 
   // register an IP with an account
   public async registerIP(username: string, ip: string): Promise<any> {
-    return this.game.db
-      .getCollection(Account)
-      .updateOne({ username }, { $addToSet: { ips: ip } });
+    return dbCollectionGet(Account).updateOne(
+      { username },
+      { $addToSet: { ips: ip } },
+    );
   }
 
   // create a new account from the info given
@@ -109,15 +117,12 @@ export class AccountDB extends BaseService {
     const account = new Account();
     account._id = new ObjectId();
 
-    const checkUsernameAccount = await this.game.db.findSingle<Account>(
-      Account,
-      {
-        username: { $regex: `^${accountInfo.username}$`, $options: 'i' },
-      },
-    );
+    const checkUsernameAccount = await dbFindSingle<Account>(Account, {
+      username: { $regex: `^${accountInfo.username}$`, $options: 'i' },
+    });
     if (checkUsernameAccount) return null;
 
-    const checkEmailAccount = await this.game.db.findSingle<Account>(Account, {
+    const checkEmailAccount = await dbFindSingle<Account>(Account, {
       email: { $regex: `^${accountInfo.email}$`, $options: 'i' },
     });
     if (checkEmailAccount) return null;
@@ -164,10 +169,10 @@ export class AccountDB extends BaseService {
   }
 
   public async saveAccount(account: Account): Promise<void> {
-    const promises = [this.game.db.save(account)];
+    const promises = [dbSave(account)];
 
     if (account.premium) {
-      promises.push(this.game.db.save(account.premium as AccountPremium));
+      promises.push(dbSave(account.premium as AccountPremium));
     }
 
     await Promise.all(promises);
@@ -254,8 +259,9 @@ export class AccountDB extends BaseService {
     email: string,
     password: string,
   ): Promise<any> {
-    return this.game.db
-      .getCollection(Account)
-      .updateOne({ email }, { $set: { temporaryPassword: password } });
+    return dbCollectionGet(Account).updateOne(
+      { email },
+      { $set: { temporaryPassword: password } },
+    );
   }
 }

@@ -1,9 +1,9 @@
 import bcrypt from 'bcrypt';
 import { isString } from 'lodash';
-import type { Database } from '../helpers';
+import { dbFindUser } from '@lotr/db';
 
 export class PasswordCheckRoute {
-  static setup(fastify: any, { database }: { database: Database }) {
+  static setup(fastify: any) {
     fastify.post('/auth/password-check', async (req, res) => {
       if (!req.body) {
         return res
@@ -19,7 +19,7 @@ export class PasswordCheckRoute {
       if (!isString(password) || !password) {
         return res.code(400).send({ error: 'Need to specify password.' });
       }
-      const account = await database.findUser(username);
+      const account = await dbFindUser(username);
       if (!account) {
         return res.code(400).send({ error: 'That account does not exist.' });
       }

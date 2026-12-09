@@ -49,7 +49,7 @@ import {
 } from '@lotr/interfaces';
 import { oneInX } from '@lotr/rng';
 import { basePlayerSprite } from '@lotr/shared';
-import type { Player } from '../../models';
+import type { Player } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 import {
   inventoryRemoveItemsFromBeltByUUID,

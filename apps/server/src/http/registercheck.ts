@@ -1,8 +1,8 @@
-import type { Database } from '../helpers';
+import { dbFindUser, dbFindUserByEmail } from '@lotr/db';
 
 export class RegisterCheckRoute {
 
-  static setup(fastify: any, { database }: { database: Database }) {
+  static setup(fastify: any) {
     fastify.post('/auth/register-check', async (req, res) => {
       if (!req.body) return res.code(400).send({ error: 'Need to specify username and email.' });
 
@@ -21,10 +21,10 @@ export class RegisterCheckRoute {
       if (!email.includes('@')
       || !email.includes('.'))           return res.code(400).send({ error: 'Email must match basic format.' });
 
-      const account = await database.findUser(username);
+      const account = await dbFindUser(username);
       if (account) return res.code(400).send({ error: 'That username is already taken.' });
 
-      const accountE = await database.findUserByEmail(email);
+      const accountE = await dbFindUserByEmail(email);
       if (accountE) return res.code(400).send({ error: 'That email is already taken.' });
 
       res.send({ success: true });

@@ -4,7 +4,7 @@ import type {
   ISimpleItem,
   ItemSlot,
 } from '@lotr/interfaces';
-import { Entity, Property } from '../../helpers/core/db/decorators';
+import { Entity, Property } from '../../decorators';
 import { BaseEntity } from '../BaseEntity';
 
 @Entity()

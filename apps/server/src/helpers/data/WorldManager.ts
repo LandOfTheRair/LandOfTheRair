@@ -16,7 +16,7 @@ import type {
   IWorldMap,
 } from '@lotr/interfaces';
 import { ObjectType } from '@lotr/interfaces';
-import type { Player } from '../../models';
+import type { Player } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 
 import { isDead } from '@lotr/characters';

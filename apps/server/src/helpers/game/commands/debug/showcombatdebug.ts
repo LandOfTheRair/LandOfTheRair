@@ -1,7 +1,7 @@
 import { MacroCommand, transmissionDataSendPlayer } from '@lotr/core';
 import type { IPlayer } from '@lotr/interfaces';
 import { GameAction } from '@lotr/interfaces';
-import type { Player } from '../../../../models';
+import type { Player } from '@lotr/db';
 
 export class ShowCombatDebug extends MacroCommand {
   override aliases = ['&showcombatdebug'];

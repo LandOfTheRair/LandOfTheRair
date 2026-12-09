@@ -1,15 +1,20 @@
 import * as crypto from 'crypto';
 import { Injectable } from 'injection-js';
-import { ObjectId } from 'mongodb';
+import {
+  ObjectId,
+  Redeemable,
+  dbCollectionGet,
+  dbSave,
+  dbFindSingle,
+} from '@lotr/db';
 
 import { chunk } from 'lodash';
-import { Redeemable } from '../../../models';
 import { BaseService } from '../../../models/BaseService';
 
 @Injectable()
 export class RedeemableDB extends BaseService {
   public async init() {
-    const coll = this.game.db.getCollection(Redeemable);
+    const coll = dbCollectionGet(Redeemable);
     coll.createIndex({ code: 1 }, { unique: true });
   }
 
@@ -51,20 +56,20 @@ export class RedeemableDB extends BaseService {
       throw new Error('Invalid redeemable; would result in nothing.');
     }
 
-    await this.game.db.save(entry);
+    await dbSave(entry);
 
     return entry;
   }
 
   public async getRedeemable(code: string): Promise<Redeemable | null> {
-    return this.game.db.findSingle<Redeemable>(Redeemable, { code });
+    return dbFindSingle<Redeemable>(Redeemable, { code });
   }
 
   public async claimRedeemable(
     code: string,
     claimingAccount: string,
   ): Promise<Redeemable> {
-    const redeemable = await this.game.db.findSingle<Redeemable>(Redeemable, {
+    const redeemable = await dbFindSingle<Redeemable>(Redeemable, {
       code,
     });
     if (!redeemable) {
@@ -106,12 +111,10 @@ export class RedeemableDB extends BaseService {
         redeemable,
       );
     } catch (e) {
-      await this.game.db
-        .getCollection(Redeemable)
-        .updateOne(
-          { _id: redeemable._id },
-          { $pull: { claimedBy: claimingAccount } },
-        );
+      await dbCollectionGet(Redeemable).updateOne(
+        { _id: redeemable._id },
+        { $pull: { claimedBy: claimingAccount } },
+      );
       throw e;
     }
 
@@ -132,9 +135,9 @@ export class RedeemableDB extends BaseService {
       filter[`claimedBy.${redeemable.maxUses - 1}`] = { $exists: false };
     }
 
-    const result = await this.game.db
-      .getCollection(Redeemable)
-      .updateOne(filter, { $push: { claimedBy: claimingAccount } });
+    const result = await dbCollectionGet(Redeemable).updateOne(filter, {
+      $push: { claimedBy: claimingAccount },
+    });
 
     return result.modifiedCount === 1;
   }

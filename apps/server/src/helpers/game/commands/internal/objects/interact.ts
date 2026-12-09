@@ -1,6 +1,6 @@
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IMapState } from '@lotr/interfaces';
-import type { Player } from '../../../../../models';
+import type { Player } from '@lotr/db';
 
 export class Interact extends MacroCommand {
   override aliases = ['interact'];

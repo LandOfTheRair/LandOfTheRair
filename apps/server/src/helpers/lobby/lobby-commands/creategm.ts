@@ -1,6 +1,6 @@
 import { lobbyGetAccount } from '@lotr/lobby';
 import type { ILobbyCommand } from '../../../interfaces';
-import type { Account } from '../../../models';
+import type { Account } from '@lotr/db';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';

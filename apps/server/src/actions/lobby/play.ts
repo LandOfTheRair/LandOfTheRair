@@ -5,7 +5,8 @@ import { GameAction, GameServerEvent } from '@lotr/interfaces';
 
 import { worldGetMapAndState } from '@lotr/core';
 import { lobbyBlockingGame, lobbyGetAccount } from '@lotr/lobby';
-import type { Player } from '../../models';
+import type { Player } from '@lotr/db';
+import { dbPrepareForTransmission } from '@lotr/db';
 import { ServerAction } from '../../models/ServerAction';
 import { messageGetSystemObject } from '@lotr/messages';
 
@@ -110,7 +111,7 @@ export class PlayAction extends ServerAction {
 
     emit({
       action: GameAction.GameSetPlayer,
-      player: game.db.prepareForTransmission(player),
+      player: dbPrepareForTransmission(player),
     });
 
     emit({

@@ -46,7 +46,7 @@ import { DamageClass, MessageType, Skill, Stat } from '@lotr/interfaces';
 import { consoleLog, logCrashContextEntry } from '@lotr/logger';
 import { premiumSkillGained } from '@lotr/premium';
 import { cleanNumber } from '@lotr/shared';
-import type { Player } from '../../models';
+import type { Player } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
 import { effectAdd, effectRemoveByName } from '@lotr/effects-engine';

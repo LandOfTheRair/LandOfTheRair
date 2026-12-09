@@ -17,7 +17,7 @@ import {
 import type { ICharacter } from '@lotr/interfaces';
 import { GameAction } from '@lotr/interfaces';
 import { characterLocation, consoleError } from '@lotr/logger';
-import type { Player } from '../../models';
+import type { Player } from '@lotr/db';
 import { PlayerState } from '../../models';
 import { BaseService } from '../../models/BaseService';
 import { effectsTick } from '@lotr/effects-engine';

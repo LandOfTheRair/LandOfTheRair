@@ -1,21 +1,27 @@
 import { Injectable } from 'injection-js';
 
 import { GuildLevel, GuildRole } from '@lotr/interfaces';
-import { ObjectId } from 'mongodb';
-import type { Player } from '../../../models';
-import { Guild } from '../../../models';
+import type { Player } from '@lotr/db';
+import {
+  ObjectId,
+  Guild,
+  dbCollectionGet,
+  dbFindMany,
+  dbSave,
+  dbRemoveSingle,
+} from '@lotr/db';
 import { BaseService } from '../../../models/BaseService';
 
 @Injectable()
 export class GuildsDB extends BaseService {
   public async init() {
-    const coll = this.game.db.getCollection(Guild);
+    const coll = dbCollectionGet(Guild);
     coll.createIndex({ tag: 1 }, { unique: true });
     coll.createIndex({ name: 1 }, { unique: true });
   }
 
   public async loadAllGuilds(): Promise<Guild[]> {
-    return this.game.db.findMany<Guild>(Guild, {});
+    return dbFindMany<Guild>(Guild, {});
   }
 
   public async createGuild(
@@ -38,17 +44,17 @@ export class GuildsDB extends BaseService {
       this.game.guildManager.addGuildMember(entry, owner, GuildRole.Owner);
     }
 
-    await this.game.db.save(entry);
+    await dbSave(entry);
 
     return entry;
   }
 
   public async saveGuild(guild: Guild): Promise<void> {
-    return this.game.db.save(guild);
+    return dbSave(guild);
   }
 
   public async deleteGuild(guild: Guild): Promise<void> {
-    return this.game.db.removeSingle<Guild>(Guild, {
+    return dbRemoveSingle<Guild>(Guild, {
       _id: new ObjectId(guild._id),
     });
   }

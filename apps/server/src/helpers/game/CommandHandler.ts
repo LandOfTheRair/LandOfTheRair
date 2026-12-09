@@ -11,7 +11,7 @@ import {
 } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs } from '@lotr/interfaces';
 import { consoleDebug, consoleLog } from '@lotr/logger';
-import type { Player } from '../../models';
+import type { Player } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 import * as Commands from './commands';
 import { messageSendLogToPlayer } from '@lotr/messages';

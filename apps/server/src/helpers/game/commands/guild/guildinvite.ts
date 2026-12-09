@@ -1,7 +1,7 @@
 import { isPlayer } from '@lotr/characters';
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
-import type { Player } from '../../../../models';
+import type { Player } from '@lotr/db';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
 export class GuildInvite extends MacroCommand {

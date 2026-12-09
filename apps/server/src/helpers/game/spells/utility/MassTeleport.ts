@@ -3,7 +3,7 @@ import { mana, takeDamage } from '@lotr/characters';
 import { worldGetMapAndState } from '@lotr/core';
 import type { ICharacter, IPlayer, SpellCastArgs } from '@lotr/interfaces';
 import { SoundEffect } from '@lotr/interfaces';
-import type { Player } from '../../../../models';
+import type { Player } from '@lotr/db';
 import { Spell } from '../../../../models/world/Spell';
 import { messageSendLogToPlayer } from '@lotr/messages';
 

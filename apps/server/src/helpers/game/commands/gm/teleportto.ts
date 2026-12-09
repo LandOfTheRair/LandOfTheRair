@@ -1,7 +1,7 @@
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { isUndefined } from 'lodash';
-import type { Player } from '../../../../models';
+import type { Player } from '@lotr/db';
 import { worldPlayersAll } from '@lotr/core';
 import { targetMatchesSearch } from '@lotr/visibility';
 

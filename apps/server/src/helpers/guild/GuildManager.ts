@@ -7,7 +7,7 @@ import type { IGuild, IGuildMember, IPlayer } from '@lotr/interfaces';
 import { Currency, GameAction, GuildRole } from '@lotr/interfaces';
 import { cleanNumber } from '@lotr/shared';
 import { sortBy } from 'lodash';
-import type { Guild, Player } from '../../models';
+import type { Guild, Player } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 import { messageSendSimple } from '@lotr/messages';
 import { worldPlayerGet } from '@lotr/core';

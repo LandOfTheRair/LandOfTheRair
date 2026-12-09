@@ -13,9 +13,9 @@ import {
   GameServerEvent,
   GameServerResponse,
 } from '@lotr/interfaces';
+import { dbConnect } from '@lotr/db';
 import { consoleError, consoleLog } from '@lotr/logger';
 import * as WebSocket from 'ws';
-import { Database } from '../helpers';
 import * as HTTPRoutes from '../http';
 
 // login and register carry the username being claimed, everything else acts as the socket's own account
@@ -61,8 +61,7 @@ export class WebsocketWorker {
 
   public async setup() {
     // set up DB
-    const database = new Database();
-    await database.tryConnect('NET');
+    await dbConnect('NET');
     // set up HTTP
     const app = fastify();
 
@@ -83,7 +82,6 @@ export class WebsocketWorker {
     const promises = Object.values(HTTPRoutes).map(
       async (route) =>
         await route.setup(app, {
-          database,
           broadcast: (data) => this.broadcast(data),
           sendToGame: (data) => this.sendInternalToGame(data),
           getTickProfile: () => this.lastTickProfile,

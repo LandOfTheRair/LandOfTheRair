@@ -346,21 +346,6 @@ export interface IContentLoader extends IGameService {
   reload(): Promise<unknown>;
 }
 
-export interface IDatabase extends IGameService {
-  tryConnect(source: string): Promise<void>;
-  getCollection(entity: any): any;
-  getCollectionByName(name: string): any;
-  findSingle<T>(T: any, filter: any): Promise<T | null>;
-  removeSingle<T>(T: any, filter: any): Promise<any>;
-  findUser(username: string): Promise<IAccount | null>;
-  findUserByEmail(email: string): Promise<IAccount | null>;
-  findMany<T>(T: any, filter: any): Promise<T[]>;
-  getPersistObject(entity: any): any;
-  save(entity: any): Promise<any>;
-  delete(entity: any): Promise<any>;
-  prepareForTransmission(entity: any): any;
-}
-
 // Database service interfaces
 export interface ILogsDB extends IGameService {
   addLogEntry(message: string, extraData?: any): Promise<void>;
@@ -1023,8 +1008,6 @@ export interface IServerGame {
   loggerInitializer: ILoggerInitializer;
   modkitManager: IModKitManager;
   contentLoader: IContentLoader;
-  db: IDatabase;
-
   // Database services
   logsDB: ILogsDB;
   accountDB: IAccountDB;

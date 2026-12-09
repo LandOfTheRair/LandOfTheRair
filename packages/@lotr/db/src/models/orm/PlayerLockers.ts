@@ -1,5 +1,5 @@
 import type { ICharacterLockers, IItemContainer } from '@lotr/interfaces';
-import { Entity, Property } from '../../helpers/core/db/decorators';
+import { Entity, Property } from '../../decorators';
 import { BaseEntity } from '../BaseEntity';
 
 @Entity()

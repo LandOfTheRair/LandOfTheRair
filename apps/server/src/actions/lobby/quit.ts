@@ -4,6 +4,7 @@ import { GameAction, GameServerEvent } from '@lotr/interfaces';
 import { syncSessionStatistics } from '@lotr/characters';
 import { ServerAction } from '../../models/ServerAction';
 import { worldPlayerGet } from '@lotr/core';
+import { dbPrepareForTransmission } from '@lotr/db';
 
 export class QuitAction extends ServerAction {
   override type = GameServerEvent.QuitGame;
@@ -22,7 +23,7 @@ export class QuitAction extends ServerAction {
       emit({
         action: GameAction.SetCharacterSlotInformation,
         slot: player.charSlot,
-        characterInfo: game.db.prepareForTransmission(player),
+        characterInfo: dbPrepareForTransmission(player),
       });
 
       emit({

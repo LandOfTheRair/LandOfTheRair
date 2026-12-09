@@ -14,7 +14,7 @@ import type {
 } from '@lotr/interfaces';
 import { ItemClass } from '@lotr/interfaces';
 import { sample, sampleSize, sumBy } from 'lodash';
-import type { Player } from '../../../../models';
+import type { Player } from '@lotr/db';
 import { Effect } from '../../../../models';
 import {
   messageSendBannerAndChatToMap,

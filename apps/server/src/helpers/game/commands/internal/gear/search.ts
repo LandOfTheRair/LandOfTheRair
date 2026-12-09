@@ -1,7 +1,7 @@
 import { worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemClass, ObjectType } from '@lotr/interfaces';
-import type { Player } from '../../../../../models';
+import type { Player } from '@lotr/db';
 import { LookCommand } from './look';
 
 export class SearchCommand extends LookCommand {

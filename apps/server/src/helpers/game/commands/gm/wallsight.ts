@@ -1,7 +1,7 @@
 import { MacroCommand, playerFOVCalculate } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
-import type { Player } from '../../../../models';
+import type { Player } from '@lotr/db';
 import { effectAdd, effectRemoveByName } from '@lotr/effects-engine';
 
 export class GMWallSight extends MacroCommand {

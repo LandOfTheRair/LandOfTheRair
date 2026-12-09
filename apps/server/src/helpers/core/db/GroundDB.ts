@@ -1,18 +1,18 @@
 import { consoleError } from '@lotr/logger';
 import { Injectable } from 'injection-js';
 import { BaseService } from '../../../models/BaseService';
-import { Ground } from '../../../models/orm/Ground';
+import { Ground, dbCollectionGet, dbFindMany } from '@lotr/db';
 import { worldMapIsDungeon } from '@lotr/core';
 
 @Injectable()
 export class GroundDB extends BaseService {
   public async init() {
-    const coll = this.game.db.getCollection(Ground);
+    const coll = dbCollectionGet(Ground);
     coll.createIndex({ map: 1, partyName: 1 }, { unique: true });
   }
 
   public async loadAllGrounds(): Promise<Ground[]> {
-    return this.game.db.findMany<Ground>(Ground, {});
+    return dbFindMany<Ground>(Ground, {});
   }
 
   public async saveSingleGround(ground: Ground): Promise<any> {
@@ -21,12 +21,12 @@ export class GroundDB extends BaseService {
   }
 
   public async removeGround(map: string): Promise<any> {
-    const groundColl = this.game.db.getCollection(Ground);
+    const groundColl = dbCollectionGet(Ground);
     return groundColl.deleteOne({ map });
   }
 
   public async removeAllGroundsByParty(partyName: string): Promise<any> {
-    const groundColl = this.game.db.getCollection(Ground);
+    const groundColl = dbCollectionGet(Ground);
     return groundColl.deleteMany({ partyName });
   }
 
@@ -37,7 +37,7 @@ export class GroundDB extends BaseService {
     );
     if (grounds.length === 0) return;
 
-    const groundColl = this.game.db.getCollection(Ground);
+    const groundColl = dbCollectionGet(Ground);
 
     const massOp = groundColl.initializeUnorderedBulkOp();
     grounds.forEach((ground) => {

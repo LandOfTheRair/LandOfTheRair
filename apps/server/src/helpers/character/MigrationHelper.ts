@@ -10,7 +10,7 @@ import { getSubscriptionTier } from '@lotr/premium';
 import { Injectable } from 'injection-js';
 import { isArray, size } from 'lodash';
 import uuid from 'uuid/v4';
-import type { Account, Guild, Player } from '../../models';
+import type { Account, Guild, Player } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 import {
   inventoryRemoveItemsFromBeltByUUID,
