@@ -19,6 +19,7 @@ import { visibilityCalculateFOV } from '@lotr/visibility';
 import { AllAIBehaviors } from './ai';
 import { effectsTick, effectAdd } from '@lotr/effects-engine';
 import { equipmentEffectsTryCast } from '@lotr/equipment';
+import { worldEventStatGet, worldEventIsActive } from '@lotr/world';
 
 // the knowledge radius is 8, the rest is lead so a walking player finds the area refilled
 const DORMANT_WAKE_RANGE = 18;
@@ -82,12 +83,7 @@ export class Spawner implements ISpawner {
   private hasFilled = false; // whether the spawner has reached maxCreatures since startup
 
   private get tickRate() {
-    return (
-      1 +
-      (this.game.dynamicEventHelper.getStat(
-        FestivalStat.SpawnTickMultiplierBoost,
-      ) ?? 0)
-    );
+    return 1 + (worldEventStatGet(FestivalStat.SpawnTickMultiplierBoost) ?? 0);
   }
 
   public get areAnyNPCsAlive(): boolean {
@@ -202,10 +198,7 @@ export class Spawner implements ISpawner {
     if (this.requireHoliday && !isHoliday(this.requireHoliday)) {
       return false;
     }
-    if (
-      this.requireEvent &&
-      !this.game.dynamicEventHelper.isEventActive(this.requireEvent)
-    ) {
+    if (this.requireEvent && !worldEventIsActive(this.requireEvent)) {
       return false;
     }
     return true;

@@ -19,15 +19,18 @@ let npcCount = 0;
 vi.mock('@lotr/effects-engine', () => ({
   effectsTick: (npc: INPC) => world.tickEffects(npc),
 }));
+vi.mock('@lotr/world', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  worldEventStatGet: () => 0,
+  worldEventIsActive: () => true,
+}));
 
 function makeNPC(x = 0, y = 0, agro: Record<string, number> = {}): INPC {
   return { uuid: `npc${npcCount++}`, x, y, agro, hp: { current: 10 } } as any;
 }
 
 function makeSpawner(opts: SpawnerOpts = {}): Spawner {
-  const game = {
-    dynamicEventHelper: { getStat: () => 0, isEventActive: () => true },
-  };
+  const game = {};
   const mapRef = { canSpawnCreatures: true, disableCreatureRespawn: false };
 
   const spawner = new Spawner(

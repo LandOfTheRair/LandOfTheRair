@@ -1,4 +1,8 @@
-import { MacroCommand } from '@lotr/core';
+import {
+  MacroCommand,
+  worldEventIsActive,
+  worldEventGetActive,
+} from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 
 export class GMStartEvent extends MacroCommand {
@@ -23,8 +27,8 @@ export class GMStartEvent extends MacroCommand {
 
     eventRef.extraData = { map };
 
-    if (this.game.dynamicEventHelper.isEventActive(eventRef.name)) {
-      const event = this.game.dynamicEventHelper.getActiveEvent(eventRef.name);
+    if (worldEventIsActive(eventRef.name)) {
+      const event = worldEventGetActive(eventRef.name);
       if (!event) return;
 
       this.game.dynamicEventHelper.stopEvent(event);

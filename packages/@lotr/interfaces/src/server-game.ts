@@ -881,9 +881,6 @@ export interface IDynamicEventHelper extends IGameService {
   updateEvent(event: IDynamicEvent): void;
   getEvents(): IDynamicEvent[];
   getEventsForPlayer(): IDynamicEvent[];
-  getStat(stat: Stat | FestivalStat): number;
-  isEventActive(eventName: string): boolean;
-  getActiveEvent(eventName: string): IDynamicEvent | undefined;
   startDynamicEvent(event: IDynamicEventMeta): void;
   startFestival(
     account: IAccount,
@@ -893,7 +890,6 @@ export interface IDynamicEventHelper extends IGameService {
     },
   ): void;
   getEventRef(ref: string): IDynamicEventMeta | undefined;
-  trackNPCKill(npcId: string): void;
 }
 
 export interface ITraitHelper extends IGameService {

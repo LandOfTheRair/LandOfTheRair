@@ -23,7 +23,16 @@ import {
   eventGet,
   npcGet,
 } from '@lotr/content';
-import { Spawner, worldGetMapAndState, wsBroadcast } from '@lotr/core';
+import {
+  Spawner,
+  worldGetMapAndState,
+  wsBroadcast,
+  worldEventsRecalculateStatTotals,
+  worldEventIsActive,
+  worldEventAdd,
+  worldEventsSet,
+  worldEventsGet,
+} from '@lotr/core';
 import { consoleError } from '@lotr/logger';
 import { oneInX } from '@lotr/rng';
 import { BaseService } from '../../../models/BaseService';
@@ -34,15 +43,12 @@ export class DynamicEventHelper
   extends BaseService
   implements IDynamicEventHelper
 {
-  private activeEventNames: Record<string, boolean> = {};
-  private activeEvents: IDynamicEvent[] = [];
-  private statTotals: Partial<Record<Stat | FestivalStat, number>> = {};
   private eventCooldowns: Record<string, number> = {};
 
   public async init() {
-    this.activeEvents = await this.game.eventsDB.loadEvents();
+    worldEventsSet(await this.game.eventsDB.loadEvents());
     this.cleanStaleEvents();
-    this.recalculateStatTotals();
+    worldEventsRecalculateStatTotals();
   }
 
   // check all events for expiration
@@ -51,7 +57,7 @@ export class DynamicEventHelper
 
     timer.startTimer(`dynamicevent-${now}`);
 
-    this.activeEvents.forEach((event) => {
+    worldEventsGet().forEach((event) => {
       if (event.endsAt > Date.now()) return;
 
       this.stopEvent(event);
@@ -94,7 +100,7 @@ export class DynamicEventHelper
   // start a new event
   public startEvent(event: IDynamicEvent): void {
     // if we have an event by this name, we update it
-    if (this.activeEventNames[event.name]) {
+    if (worldEventIsActive(event.name)) {
       this.updateEvent(event);
       return;
     }
@@ -103,7 +109,7 @@ export class DynamicEventHelper
     setEvent._id = new ObjectId();
     merge(setEvent, event);
 
-    this.activeEvents.push(setEvent);
+    worldEventAdd(setEvent);
     this.game.eventsDB.createEvent(setEvent);
 
     wsBroadcast({
@@ -120,12 +126,12 @@ export class DynamicEventHelper
       this.game.messageHelper.broadcastSystemMessage(startMessage);
     }
 
-    this.recalculateStatTotals();
+    worldEventsRecalculateStatTotals();
   }
 
   // stop an event
   public stopEvent(event: IDynamicEvent): void {
-    this.activeEvents = this.activeEvents.filter((x) => x !== event);
+    worldEventsSet(worldEventsGet().filter((x) => x !== event));
     this.game.eventsDB.deleteEvent(event as DynamicEvent);
 
     wsBroadcast({
@@ -144,14 +150,14 @@ export class DynamicEventHelper
     }
 
     this.handleSpecialEventsEnd(event);
-    this.recalculateStatTotals();
+    worldEventsRecalculateStatTotals();
 
     this.tryToStartFollowUpEvent(event);
   }
 
   // update an event to have new props (extending a festival f.ex)
   public updateEvent(event: IDynamicEvent): void {
-    const updEvent = this.activeEvents.find((x) => x.name === event.name);
+    const updEvent = worldEventsGet().find((x) => x.name === event.name);
     if (!updEvent) return;
 
     merge(updEvent, event);
@@ -163,32 +169,17 @@ export class DynamicEventHelper
       event: this.game.db.prepareForTransmission(updEvent),
     });
 
-    this.recalculateStatTotals();
+    worldEventsRecalculateStatTotals();
   }
 
   // get all active events
   public getEvents(): IDynamicEvent[] {
-    return this.activeEvents || [];
+    return worldEventsGet() || [];
   }
 
   // get events formatted to send to a player
   public getEventsForPlayer(): IDynamicEvent[] {
-    return this.activeEvents.map((x) => this.game.db.prepareForTransmission(x));
-  }
-
-  // get a stat value to boost with (not a percent)
-  public getStat(stat: Stat | FestivalStat): number {
-    return this.statTotals[stat] ?? 0;
-  }
-
-  // used to check if there exists an event with this name
-  public isEventActive(eventName: string): boolean {
-    return this.activeEventNames[eventName];
-  }
-
-  // used to check if there exists an event with this name
-  public getActiveEvent(eventName: string): IDynamicEvent | undefined {
-    return this.activeEvents.find((x) => x.name === eventName);
+    return worldEventsGet().map((x) => this.game.db.prepareForTransmission(x));
   }
 
   // start a dynamic event
@@ -222,25 +213,8 @@ export class DynamicEventHelper
     return eventGet(ref);
   }
 
-  // recalculate all the stat totals for the events
-  private recalculateStatTotals(): void {
-    this.activeEventNames = {};
-    this.statTotals = {};
-
-    this.getEvents().forEach((event) => {
-      this.activeEventNames[event.name] = true;
-
-      Object.keys(event.statBoost || {}).forEach((stat) => {
-        this.statTotals[stat] = this.statTotals[stat] ?? 0;
-        this.statTotals[stat] += event.statBoost?.[stat] ?? 0;
-      });
-    });
-  }
-
   private cleanStaleEvents(): void {
-    this.activeEvents = this.activeEvents.filter(
-      (x) => x.name !== 'Double Trouble',
-    );
+    worldEventsSet(worldEventsGet().filter((x) => x.name !== 'Double Trouble'));
   }
 
   // check for other events and start them possibly
@@ -291,7 +265,7 @@ export class DynamicEventHelper
       // if there's a conflicting event, bail
       if (
         event.conflicts &&
-        event.conflicts.some((e) => this.isEventActive(e))
+        event.conflicts.some((e) => worldEventIsActive(e))
       ) {
         return;
       }
@@ -558,20 +532,5 @@ export class DynamicEventHelper
     if (startRef) {
       this.startDynamicEvent(startRef);
     }
-  }
-
-  public trackNPCKill(npcId: string): void {
-    this.activeEvents.forEach((event) => {
-      const eventBase = event.eventData;
-      if (!eventBase) return;
-
-      if (eventBase.successMetrics.type === DynamicEventSuccessType.Kills) {
-        if (eventBase.successMetrics.killNPCs.includes(npcId)) {
-          event.extraData ??= {};
-          event.extraData.totalKills ??= 0;
-          event.extraData.totalKills += 1;
-        }
-      }
-    });
   }
 }

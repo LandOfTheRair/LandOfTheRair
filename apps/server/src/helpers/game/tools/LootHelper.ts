@@ -2,7 +2,7 @@ import { Injectable } from 'injection-js';
 import { get, random } from 'lodash';
 
 import { isHoliday, settingGameGet, itemCreate } from '@lotr/content';
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, worldEventIsActive } from '@lotr/core';
 import type { INPC, ISimpleItem, Rollable } from '@lotr/interfaces';
 import { Allegiance, ItemSlot } from '@lotr/interfaces';
 import {
@@ -68,7 +68,7 @@ export class LootHelper extends BaseService {
       // non-dungeon resources get a harvest moon bonus of a double roll
       if (
         isNaturalResource &&
-        this.game.dynamicEventHelper.isEventActive('Harvest Moon') &&
+        worldEventIsActive('Harvest Moon') &&
         !this.game.worldManager.isDungeon(npc.map)
       ) {
         rolledResults.push(

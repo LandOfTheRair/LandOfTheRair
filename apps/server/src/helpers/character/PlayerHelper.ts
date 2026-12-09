@@ -26,6 +26,8 @@ import {
   transmissionMovementPatchSend,
   transmissionPlayerPatchMarkDirty,
   worldGetMapAndState,
+  worldEventStatGet,
+  worldEventIsActive,
 } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import {
@@ -442,7 +444,7 @@ export class PlayerHelper extends BaseService {
     if (xpGained > 0) {
       const xpGainBoostPercent =
         getStat(player, Stat.XPBonusPercent) +
-        this.game.dynamicEventHelper.getStat(Stat.XPBonusPercent);
+        worldEventStatGet(Stat.XPBonusPercent);
       xpGained += Math.floor((xpGainBoostPercent / 100) * xpGained);
       xpGained = premiumXpGained(player, xpGained);
       xpGained = cleanNumber(xpGained, 0, {
@@ -495,7 +497,7 @@ export class PlayerHelper extends BaseService {
 
     const skillGainBoostPercent =
       getStat(player, Stat.SkillBonusPercent) +
-      this.game.dynamicEventHelper.getStat(Stat.SkillBonusPercent);
+      worldEventStatGet(Stat.SkillBonusPercent);
 
     skillGained += Math.floor((skillGainBoostPercent / 100) * skillGained);
 
@@ -606,7 +608,7 @@ export class PlayerHelper extends BaseService {
     mod: number,
   ): void {
     // event that can double rep gain
-    if (this.game.dynamicEventHelper.isEventActive('Friendship Festival')) {
+    if (worldEventIsActive('Friendship Festival')) {
       mod *= 2;
     }
 

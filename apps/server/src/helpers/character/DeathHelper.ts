@@ -24,6 +24,7 @@ import {
   worldGetMapAndState,
   worldPartyXPMultiplier,
   agroClear,
+  worldEventTrackNPCKill,
 } from '@lotr/core';
 import { getCurrency, loseCurrency } from '@lotr/currency';
 import { hasEffect } from '@lotr/effects';
@@ -292,7 +293,7 @@ export class DeathHelper extends BaseService {
       ?.getNPCAI(dead.uuid);
     ai?.death(killer);
 
-    this.game.dynamicEventHelper.trackNPCKill(dead.npcId);
+    worldEventTrackNPCKill(dead.npcId);
 
     const ach = achievementGetRelatedNPC(dead.npcId);
     if (killer && dead.npcId && ach && isPlayer(killer)) {
