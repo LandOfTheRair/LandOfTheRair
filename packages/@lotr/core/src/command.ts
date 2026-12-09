@@ -27,6 +27,7 @@ import {
   isDead,
   isPlayer,
   manaDamage,
+  playerActionQueueClear,
   takeDamage,
   targetCheckForHostility,
 } from '@lotr/characters';
@@ -91,7 +92,7 @@ export abstract class MacroCommand implements IMacroCommand {
 
     // clear the queue of this person if we don't see them
     if (targetArgs) {
-      this.game.playerHelper.clearActionQueue(character as IPlayer, targetArgs);
+      playerActionQueueClear(character as IPlayer, targetArgs);
     }
   }
 

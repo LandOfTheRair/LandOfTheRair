@@ -17,10 +17,13 @@ import {
 import { ICharacterQuests } from './characterquests';
 import { ICharacterTraits } from './charactertraits';
 import { IGround } from './ground';
+import { IMacroCommandArgs } from './macro';
 import { INPC } from './npc';
 import { ICharacterStatistics, ISessionStatistics } from './statistics';
 
 export type BGM = 'town' | 'dungeon' | 'wilderness';
+
+export type CommandCallback = () => void & { args: IMacroCommandArgs };
 
 export interface IPlayer extends ICharacter {
   charSlot: number;
@@ -80,6 +83,8 @@ export interface IPlayer extends ICharacter {
   isTester: boolean;
 
   guildId?: string;
+
+  actionQueue?: { fast: CommandCallback[]; slow: CommandCallback[] };
 }
 
 export interface IPlayerState {

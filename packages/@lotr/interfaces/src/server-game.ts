@@ -705,7 +705,6 @@ export interface IPlayerHelper extends IGameService {
   becomeClass(player: IPlayer, baseClass: BaseClass): void;
   reformatPlayerBeforeSave(player: any): void;
   tick(player: any, type: 'fast' | 'slow', tick: number): void;
-  clearActionQueue(player: any, target?: string): void;
   resetStatus(
     player: IPlayer,
     opts?: { ignoreMessages?: boolean; sendFOV?: boolean },

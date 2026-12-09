@@ -12,6 +12,7 @@ import {
   playerAxpGain,
   playerExpGain,
   playerExpLose,
+  playerActionQueueClear,
   playerReputationModify,
 } from '@lotr/characters';
 import {
@@ -234,7 +235,7 @@ export class DeathHelper extends BaseService {
     corpse?: ISimpleItem,
     killer?: ICharacter,
   ): void {
-    this.game.playerHelper.clearActionQueue(dead as Player);
+    playerActionQueueClear(dead as Player);
 
     addStatistic(dead, TrackedStatistic.Deaths);
 
@@ -307,7 +308,7 @@ export class DeathHelper extends BaseService {
 
   // clear action queue of the dead uuid
   private playerKill(killer: IPlayer, dead: ICharacter): void {
-    this.game.playerHelper.clearActionQueue(killer as Player, dead.uuid);
+    playerActionQueueClear(killer as Player, dead.uuid);
     if (isPlayer(dead)) return;
 
     addStatistic(killer, TrackedStatistic.Kills);

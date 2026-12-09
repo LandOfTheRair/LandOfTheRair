@@ -4,6 +4,7 @@ import type {
   BGM,
   BoundedNumber,
   CharacterCurrency,
+  CommandCallback,
   IAccountAchievements,
   IAccountBank,
   ICharacter,
@@ -14,7 +15,6 @@ import type {
   ICharacterStatistics,
   ICharacterTraits,
   IEffectContainer,
-  IMacroCommandArgs,
   IMaterialStorage,
   INPC,
   IPlayer,
@@ -23,11 +23,9 @@ import type {
   SkillBlock,
   StatBlock,
   SubscriptionTier,
-  TradeskillBlock } from '@lotr/interfaces';
-import {
-  Allegiance,
-  Direction
+  TradeskillBlock,
 } from '@lotr/interfaces';
+import { Allegiance, Direction } from '@lotr/interfaces';
 import type { ObjectId } from 'mongodb';
 import { Entity, Property } from '../../helpers/core/db/decorators';
 import {
@@ -36,8 +34,6 @@ import {
   PROP_TEMPORARY,
   PROP_UNSAVED_SHARED,
 } from '../BaseEntity';
-
-type CommandCallback = () => void & { args: IMacroCommandArgs };
 
 @Entity()
 export class Player extends BaseEntity implements IPlayer {

@@ -1,7 +1,11 @@
-import type { ICharacter, IPlayer } from '@lotr/interfaces';
+import type { CommandCallback, ICharacter, IPlayer } from '@lotr/interfaces';
 import { Allegiance } from '@lotr/interfaces';
 import { describe, expect, it, vi } from 'vitest';
-import { isPlayer, playerReputationModify } from './player';
+import {
+  isPlayer,
+  playerActionQueueClear,
+  playerReputationModify,
+} from './player';
 
 const repMocks = vi.hoisted(() => ({ activeEvent: '' }));
 
@@ -135,5 +139,43 @@ describe('playerReputationModify', () => {
     playerReputationModify(player, Allegiance.Townsfolk, 5);
 
     expect(player.allegianceReputation[Allegiance.Townsfolk]).toBe(20);
+  });
+});
+
+describe('playerActionQueueClear', () => {
+  const queued = (stringArgs: string) =>
+    ({ args: { stringArgs } }) as unknown as CommandCallback;
+
+  const makeQueuePlayer = (): IPlayer =>
+    ({
+      actionQueue: {
+        fast: [queued('attack goblin'), queued('cast fire')],
+        slow: [queued('heal goblin'), queued('walk n')],
+      },
+    }) as unknown as IPlayer;
+
+  it('empties both queues without a target', () => {
+    const player = makeQueuePlayer();
+
+    playerActionQueueClear(player);
+
+    expect(player.actionQueue).toEqual({ fast: [], slow: [] });
+  });
+
+  it('removes only commands aimed at the target from both queues', () => {
+    const player = makeQueuePlayer();
+
+    playerActionQueueClear(player, 'goblin');
+
+    expect(player.actionQueue?.fast).toEqual([queued('cast fire')]);
+    expect(player.actionQueue?.slow).toEqual([queued('walk n')]);
+  });
+
+  it('creates an empty queue when a targeted clear finds none', () => {
+    const player = {} as IPlayer;
+
+    playerActionQueueClear(player, 'goblin');
+
+    expect(player.actionQueue).toEqual({ fast: [], slow: [] });
   });
 });

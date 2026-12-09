@@ -244,22 +244,6 @@ export class PlayerHelper extends BaseService {
     }
   }
 
-  public clearActionQueue(player: Player, target?: string) {
-    // if we specify a target, we remove them from the queue as convenience
-    if (player && player.actionQueue && target) {
-      player.actionQueue.fast = player.actionQueue.fast.filter(
-        (x) => !(x as any).args.stringArgs.includes(target),
-      );
-      player.actionQueue.slow = player.actionQueue.slow.filter(
-        (x) => !(x as any).args.stringArgs.includes(target),
-      );
-      return;
-    }
-
-    // otherwise, just reset the entire queue
-    player.actionQueue = { fast: [], slow: [] };
-  }
-
   private handleSwimming(
     player: Player,
     element: DamageClass,
