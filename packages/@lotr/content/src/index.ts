@@ -17,6 +17,7 @@ export * from './npcs';
 export * from './npcscripts';
 export * from './quests';
 export * from './recipe';
+export * from './rngdungeon';
 export * from './settings';
 export * from './settings.game';
 export * from './spawners';

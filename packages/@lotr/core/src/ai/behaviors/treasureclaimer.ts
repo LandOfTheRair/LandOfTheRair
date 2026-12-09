@@ -9,7 +9,12 @@ import type {
   ISimpleItem,
   ITreasureClaimer,
 } from '@lotr/interfaces';
-import { dailyQuestCanDo, dailyQuestFinish, itemCreate } from '@lotr/content';
+import {
+  dailyQuestCanDo,
+  dailyQuestFinish,
+  itemCreate,
+  rngDungeonRandomItemGet,
+} from '@lotr/content';
 import { GameServerResponse, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
@@ -99,7 +104,7 @@ export class TreasureClaimerBehavior implements IAIBehavior {
           return '[The pylon requires your right hand to be empty.]';
         }
 
-        const randomItem = game.rngDungeonGenerator.getRandomItemFromMap(
+        const randomItem = rngDungeonRandomItemGet(
           treasureMap,
           type,
           type === 'gem' ? [] : ['Powerful', 'Legendary'],

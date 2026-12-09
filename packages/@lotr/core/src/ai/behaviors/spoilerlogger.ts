@@ -8,6 +8,7 @@ import type {
   IServerGame,
   ISpoilerLogger,
 } from '@lotr/interfaces';
+import { rngDungeonSpoilerLogGet } from '@lotr/content';
 import { GameServerResponse } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
@@ -34,7 +35,7 @@ export class SpoilerLoggerBehavior implements IAIBehavior {
           `Hello, ${env?.player.name}! I've done some scouting of ${spoilerLog}, and here are my findings:<br><br>`,
         ];
 
-        const log = game.rngDungeonGenerator.getSpoilerLog(spoilerLog);
+        const log = rngDungeonSpoilerLogGet(spoilerLog);
         const visibleLogs = (player as IPlayer).isGM
           ? log
           : log.filter((x) => !x.isGM);

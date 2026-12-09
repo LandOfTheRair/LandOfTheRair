@@ -3,13 +3,9 @@ import type {
   INPCDefinition,
   IRNGDungeonMetaConfig,
   ISpawnerData,
-  ISpoilerLog,
-  ItemClassType,
   Rollable,
 } from '@lotr/interfaces';
-import { ItemClass } from '@lotr/interfaces';
 import { Injectable } from 'injection-js';
-import { sample } from 'lodash';
 
 import {
   coreChallenge,
@@ -24,6 +20,7 @@ import {
   npcCustomClearMap,
   spawnerCustomAdd,
   spawnerCustomClearMap,
+  rngDungeonSpoilerLogSet,
 } from '@lotr/content';
 import { worldGetMapAndState } from '@lotr/core';
 import { consoleError, consoleLog } from '@lotr/logger';
@@ -32,8 +29,6 @@ import { MapGenerator } from './helpers/MapGenerator';
 
 @Injectable()
 export class RNGDungeonGenerator extends BaseService {
-  private spoilerLogs: Record<string, ISpoilerLog[]> = {};
-
   public init() {}
 
   // generate the whole-ass dungeon!
@@ -85,7 +80,7 @@ export class RNGDungeonGenerator extends BaseService {
       generator.generateBaseMap();
 
     const spoilerLog = generator.finalSpoilerLog;
-    this.updateSpoilerLog(map.name, spoilerLog);
+    rngDungeonSpoilerLogSet(map.name, spoilerLog);
 
     this.updateMapDroptable(map.name, mapDroptable);
     this.updateItems(map.name, items);
@@ -129,90 +124,5 @@ export class RNGDungeonGenerator extends BaseService {
     spawners.forEach((spawner) =>
       spawnerCustomAdd(mapName, spawner.tag, spawner),
     );
-  }
-
-  // spoiler log related
-  private updateSpoilerLog(mapName: string, spoilerLog: ISpoilerLog[]): void {
-    this.spoilerLogs[mapName] = spoilerLog;
-  }
-
-  public getSpoilerLog(mapName: string): ISpoilerLog[] {
-    return this.spoilerLogs[mapName];
-  }
-
-  public getRandomItemFromMap(
-    mapName: string,
-    type: 'weapon' | 'armor' | 'jewelry' | 'gem',
-    keywordMatches: string[] = [],
-  ): IItemDefinition | undefined {
-    let itemClasses: ItemClassType[] = [];
-
-    if (type === 'weapon') {
-      itemClasses = [
-        ItemClass.Axe,
-        ItemClass.Broadsword,
-        ItemClass.Club,
-        ItemClass.Crossbow,
-        ItemClass.Dagger,
-        ItemClass.Flail,
-        ItemClass.Greataxe,
-        ItemClass.Greatmace,
-        ItemClass.Greatsword,
-        ItemClass.Halberd,
-        ItemClass.Hammer,
-        ItemClass.Longbow,
-        ItemClass.Longsword,
-        ItemClass.Mace,
-        ItemClass.Saucer,
-        ItemClass.Shield,
-        ItemClass.Shortbow,
-        ItemClass.Shortsword,
-        ItemClass.Spear,
-        ItemClass.Staff,
-        ItemClass.Sword,
-        ItemClass.Totem,
-        ItemClass.Wand,
-      ];
-    }
-
-    if (type === 'armor') {
-      itemClasses = [
-        ItemClass.Amulet,
-        ItemClass.Bracers,
-        ItemClass.Boots,
-        ItemClass.Breastplate,
-        ItemClass.Claws,
-        ItemClass.Cloak,
-        ItemClass.Fullplate,
-        ItemClass.Fur,
-        ItemClass.Gloves,
-        ItemClass.Hat,
-        ItemClass.Helm,
-        ItemClass.Robe,
-        ItemClass.Sash,
-        ItemClass.Scale,
-        ItemClass.Tunic,
-        ItemClass.Shield,
-        ItemClass.Saucer,
-      ];
-    }
-
-    if (type === 'jewelry') {
-      itemClasses = [ItemClass.Earring, ItemClass.Ring, ItemClass.Amulet];
-    }
-
-    if (type === 'gem') itemClasses = [ItemClass.Gem];
-
-    const validItems = itemGetMatchingName(mapName)
-      .filter((x) =>
-        keywordMatches.length > 0
-          ? keywordMatches.some((k) => x.name.includes(k))
-          : true,
-      )
-      .filter((x) => itemClasses.includes(x.itemClass) && x.sprite !== -1);
-
-    const item = sample(validItems);
-
-    return item;
   }
 }

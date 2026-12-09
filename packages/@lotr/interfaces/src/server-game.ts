@@ -25,7 +25,7 @@ import { IPlayer } from './player';
 import { IPosition } from './position';
 import { IQuest } from './quest';
 import { IRecipe } from './recipe';
-import { IRNGDungeonMetaConfig, ISpoilerLog } from './rngdungeon';
+import { IRNGDungeonMetaConfig } from './rngdungeon';
 import { ISerializableSpawner, ISpawnerData } from './spawner';
 import { ISpellData } from './spell';
 import { IStatusEffect } from './status-effect';
@@ -972,12 +972,6 @@ export interface IDiscordHelper extends IGameService {
 
 export interface IRNGDungeonGenerator extends IGameService {
   generateDungeon(map: IRNGDungeonMetaConfig, seed?: number): any;
-  getSpoilerLog(mapName: string): ISpoilerLog[];
-  getRandomItemFromMap(
-    mapName: string,
-    type: 'weapon' | 'armor' | 'jewelry' | 'gem',
-    keywordMatches?: string[],
-  ): IItemDefinition | undefined;
 }
 
 export interface IRNGDungeonManager extends IGameService {
