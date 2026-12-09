@@ -20,6 +20,7 @@ import type {
   ISpawnerData,
   ISpellData,
   IStatusEffectData,
+  IStatusEffectInfo,
   ITrait,
   IWeaponTier,
   Rollable,
@@ -47,6 +48,7 @@ export const __AllContentDontUse: {
   attributeStats: Array<{
     attribute: string;
     stats: Array<{ stat: Stat; boost: number }>;
+    effects: Array<{ name: string; extra?: IStatusEffectInfo }>;
   }>;
   challenge: IChallenge;
   charSelect: {

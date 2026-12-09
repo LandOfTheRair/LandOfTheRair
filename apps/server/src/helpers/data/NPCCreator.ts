@@ -82,13 +82,11 @@ import {
 import { BaseService } from '../../models/BaseService';
 
 import {
-  getBaseStat,
   healToFull,
   manaToFull,
   characterPermanentStatGain,
 } from '@lotr/characters';
 import {
-  coreAttributeStats,
   coreChallenge,
   coreNPCNames,
   itemGet,
@@ -562,74 +560,6 @@ export class NPCCreator extends BaseService {
     }
 
     return species.human();
-  }
-
-  // attributes buff npcs in random ways
-  public addAttribute(npc: INPC): void {
-    const { attribute, stats, effects } = sample(coreAttributeStats()) as any;
-    npc.name = `${attribute} ${npc.name}`;
-
-    const attrMult = settingGameGet('npcgen', 'attrMult') ?? 2;
-
-    npc.level += attrMult;
-    npc.skillOnKill *= attrMult;
-    npc.giveXp.min *= attrMult;
-    npc.giveXp.max *= attrMult;
-
-    stats.forEach(({ stat, boost }) => {
-      characterPermanentStatGain(npc, stat as Stat, boost);
-    });
-
-    effects.forEach((effect) => {
-      const effectData = {
-        extra: effect.extra || {},
-        duration: -1,
-      };
-
-      effectAdd(npc, '', effect.name, {
-        effect: effectData,
-      });
-    });
-  }
-
-  // elite npcs are random and stronger
-  public makeElite(npc: INPC): void {
-    npc.name = `elite ${npc.name}`;
-
-    const buffStats: Stat[] = [
-      Stat.STR,
-      Stat.AGI,
-      Stat.DEX,
-      Stat.INT,
-      Stat.WIS,
-      Stat.WIL,
-      Stat.CON,
-      Stat.CHA,
-      Stat.LUK,
-      Stat.HP,
-      Stat.MP,
-      Stat.HPRegen,
-      Stat.MPRegen,
-    ];
-
-    buffStats.forEach((stat) => {
-      characterPermanentStatGain(
-        npc,
-        stat as Stat,
-        Math.round(getBaseStat(npc, stat) / 3),
-      );
-    });
-
-    const eliteLevelBonusDivisor =
-      settingGameGet('npcgen', 'eliteLevelBonusDivisor') ?? 10;
-    const eliteMult = settingGameGet('npcgen', 'eliteMult') ?? 4;
-
-    npc.level += Math.max(1, Math.floor(npc.level / eliteLevelBonusDivisor));
-    npc.skillOnKill *= eliteMult;
-    npc.currency[Currency.Gold] =
-      (npc.currency[Currency.Gold] || 0) * eliteMult;
-    npc.giveXp.min *= eliteMult;
-    npc.giveXp.max *= eliteMult;
   }
 
   private setLevel(npc: INPC, npcDef: INPCDefinition): void {

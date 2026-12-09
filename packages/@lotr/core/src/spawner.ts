@@ -17,6 +17,7 @@ import { consoleError } from '@lotr/logger';
 import { rollInOneHundred, rngLootChooseWithReplacement } from '@lotr/rng';
 import { visibilityCalculateFOV } from '@lotr/visibility';
 import { AllAIBehaviors } from './ai';
+import { npcAddAttribute, npcMakeElite } from './npcbuffs';
 import { effectsTick, effectAdd } from '@lotr/effects-engine';
 import { equipmentEffectsTryCast } from '@lotr/equipment';
 import { worldEventStatGet, worldEventIsActive } from '@lotr/world';
@@ -600,7 +601,7 @@ export class Spawner implements ISpawner {
 
     this.currentEliteTick = 0;
 
-    this.game.npcCreator.makeElite(npc);
+    npcMakeElite(npc);
   }
 
   // add a random attribute to an npc
@@ -608,7 +609,7 @@ export class Spawner implements ISpawner {
     if (!rollInOneHundred(this.attributeAddChance)) {
       return;
     }
-    this.game.npcCreator.addAttribute(npc);
+    npcAddAttribute(npc);
   }
 
   public increaseTick(by = 1) {

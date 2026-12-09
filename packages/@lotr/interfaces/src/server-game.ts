@@ -567,8 +567,6 @@ export interface INPCCreator extends IGameService {
   createCharacterFromNPC(npcId: string): INPC;
   createCharacterFromNPCDefinition(npcDef: INPCDefinition): INPC;
   getNPCName(npc: INPCDefinition): string;
-  addAttribute(npc: INPC): void;
-  makeElite(npc: INPC): void;
 }
 
 // Combat and character helper interfaces
