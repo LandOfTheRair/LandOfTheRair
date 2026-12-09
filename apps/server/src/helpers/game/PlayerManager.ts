@@ -19,6 +19,7 @@ import type { Player } from '../../models';
 import { PlayerState } from '../../models';
 import { BaseService } from '../../models/BaseService';
 import { effectsTick } from '@lotr/effects-engine';
+import { characterRecalculateEverything } from '@lotr/equipment';
 
 const playerLogTag = (player: Player) =>
   `${player.username}/${player.name} @ ${characterLocation(player)}`;
@@ -72,7 +73,7 @@ export class PlayerManager extends BaseService {
 
   // recalculate stats and do other sync related data
   public updatePlayerData(player: Player) {
-    this.game.characterHelper.recalculateEverything(player);
+    characterRecalculateEverything(player);
   }
 
   private tick(timer, type: 'slow' | 'fast', tick: number) {

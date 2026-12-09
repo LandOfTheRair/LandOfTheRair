@@ -62,6 +62,7 @@ import { worldMapStateGetForCharacter } from '@lotr/world';
 import { wsSendToSocket } from '@lotr/transmission';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 import { messageSendLogToRadius } from '@lotr/messages';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class DefaultAIBehavior implements IAI {
   private path!: Array<{ x: number; y: number }>;
@@ -589,8 +590,9 @@ export class DefaultAIBehavior implements IAI {
     );
 
     // a copy, since the rest of the stack stays on the ground as this same object
-    this.game.characterHelper.setLeftHand(
+    equipmentSlotSet(
       npc,
+      ItemSlot.LeftHand,
       itemReroll(suitableItem.item, false),
     );
 

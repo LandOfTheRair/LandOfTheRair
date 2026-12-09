@@ -13,6 +13,7 @@ import { distanceFrom } from '@lotr/shared';
 
 import { isHoliday, itemCreate } from '@lotr/content';
 import { rollInOneHundred } from '@lotr/rng';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export const trickOrTreat = (
   game: IServerGame,
@@ -77,7 +78,7 @@ export const trickOrTreat = (
         item = 'Halloween Candy Pile';
       }
 
-      game.characterHelper.setLeftHand(player, itemCreate(item as string));
+      equipmentSlotSet(player, ItemSlot.LeftHand, itemCreate(item as string));
 
       return 'Here you go! Happy holidays!';
     });

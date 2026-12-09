@@ -15,6 +15,7 @@ import {
   Tradeskill,
 } from '@lotr/interfaces';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class Disenchant extends MacroCommand {
   override aliases = ['disenchant'];
@@ -93,11 +94,7 @@ export class Disenchant extends MacroCommand {
             (enosDust.mods.ounces! += itemPropertyGet(cItem, 'quality') ?? 0),
         );
 
-        this.game.characterHelper.setEquipmentSlot(
-          player,
-          ItemSlot.RightHand,
-          enosDust,
-        );
+        equipmentSlotSet(player, ItemSlot.RightHand, enosDust);
 
         const skill = calcTradeskillLevelForCharacter(
           player,
@@ -137,11 +134,7 @@ export class Disenchant extends MacroCommand {
       const enosDust = itemCreate('Enchanting Dust - Enos');
       enosDust.mods.ounces = quality;
 
-      this.game.characterHelper.setEquipmentSlot(
-        player,
-        ItemSlot.RightHand,
-        enosDust,
-      );
+      equipmentSlotSet(player, ItemSlot.RightHand, enosDust);
 
       const skill = calcTradeskillLevelForCharacter(
         player,

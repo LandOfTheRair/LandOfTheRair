@@ -11,6 +11,7 @@ import { ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 import { inventoryRemoveItemFromSack } from '@lotr/inventory';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class AttackCommand extends SkillCommand {
   override aliases = ['a', 'attack'];
@@ -79,6 +80,6 @@ export class AttackCommand extends SkillCommand {
     // we equip the ammo we found
     const item = user.items.sack.items[firstShotIndex];
     inventoryRemoveItemFromSack(user, firstShotIndex);
-    this.game.characterHelper.setEquipmentSlot(user, ItemSlot.Ammo, item);
+    equipmentSlotSet(user, ItemSlot.Ammo, item);
   }
 }

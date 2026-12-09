@@ -20,6 +20,7 @@ import { Skill, Stat } from '@lotr/interfaces';
 import { BaseService } from '../../models/BaseService';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 @Injectable()
 export class StealHelper extends BaseService {
@@ -140,7 +141,7 @@ export class StealHelper extends BaseService {
       loseCurrency(target, stolenGold);
       const item = itemCreateGold(stolenGold);
 
-      this.game.characterHelper.setEquipmentSlot(char, handName, item);
+      equipmentSlotSet(char, handName, item);
 
       this.sendMessage(
         char,
@@ -176,7 +177,7 @@ export class StealHelper extends BaseService {
       const itemDef = itemGet(item.name)!;
       inventoryRemoveItemsFromSackByUUID(target, [item.uuid]);
 
-      this.game.characterHelper.setEquipmentSlot(char, handName, item);
+      equipmentSlotSet(char, handName, item);
 
       this.sendMessage(
         char,

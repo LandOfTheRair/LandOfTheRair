@@ -3,6 +3,7 @@ import { merge } from 'lodash';
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
+import { characterRecalculateEverything } from '@lotr/equipment';
 
 export class GMModItem extends MacroCommand {
   override aliases = ['@moditem', '@itemmod', '@mi'];
@@ -29,7 +30,7 @@ export class GMModItem extends MacroCommand {
     );
     merge(rightHand.mods, formattedArgs);
 
-    this.game.characterHelper.recalculateEverything(player);
+    characterRecalculateEverything(player);
 
     this.sendMessage(
       player,

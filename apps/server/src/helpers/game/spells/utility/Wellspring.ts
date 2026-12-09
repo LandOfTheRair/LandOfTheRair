@@ -2,6 +2,7 @@ import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { itemCreate } from '@lotr/content';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class Wellspring extends Spell {
   override cast(
@@ -24,6 +25,6 @@ export class Wellspring extends Spell {
 
     const wellspringItem = itemCreate('Holy Water');
 
-    this.game.characterHelper.setRightHand(caster, wellspringItem);
+    equipmentSlotSet(caster, ItemSlot.RightHand, wellspringItem);
   }
 }

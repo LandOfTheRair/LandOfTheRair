@@ -1,7 +1,7 @@
 import { Injectable } from 'injection-js';
-import { isString, random } from 'lodash';
+import { random } from 'lodash';
 
-import { effectCountEquipment, getEffect, hasEffect } from '@lotr/effects';
+import { hasEffect } from '@lotr/effects';
 import type {
   ICharacter,
   ICharacterHelper,
@@ -10,112 +10,28 @@ import type {
   IPlayer,
   ISimpleItem,
 } from '@lotr/interfaces';
-import {
-  EquipHash,
-  ItemClass,
-  ItemSlot,
-  LearnedSpell,
-  Stat,
-} from '@lotr/interfaces';
+import { ItemClass, ItemSlot, LearnedSpell, Stat } from '@lotr/interfaces';
 import { BaseService } from '../../models/BaseService';
 
 import {
-  characterStatTotalsCalculate,
   getStat,
-  hasHeldItem,
   heal,
   isDead,
   isPet,
   isPlayer,
   mana,
-  recalculateLearnedSpells,
-  recalculateTraits,
   regenHPGet,
   regenMPGet,
 } from '@lotr/characters';
-import {
-  itemCanGetBenefitsFrom,
-  itemPropertiesGet,
-  itemPropertyGet,
-  settingClassConfigGet,
-  traitLevelValue,
-  effectGet,
-} from '@lotr/content';
+import { itemPropertiesGet, traitLevelValue } from '@lotr/content';
 import { rollInOneHundred } from '@lotr/rng';
 import { worldPartyMembersInRange } from '@lotr/core';
-import { inventoryTryToBindItem } from '@lotr/inventory';
-import {
-  effectAdd,
-  effectRemoveByName,
-  effectHasSimilar,
-} from '@lotr/effects-engine';
+import { effectRemoveByName } from '@lotr/effects-engine';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 @Injectable()
 export class CharacterHelper extends BaseService implements ICharacterHelper {
   public init() {}
-
-  // take an item from either hand
-  public takeItemFromEitherHand(char: ICharacter, item: string): void {
-    if (hasHeldItem(char, item, 'left')) {
-      this.setEquipmentSlot(char, ItemSlot.LeftHand, undefined);
-      return;
-    }
-
-    if (hasHeldItem(char, item, 'right')) {
-      this.setEquipmentSlot(char, ItemSlot.RightHand, undefined);
-    }
-  }
-
-  // set the characters equipment slot to something, undefined = unequip
-  public setEquipmentSlot(
-    char: ICharacter,
-    slot: ItemSlot,
-    item: ISimpleItem | undefined,
-  ): void {
-    const oldItem = char.items.equipment[slot];
-
-    if (oldItem) {
-      const { equipEffect, itemClass, corpseUsername } = itemPropertiesGet(
-        oldItem,
-        ['equipEffect', 'itemClass', 'corpseUsername'],
-      );
-
-      if (equipEffect) {
-        const oldEffectCount = effectCountEquipment(char, equipEffect.name);
-        if (oldEffectCount <= 1) {
-          effectRemoveByName(char, equipEffect.name);
-        }
-      }
-
-      if (corpseUsername && itemClass === ItemClass.Corpse) {
-        this.game.corpseManager.movePlayerCorpseOntoMap(oldItem, char);
-      }
-    }
-
-    char.items.equipment[slot] = item;
-
-    if (item) {
-      const { itemClass, equipEffect, corpseUsername } = itemPropertiesGet(
-        item,
-        ['itemClass', 'equipEffect', 'corpseUsername'],
-      );
-
-      if (itemClass === ItemClass.Corpse) {
-        if (corpseUsername) {
-          this.game.corpseManager.markPlayerCorpseHeld(item, char);
-        }
-        return;
-      }
-
-      if (equipEffect) {
-        this.tryToCastEquipmentEffects(char);
-      }
-
-      inventoryTryToBindItem(char, item);
-    }
-
-    this.recalculateEverything(char);
-  }
 
   public tryDance(char: ICharacter): void {
     const danceLevel = traitLevelValue(char, 'DivineDancing');
@@ -144,9 +60,9 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
     state.addItemToGround(dropX, dropY, item);
 
     if (hand === 'left') {
-      this.setLeftHand(char, undefined);
+      equipmentSlotSet(char, ItemSlot.LeftHand, undefined);
     } else if (hand === 'right') {
-      this.setRightHand(char, undefined);
+      equipmentSlotSet(char, ItemSlot.RightHand, undefined);
     }
   }
 
@@ -161,16 +77,6 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
 
     this.dropHand(char, 'left');
     this.dropHand(char, 'right');
-  }
-
-  // set right hand to something
-  public setRightHand(char: ICharacter, item: ISimpleItem | undefined) {
-    this.setEquipmentSlot(char, ItemSlot.RightHand, item);
-  }
-
-  // set left hand to something
-  public setLeftHand(char: ICharacter, item: ISimpleItem | undefined) {
-    this.setEquipmentSlot(char, ItemSlot.LeftHand, item);
   }
 
   // add agro for a different char
@@ -251,50 +157,6 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
     }
   }
 
-  // recalculate everything, basically when equipment changes usually
-  public recalculateEverything(character: ICharacter): void {
-    recalculateTraits(character);
-    recalculateLearnedSpells(character);
-    characterStatTotalsCalculate(character);
-    this.checkEncumberance(character);
-  }
-
-  // check if this character is encumbered
-  public checkEncumberance(character: ICharacter): void {
-    // only players can be encumbered
-    if (!isPlayer(character)) return;
-
-    const canBeEncumbered = settingClassConfigGet<'canBeEncumbered'>(
-      character.baseClass,
-      'canBeEncumbered',
-    );
-
-    // some classes can wear heavy armor
-    if (!canBeEncumbered) {
-      return;
-    }
-
-    // lightenarmor trait means no encumber as well, also clear encumber in rare cases that it matters
-    if (traitLevelValue(character, 'LightenArmor')) {
-      effectRemoveByName(character, 'Encumbered');
-      return;
-    }
-
-    let castEncumber = false;
-    Object.values(character.items.equipment).forEach((item) => {
-      const isHeavy = itemPropertyGet(item, 'isHeavy');
-      if (!isHeavy) return;
-
-      castEncumber = true;
-    });
-
-    if (castEncumber) {
-      effectAdd(character, '', 'Encumbered');
-    } else if (hasEffect(character, 'Encumbered')) {
-      effectRemoveByName(character, 'Encumbered');
-    }
-  }
-
   // tick the character - do regen
   public tick(character: ICharacter, tick: number): void {
     if (isDead(character)) return;
@@ -318,53 +180,6 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
       if (character.hp.current + hpRegen > 0) heal(character, hpRegen);
       mana(character, mpRegen);
     }
-  }
-
-  // check gear and try to cast effects
-  public tryToCastEquipmentEffects(character: ICharacter) {
-    Object.keys(character.items.equipment).forEach((itemSlot) => {
-      const item = character.items.equipment[itemSlot];
-      if (!item) return;
-
-      const { equipEffect, itemClass } = itemPropertiesGet(item, [
-        'equipEffect',
-        'itemClass',
-      ]);
-      if (!equipEffect) return;
-
-      if (
-        EquipHash[itemClass as ItemClass] &&
-        EquipHash[itemClass as ItemClass] !== itemSlot
-      ) {
-        return;
-      }
-
-      if (!itemCanGetBenefitsFrom(character, item)) return;
-
-      const existingEffect = getEffect(character, equipEffect.name);
-      if (existingEffect && existingEffect.endsAt === -1) return;
-
-      const effectData = effectGet(equipEffect.name, 'TTCEE')!;
-
-      if (effectData.effect.extra.unique) {
-        const query = isString(effectData.effect.extra.unique)
-          ? effectData.effect.extra.unique
-          : equipEffect.name;
-        const hasSimilar = effectHasSimilar(character, query);
-
-        if (hasSimilar) return;
-      }
-
-      effectAdd(character, '', equipEffect.name, {
-        effect: {
-          duration: -1,
-          extra: {
-            potency: equipEffect.potency ?? 1,
-            persistThroughDeath: true,
-          },
-        },
-      });
-    });
   }
 
   // try to break items that have a limited number of uses

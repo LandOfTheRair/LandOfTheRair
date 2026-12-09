@@ -13,6 +13,7 @@ import { traitGet, traitLevel, traitTreeGet } from '@lotr/content';
 import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer } from '@lotr/messages';
 import { effectRemoveSimilar } from '@lotr/effects-engine';
+import { characterRecalculateEverything } from '@lotr/equipment';
 
 @Injectable()
 export class TraitHelper extends BaseService {
@@ -67,7 +68,7 @@ export class TraitHelper extends BaseService {
 
     if (doRecalculate) {
       // last, recalculate stats because lots of traits affect stats
-      this.game.characterHelper.recalculateEverything(player);
+      characterRecalculateEverything(player);
     }
   }
 
@@ -86,7 +87,7 @@ export class TraitHelper extends BaseService {
     player.traits.traitsLearned[trait]--;
 
     // last, recalculate stats because lots of traits affect stats
-    this.game.characterHelper.recalculateEverything(player);
+    characterRecalculateEverything(player);
   }
 
   // reset all traits. since everything costs 1 tp, we can sum up all of our learned traits and get the right number.
@@ -106,7 +107,7 @@ export class TraitHelper extends BaseService {
     effectRemoveSimilar(player, 'Stance', '', true);
 
     // last, recalculate stats because lots of traits affect stats
-    this.game.characterHelper.recalculateEverything(player);
+    characterRecalculateEverything(player);
   }
 
   // build management
@@ -146,7 +147,7 @@ export class TraitHelper extends BaseService {
       player.runes = traitRunesLearnedOnly(player, loadBuild.runes);
     }
 
-    this.game.characterHelper.recalculateEverything(player);
+    characterRecalculateEverything(player);
   }
 
   public renameBuild(player: IPlayer, buildSlot: number, name: string): void {

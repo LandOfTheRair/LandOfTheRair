@@ -14,6 +14,10 @@ import {
 import { consoleError } from '@lotr/logger';
 import { BaseService } from '../../models/BaseService';
 import { messageSendSimple } from '@lotr/messages';
+import {
+  equipmentTakeFromEitherHand,
+  characterRecalculateEverything,
+} from '@lotr/equipment';
 
 @Injectable()
 export class QuestHelper extends BaseService {
@@ -55,10 +59,7 @@ export class QuestHelper extends BaseService {
     // if the quest required a held item, we take it
     if (questRef.requirements.type === QuestRequirementType.Item) {
       if (questRef.requirements.fromHands) {
-        this.game.characterHelper.takeItemFromEitherHand(
-          player,
-          questRef.requirements.item,
-        );
+        equipmentTakeFromEitherHand(player, questRef.requirements.item);
       }
     }
 
@@ -67,7 +68,7 @@ export class QuestHelper extends BaseService {
 
     this.giveQuestRewards(player, quest);
     questRecalculateKillsAndStats(player);
-    this.game.characterHelper.recalculateEverything(player);
+    characterRecalculateEverything(player);
   }
 
   // give the quest rewards to the player

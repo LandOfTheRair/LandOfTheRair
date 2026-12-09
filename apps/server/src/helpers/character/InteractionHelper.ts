@@ -15,6 +15,7 @@ import { ItemClass, ItemSlot, Skill, SoundEffect } from '@lotr/interfaces';
 import { distanceFrom, positionWorldXYToTile } from '@lotr/shared';
 import { BaseService } from '../../models/BaseService';
 import { messageSendSimple } from '@lotr/messages';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 @Injectable()
 export class InteractionHelper extends BaseService {
@@ -99,7 +100,7 @@ export class InteractionHelper extends BaseService {
           skillRequired,
         );
         messageSendSimple(character, 'You successfully picked the lock!');
-        this.game.characterHelper.setRightHand(character, undefined);
+        equipmentSlotSet(character, ItemSlot.RightHand, undefined);
 
         shouldOpen = true;
       }

@@ -1,6 +1,7 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { cleanNumber } from '@lotr/shared';
+import { characterRecalculateEverything } from '@lotr/equipment';
 
 // matches the slot count in the client's rune codex
 const RUNE_SLOTS = 10;
@@ -45,6 +46,6 @@ export class InscribeCommand extends MacroCommand {
       player.runes[i] = player.runes[i] ?? null;
     }
 
-    this.game.characterHelper.recalculateEverything(player);
+    characterRecalculateEverything(player);
   }
 }

@@ -22,6 +22,7 @@ import {
   Tradeskill,
 } from '@lotr/interfaces';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class Shatter extends MacroCommand {
   override aliases = ['shatter'];
@@ -106,11 +107,7 @@ export class Shatter extends MacroCommand {
               (gemDust.mods.ounces ?? 0) + getOzFromItem(cItem)),
         );
 
-        this.game.characterHelper.setEquipmentSlot(
-          player,
-          ItemSlot.RightHand,
-          gemDust,
-        );
+        equipmentSlotSet(player, ItemSlot.RightHand, gemDust);
 
         const skill = calcTradeskillLevelForCharacter(
           player,
@@ -148,11 +145,7 @@ export class Shatter extends MacroCommand {
       const gemDust = itemCreate('Gem Dust');
       gemDust.mods.ounces = oz;
 
-      this.game.characterHelper.setEquipmentSlot(
-        player,
-        ItemSlot.RightHand,
-        gemDust,
-      );
+      equipmentSlotSet(player, ItemSlot.RightHand, gemDust);
 
       const skill = calcTradeskillLevelForCharacter(
         player,

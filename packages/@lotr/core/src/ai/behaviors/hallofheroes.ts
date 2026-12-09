@@ -8,6 +8,7 @@ import type {
 } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { itemCreate } from '@lotr/content';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class HallOfHeroesBehavior implements IAIBehavior {
   init(
@@ -19,27 +20,15 @@ export class HallOfHeroesBehavior implements IAIBehavior {
     const { body, leftHand, rightHand } = behavior;
 
     if (body) {
-      game.characterHelper.setEquipmentSlot(
-        npc,
-        ItemSlot.Armor,
-        itemCreate(body),
-      );
+      equipmentSlotSet(npc, ItemSlot.Armor, itemCreate(body));
     }
 
     if (leftHand) {
-      game.characterHelper.setEquipmentSlot(
-        npc,
-        ItemSlot.LeftHand,
-        itemCreate(leftHand),
-      );
+      equipmentSlotSet(npc, ItemSlot.LeftHand, itemCreate(leftHand));
     }
 
     if (rightHand) {
-      game.characterHelper.setEquipmentSlot(
-        npc,
-        ItemSlot.RightHand,
-        itemCreate(rightHand),
-      );
+      equipmentSlotSet(npc, ItemSlot.RightHand, itemCreate(rightHand));
     }
 
     parser

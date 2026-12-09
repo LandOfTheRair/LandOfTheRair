@@ -4,6 +4,7 @@ import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { itemResetUUID } from '@lotr/content';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class GMDuplicateItem extends MacroCommand {
   override aliases = ['@duplicate', '@dupe', '@d'];
@@ -27,7 +28,7 @@ export class GMDuplicateItem extends MacroCommand {
     const item = cloneDeep(rightHand);
     itemResetUUID(item);
 
-    this.game.characterHelper.setLeftHand(player, item);
+    equipmentSlotSet(player, ItemSlot.LeftHand, item);
     this.sendMessage(player, `Duplicated ${item.name}.`);
   }
 }

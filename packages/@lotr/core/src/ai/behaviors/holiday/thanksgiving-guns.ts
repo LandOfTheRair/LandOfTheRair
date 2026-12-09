@@ -18,6 +18,7 @@ import { worldGetMapAndState } from '@lotr/world';
 import { messageSendLogToPlayer, messageSendPrivate } from '@lotr/messages';
 import { worldPlayerGet } from '@lotr/world';
 import { itemCreate } from '@lotr/content';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class ThanksgivingGunsBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -161,7 +162,7 @@ export class ThanksgivingGunsBehavior implements IAIBehavior {
               rightHand.name === 'Thanksgiving Blunderbuss'
             ) {
               const item = itemCreate('Thanksgiving Blunderbuss (Improved)');
-              game.characterHelper.setRightHand(player, item);
+              equipmentSlotSet(player, ItemSlot.RightHand, item);
             }
 
             const score = scores[player.uuid];

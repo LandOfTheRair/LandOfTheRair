@@ -15,6 +15,7 @@ import { Currency, LearnedSpell, Stat } from '@lotr/interfaces';
 import { rollInOneHundred, rngLootChooseWithoutReplacement } from '@lotr/rng';
 import { Spell } from '../../../../models/world/Spell';
 import { effectAdd } from '@lotr/effects-engine';
+import { characterRecalculateEverything } from '@lotr/equipment';
 
 export class Fate extends Spell {
   override cast(
@@ -73,7 +74,7 @@ export class Fate extends Spell {
         );
       });
 
-      this.game.characterHelper.recalculateEverything(caster);
+      characterRecalculateEverything(caster);
     }
 
     if (currency) {
@@ -142,7 +143,7 @@ export class Fate extends Spell {
         statLosePermanent(caster, stat as Stat, statBoosting);
       }
 
-      this.game.characterHelper.recalculateEverything(caster);
+      characterRecalculateEverything(caster);
     }
 
     if (learnSpell) {

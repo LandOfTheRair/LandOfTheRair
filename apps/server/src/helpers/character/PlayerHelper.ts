@@ -55,6 +55,7 @@ import type { Player } from '../../models';
 import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
 import { effectAdd, effectRemoveByName } from '@lotr/effects-engine';
+import { characterRecalculateEverything } from '@lotr/equipment';
 
 @Injectable()
 export class PlayerHelper extends BaseService {
@@ -650,7 +651,7 @@ export class PlayerHelper extends BaseService {
       messageSendSimple(player, `You gained ${mpGained} max MP!`);
     }
 
-    this.game.characterHelper.recalculateEverything(player);
+    characterRecalculateEverything(player);
   }
 
   // try to level up a player to the maximum possible level they can go based on the trainer they see

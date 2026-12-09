@@ -32,6 +32,7 @@ import {
 } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class EncrusterBehavior implements IAIBehavior {
   init(
@@ -316,7 +317,7 @@ export class EncrusterBehavior implements IAIBehavior {
 
         loseCurrency(player, encrustCost);
         itemPropertySet(rightHand, 'owner', player.username);
-        game.characterHelper.setLeftHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
 
         return 'Enjoy your new encrusted item!';
       });

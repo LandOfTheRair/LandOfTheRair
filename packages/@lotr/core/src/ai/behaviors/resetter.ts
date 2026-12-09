@@ -12,6 +12,7 @@ import { distanceFrom } from '@lotr/shared';
 
 import { itemIsOwnedBy } from '@lotr/content';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { characterRecalculateEverything } from '@lotr/equipment';
 
 export class ResetterBehavior implements IAIBehavior {
   init(
@@ -100,7 +101,7 @@ export class ResetterBehavior implements IAIBehavior {
 
         item.mods.upgrades = [];
 
-        game.characterHelper.recalculateEverything(player);
+        characterRecalculateEverything(player);
 
         return 'Done!';
       });

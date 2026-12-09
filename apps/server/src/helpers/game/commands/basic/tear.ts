@@ -23,6 +23,7 @@ import {
   Tradeskill,
 } from '@lotr/interfaces';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class Tear extends MacroCommand {
   override aliases = ['tear'];
@@ -134,11 +135,7 @@ export class Tear extends MacroCommand {
               (string.mods.ounces ?? 0) + getOzFromItem(cItem)),
         );
 
-        this.game.characterHelper.setEquipmentSlot(
-          player,
-          ItemSlot.RightHand,
-          string,
-        );
+        equipmentSlotSet(player, ItemSlot.RightHand, string);
 
         const skill = calcTradeskillLevelForCharacter(
           player,
@@ -185,11 +182,7 @@ export class Tear extends MacroCommand {
       const string = itemCreate(determineClass(itemClass as MiscClass));
       string.mods.ounces = oz;
 
-      this.game.characterHelper.setEquipmentSlot(
-        player,
-        ItemSlot.RightHand,
-        string,
-      );
+      equipmentSlotSet(player, ItemSlot.RightHand, string);
 
       const skill = calcTradeskillLevelForCharacter(
         player,

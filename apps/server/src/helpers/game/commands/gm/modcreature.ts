@@ -3,6 +3,7 @@ import { merge } from 'lodash';
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
+import { characterRecalculateEverything } from '@lotr/equipment';
 
 export class GMModCreature extends MacroCommand {
   override aliases = ['@modcreature', '@modc'];
@@ -21,7 +22,7 @@ export class GMModCreature extends MacroCommand {
     );
     merge(target, formattedArgs);
 
-    this.game.characterHelper.recalculateEverything(target);
+    characterRecalculateEverything(target);
 
     this.sendMessage(
       player,

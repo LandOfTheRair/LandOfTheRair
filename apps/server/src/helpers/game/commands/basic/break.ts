@@ -2,6 +2,7 @@ import { itemIsOwnedBy, itemPropertyGet } from '@lotr/content';
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot, SoundEffect } from '@lotr/interfaces';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class Break extends MacroCommand {
   override aliases = ['break'];
@@ -45,7 +46,7 @@ export class Break extends MacroCommand {
       return this.sendMessage(player, 'That item is not yours to break!');
     }
 
-    this.game.characterHelper.setEquipmentSlot(player, itemSlot, undefined);
+    equipmentSlotSet(player, itemSlot, undefined);
 
     this.sendMessage(
       player,

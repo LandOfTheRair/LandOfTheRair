@@ -20,6 +20,7 @@ import { itemPropertyGet, itemPropertySet, itemCreate } from '@lotr/content';
 import { lobbyGetAccount } from '@lotr/lobby';
 import { getSilverCosmetics } from '@lotr/premium';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class CosmeticBehavior implements IAIBehavior {
   init(
@@ -96,7 +97,7 @@ export class CosmeticBehavior implements IAIBehavior {
         const cosmetic = itemPropertyGet(scroll, 'cosmetic');
 
         item.mods.cosmetic = { name: cosmetic?.name };
-        game.characterHelper.setLeftHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
 
         return 'Done! Look at how cool your item looks!';
       });
@@ -126,7 +127,7 @@ export class CosmeticBehavior implements IAIBehavior {
           `Cosmetic Scroll - ${startCase(cosmetic.name)}`,
         );
         itemPropertySet(item, 'cosmetic', undefined);
-        game.characterHelper.setLeftHand(player, scroll);
+        equipmentSlotSet(player, ItemSlot.LeftHand, scroll);
 
         return 'Done! Beware, this scroll is not bound to you!';
       });
@@ -234,7 +235,7 @@ export class CosmeticBehavior implements IAIBehavior {
           silverKey as SilverPurchase,
         );
         const item = itemCreate(`Cosmetic Scroll - ${itemSuffix}`);
-        game.characterHelper.setRightHand(player, item);
+        equipmentSlotSet(player, ItemSlot.RightHand, item);
 
         return 'Done! Beware, this scroll is not bound to you!';
       });

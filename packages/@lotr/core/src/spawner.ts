@@ -18,6 +18,7 @@ import { rollInOneHundred, rngLootChooseWithReplacement } from '@lotr/rng';
 import { visibilityCalculateFOV } from '@lotr/visibility';
 import { AllAIBehaviors } from './ai';
 import { effectsTick, effectAdd } from '@lotr/effects-engine';
+import { equipmentEffectsTryCast } from '@lotr/equipment';
 
 // the knowledge radius is 8, the rest is lead so a walking player finds the area refilled
 const DORMANT_WAKE_RANGE = 18;
@@ -541,7 +542,7 @@ export class Spawner implements ISpawner {
       effectAdd(npc, '', 'Dangerous');
     }
 
-    this.game.characterHelper.tryToCastEquipmentEffects(npc);
+    equipmentEffectsTryCast(npc);
 
     this.tryAttribute(npc);
     this.tryElitify(npc);

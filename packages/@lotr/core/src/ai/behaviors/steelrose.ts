@@ -16,6 +16,7 @@ import { itemGet, settingGameGet, itemCreate } from '@lotr/content';
 import { gainCurrency, hasCurrency, loseCurrency } from '@lotr/currency';
 import { premiumMarketListingsMax } from '@lotr/premium';
 import { worldMapStateGetForCharacter } from '@lotr/world';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class SteelroseBehavior implements IAIBehavior {
   init(
@@ -138,13 +139,13 @@ export class SteelroseBehavior implements IAIBehavior {
         }
 
         // empty the hand before the save, or the item can be moved and kept while it lists
-        game.characterHelper.setRightHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.RightHand, undefined);
 
         try {
           await game.marketDB.listItem(player, sellItem, price);
         } catch (e) {
           if (!player.items.equipment[ItemSlot.RightHand]) {
-            game.characterHelper.setRightHand(player, sellItem);
+            equipmentSlotSet(player, ItemSlot.RightHand, sellItem);
           } else {
             worldMapStateGetForCharacter(player)?.addItemToGround(
               player.x,
@@ -206,7 +207,7 @@ export class SteelroseBehavior implements IAIBehavior {
             return 'Your hands were full, so I put it on the ground!';
           }
 
-          game.characterHelper.setRightHand(player, item);
+          equipmentSlotSet(player, ItemSlot.RightHand, item);
         }
 
         return 'The item was taken successfully!';

@@ -8,6 +8,8 @@ import { DefaultAIBehavior } from './default';
 import { messageSendBannerToMap, messageSendToMap } from '@lotr/messages';
 import { itemCreate } from '@lotr/content';
 import { effectAdd, effectRemoveByName } from '@lotr/effects-engine';
+import { ItemSlot } from '@lotr/interfaces';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class CrazedTonwinAIBehavior extends DefaultAIBehavior {
   private trigger75 = false;
@@ -91,7 +93,7 @@ export class CrazedTonwinAIBehavior extends DefaultAIBehavior {
       'Crazed Tonwin Flail',
     ]) as string;
     const item = itemCreate(itemChoice);
-    this.game.characterHelper.setLeftHand(this.npc, item);
+    equipmentSlotSet(this.npc, ItemSlot.LeftHand, item);
   }
 
   private spawnBrother() {

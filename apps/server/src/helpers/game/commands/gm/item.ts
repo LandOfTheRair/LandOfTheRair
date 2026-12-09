@@ -2,6 +2,7 @@ import { itemExists, itemCreate } from '@lotr/content';
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class GMCreateItem extends MacroCommand {
   override aliases = ['@createitem', '@item', '@i'];
@@ -32,7 +33,7 @@ export class GMCreateItem extends MacroCommand {
     const item = itemCreate(itemName);
 
     if (hand) {
-      this.game.characterHelper.setEquipmentSlot(player, hand, item);
+      equipmentSlotSet(player, hand, item);
     } else {
       this.game.groundManager.addItemToGround(
         player.map,

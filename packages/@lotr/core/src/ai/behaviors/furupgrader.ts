@@ -27,6 +27,7 @@ import {
   itemRequirementsMerge,
 } from '@lotr/content';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class FurUpgraderBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -157,7 +158,7 @@ export class FurUpgraderBehavior implements IAIBehavior {
         itemPropertySet(rightHand, 'owner', player.username);
 
         itemUpgrade(rightHand, leftHand.name, true);
-        game.characterHelper.setLeftHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
 
         return 'Your item is upgraded!';
       });

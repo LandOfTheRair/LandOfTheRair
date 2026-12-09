@@ -1,11 +1,18 @@
 import { itemPropertyGet, settingGameGet } from '@lotr/content';
 import { worldGetMapAndState } from '@lotr/core';
-import type { ICharacter, IPlayer, ISimpleItem } from '@lotr/interfaces';
+import type { IPlayer, ISimpleItem } from '@lotr/interfaces';
 import { ItemClass, ItemSlot } from '@lotr/interfaces';
 import { Injectable } from 'injection-js';
 import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer } from '@lotr/messages';
 import { worldPlayerGet } from '@lotr/core';
+import {
+  corpseMoveOntoMap,
+  corpsePlayerRefGet,
+  corpsePlayerRefRemove,
+  corpsePlayerRefSet,
+  equipmentSlotSet,
+} from '@lotr/equipment';
 
 @Injectable()
 export class CorpseManager extends BaseService {
@@ -15,7 +22,6 @@ export class CorpseManager extends BaseService {
     string,
     { x: number; y: number; map: string }
   > = {}; // corpseuuid:map,x,y
-  private playerCorpseRefs: Record<string, ISimpleItem> = {}; // username:corpseitem
   private corpseExpiration: Record<string, number> = {}; // corpseuuid:rottime
 
   public async init() {}
@@ -65,7 +71,7 @@ export class CorpseManager extends BaseService {
 
     if (corpseUsername) {
       this.corpsePlayers[corpseUsername] = uuid;
-      this.playerCorpseRefs[corpseUsername] = corpse;
+      corpsePlayerRefSet(corpseUsername, corpse);
     }
   }
 
@@ -87,11 +93,11 @@ export class CorpseManager extends BaseService {
 
   // remove a player corpse - requires a call at a special time so it isn't just removed while players are holding it
   public removePlayerCorpse(username: string): void {
-    const corpse = this.playerCorpseRefs[username];
+    const corpse = corpsePlayerRefGet(username);
     if (!corpse) return;
 
     this.removeCorpse(corpse);
-    delete this.playerCorpseRefs[username];
+    corpsePlayerRefRemove(username);
 
     const { lastHeldBy, lastMap, lastX, lastY } = corpse.mods;
     if (lastHeldBy) {
@@ -102,13 +108,13 @@ export class CorpseManager extends BaseService {
           holdingPlayer.items.equipment[ItemSlot.RightHand]?.uuid ===
           corpse.uuid
         ) {
-          this.game.characterHelper.setRightHand(holdingPlayer, undefined);
+          equipmentSlotSet(holdingPlayer, ItemSlot.RightHand, undefined);
         }
 
         if (
           holdingPlayer.items.equipment[ItemSlot.LeftHand]?.uuid === corpse.uuid
         ) {
-          this.game.characterHelper.setLeftHand(holdingPlayer, undefined);
+          equipmentSlotSet(holdingPlayer, ItemSlot.LeftHand, undefined);
         }
 
         messageSendLogToPlayer(holdingPlayer, {
@@ -150,7 +156,7 @@ export class CorpseManager extends BaseService {
   // get a reference to a corpse, if possible
   public getCorpseRef(search: string): ISimpleItem | undefined {
     return (
-      this.playerCorpseRefs[search] ||
+      corpsePlayerRefGet(search) ||
       this.corpseRefs[this.corpsePlayers[search]] ||
       this.corpseRefs[search]
     );
@@ -165,13 +171,13 @@ export class CorpseManager extends BaseService {
       rightHand &&
       itemPropertyGet(rightHand, 'itemClass') === ItemClass.Corpse
     ) {
-      this.game.characterHelper.setRightHand(player, undefined);
+      equipmentSlotSet(player, ItemSlot.RightHand, undefined);
     }
     if (
       leftHand &&
       itemPropertyGet(leftHand, 'itemClass') === ItemClass.Corpse
     ) {
-      this.game.characterHelper.setLeftHand(player, undefined);
+      equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
     }
   }
 
@@ -184,7 +190,7 @@ export class CorpseManager extends BaseService {
       rightHand &&
       itemPropertyGet(rightHand, 'itemClass') === ItemClass.Corpse
     ) {
-      this.game.corpseManager.movePlayerCorpseOntoMap(rightHand, player);
+      corpseMoveOntoMap(rightHand, player);
       this.game.characterHelper.dropHand(player, 'right');
     }
 
@@ -192,37 +198,9 @@ export class CorpseManager extends BaseService {
       leftHand &&
       itemPropertyGet(leftHand, 'itemClass') === ItemClass.Corpse
     ) {
-      this.game.corpseManager.movePlayerCorpseOntoMap(leftHand, player);
+      corpseMoveOntoMap(leftHand, player);
       this.game.characterHelper.dropHand(player, 'left');
     }
-  }
-
-  // move a corpse from the map into a players hands
-  public markPlayerCorpseHeld(
-    corpse: ISimpleItem,
-    character: ICharacter,
-  ): void {
-    if (!corpse.mods.corpseUsername) return;
-    this.playerCorpseRefs[corpse.mods.corpseUsername] = corpse;
-
-    corpse.mods.lastHeldBy = (character as IPlayer).username;
-    delete corpse.mods.lastX;
-    delete corpse.mods.lastY;
-    delete corpse.mods.lastMap;
-  }
-
-  // move a corpse from a players hands onto the map
-  public movePlayerCorpseOntoMap(
-    corpse: ISimpleItem,
-    heldBy: ICharacter,
-  ): void {
-    if (!corpse.mods.corpseUsername) return;
-    this.playerCorpseRefs[corpse.mods.corpseUsername] = corpse;
-
-    corpse.mods.lastHeldBy = undefined;
-    corpse.mods.lastX = heldBy.x;
-    corpse.mods.lastY = heldBy.y;
-    corpse.mods.lastMap = heldBy.map;
   }
 
   // search a corpse and drop its items on the ground

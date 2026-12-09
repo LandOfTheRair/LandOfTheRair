@@ -3,6 +3,7 @@ import { itemSetOwner, traitLevelValue, itemCreate } from '@lotr/content';
 import type { ICharacter, IPlayer, SpellCastArgs } from '@lotr/interfaces';
 import { ItemSlot, Skill } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class ConjureHealing extends Spell {
   override cast(
@@ -43,6 +44,6 @@ export class ConjureHealing extends Spell {
 
     itemSetOwner(caster as IPlayer, healingItem);
 
-    this.game.characterHelper.setRightHand(caster, healingItem);
+    equipmentSlotSet(caster, ItemSlot.RightHand, healingItem);
   }
 }

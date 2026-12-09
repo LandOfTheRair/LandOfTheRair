@@ -490,8 +490,6 @@ export interface ICorpseManager extends IGameService {
   getCorpseRef(search: string): ISimpleItem | undefined;
   deleteCorpsesFromHandsOfPlayer(player: IPlayer): void;
   forciblyDropCorpsesHeldByPlayer(player: IPlayer): void;
-  markPlayerCorpseHeld(corpse: ISimpleItem, character: ICharacter): void;
-  movePlayerCorpseOntoMap(corpse: ISimpleItem, heldBy: ICharacter): void;
   searchCorpse(uuid: string): void;
 }
 
@@ -708,23 +706,12 @@ export interface INPCHelper extends IGameService {
 }
 
 export interface ICharacterHelper extends IGameService {
-  takeItemFromEitherHand(char: ICharacter, item: string): void;
-  setEquipmentSlot(
-    char: ICharacter,
-    slot: ItemSlot,
-    item: ISimpleItem | undefined,
-  ): void;
   tryDance(char: ICharacter): void;
   dropHand(char: ICharacter, hand: 'left' | 'right'): void;
   dropHands(char: ICharacter): void;
-  setRightHand(char: ICharacter, item: ISimpleItem | undefined): void;
-  setLeftHand(char: ICharacter, item: ISimpleItem | undefined): void;
   addAgro(char: ICharacter, target: ICharacter, amount: number): void;
   clearAgro(char: ICharacter, target: ICharacter): void;
-  recalculateEverything(character: ICharacter): void;
-  checkEncumberance(character: ICharacter): void;
   tick(character: ICharacter, tick: number): void;
-  tryToCastEquipmentEffects(character: ICharacter): void;
   abuseItemsForLearnedSkillAndGetEffect(
     character: ICharacter,
     spell: string,

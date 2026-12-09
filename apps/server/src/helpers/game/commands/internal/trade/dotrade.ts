@@ -4,6 +4,7 @@ import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemClass, ItemSlot } from '@lotr/interfaces';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class TradeCommand extends MacroCommand {
   override aliases = ['dotrade'];
@@ -54,8 +55,8 @@ export class TradeCommand extends MacroCommand {
     const emptyHand = getEmptyHand(target);
     if (!emptyHand) return this.sendMessage(player, 'Should not happen.');
 
-    this.game.characterHelper.setEquipmentSlot(target, emptyHand, item);
-    this.game.characterHelper.setEquipmentSlot(player, slot, undefined);
+    equipmentSlotSet(target, emptyHand, item);
+    equipmentSlotSet(player, slot, undefined);
 
     this.sendMessage(player, 'Traded item successfully.');
     this.sendMessage(target, `${player.name} gave you something!`);

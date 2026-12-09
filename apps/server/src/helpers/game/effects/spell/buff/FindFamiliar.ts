@@ -23,6 +23,10 @@ import { Hostility, ItemSlot, Stat } from '@lotr/interfaces';
 import { isArray } from 'lodash';
 import { Effect } from '../../../../../models';
 import { effectAdd, effectRemove } from '@lotr/effects-engine';
+import {
+  characterRecalculateEverything,
+  equipmentSlotSet,
+} from '@lotr/equipment';
 
 export class FindFamiliar extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -129,7 +133,7 @@ export class FindFamiliar extends Effect {
         (npc.stats[Stat.WIS] ?? 5) + traitLevelValue(char, 'FamiliarStrength');
 
       // buff the npc back to full
-      this.game.characterHelper.recalculateEverything(npc);
+      characterRecalculateEverything(npc);
       healToFull(npc);
       manaToFull(npc);
 
@@ -211,9 +215,9 @@ export class FindFamiliar extends Effect {
           copyItem.mods.owner = '';
           copyItem.mods.requirements = {};
 
-          this.game.characterHelper.setEquipmentSlot(pet, itemSlot, copyItem);
+          equipmentSlotSet(pet, itemSlot, copyItem);
         } else if (!itemRef) {
-          this.game.characterHelper.setEquipmentSlot(pet, itemSlot, undefined);
+          equipmentSlotSet(pet, itemSlot, undefined);
         }
       };
 

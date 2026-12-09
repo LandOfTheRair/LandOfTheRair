@@ -14,6 +14,7 @@ import { distanceFrom } from '@lotr/shared';
 import { gainCurrency } from '@lotr/currency';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class HalloweenCandyBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -37,19 +38,19 @@ export class HalloweenCandyBehavior implements IAIBehavior {
 
         if (rightHand) {
           if (rightHand.name === 'Halloween Zombie Brain') {
-            game.characterHelper.setRightHand(player, undefined);
+            equipmentSlotSet(player, ItemSlot.RightHand, undefined);
             gainCurrency(player, 5, Currency.Halloween);
             return "Thanks for the brains, chum. Here's 5 tokens, knock yourself out.";
           }
 
           if (rightHand.name === 'Halloween Candy Pile') {
-            game.characterHelper.setRightHand(player, undefined);
+            equipmentSlotSet(player, ItemSlot.RightHand, undefined);
             gainCurrency(player, 10, Currency.Halloween);
             return "Thanks for the candy, chum. Here's 10 tokens, knock yourself out.";
           }
 
           if (rightHand.name.includes('Halloween Candy - ')) {
-            game.characterHelper.setRightHand(player, undefined);
+            equipmentSlotSet(player, ItemSlot.RightHand, undefined);
             gainCurrency(player, 1, Currency.Halloween);
             return "Thanks for the candy, chum. Here's a token, don't spend it all in one place.";
           }

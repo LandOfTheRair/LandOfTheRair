@@ -20,6 +20,7 @@ import {
   questIsComplete,
   questProgressGet,
 } from '@lotr/quests';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class ChristmasSantaBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -42,7 +43,7 @@ export class ChristmasSantaBehavior implements IAIBehavior {
           questData.count - count < gift.threshold
         ) {
           const itemRef = itemCreate(gift.item);
-          game.characterHelper.setRightHand(player, itemRef);
+          equipmentSlotSet(player, ItemSlot.RightHand, itemRef);
         }
       });
 
@@ -69,7 +70,7 @@ export class ChristmasSantaBehavior implements IAIBehavior {
             'Christmas Gift -',
           )
         ) {
-          game.characterHelper.setRightHand(player, undefined);
+          equipmentSlotSet(player, ItemSlot.RightHand, undefined);
           gainCurrency(player, 15, Currency.Christmas);
           updateGiftsCount(player, 1);
           return 'Thanks for the gift!';

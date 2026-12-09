@@ -20,6 +20,7 @@ import {
   itemRequirementsMerge,
 } from '@lotr/content';
 import { distanceFrom } from '@lotr/shared';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class UpgraderBehavior implements IAIBehavior {
   init(
@@ -146,7 +147,7 @@ export class UpgraderBehavior implements IAIBehavior {
         );
         itemPropertySet(rightHand, 'owner', player.username);
 
-        game.characterHelper.setLeftHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
 
         return 'Your item is upgraded!';
       });

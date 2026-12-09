@@ -12,6 +12,7 @@ import { distanceFrom } from '@lotr/shared';
 
 import { itemIsOwnedBy, itemPropertyGet } from '@lotr/content';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class ItemModderBehavior implements IAIBehavior {
   init(
@@ -79,7 +80,7 @@ export class ItemModderBehavior implements IAIBehavior {
           }
 
           rightHand.mods.proneChance = 0;
-          game.characterHelper.setLeftHand(player, undefined);
+          equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
           return 'Done! No more proning.';
         }
 

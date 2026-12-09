@@ -2,6 +2,7 @@ import { getStat, healToFull, manaToFull } from '@lotr/characters';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Stat } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { characterRecalculateEverything } from '@lotr/equipment';
 
 export class FindFamiliarDistraction extends Spell {
   override getDuration(caster: ICharacter | undefined) {
@@ -32,7 +33,7 @@ export class FindFamiliarDistraction extends Spell {
       pet.name = 'dancing shadow';
       pet.affiliation = `${caster.name}'s Distraction`;
 
-      this.game.characterHelper.recalculateEverything(pet);
+      characterRecalculateEverything(pet);
       healToFull(pet);
       manaToFull(pet);
     });

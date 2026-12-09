@@ -24,6 +24,7 @@ import {
   trinketGoldCost,
 } from '@lotr/shared';
 import { dialogSendNPCMessageToPlayer } from '../../dialog';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class TrinketManagerBehavior implements IAIBehavior {
   init(
@@ -53,11 +54,7 @@ export class TrinketManagerBehavior implements IAIBehavior {
       return;
     }
 
-    game.characterHelper.setEquipmentSlot(
-      npc,
-      ItemSlot.RightHand,
-      itemCreate(behavior.trinketName),
-    );
+    equipmentSlotSet(npc, ItemSlot.RightHand, itemCreate(behavior.trinketName));
 
     try {
       parser
@@ -80,8 +77,9 @@ export class TrinketManagerBehavior implements IAIBehavior {
                 return ownedMessage;
               }
 
-              game.characterHelper.setRightHand(
+              equipmentSlotSet(
                 player,
+                ItemSlot.RightHand,
                 itemCreate(behavior.trinketName),
               );
 

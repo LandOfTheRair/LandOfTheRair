@@ -25,6 +25,7 @@ import {
   inventoryAddItemToSack,
 } from '@lotr/inventory';
 import { messageSendLogToRadius } from '@lotr/messages';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class Craft extends MacroCommand {
   override aliases = ['craft'];
@@ -276,7 +277,7 @@ export class Craft extends MacroCommand {
     if (ingredients) {
       foundIngredients.forEach((foundItem) => {
         if (foundItem.source === 'left') {
-          this.game.characterHelper.setLeftHand(player, undefined);
+          equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
           return;
         }
 
@@ -315,7 +316,7 @@ export class Craft extends MacroCommand {
     if (isSackable && inventorySackSpaceLeft(player) > 0) {
       inventoryAddItemToSack(player, item);
     } else {
-      this.game.characterHelper.setRightHand(player, item);
+      equipmentSlotSet(player, ItemSlot.RightHand, item);
     }
 
     addStatistic(player, `${recipe.recipeType}crafts` as TrackedStatistic, 1);

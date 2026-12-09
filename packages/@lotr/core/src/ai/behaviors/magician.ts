@@ -19,6 +19,7 @@ import { distanceFrom } from '@lotr/shared';
 import { forceSpellLearnStatus, hasLearned } from '@lotr/characters';
 import { itemPropertiesGet } from '@lotr/content';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class MagicianBehavior implements IAIBehavior {
   init(
@@ -122,7 +123,7 @@ export class MagicianBehavior implements IAIBehavior {
         }
 
         rightHand.mods.trait = { name: leftTrait.name, level: leftTrait.level };
-        game.characterHelper.setLeftHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
 
         return 'Enjoy your new imbued item!';
       });

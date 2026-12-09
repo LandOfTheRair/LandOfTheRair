@@ -14,6 +14,7 @@ import { GameServerResponse, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { achievementEarn } from '@lotr/characters';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class TreasureClaimerBehavior implements IAIBehavior {
   init(
@@ -109,7 +110,7 @@ export class TreasureClaimerBehavior implements IAIBehavior {
         }
 
         const item: ISimpleItem = itemCreate(randomItem.name);
-        game.characterHelper.setRightHand(player, item);
+        equipmentSlotSet(player, ItemSlot.RightHand, item);
 
         dailyQuestFinish(player, claimKey);
 

@@ -106,6 +106,7 @@ import {
 } from '@lotr/rng';
 import { inventoryAddItemToSack } from '@lotr/inventory';
 import { effectAdd } from '@lotr/effects-engine';
+import { characterRecalculateEverything } from '@lotr/equipment';
 
 // functions related to CREATING an NPC
 // not to be confused with NPCHelper which is for HELPER FUNCTIONS that MODIFY NPCs
@@ -488,7 +489,7 @@ export class NPCCreator extends BaseService {
       effectAdd(baseChar, '', effect.name, { effect: effectData }, false);
     });
 
-    this.game.characterHelper.recalculateEverything(baseChar);
+    characterRecalculateEverything(baseChar);
 
     healToFull(baseChar);
     manaToFull(baseChar);

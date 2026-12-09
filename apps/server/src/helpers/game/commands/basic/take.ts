@@ -13,6 +13,7 @@ import {
   inventoryRemoveItemFromPouch,
   inventoryRemoveItemFromSack,
 } from '@lotr/inventory';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class Take extends MacroCommand {
   override aliases = ['take'];
@@ -103,7 +104,7 @@ export class Take extends MacroCommand {
 
     if (!item) return this.sendMessage(char, 'No matching item found.');
 
-    if (!rightHand) this.game.characterHelper.setRightHand(char, item);
-    else this.game.characterHelper.setLeftHand(char, item);
+    if (!rightHand) equipmentSlotSet(char, ItemSlot.RightHand, item);
+    else equipmentSlotSet(char, ItemSlot.LeftHand, item);
   }
 }

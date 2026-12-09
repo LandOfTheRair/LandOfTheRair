@@ -31,6 +31,7 @@ import { worldGetMapAndState } from '@lotr/world';
 import { messageSendSimple } from '@lotr/messages';
 import { worldPlayerGet } from '@lotr/world';
 import { characterPermanentStatGain } from '@lotr/characters';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 function cantTrainReason(
   player: IPlayer,
@@ -297,7 +298,7 @@ export class TrainerBehavior implements IAIBehavior {
         // if we ran out of gold, banish it
         rightHand.mods.value -= coinsTaken;
         if (rightHand.mods.value <= 0) {
-          game.characterHelper.setRightHand(player, undefined);
+          equipmentSlotSet(player, ItemSlot.RightHand, undefined);
         }
 
         return 'I hope the training pays off!';

@@ -87,6 +87,7 @@ import { visibilityCanSeeThroughStealthOf } from '@lotr/visibility';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
 import { effectAdd } from '@lotr/effects-engine';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 interface IActionResult {
   messages: string[];
@@ -573,11 +574,7 @@ export class DialogActionHelper
         return;
       }
 
-      this.game.characterHelper.setEquipmentSlot(
-        player,
-        checkSlot as ItemSlot,
-        undefined,
-      );
+      equipmentSlotSet(player, checkSlot as ItemSlot, undefined);
 
       didSucceed = true;
     });
@@ -626,11 +623,7 @@ export class DialogActionHelper
       if (slotItem) return;
 
       const simpleItem = itemCreate(template(item.name)(player));
-      this.game.characterHelper.setEquipmentSlot(
-        player,
-        checkSlot as ItemSlot,
-        simpleItem,
-      );
+      equipmentSlotSet(player, checkSlot as ItemSlot, simpleItem);
 
       didSucceed = true;
     });
@@ -694,11 +687,7 @@ export class DialogActionHelper
       if (!slotItem) return;
 
       const simpleItem = itemCreate(template(item.name)(player));
-      this.game.characterHelper.setEquipmentSlot(
-        player,
-        checkSlot as ItemSlot,
-        simpleItem,
-      );
+      equipmentSlotSet(player, checkSlot as ItemSlot, simpleItem);
 
       const oldStats = itemPropertyGet(slotItem, 'stats');
 

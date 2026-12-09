@@ -4,6 +4,7 @@ import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { EquipHash, ItemSlot, Stat } from '@lotr/interfaces';
 import { cleanNumber } from '@lotr/shared';
 import { sortBy } from 'lodash';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class GMGearUp extends MacroCommand {
   override aliases = ['@gearup', '@gear', '@gu'];
@@ -59,34 +60,18 @@ export class GMGearUp extends MacroCommand {
       }
 
       if (itemSlot === ItemSlot.Ring) {
-        this.game.characterHelper.setEquipmentSlot(
-          player,
-          ItemSlot.Ring1,
-          chosenItem,
-        );
-        this.game.characterHelper.setEquipmentSlot(
-          player,
-          ItemSlot.Ring2,
-          chosenItem,
-        );
+        equipmentSlotSet(player, ItemSlot.Ring1, chosenItem);
+        equipmentSlotSet(player, ItemSlot.Ring2, chosenItem);
         return;
       }
 
       if (itemSlot === ItemSlot.Robe) {
-        this.game.characterHelper.setEquipmentSlot(
-          player,
-          ItemSlot.Robe1,
-          chosenItem,
-        );
-        this.game.characterHelper.setEquipmentSlot(
-          player,
-          ItemSlot.Robe2,
-          chosenItem,
-        );
+        equipmentSlotSet(player, ItemSlot.Robe1, chosenItem);
+        equipmentSlotSet(player, ItemSlot.Robe2, chosenItem);
         return;
       }
 
-      this.game.characterHelper.setEquipmentSlot(player, itemSlot, chosenItem);
+      equipmentSlotSet(player, itemSlot, chosenItem);
     });
   }
 }

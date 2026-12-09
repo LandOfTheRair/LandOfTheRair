@@ -38,6 +38,10 @@ import {
 import { messageSendSimple } from '@lotr/messages';
 import { rngLootChooseWithReplacement } from '@lotr/rng';
 import { effectAdd } from '@lotr/effects-engine';
+import {
+  characterRecalculateEverything,
+  equipmentSlotSet,
+} from '@lotr/equipment';
 
 // functions related to MODIFYING an item
 
@@ -120,7 +124,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
     item.mods.condition = Math.max(0, item.mods.condition);
 
     if (itemIsBroken(item)) {
-      this.game.characterHelper.recalculateEverything(character);
+      characterRecalculateEverything(character);
     }
   }
 
@@ -272,7 +276,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
 
     // remove if we got an empty one
     if (shouldRemove) {
-      this.game.characterHelper.setEquipmentSlot(player, source, undefined);
+      equipmentSlotSet(player, source, undefined);
     }
 
     // if we magically have succor info, we teleport
@@ -300,12 +304,12 @@ export class ItemHelper extends BaseService implements IItemHelper {
 
         // it broke, rip
         if (useEffect.uses - 1 <= 0) {
-          this.game.characterHelper.setEquipmentSlot(player, source, undefined);
+          equipmentSlotSet(player, source, undefined);
           messageSendSimple(
             player,
             `Your ${itemClass?.toLowerCase() || 'item'} has fizzled and turned to dust.`,
           );
-          this.game.characterHelper.recalculateEverything(player);
+          characterRecalculateEverything(player);
         }
       }
     }
@@ -466,7 +470,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
     }
 
     const itemRef = itemCreate(choice);
-    this.game.characterHelper.setEquipmentSlot(player, source, itemRef);
+    equipmentSlotSet(player, source, itemRef);
 
     messageSendSimple(player, 'You got something out of the box!');
   }

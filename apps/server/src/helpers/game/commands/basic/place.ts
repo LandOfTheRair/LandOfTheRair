@@ -13,6 +13,7 @@ import {
   inventoryAddItemToPouch,
   inventoryAddItemToSack,
 } from '@lotr/inventory';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class Place extends MacroCommand {
   override aliases = ['place'];
@@ -103,7 +104,7 @@ export class Place extends MacroCommand {
     }
 
     if (hand! === 'right') {
-      this.game.characterHelper.setRightHand(char, undefined);
-    } else this.game.characterHelper.setLeftHand(char, undefined);
+      equipmentSlotSet(char, ItemSlot.RightHand, undefined);
+    } else equipmentSlotSet(char, ItemSlot.LeftHand, undefined);
   }
 }

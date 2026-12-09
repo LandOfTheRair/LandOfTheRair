@@ -56,6 +56,7 @@ import {
   effectRemoveByName,
   effectsClearForDeath,
 } from '@lotr/effects-engine';
+import { equipmentEffectsTryCast, equipmentSlotSet } from '@lotr/equipment';
 
 @Injectable()
 export class DeathHelper extends BaseService {
@@ -151,7 +152,7 @@ export class DeathHelper extends BaseService {
       }
     }
 
-    this.game.characterHelper.tryToCastEquipmentEffects(player);
+    equipmentEffectsTryCast(player);
 
     const defaultInvulnDuration =
       settingGameGet('character', 'defaultInvulnDuration') ?? 3;
@@ -513,11 +514,7 @@ export class DeathHelper extends BaseService {
       if (itemSlot === ItemSlot.Potion) return;
 
       allItemDrops.push({ ...pickSlot(), item });
-      this.game.characterHelper.setEquipmentSlot(
-        character,
-        itemSlot as ItemSlot,
-        undefined,
-      );
+      equipmentSlotSet(character, itemSlot as ItemSlot, undefined);
     });
 
     // take the belt & sack

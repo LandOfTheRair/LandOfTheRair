@@ -10,6 +10,7 @@ import { rollInOneHundred, rngLootChooseWithoutReplacement } from '@lotr/rng';
 import { worldGetMapAndState } from '@lotr/world';
 import { messageSendLogToPlayer } from '@lotr/messages';
 import { itemCreate } from '@lotr/content';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 const tokenTable = [
   { result: 2, chance: 15 },
@@ -65,7 +66,7 @@ export class ThanksgivingTurkeyBehavior implements IAIBehavior {
             player.items.equipment[ItemSlot.RightHand].name ===
             'Thanksgiving Turkey Feather'
           ) {
-            game.characterHelper.setRightHand(player, undefined);
+            equipmentSlotSet(player, ItemSlot.RightHand, undefined);
 
             if (rollInOneHundred(90)) {
               const results = rngLootChooseWithoutReplacement(tokenTable);
@@ -84,7 +85,7 @@ export class ThanksgivingTurkeyBehavior implements IAIBehavior {
                 rawItem.mods.value = random(10000, 500000) as number;
               }
 
-              game.characterHelper.setRightHand(player, rawItem);
+              equipmentSlotSet(player, ItemSlot.RightHand, rawItem);
             }
 
             this.usesRemaining--;

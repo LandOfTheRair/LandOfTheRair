@@ -6,6 +6,7 @@ import {
 import { SkillCommand } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemClass, ItemSlot, Skill } from '@lotr/interfaces';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class Set extends SkillCommand {
   override aliases = ['set'];
@@ -45,7 +46,7 @@ export class Set extends SkillCommand {
     rightHand.mods.trapUses = (trapUses ?? 1) - 1;
 
     if (rightHand.mods.trapUses <= 0) {
-      this.game.characterHelper.setRightHand(player, undefined);
+      equipmentSlotSet(player, ItemSlot.RightHand, undefined);
     }
 
     this.game.playerHelper.gainSkill(player, Skill.Thievery, 3);

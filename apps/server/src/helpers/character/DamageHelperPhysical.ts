@@ -75,6 +75,7 @@ import {
 import { distanceFrom } from '@lotr/shared';
 import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
 import { effectAdd, effectRemove } from '@lotr/effects-engine';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 interface WeaponAttackStats {
   damage: number[];
@@ -402,7 +403,7 @@ export class DamageHelperPhysical extends BaseService {
     };
 
     if (breakTypes[itemClass as ItemClass]) {
-      this.game.characterHelper.setEquipmentSlot(attacker, hand, undefined);
+      equipmentSlotSet(attacker, hand, undefined);
       messageSendLogToRadius(
         attacker,
         5,
@@ -413,10 +414,10 @@ export class DamageHelperPhysical extends BaseService {
       itemPropertySet(item, 'shots', shots - 1);
 
       if (shots - 1 <= 0) {
-        this.game.characterHelper.setEquipmentSlot(attacker, hand, undefined);
+        equipmentSlotSet(attacker, hand, undefined);
       }
     } else {
-      this.game.characterHelper.setEquipmentSlot(attacker, hand, undefined);
+      equipmentSlotSet(attacker, hand, undefined);
 
       const {
         state,
@@ -1428,11 +1429,7 @@ export class DamageHelperPhysical extends BaseService {
       if (!rollTraitValue(attacker, 'EndlessQuiver')) {
         itemPropertySet(ammo, 'shots', numShots - 1);
         if (numShots - 1 <= 0) {
-          this.game.characterHelper.setEquipmentSlot(
-            attacker,
-            ItemSlot.Ammo,
-            undefined,
-          );
+          equipmentSlotSet(attacker, ItemSlot.Ammo, undefined);
         }
       }
     }

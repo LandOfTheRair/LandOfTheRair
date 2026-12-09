@@ -3,6 +3,7 @@ import { itemSetOwner, itemCreate } from '@lotr/content';
 import type { ICharacter, IPlayer, SpellCastArgs } from '@lotr/interfaces';
 import { ItemSlot, Skill, Stat } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class ConjureShield extends Spell {
   override cast(
@@ -42,6 +43,6 @@ export class ConjureShield extends Spell {
 
     itemSetOwner(caster as IPlayer, item);
 
-    this.game.characterHelper.setLeftHand(caster, item);
+    equipmentSlotSet(caster, ItemSlot.LeftHand, item);
   }
 }

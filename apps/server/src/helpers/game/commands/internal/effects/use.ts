@@ -7,6 +7,7 @@ import {
   inventoryRemoveItemFromPouch,
   inventoryRemoveItemFromSack,
 } from '@lotr/inventory';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class UseCommand extends MacroCommand {
   override aliases = ['use', 'eat', 'consume'];
@@ -41,7 +42,7 @@ export class UseCommand extends MacroCommand {
       const item = player.items.sack.items[slot];
       if (item) {
         inventoryRemoveItemFromSack(player, slot);
-        this.game.characterHelper.setEquipmentSlot(player, emptyHand, item);
+        equipmentSlotSet(player, emptyHand, item);
         useItemInHand(emptyHand);
       } else {
         this.sendMessage(player, 'You reach into your sack, and grab air.');
@@ -54,7 +55,7 @@ export class UseCommand extends MacroCommand {
       const item = player.accountLockers.pouch.items[slot];
       if (item) {
         inventoryRemoveItemFromPouch(player, slot);
-        this.game.characterHelper.setEquipmentSlot(player, emptyHand, item);
+        equipmentSlotSet(player, emptyHand, item);
         useItemInHand(emptyHand);
       } else {
         this.sendMessage(player, 'You reach into your pouch, and grab air.');
@@ -87,7 +88,7 @@ export class UseCommand extends MacroCommand {
         const itemDefType = itemPropertyGet(item, 'itemClass');
         if (!itemDefType) return;
 
-        this.game.characterHelper.setEquipmentSlot(player, emptyHand, item);
+        equipmentSlotSet(player, emptyHand, item);
         state.removeItemFromGround(
           player.x,
           player.y,

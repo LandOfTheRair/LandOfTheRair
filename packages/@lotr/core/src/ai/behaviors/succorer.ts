@@ -12,6 +12,7 @@ import { distanceFrom } from '@lotr/shared';
 
 import { premiumSuccorOzMax } from '@lotr/premium';
 import { worldItemCreateSuccor } from '@lotr/world';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class SuccorerBehavior implements IAIBehavior {
   init(
@@ -69,7 +70,7 @@ export class SuccorerBehavior implements IAIBehavior {
           npc.y,
           premiumSuccorOzMax(player, succorOz),
         );
-        game.characterHelper.setRightHand(player, succorItem);
+        equipmentSlotSet(player, ItemSlot.RightHand, succorItem);
 
         return 'You take a succor fruit!';
       });

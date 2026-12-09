@@ -4,6 +4,7 @@ import type { ICharacter, IPlayer, SpellCastArgs } from '@lotr/interfaces';
 import { ItemSlot, Skill } from '@lotr/interfaces';
 import { premiumSuccorOzMax } from '@lotr/premium';
 import { Spell } from '../../../../models/world/Spell';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class Succor extends Spell {
   override cast(
@@ -43,6 +44,6 @@ export class Succor extends Spell {
       premiumSuccorOzMax(caster as IPlayer, maxOz),
     );
 
-    this.game.characterHelper.setRightHand(caster, succorItem);
+    equipmentSlotSet(caster, ItemSlot.RightHand, succorItem);
   }
 }

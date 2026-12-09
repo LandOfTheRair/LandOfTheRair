@@ -22,6 +22,7 @@ import { itemPropertiesGet, itemSetOwner, itemCreate } from '@lotr/content';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { worldMapStateGetForCharacter } from '@lotr/world';
 import { messageSendLogToRadius } from '@lotr/messages';
+import { equipmentSlotSet } from '@lotr/equipment';
 
 export class TannerBehavior implements IAIBehavior {
   private messages: string[] = [];
@@ -144,7 +145,7 @@ export class TannerBehavior implements IAIBehavior {
 
         const item = itemCreate(tansFor);
         itemSetOwner(player, item);
-        game.characterHelper.setRightHand(player, item);
+        equipmentSlotSet(player, ItemSlot.RightHand, item);
 
         if (searchItems && (searchItems?.length ?? 0) > 0) {
           const state = worldMapStateGetForCharacter(player);

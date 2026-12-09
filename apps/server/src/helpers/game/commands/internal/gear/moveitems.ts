@@ -65,6 +65,10 @@ import {
   inventorySellItem,
 } from '@lotr/inventory';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
+import {
+  characterRecalculateEverything,
+  equipmentSlotSet,
+} from '@lotr/equipment';
 
 const origins = [
   'R', // right hand
@@ -136,7 +140,7 @@ export class MoveItems extends MacroCommand {
     }
 
     if (updateEquipmentSlots[srcSlot] || updateEquipmentSlots[destSlot]) {
-      this.game.characterHelper.recalculateEverything(player);
+      characterRecalculateEverything(player);
     }
   }
 
@@ -181,7 +185,7 @@ export class MoveItems extends MacroCommand {
         inventoryRemoveItemsFromPouchByUUID(player, [srcItem.uuid]);
       }
 
-      this.game.characterHelper.setEquipmentSlot(player, itemSlot, srcItem);
+      equipmentSlotSet(player, itemSlot, srcItem);
       this.game.itemHelper.useItemInSlot(player, itemSlot);
       return retVal;
     }
@@ -437,10 +441,10 @@ export class MoveItems extends MacroCommand {
         }
 
         if (rightHand && !leftHand) {
-          this.game.characterHelper.setLeftHand(player, rightHand);
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, rightHand);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         } else if (!rightHand) {
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         }
 
         break;
@@ -456,10 +460,10 @@ export class MoveItems extends MacroCommand {
         }
 
         if (leftHand && !rightHand) {
-          this.game.characterHelper.setRightHand(player, leftHand);
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, leftHand);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         } else if (!leftHand) {
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         }
 
         break;
@@ -515,8 +519,8 @@ export class MoveItems extends MacroCommand {
         // LtR
         const rightHand = player.items.equipment[ItemSlot.RightHand];
 
-        this.game.characterHelper.setLeftHand(player, rightHand);
-        this.game.characterHelper.setRightHand(player, srcItem);
+        equipmentSlotSet(player, ItemSlot.LeftHand, rightHand);
+        equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         break;
       }
 
@@ -533,7 +537,7 @@ export class MoveItems extends MacroCommand {
         }
 
         inventoryAddItemToSack(player, srcItem);
-        this.game.characterHelper.setLeftHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
         break;
       }
 
@@ -550,7 +554,7 @@ export class MoveItems extends MacroCommand {
         }
 
         inventoryAddItemToPouch(player, srcItem);
-        this.game.characterHelper.setLeftHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
         break;
       }
 
@@ -567,7 +571,7 @@ export class MoveItems extends MacroCommand {
         }
 
         inventoryAddItemToBelt(player, srcItem);
-        this.game.characterHelper.setLeftHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
         break;
       }
 
@@ -592,8 +596,8 @@ export class MoveItems extends MacroCommand {
           );
         }
 
-        this.game.characterHelper.setLeftHand(player, undefined);
-        this.game.characterHelper.setEquipmentSlot(player, equipSlot, srcItem);
+        equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
+        equipmentSlotSet(player, equipSlot, srcItem);
 
         break;
       }
@@ -616,7 +620,7 @@ export class MoveItems extends MacroCommand {
           player.y,
         );
 
-        this.game.characterHelper.setLeftHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
         state.addItemToGround(dropX, dropY, srcItem);
 
         break;
@@ -634,7 +638,7 @@ export class MoveItems extends MacroCommand {
           return this.sendMessage(player, "The merchant won't accept that.");
         }
 
-        this.game.characterHelper.setLeftHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
         inventorySellItem(player, srcItem);
 
         break;
@@ -654,7 +658,7 @@ export class MoveItems extends MacroCommand {
           srcItem,
           inventoryGetLockerFromString(player, destSlot),
         );
-        this.game.characterHelper.setLeftHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
         break;
       }
 
@@ -692,11 +696,11 @@ export class MoveItems extends MacroCommand {
           inventoryAddMaterial(player, materialRef, takeOz);
 
           if (srcItem.mods.ounces <= 0) {
-            this.game.characterHelper.setLeftHand(player, undefined);
+            equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
           }
         } else {
           inventoryAddMaterial(player, materialRef, 1);
-          this.game.characterHelper.setLeftHand(player, undefined);
+          equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
         }
 
         break;
@@ -733,8 +737,8 @@ export class MoveItems extends MacroCommand {
         // RtL
         const leftHand = player.items.equipment[ItemSlot.LeftHand];
 
-        this.game.characterHelper.setLeftHand(player, srcItem);
-        this.game.characterHelper.setRightHand(player, leftHand);
+        equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
+        equipmentSlotSet(player, ItemSlot.RightHand, leftHand);
         break;
       }
 
@@ -751,7 +755,7 @@ export class MoveItems extends MacroCommand {
         }
 
         inventoryAddItemToSack(player, srcItem);
-        this.game.characterHelper.setRightHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.RightHand, undefined);
         break;
       }
 
@@ -768,7 +772,7 @@ export class MoveItems extends MacroCommand {
         }
 
         inventoryAddItemToPouch(player, srcItem);
-        this.game.characterHelper.setRightHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.RightHand, undefined);
         break;
       }
 
@@ -785,7 +789,7 @@ export class MoveItems extends MacroCommand {
         }
 
         inventoryAddItemToBelt(player, srcItem);
-        this.game.characterHelper.setRightHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.RightHand, undefined);
         break;
       }
 
@@ -810,8 +814,8 @@ export class MoveItems extends MacroCommand {
           );
         }
 
-        this.game.characterHelper.setRightHand(player, undefined);
-        this.game.characterHelper.setEquipmentSlot(player, equipSlot, srcItem);
+        equipmentSlotSet(player, ItemSlot.RightHand, undefined);
+        equipmentSlotSet(player, equipSlot, srcItem);
 
         break;
       }
@@ -834,7 +838,7 @@ export class MoveItems extends MacroCommand {
           player.y,
         );
 
-        this.game.characterHelper.setRightHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.RightHand, undefined);
         state.addItemToGround(dropX, dropY, srcItem);
 
         break;
@@ -852,7 +856,7 @@ export class MoveItems extends MacroCommand {
           return this.sendMessage(player, "The merchant won't accept that.");
         }
 
-        this.game.characterHelper.setRightHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.RightHand, undefined);
         inventorySellItem(player, srcItem);
 
         break;
@@ -872,7 +876,7 @@ export class MoveItems extends MacroCommand {
           srcItem,
           inventoryGetLockerFromString(player, destSlot),
         );
-        this.game.characterHelper.setRightHand(player, undefined);
+        equipmentSlotSet(player, ItemSlot.RightHand, undefined);
         break;
       }
 
@@ -910,7 +914,7 @@ export class MoveItems extends MacroCommand {
           inventoryAddMaterial(player, materialRef, takeOz);
 
           if (srcItem.mods.ounces <= 0) {
-            this.game.characterHelper.setRightHand(player, undefined);
+            equipmentSlotSet(player, ItemSlot.RightHand, undefined);
           }
         } else {
           if (materialSpaceLeft <= 0) {
@@ -921,7 +925,7 @@ export class MoveItems extends MacroCommand {
           }
 
           inventoryAddMaterial(player, materialRef, 1);
-          this.game.characterHelper.setRightHand(player, undefined);
+          equipmentSlotSet(player, ItemSlot.RightHand, undefined);
         }
 
         break;
@@ -973,20 +977,12 @@ export class MoveItems extends MacroCommand {
         }
 
         if (rightHand && !leftHand) {
-          this.game.characterHelper.setEquipmentSlot(
-            player,
-            origSlot as ItemSlot,
-            undefined,
-          );
-          this.game.characterHelper.setLeftHand(player, rightHand);
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, origSlot as ItemSlot, undefined);
+          equipmentSlotSet(player, ItemSlot.LeftHand, rightHand);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         } else if (!rightHand) {
-          this.game.characterHelper.setEquipmentSlot(
-            player,
-            origSlot as ItemSlot,
-            undefined,
-          );
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, origSlot as ItemSlot, undefined);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         }
 
         break;
@@ -1002,20 +998,12 @@ export class MoveItems extends MacroCommand {
         }
 
         if (leftHand && !rightHand) {
-          this.game.characterHelper.setEquipmentSlot(
-            player,
-            origSlot as ItemSlot,
-            undefined,
-          );
-          this.game.characterHelper.setRightHand(player, leftHand);
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, origSlot as ItemSlot, undefined);
+          equipmentSlotSet(player, ItemSlot.RightHand, leftHand);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         } else if (!leftHand) {
-          this.game.characterHelper.setEquipmentSlot(
-            player,
-            origSlot as ItemSlot,
-            undefined,
-          );
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, origSlot as ItemSlot, undefined);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         }
 
         break;
@@ -1028,11 +1016,7 @@ export class MoveItems extends MacroCommand {
         }
 
         inventoryAddItemToSack(player, srcItem);
-        this.game.characterHelper.setEquipmentSlot(
-          player,
-          origSlot as ItemSlot,
-          undefined,
-        );
+        equipmentSlotSet(player, origSlot as ItemSlot, undefined);
         break;
       }
 
@@ -1043,11 +1027,7 @@ export class MoveItems extends MacroCommand {
         }
 
         inventoryAddItemToPouch(player, srcItem);
-        this.game.characterHelper.setEquipmentSlot(
-          player,
-          origSlot as ItemSlot,
-          undefined,
-        );
+        equipmentSlotSet(player, origSlot as ItemSlot, undefined);
         break;
       }
 
@@ -1058,11 +1038,7 @@ export class MoveItems extends MacroCommand {
         }
 
         inventoryAddItemToBelt(player, srcItem);
-        this.game.characterHelper.setEquipmentSlot(
-          player,
-          origSlot as ItemSlot,
-          undefined,
-        );
+        equipmentSlotSet(player, origSlot as ItemSlot, undefined);
         break;
       }
 
@@ -1073,21 +1049,13 @@ export class MoveItems extends MacroCommand {
           srcItem,
           inventoryGetLockerFromString(player, destSlot),
         );
-        this.game.characterHelper.setEquipmentSlot(
-          player,
-          origSlot as ItemSlot,
-          undefined,
-        );
+        equipmentSlotSet(player, origSlot as ItemSlot, undefined);
         break;
       }
 
       case 'G': {
         // EtG
-        this.game.characterHelper.setEquipmentSlot(
-          player,
-          origSlot as ItemSlot,
-          undefined,
-        );
+        equipmentSlotSet(player, origSlot as ItemSlot, undefined);
 
         const {
           state,
@@ -1150,15 +1118,15 @@ export class MoveItems extends MacroCommand {
             return this.sendMessage(player, 'Could not take item from belt.');
           }
 
-          this.game.characterHelper.setLeftHand(player, rightHand);
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, rightHand);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         } else if (!rightHand) {
           const did = inventoryRemoveItemFromBelt(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from belt.');
           }
 
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         }
 
         break;
@@ -1179,15 +1147,15 @@ export class MoveItems extends MacroCommand {
             return this.sendMessage(player, 'Could not take item from belt.');
           }
 
-          this.game.characterHelper.setRightHand(player, leftHand);
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, leftHand);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         } else if (!leftHand) {
           const did = inventoryRemoveItemFromBelt(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from belt.');
           }
 
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         }
 
         break;
@@ -1234,7 +1202,7 @@ export class MoveItems extends MacroCommand {
           return this.sendMessage(player, 'Could not take item from belt.');
         }
 
-        this.game.characterHelper.setEquipmentSlot(player, equipSlot, srcItem);
+        equipmentSlotSet(player, equipSlot, srcItem);
 
         break;
       }
@@ -1338,15 +1306,15 @@ export class MoveItems extends MacroCommand {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
 
-          this.game.characterHelper.setLeftHand(player, rightHand);
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, rightHand);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         } else if (!rightHand) {
           const did = inventoryRemoveItemFromSack(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
 
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         }
 
         break;
@@ -1367,15 +1335,15 @@ export class MoveItems extends MacroCommand {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
 
-          this.game.characterHelper.setRightHand(player, leftHand);
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, leftHand);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         } else if (!leftHand) {
           const did = inventoryRemoveItemFromSack(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
 
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         }
 
         break;
@@ -1422,7 +1390,7 @@ export class MoveItems extends MacroCommand {
           return this.sendMessage(player, 'Could not take item from sack.');
         }
 
-        this.game.characterHelper.setEquipmentSlot(player, equipSlot, srcItem);
+        equipmentSlotSet(player, equipSlot, srcItem);
 
         break;
       }
@@ -1577,10 +1545,10 @@ export class MoveItems extends MacroCommand {
         const functionalItem = itemReroll(items[0].item, false);
 
         if (rightHand && !leftHand) {
-          this.game.characterHelper.setLeftHand(player, rightHand);
-          this.game.characterHelper.setRightHand(player, functionalItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, rightHand);
+          equipmentSlotSet(player, ItemSlot.RightHand, functionalItem);
         } else if (!rightHand) {
-          this.game.characterHelper.setRightHand(player, functionalItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, functionalItem);
         }
 
         state.removeItemFromGround(
@@ -1607,10 +1575,10 @@ export class MoveItems extends MacroCommand {
         const functionalItem = itemReroll(items[0].item, false);
 
         if (leftHand && !rightHand) {
-          this.game.characterHelper.setRightHand(player, leftHand);
-          this.game.characterHelper.setLeftHand(player, functionalItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, leftHand);
+          equipmentSlotSet(player, ItemSlot.LeftHand, functionalItem);
         } else if (!leftHand) {
-          this.game.characterHelper.setLeftHand(player, functionalItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, functionalItem);
         }
 
         state.removeItemFromGround(
@@ -1641,11 +1609,7 @@ export class MoveItems extends MacroCommand {
         const removeUUID = items[0].item.uuid;
         const functionalItem = itemReroll(items[0].item, false);
 
-        this.game.characterHelper.setEquipmentSlot(
-          player,
-          equipSlot,
-          functionalItem,
-        );
+        equipmentSlotSet(player, equipSlot, functionalItem);
         state.removeItemFromGround(
           player.x,
           player.y,
@@ -2035,10 +1999,10 @@ export class MoveItems extends MacroCommand {
         }
 
         if (rightHand && !leftHand) {
-          this.game.characterHelper.setLeftHand(player, rightHand);
-          this.game.characterHelper.setRightHand(player, createdItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, rightHand);
+          equipmentSlotSet(player, ItemSlot.RightHand, createdItem);
         } else if (!rightHand) {
-          this.game.characterHelper.setRightHand(player, createdItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, createdItem);
         }
 
         loseCurrency(player, cost, currency);
@@ -2064,10 +2028,10 @@ export class MoveItems extends MacroCommand {
         }
 
         if (leftHand && !rightHand) {
-          this.game.characterHelper.setRightHand(player, leftHand);
-          this.game.characterHelper.setLeftHand(player, createdItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, leftHand);
+          equipmentSlotSet(player, ItemSlot.LeftHand, createdItem);
         } else if (!leftHand) {
-          this.game.characterHelper.setLeftHand(player, createdItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, createdItem);
         }
 
         loseCurrency(player, cost, currency);
@@ -2201,11 +2165,11 @@ export class MoveItems extends MacroCommand {
 
         if (rightHand && !leftHand) {
           inventoryRemoveItemFromBuyback(player, itemSlot);
-          this.game.characterHelper.setLeftHand(player, rightHand);
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, rightHand);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         } else if (!rightHand) {
           inventoryRemoveItemFromBuyback(player, itemSlot);
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         }
 
         break;
@@ -2222,11 +2186,11 @@ export class MoveItems extends MacroCommand {
 
         if (leftHand && !rightHand) {
           inventoryRemoveItemFromBuyback(player, itemSlot);
-          this.game.characterHelper.setRightHand(player, leftHand);
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, leftHand);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         } else if (!leftHand) {
           inventoryRemoveItemFromBuyback(player, itemSlot);
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         }
 
         break;
@@ -2320,10 +2284,10 @@ export class MoveItems extends MacroCommand {
         }
 
         if (rightHand && !leftHand) {
-          this.game.characterHelper.setLeftHand(player, rightHand);
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, rightHand);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         } else if (!rightHand) {
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         }
 
         break;
@@ -2348,10 +2312,10 @@ export class MoveItems extends MacroCommand {
         }
 
         if (leftHand && !rightHand) {
-          this.game.characterHelper.setRightHand(player, leftHand);
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, leftHand);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         } else if (!leftHand) {
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         }
         break;
       }
@@ -2465,7 +2429,7 @@ export class MoveItems extends MacroCommand {
           return this.sendMessage(player, 'Could not take item from locker.');
         }
 
-        this.game.characterHelper.setEquipmentSlot(player, equipSlot, srcItem);
+        equipmentSlotSet(player, equipSlot, srcItem);
 
         break;
       }
@@ -2528,10 +2492,10 @@ export class MoveItems extends MacroCommand {
         }
 
         if (rightHand && !leftHand) {
-          this.game.characterHelper.setLeftHand(player, rightHand);
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, rightHand);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         } else if (!rightHand) {
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         }
 
         break;
@@ -2547,10 +2511,10 @@ export class MoveItems extends MacroCommand {
         }
 
         if (leftHand && !rightHand) {
-          this.game.characterHelper.setRightHand(player, leftHand);
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, leftHand);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         } else if (!leftHand) {
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         }
 
         break;
@@ -2642,15 +2606,15 @@ export class MoveItems extends MacroCommand {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
 
-          this.game.characterHelper.setLeftHand(player, rightHand);
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, rightHand);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         } else if (!rightHand) {
           const did = inventoryRemoveItemFromPouch(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
 
-          this.game.characterHelper.setRightHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, srcItem);
         }
 
         break;
@@ -2671,15 +2635,15 @@ export class MoveItems extends MacroCommand {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
 
-          this.game.characterHelper.setRightHand(player, leftHand);
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.RightHand, leftHand);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         } else if (!leftHand) {
           const did = inventoryRemoveItemFromPouch(player, +origSlot);
           if (!did) {
             return this.sendMessage(player, 'Could not take item from sack.');
           }
 
-          this.game.characterHelper.setLeftHand(player, srcItem);
+          equipmentSlotSet(player, ItemSlot.LeftHand, srcItem);
         }
 
         break;
@@ -2726,7 +2690,7 @@ export class MoveItems extends MacroCommand {
           return this.sendMessage(player, 'Could not take item from sack.');
         }
 
-        this.game.characterHelper.setEquipmentSlot(player, equipSlot, srcItem);
+        equipmentSlotSet(player, equipSlot, srcItem);
 
         break;
       }

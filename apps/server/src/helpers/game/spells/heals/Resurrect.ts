@@ -6,6 +6,7 @@ import type { ICharacter, INPC, SpellCastArgs } from '@lotr/interfaces';
 import { Hostility, ItemClass, Stat } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { messageSendSimple } from '@lotr/messages';
+import { characterRecalculateEverything } from '@lotr/equipment';
 
 export class Resurrect extends Spell {
   override cast(
@@ -89,7 +90,7 @@ export class Resurrect extends Spell {
         traitLevelValue(caster, 'FamiliarStrength');
 
       // buff the npc back to full
-      this.game.characterHelper.recalculateEverything(npc);
+      characterRecalculateEverything(npc);
       healToFull(npc);
       manaToFull(npc);
     };
