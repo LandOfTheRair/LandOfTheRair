@@ -23,7 +23,7 @@
     "@lotr/logger": "*",
     "bson": "1.1.5",
     "lodash": "^4.17.21",
-    "mongodb": "3.6.3",
+    "mongodb": "7.8.0",
     "tslib": "1.14.1"
   }
 }
