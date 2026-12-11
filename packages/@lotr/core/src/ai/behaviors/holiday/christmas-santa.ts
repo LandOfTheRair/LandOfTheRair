@@ -19,6 +19,7 @@ import {
   questStart,
   questIsComplete,
   questProgressGet,
+  questComplete,
 } from '@lotr/quests';
 import { equipmentSlotSet } from '@lotr/equipment';
 
@@ -48,7 +49,7 @@ export class ChristmasSantaBehavior implements IAIBehavior {
       });
 
       if (questIsComplete(player, 'Give Gifts')) {
-        game.questHelper.completeQuest(player, 'Give Gifts');
+        questComplete(player, 'Give Gifts');
       }
     };
 

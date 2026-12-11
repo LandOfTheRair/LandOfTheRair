@@ -18,7 +18,7 @@ import { distanceFrom } from '@lotr/shared';
 
 import { itemPropertyGet, itemPropertySet, itemCreate } from '@lotr/content';
 import { lobbyGetAccount } from '@lotr/lobby';
-import { getSilverCosmetics } from '@lotr/premium';
+import { getSilverCosmetics, premiumCosmeticTake } from '@lotr/premium';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { equipmentSlotSet } from '@lotr/equipment';
 
@@ -230,10 +230,7 @@ export class CosmeticBehavior implements IAIBehavior {
           }
         }
 
-        game.subscriptionHelper.takeCosmetic(
-          account,
-          silverKey as SilverPurchase,
-        );
+        premiumCosmeticTake(account, silverKey as SilverPurchase);
         const item = itemCreate(`Cosmetic Scroll - ${itemSuffix}`);
         equipmentSlotSet(player, ItemSlot.RightHand, item);
 

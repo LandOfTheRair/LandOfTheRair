@@ -15,6 +15,8 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "@lotr/interfaces": "*"
+    "@lotr/db": "*",
+    "@lotr/interfaces": "*",
+    "@lotr/transmission": "*"
   }
 }

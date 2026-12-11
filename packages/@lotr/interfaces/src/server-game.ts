@@ -419,12 +419,10 @@ export interface ILobbyManager extends IGameService {
     message: string,
     emit: (args: any) => void,
   ): Promise<boolean>;
-  updateAccount(account: IAccount): void;
   isConnectedGm(username: string): boolean;
 }
 
 export interface ISubscriptionHelper extends IGameService {
-  takeCosmetic(account: IAccount, cosmetic: any): void;
   checkAccountForExpiration(account: IAccount): Promise<void>;
   buyWithIRLMoney(
     account: IAccount,
@@ -446,9 +444,6 @@ export interface ISubscriptionHelper extends IGameService {
     expirationDays?: number,
     tier?: any,
   ): Promise<void>;
-  modifyAccountSilver(account: IAccount, silver: number): Promise<void>;
-  gainSilver(player: IPlayer, amount?: number): void;
-  loseSilver(player: IPlayer, amount?: number): void;
 }
 
 export interface ICharacterRoller extends IGameService {
@@ -545,11 +540,6 @@ export interface ICombatHelper extends IGameService {
     args: any,
   ): void;
   damageRandomItemForCharacter(target: ICharacter, damageAmt: number): void;
-}
-
-export interface IQuestHelper extends IGameService {
-  completeQuest(player: IPlayer, quest: string, questGiver?: string): void;
-  giveQuestRewards(player: IPlayer, quest: string): void;
 }
 
 export interface IMovementHelper extends IGameService {
@@ -964,7 +954,6 @@ export interface IServerGame {
   damageHelperMagic: IDamageHelperMagic;
   damageHelperPhysical: IDamageHelperPhysical;
   combatHelper: ICombatHelper;
-  questHelper: IQuestHelper;
   movementHelper: IMovementHelper;
   interactionHelper: IInteractionHelper;
   itemHelper: IItemHelper;

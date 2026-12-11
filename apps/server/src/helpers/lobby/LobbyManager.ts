@@ -1,9 +1,5 @@
 import type { Account, Player } from '@lotr/db';
-import {
-  dbPlayerAccountInfoLoad,
-  dbPlayerDailyInfoLoad,
-  dbPrepareForTransmission,
-} from '@lotr/db';
+import { dbPlayerAccountInfoLoad, dbPlayerDailyInfoLoad } from '@lotr/db';
 import { Injectable } from 'injection-js';
 
 import type { IAccount } from '@lotr/interfaces';
@@ -144,13 +140,6 @@ export class LobbyManager extends BaseService {
     Object.values(commands).forEach((command) => {
       const cmdInst = new command();
       this.lobbyCommands[cmdInst.name] = cmdInst;
-    });
-  }
-
-  public updateAccount(account: IAccount): void {
-    wsSendToSocket(account.username, {
-      action: GameAction.SetAccount,
-      account: dbPrepareForTransmission(account),
     });
   }
 

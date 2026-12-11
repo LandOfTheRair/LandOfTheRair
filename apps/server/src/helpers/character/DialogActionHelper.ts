@@ -64,6 +64,7 @@ import {
   questIsComplete,
   questProgressGet,
   questMessageFormat,
+  questComplete,
 } from '@lotr/quests';
 import {
   dailyQuestCanDo,
@@ -911,7 +912,7 @@ export class DialogActionHelper
         quest,
         questRef.messages.complete || `You've completed the quest "${quest}".`,
       );
-      this.game.questHelper.completeQuest(player, quest, npcName);
+      questComplete(player, quest, npcName);
 
       return { messages: [compMsg], shouldContinue: false };
     }
@@ -970,7 +971,7 @@ export class DialogActionHelper
         quest,
         questRef.messages.complete || `You've completed the quest "${quest}".`,
       );
-      this.game.questHelper.completeQuest(player, quest);
+      questComplete(player, quest);
 
       const retMessages: string[] = [];
       const actions = questCompleteActions ?? [];

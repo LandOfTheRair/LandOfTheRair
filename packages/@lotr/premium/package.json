@@ -16,7 +16,9 @@
   },
   "dependencies": {
     "@lotr/content": "*",
+    "@lotr/db": "*",
     "@lotr/interfaces": "*",
-    "@lotr/lobby": "*"
+    "@lotr/lobby": "*",
+    "@lotr/logger": "*"
   }
 }

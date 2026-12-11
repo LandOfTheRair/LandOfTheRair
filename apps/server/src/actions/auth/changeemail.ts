@@ -4,6 +4,7 @@ import type { IServerGame } from '@lotr/interfaces';
 import { GameServerEvent } from '@lotr/interfaces';
 import { ServerAction } from '../../models/ServerAction';
 import { dbAccountExistsByEmail, dbAccountEmailChange } from '@lotr/db';
+import { lobbyAccountUpdate } from '@lotr/lobby';
 
 export class ChangeEmailAction extends ServerAction {
   override type = GameServerEvent.ChangeEmail;
@@ -30,7 +31,7 @@ export class ChangeEmailAction extends ServerAction {
       };
     }
 
-    game.lobbyManager.updateAccount(data.account);
+    lobbyAccountUpdate(data.account);
 
     return {
       wasSuccess: true,

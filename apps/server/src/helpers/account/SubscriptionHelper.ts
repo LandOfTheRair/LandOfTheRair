@@ -3,17 +3,11 @@ import stripe from 'stripe';
 
 import { corePremium } from '@lotr/content';
 import { wsSendToSocket } from '@lotr/core';
-import type {
-  IAccount,
-  IPlayer,
-  ISilverPerk,
-  SilverPurchase,
-} from '@lotr/interfaces';
+import type { IAccount, ISilverPerk, SilverPurchase } from '@lotr/interfaces';
 import { GameServerResponse, SubscriptionTier } from '@lotr/interfaces';
-import { lobbyGetAccount } from '@lotr/lobby';
 import { consoleLog } from '@lotr/logger';
-import type { Account } from '@lotr/db';
-import { dbAccountSave } from '@lotr/db';
+import { lobbyAccountSave } from '@lotr/lobby';
+import { premiumSilverModify } from '@lotr/premium';
 import { BaseService } from '../../models/BaseService';
 
 const Stripe = (stripe as any)(process.env.STRIPE_TOKEN);
@@ -22,21 +16,13 @@ const Stripe = (stripe as any)(process.env.STRIPE_TOKEN);
 export class SubscriptionHelper extends BaseService {
   public init() {}
 
-  public takeCosmetic(account: IAccount, cosmetic: SilverPurchase) {
-    if (!account.premium.silverPurchases[cosmetic]) return;
-
-    const amount = account.premium.silverPurchases[cosmetic] ?? 1;
-    account.premium.silverPurchases[cosmetic] = amount - 1;
-    dbAccountSave(account as Account);
-  }
-
   public async checkAccountForExpiration(account: IAccount) {
     if (Date.now() < account.premium.subscriptionEnds) return;
 
     account.premium.subscriptionEnds = 0;
     account.premium.subscriptionTier = SubscriptionTier.None;
 
-    await this.saveAndUpdateAccount(account);
+    await lobbyAccountSave(account);
   }
 
   // buy with irl money
@@ -102,7 +88,7 @@ export class SubscriptionHelper extends BaseService {
           customer: source.customer,
         });
 
-        await this.modifyAccountSilver(account, purchaseItem.silver);
+        await premiumSilverModify(account, purchaseItem.silver);
       } catch (e) {
         throw e;
       }
@@ -113,12 +99,6 @@ export class SubscriptionHelper extends BaseService {
       title: 'Payment Success!',
       content: 'Your payment has gone through. Enjoy your new content!',
     });
-  }
-
-  // update functions
-  private async saveAndUpdateAccount(account: IAccount): Promise<void> {
-    await dbAccountSave(account as Account);
-    this.game.lobbyManager.updateAccount(account);
   }
 
   public getSilverItem(purchaseKey: string): ISilverPerk | undefined {
@@ -145,7 +125,7 @@ export class SubscriptionHelper extends BaseService {
     const purchase = this.getSilverItem(purchaseKey);
     if (!purchase) return;
 
-    this.modifyAccountSilver(account, -purchase.cost);
+    premiumSilverModify(account, -purchase.cost);
     this.updateSilverPurchaseTotal(account, purchaseKey, 1);
   }
 
@@ -168,20 +148,20 @@ export class SubscriptionHelper extends BaseService {
       `${account.username} has bought ${purchase}.`,
     );
 
-    await this.saveAndUpdateAccount(account);
+    await lobbyAccountSave(account);
   }
 
   public async subscribe(account: IAccount, months: number): Promise<void> {
     await this.startTrial(account, months * 30, SubscriptionTier.Basic);
-    await this.modifyAccountSilver(account, months * 500);
+    await premiumSilverModify(account, months * 500);
 
-    await this.saveAndUpdateAccount(account);
+    await lobbyAccountSave(account);
   }
 
   public async unsubscribe(account: IAccount): Promise<void> {
     account.premium.subscriptionTier = SubscriptionTier.None;
 
-    await this.saveAndUpdateAccount(account);
+    await lobbyAccountSave(account);
   }
 
   public async startTrial(
@@ -203,34 +183,6 @@ export class SubscriptionHelper extends BaseService {
       `${account.username} has started a tier ${tier} trial.`,
     );
 
-    await this.saveAndUpdateAccount(account);
-  }
-
-  // silver functions
-  public async modifyAccountSilver(
-    account: IAccount,
-    amount = 0,
-  ): Promise<void> {
-    account.premium.silver ??= 0;
-    account.premium.silver += amount;
-
-    const message = amount > 0 ? 'was given' : 'has spent';
-    consoleLog(
-      'Subscription:SilverChange',
-      `${account.username} ${message} ${amount} silver.`,
-    );
-
-    await this.saveAndUpdateAccount(account);
-  }
-
-  public gainSilver(player: IPlayer, amount = 0): void {
-    const account = lobbyGetAccount(player.username);
-    if (!account) return;
-
-    this.modifyAccountSilver(account, amount);
-  }
-
-  public loseSilver(player: IPlayer, amount = 0): void {
-    this.gainSilver(player, -amount);
+    await lobbyAccountSave(account);
   }
 }

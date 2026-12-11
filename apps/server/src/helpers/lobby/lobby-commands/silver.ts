@@ -4,6 +4,7 @@ import type { ILobbyCommand } from '../../../interfaces';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';
 import { messageGetSystemObject } from '@lotr/messages';
+import { premiumSilverModify } from '@lotr/premium';
 
 export class GiveSilverCommand implements ILobbyCommand {
   name = '/silver';
@@ -17,7 +18,7 @@ export class GiveSilverCommand implements ILobbyCommand {
     const account = lobbyGetAccount(rest);
     if (!account) return false;
 
-    game.subscriptionHelper.modifyAccountSilver(account, +silver);
+    premiumSilverModify(account, +silver);
 
     emit(
       messageGetSystemObject(`${account.username} was given ${silver} silver.`),

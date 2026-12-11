@@ -3,6 +3,7 @@ import { GameServerEvent } from '@lotr/interfaces';
 
 import { ServerAction } from '../../models/ServerAction';
 import { dbAccountEmailVerify } from '@lotr/db';
+import { lobbyAccountUpdate } from '@lotr/lobby';
 
 export class VerifySubmitAction extends ServerAction {
   override type = GameServerEvent.SubmitVerification;
@@ -49,7 +50,7 @@ export class VerifySubmitAction extends ServerAction {
     delete account.verificationAttempts;
 
     await dbAccountEmailVerify(data.account);
-    game.lobbyManager.updateAccount(data.account);
+    lobbyAccountUpdate(data.account);
 
     return { wasSuccess: true, message: 'Your email has been verified!' };
   }
