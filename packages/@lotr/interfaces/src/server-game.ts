@@ -414,17 +414,9 @@ export interface IRedeemableDB extends IGameService {
   claimRedeemable(code: string, claimingAccount: string): Promise<IRedeemable>;
 }
 
-export interface IGuildLogsDB extends IGameService {
-  addLogEntry(guild: any, action: string, actor: string): Promise<void>;
-  getEntriesForGuild(guild: any): Promise<any[]>;
-}
+export interface IGuildLogsDB extends IGameService {}
 
-export interface IGuildsDB extends IGameService {
-  loadAllGuilds(): Promise<any[]>;
-  createGuild(owner: any, name: string, tag: string): Promise<any>;
-  saveGuild(guild: any): Promise<void>;
-  deleteGuild(guild: any): Promise<void>;
-}
+export interface IGuildsDB extends IGameService {}
 
 // Helper service interfaces
 export interface IEmailHelper extends IGameService {

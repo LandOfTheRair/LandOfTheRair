@@ -4,10 +4,19 @@ import { coreSettings } from '@lotr/content';
 import { wsSendToSocket } from '@lotr/core';
 import { gainCurrency, hasCurrency, loseCurrency } from '@lotr/currency';
 import type { IGuild, IGuildMember, IPlayer } from '@lotr/interfaces';
-import { Currency, GameAction, GuildRole } from '@lotr/interfaces';
+import { Currency, GameAction, GuildLevel, GuildRole } from '@lotr/interfaces';
 import { cleanNumber } from '@lotr/shared';
 import { sortBy } from 'lodash';
-import type { Guild, Player } from '@lotr/db';
+import type { Player } from '@lotr/db';
+import {
+  Guild,
+  ObjectId,
+  dbFindMany,
+  dbGuildDelete,
+  dbGuildLogAdd,
+  dbGuildLogsGet,
+  dbSave,
+} from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 import { messageSendSimple } from '@lotr/messages';
 import { worldPlayerGet } from '@lotr/core';
@@ -46,7 +55,7 @@ export class GuildManager extends BaseService {
     autoGuilds.forEach((guild) => {
       if (this.getGuildByTag(guild.tag)) return;
 
-      this.game.guildsDB.createGuild(undefined, guild.name, guild.tag);
+      this.insertGuild(undefined, guild.name, guild.tag);
     });
   }
 
@@ -135,7 +144,7 @@ export class GuildManager extends BaseService {
   private saveGuild(guild: Guild) {
     if (!guild) return;
 
-    this.game.guildsDB.saveGuild(guild);
+    dbSave(guild);
 
     this.sendGuildUpdateToGuild(guild);
   }
@@ -191,15 +200,40 @@ export class GuildManager extends BaseService {
 
   // load all of the guilds
   public async loadGuilds() {
-    const allGuilds = await this.game.guildsDB.loadAllGuilds();
+    const allGuilds = await dbFindMany<Guild>(Guild, {});
     allGuilds.forEach((guild) => {
       this.guilds[guild._id.toHexString()] = guild;
     });
   }
 
+  private async insertGuild(
+    owner: Player | undefined,
+    name: string,
+    tag: string,
+  ): Promise<Guild | undefined> {
+    const entry = new Guild();
+    entry._id = new ObjectId();
+    entry.timestamp = Date.now();
+
+    entry.name = name;
+    entry.tag = tag;
+    entry.motd = `Welcome to ${name} [${tag}]!`;
+    entry.treasury = 0;
+    entry.level = GuildLevel.Basic;
+    entry.members = {};
+
+    if (owner) {
+      this.addGuildMember(entry, owner, GuildRole.Owner);
+    }
+
+    await dbSave(entry);
+
+    return entry;
+  }
+
   // create the guild
   public async createGuild(player: Player, name: string, tag: string) {
-    const guild = await this.game.guildsDB.createGuild(player, name, tag);
+    const guild = await this.insertGuild(player, name, tag);
     if (!guild) {
       messageSendSimple(player, 'Failed to create guild!');
       return;
@@ -266,7 +300,7 @@ export class GuildManager extends BaseService {
 
     delete this.guilds[guild._id.toHexString()];
 
-    return this.game.guildsDB.deleteGuild(guild);
+    return dbGuildDelete(guild);
   }
 
   // check if a guild member can do an action
@@ -302,7 +336,7 @@ export class GuildManager extends BaseService {
     const guild = this.getGuildForPlayer(actor);
     if (!guild) return;
 
-    this.game.guildLogsDB.addLogEntry(guild, action, actor.name);
+    dbGuildLogAdd(guild, action, actor.name);
   }
 
   // remove a guild member
@@ -661,7 +695,7 @@ export class GuildManager extends BaseService {
     const guild = this.getGuildForPlayer(actor);
     if (!guild) return;
 
-    const logEntries = await this.game.guildLogsDB.getEntriesForGuild(guild);
+    const logEntries = await dbGuildLogsGet(guild);
 
     const entriesToSend = sortBy(logEntries, (entry) => -entry.timestamp).slice(
       0,
