@@ -17,7 +17,6 @@ import { IItemDefinition, IItemRequirements, ISimpleItem } from './item';
 import { ItemClass } from './itemtypes';
 import { IMacroCommandArgs } from './macro';
 import { IMapData, IMapProperties, ObjectType } from './map';
-import { IMarketItemInfo, IMarketListing, IMarketPickup } from './market';
 import { MessageInfo, MessageType, MessageVFX } from './messages';
 import { INPC, INPCDefinition, INPCScript } from './npc';
 import { IParty, IPartyMember } from './party';
@@ -385,24 +384,7 @@ export interface IWorldDB extends IGameService {
   isMapBonusXPSkillGain(map: string): boolean;
 }
 
-export interface IMarketDB extends IGameService {
-  getListingById(id: string): Promise<IMarketListing | null>;
-  getPickupById(id: string): Promise<IMarketPickup | null>;
-  removeListingById(id: string): Promise<any>;
-  removePickupById(id: string): Promise<any>;
-  numberOfListings(username: string): Promise<number>;
-  getPickupsByUsername(username: string): Promise<IMarketPickup[] | null>;
-  listItem(player: IPlayer, item: ISimpleItem, price: number): Promise<any>;
-  createPickupFromItemInfo(
-    username: string,
-    itemInfo: IMarketItemInfo,
-  ): Promise<any>;
-  createPickupFromSale(username: string, saleValue: number): Promise<any>;
-  createPickupFromRedeemable(
-    username: string,
-    redeemable: IRedeemable,
-  ): Promise<any>;
-}
+export interface IMarketDB extends IGameService {}
 
 export interface IGroundDB extends IGameService {}
 

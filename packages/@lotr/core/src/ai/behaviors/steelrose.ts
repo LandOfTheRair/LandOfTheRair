@@ -2,21 +2,85 @@ import type { Parser } from 'muud';
 
 import type {
   IAIBehavior,
+  IItem,
+  IItemDefinition,
   INPC,
   IPlayer,
   IServerGame,
   ISimpleItem,
   ISteelroseBehavior,
 } from '@lotr/interfaces';
-import { Currency, GameAction, ItemSlot } from '@lotr/interfaces';
-import { cleanNumber, distanceFrom, itemListError } from '@lotr/shared';
+import { Currency, GameAction, ItemClass, ItemSlot } from '@lotr/interfaces';
+import {
+  calculateListingFee,
+  cleanNumber,
+  distanceFrom,
+  itemListError,
+} from '@lotr/shared';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
-import { itemGet, settingGameGet, itemCreate } from '@lotr/content';
+import {
+  itemGet,
+  settingGameGet,
+  itemCreate,
+  itemPropertyGet,
+} from '@lotr/content';
 import { gainCurrency, hasCurrency, loseCurrency } from '@lotr/currency';
 import { premiumMarketListingsMax } from '@lotr/premium';
 import { worldMapStateGetForCharacter } from '@lotr/world';
 import { equipmentSlotSet } from '@lotr/equipment';
+import {
+  MarketListing,
+  ObjectId,
+  dbMarketListingCount,
+  dbMarketListingGet,
+  dbMarketListingRemove,
+  dbMarketPickupFromItemInfoCreate,
+  dbMarketPickupFromSaleCreate,
+  dbMarketPickupGet,
+  dbMarketPickupRemove,
+  dbSave,
+} from '@lotr/db';
+import { messageSendSimple } from '@lotr/messages';
+
+async function marketItemList(
+  player: IPlayer,
+  item: ISimpleItem,
+  price: number,
+): Promise<any> {
+  const itemDefinition = itemGet(item.name)!;
+  const listingFee = calculateListingFee(itemDefinition, price);
+  loseCurrency(player, listingFee, Currency.Gold);
+
+  messageSendSimple(
+    player,
+    `You've spent ${listingFee.toLocaleString()} gold listing your item for sale.`,
+  );
+
+  const listing: MarketListing = new MarketListing();
+  listing._id = new ObjectId();
+
+  listing.itemId = item.name;
+  listing.listingInfo = {
+    listedAt: Date.now(),
+    seller: player.username,
+    price,
+  };
+
+  listing.itemInfo = {
+    uuid: item.uuid,
+    sprite: itemPropertyGet(item, 'sprite') ?? 0,
+    itemClass: itemPropertyGet(item, 'itemClass') ?? ItemClass.Rock,
+    requirements: itemPropertyGet(item, 'requirements') ?? {},
+    cosmetic: itemPropertyGet(item, 'cosmetic')?.name ?? '',
+    condition: itemPropertyGet(item, 'condition') ?? 20000,
+    itemOverride: Object.assign({}, itemDefinition, item.mods, {
+      mods: item.mods || {},
+    }) as IItemDefinition & Partial<IItem> & ISimpleItem,
+  };
+
+  return dbSave(listing);
+}
 
 export class SteelroseBehavior implements IAIBehavior {
   init(
@@ -55,15 +119,15 @@ export class SteelroseBehavior implements IAIBehavior {
 
         if (distanceFrom(player, npc) > 2) return 'Please come closer.';
 
-        const listingRef = await game.marketDB.getListingById(listing);
+        const listingRef = await dbMarketListingGet(listing);
         if (!listingRef) return 'That listing is no longer valid!';
 
         if (listingRef.listingInfo.seller === player.username) {
-          if (!(await game.marketDB.removeListingById(listing))) {
+          if (!(await dbMarketListingRemove(listing))) {
             return 'That listing is no longer valid!';
           }
 
-          await game.marketDB.createPickupFromItemInfo(
+          await dbMarketPickupFromItemInfoCreate(
             player.username,
             listingRef.itemInfo,
           );
@@ -75,16 +139,16 @@ export class SteelroseBehavior implements IAIBehavior {
         }
         loseCurrency(player, listingRef.listingInfo.price, Currency.Gold);
 
-        if (!(await game.marketDB.removeListingById(listing))) {
+        if (!(await dbMarketListingRemove(listing))) {
           gainCurrency(player, listingRef.listingInfo.price, Currency.Gold);
           return 'That listing is no longer valid!';
         }
 
-        await game.marketDB.createPickupFromItemInfo(
+        await dbMarketPickupFromItemInfoCreate(
           player.username,
           listingRef.itemInfo,
         );
-        await game.marketDB.createPickupFromSale(
+        await dbMarketPickupFromSaleCreate(
           listingRef.listingInfo.seller,
           listingRef.listingInfo.price,
         );
@@ -110,9 +174,7 @@ export class SteelroseBehavior implements IAIBehavior {
         if (price > 1_000_000_000_000) return 'That price is a bit too high!';
 
         // load this first, so the checks below see the hand as it is after the await
-        const curListings = await game.marketDB.numberOfListings(
-          player.username,
-        );
+        const curListings = await dbMarketListingCount(player.username);
 
         if (distanceFrom(player, npc) > 2) return 'Please come closer.';
 
@@ -142,7 +204,7 @@ export class SteelroseBehavior implements IAIBehavior {
         equipmentSlotSet(player, ItemSlot.RightHand, undefined);
 
         try {
-          await game.marketDB.listItem(player, sellItem, price);
+          await marketItemList(player, sellItem, price);
         } catch (e) {
           if (!player.items.equipment[ItemSlot.RightHand]) {
             equipmentSlotSet(player, ItemSlot.RightHand, sellItem);
@@ -173,7 +235,7 @@ export class SteelroseBehavior implements IAIBehavior {
 
         if (distanceFrom(player, npc) > 2) return 'Please come closer.';
 
-        const pickupRef = await game.marketDB.getPickupById(pickup);
+        const pickupRef = await dbMarketPickupGet(pickup);
         if (!pickupRef || pickupRef.username !== player.username) {
           return 'That pickup is no longer valid!';
         }
@@ -181,7 +243,7 @@ export class SteelroseBehavior implements IAIBehavior {
         if (pickupRef.itemInfo && player.items.equipment[ItemSlot.RightHand]) {
           return 'Empty your right hand to pick that up!';
         }
-        if (!(await game.marketDB.removePickupById(pickup))) {
+        if (!(await dbMarketPickupRemove(pickup))) {
           return 'That pickup is no longer valid!';
         }
 

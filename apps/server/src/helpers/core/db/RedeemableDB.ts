@@ -1,6 +1,9 @@
 import * as crypto from 'crypto';
 import { Injectable } from 'injection-js';
+import { itemCreate, itemGet, itemPropertyGet } from '@lotr/content';
+import { ItemClass } from '@lotr/interfaces';
 import {
+  MarketPickup,
   ObjectId,
   Redeemable,
   dbCollectionGet,
@@ -106,10 +109,7 @@ export class RedeemableDB extends BaseService {
     redeemable.claimedBy.push(claimingAccount);
 
     try {
-      await this.game.marketDB.createPickupFromRedeemable(
-        claimingAccount,
-        redeemable,
-      );
+      await this.createPickupFromRedeemable(claimingAccount, redeemable);
     } catch (e) {
       await dbCollectionGet(Redeemable).updateOne(
         { _id: redeemable._id },
@@ -140,5 +140,40 @@ export class RedeemableDB extends BaseService {
     });
 
     return result.modifiedCount === 1;
+  }
+
+  private async createPickupFromRedeemable(
+    username: string,
+    redeemable: Redeemable,
+  ): Promise<any> {
+    if (redeemable.gold) {
+      const pickup: MarketPickup = new MarketPickup();
+      pickup._id = new ObjectId();
+      pickup.username = username;
+      pickup.gold = redeemable.gold;
+
+      await dbSave(pickup);
+    }
+
+    if (redeemable.item) {
+      const pickup: MarketPickup = new MarketPickup();
+      pickup._id = new ObjectId();
+      pickup.username = username;
+
+      const item = itemCreate(redeemable.item);
+      const itemDefinition = itemGet(item.name);
+
+      pickup.itemInfo = {
+        condition: 20000,
+        cosmetic: '',
+        uuid: item.uuid,
+        sprite: itemPropertyGet(item, 'sprite') ?? 0,
+        itemClass: itemPropertyGet(item, 'itemClass') ?? ItemClass.Rock,
+        requirements: itemPropertyGet(item, 'requirements') ?? {},
+        itemOverride: Object.assign({}, itemDefinition, item),
+      };
+
+      await dbSave(pickup);
+    }
   }
 }
