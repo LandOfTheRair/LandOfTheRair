@@ -1,3 +1,9 @@
+import {
+  dbWorldMotdGet,
+  dbPrepareForTransmission,
+  dbAccountGetForLogin,
+  dbAccountIPRegister,
+} from '@lotr/db';
 import type { IServerGame } from '@lotr/interfaces';
 import {
   GameAction,
@@ -11,11 +17,6 @@ import { isString } from 'lodash';
 import { consoleError, consoleLog } from '@lotr/logger';
 import { ServerAction } from '../../models/ServerAction';
 import { LogoutAction } from './logout';
-import {
-  dbPrepareForTransmission,
-  dbAccountGetForLogin,
-  dbAccountIPRegister,
-} from '@lotr/db';
 
 export class LoginAction extends ServerAction {
   override type = GameServerEvent.Login;
@@ -108,7 +109,7 @@ export class LoginAction extends ServerAction {
           ...dbPrepareForTransmission(realAccount),
           players: sortedPlayers,
         },
-        motd: game.worldDB.motd,
+        motd: dbWorldMotdGet(),
         onlineUsers: game.lobbyManager.simpleOnlineAccounts,
         currentHoliday: currentHoliday(),
       });

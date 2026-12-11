@@ -1,3 +1,8 @@
+import {
+  dbWorldMotdGet,
+  dbAccountExists,
+  dbAccountExistsByEmail,
+} from '@lotr/db';
 import type { IServerGame } from '@lotr/interfaces';
 import {
   GameAction,
@@ -12,7 +17,6 @@ import { consoleError, consoleLog } from '@lotr/logger';
 import { hasProfanity } from '@lotr/shared';
 import { isString } from 'lodash';
 import * as meta from '../../../content/_output/meta.json';
-import { dbAccountExists, dbAccountExistsByEmail } from '@lotr/db';
 
 export class RegisterAction extends ServerAction {
   override type = GameServerEvent.Register;
@@ -90,7 +94,7 @@ export class RegisterAction extends ServerAction {
       emit({
         type: GameServerResponse.Login,
         account,
-        motd: game.worldDB.motd,
+        motd: dbWorldMotdGet(),
         onlineUsers: game.lobbyManager.simpleOnlineAccounts,
       });
 

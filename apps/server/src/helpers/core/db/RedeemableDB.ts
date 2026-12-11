@@ -1,4 +1,3 @@
-import * as crypto from 'crypto';
 import { Injectable } from 'injection-js';
 import { itemCreate, itemGet, itemPropertyGet } from '@lotr/content';
 import { ItemClass } from '@lotr/interfaces';
@@ -9,9 +8,10 @@ import {
   dbCollectionGet,
   dbSave,
   dbFindSingle,
+  dbRedeemableClaimRelease,
+  dbRedeemableClaimReserve,
 } from '@lotr/db';
 
-import { chunk } from 'lodash';
 import { BaseService } from '../../../models/BaseService';
 
 @Injectable()
@@ -19,53 +19,6 @@ export class RedeemableDB extends BaseService {
   public async init() {
     const coll = dbCollectionGet(Redeemable);
     coll.createIndex({ code: 1 }, { unique: true });
-  }
-
-  private generateCode(): string {
-    return chunk(crypto.randomBytes(10).toString('hex'), 5)
-      .map((x) => x.join(''))
-      .join('-')
-      .toUpperCase();
-  }
-
-  public async addRedeemable(opts: Partial<Redeemable>): Promise<Redeemable> {
-    const entry = new Redeemable();
-    entry._id = new ObjectId();
-    entry.timestamp = Date.now();
-    entry.code = this.generateCode();
-    entry.claimedBy = [];
-
-    if (opts.forAccountName) {
-      entry.forAccountName = opts.forAccountName;
-    }
-
-    if (opts.expiresAt) {
-      entry.expiresAt = opts.expiresAt;
-    }
-
-    if (opts.maxUses) {
-      entry.maxUses = opts.maxUses;
-    }
-
-    if (opts.item) {
-      entry.item = opts.item;
-    }
-
-    if (opts.gold) {
-      entry.gold = opts.gold;
-    }
-
-    if (!opts.item && !opts.gold) {
-      throw new Error('Invalid redeemable; would result in nothing.');
-    }
-
-    await dbSave(entry);
-
-    return entry;
-  }
-
-  public async getRedeemable(code: string): Promise<Redeemable | null> {
-    return dbFindSingle<Redeemable>(Redeemable, { code });
   }
 
   public async claimRedeemable(
@@ -102,7 +55,7 @@ export class RedeemableDB extends BaseService {
       throw new Error('You have already claimed this code.');
     }
 
-    if (!(await this.reserveClaim(redeemable, claimingAccount))) {
+    if (!(await dbRedeemableClaimReserve(redeemable, claimingAccount))) {
       throw new Error('This code could not be claimed.');
     }
 
@@ -111,35 +64,11 @@ export class RedeemableDB extends BaseService {
     try {
       await this.createPickupFromRedeemable(claimingAccount, redeemable);
     } catch (e) {
-      await dbCollectionGet(Redeemable).updateOne(
-        { _id: redeemable._id },
-        { $pull: { claimedBy: claimingAccount } },
-      );
+      await dbRedeemableClaimRelease(redeemable, claimingAccount);
       throw e;
     }
 
     return redeemable;
-  }
-
-  // atomic so concurrent claims can't exceed maxUses or double-claim
-  private async reserveClaim(
-    redeemable: Redeemable,
-    claimingAccount: string,
-  ): Promise<boolean> {
-    const filter: Record<string, unknown> = {
-      _id: redeemable._id,
-      claimedBy: { $ne: claimingAccount },
-    };
-
-    if (redeemable.maxUses && redeemable.maxUses !== -1) {
-      filter[`claimedBy.${redeemable.maxUses - 1}`] = { $exists: false };
-    }
-
-    const result = await dbCollectionGet(Redeemable).updateOne(filter, {
-      $push: { claimedBy: claimingAccount },
-    });
-
-    return result.modifiedCount === 1;
   }
 
   private async createPickupFromRedeemable(

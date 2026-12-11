@@ -4,6 +4,7 @@ import {
   worldMapStateGetForCharacter,
   worldMapIsDungeon,
 } from '@lotr/core';
+import { dbLogEntryAdd } from '@lotr/db';
 import type { ICharacter, INPC } from '@lotr/interfaces';
 import { Effect } from '../../../../models';
 
@@ -30,9 +31,8 @@ export class Dangerous extends Effect {
     anticipatedRespawn.setSeconds(
       anticipatedRespawn.getSeconds() + respawnSeconds,
     );
-    this.game.logsDB.addLogEntry(
-      `${(char as INPC).npcId} was killed at ${new Date()}.`,
-      { anticipatedRespawn: anticipatedRespawn.toString() },
-    );
+    dbLogEntryAdd(`${(char as INPC).npcId} was killed at ${new Date()}.`, {
+      anticipatedRespawn: anticipatedRespawn.toString(),
+    });
   }
 }

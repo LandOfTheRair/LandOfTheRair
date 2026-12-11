@@ -71,7 +71,13 @@ import {
 } from './db';
 import { LoggerInitializer } from './LoggerInitializer';
 import { worldPlayerCount } from '@lotr/core';
-import { dbConnect } from '@lotr/db';
+import {
+  dbWorldRunningGet,
+  dbWorldRunningSave,
+  dbWorldStoppedSave,
+  dbConnect,
+  dbLogEntryAdd,
+} from '@lotr/db';
 
 @Injectable()
 export class Game implements IServerGame {
@@ -313,14 +319,14 @@ export class Game implements IServerGame {
 
     timer.dumpTimers();
 
-    if (this.worldDB.running) {
+    if (dbWorldRunningGet()) {
       consoleWarn(
         'Game:Init',
         'Warning: the last shutdown was unsafe. Data may have been lost.',
       );
     }
 
-    this.worldDB.saveRunning();
+    dbWorldRunningSave();
 
     this.setupEmergencyHandlers();
 
@@ -352,7 +358,7 @@ export class Game implements IServerGame {
     await Promise.all([
       this.playerManager.saveAllPlayers(),
       this.groundManager.saveAllGround(),
-      this.worldDB.saveStopped(),
+      dbWorldStoppedSave(),
     ]);
     consoleLog('Game:Exit', 'Finished save of players and ground.');
   }
@@ -429,7 +435,7 @@ export class Game implements IServerGame {
 
       timer.stopTimer(`gameloop-${now}`);
       timer.dumpTimers((str) => {
-        this.logsDB.addLogEntry(str);
+        dbLogEntryAdd(str);
       });
 
       tickProfiler.tickEnd();

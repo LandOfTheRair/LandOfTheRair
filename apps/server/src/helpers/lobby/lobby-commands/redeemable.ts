@@ -1,4 +1,5 @@
 import { itemExists } from '@lotr/content';
+import { dbRedeemableCreate } from '@lotr/db';
 import type { ILobbyCommand } from '../../../interfaces';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
@@ -26,7 +27,7 @@ export class CreateRedeemable implements ILobbyCommand {
     }
 
     try {
-      const redeemable = await game.redeemableDB.addRedeemable(redeemableArgs);
+      const redeemable = await dbRedeemableCreate(redeemableArgs);
       if (!redeemable) {
         emit(
           messageGetSystemObject(

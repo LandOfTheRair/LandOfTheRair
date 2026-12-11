@@ -1,3 +1,4 @@
+import { dbWorldMotdSet } from '@lotr/db';
 import type { IServerGame } from '@lotr/interfaces';
 import { GameAction, GameServerEvent } from '@lotr/interfaces';
 
@@ -14,7 +15,7 @@ export class SetMOTDAction extends ServerAction {
     }
 
     try {
-      game.worldDB.setMOTD(data.motd || '');
+      dbWorldMotdSet(data.motd || '');
 
       broadcast({
         action: GameAction.ChatSetMOTD,

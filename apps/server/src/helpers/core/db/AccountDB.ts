@@ -1,7 +1,5 @@
-import bcrypt from 'bcrypt';
-import { Injectable } from 'injection-js';
-import { cloneDeep, merge, pick } from 'lodash';
 import {
+  dbPlayersLoad,
   ObjectId,
   Account,
   AccountPremium,
@@ -9,6 +7,9 @@ import {
   dbFindSingle,
   dbAccountSave,
 } from '@lotr/db';
+import bcrypt from 'bcrypt';
+import { Injectable } from 'injection-js';
+import { cloneDeep, merge, pick } from 'lodash';
 
 import type { IAccount } from '@lotr/interfaces';
 import { SubscriptionTier } from '@lotr/interfaces';
@@ -30,7 +31,7 @@ export class AccountDB extends BaseService {
     });
     if (!account) return null;
 
-    const players = await this.game.characterDB.loadPlayers(account);
+    const players = await dbPlayersLoad(account);
     account.players = players;
 
     if (!account.originalEmail) account.originalEmail = account.email;

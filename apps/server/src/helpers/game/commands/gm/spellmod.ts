@@ -1,3 +1,7 @@
+import {
+  dbWorldSpellMultiplierSet,
+  dbWorldSpellMultipliersGet,
+} from '@lotr/db';
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 
@@ -22,7 +26,7 @@ export class GMSpellMod extends MacroCommand {
     }
 
     if (name === 'list') {
-      const allOverrides = this.game.worldDB.getAllSpellMultiplierOverrides();
+      const allOverrides = dbWorldSpellMultipliersGet();
 
       this.sendMessage(player, 'Spell potency OVERRIDE modifiers:');
       Object.keys(allOverrides).forEach((spell) => {
@@ -36,7 +40,7 @@ export class GMSpellMod extends MacroCommand {
 
     const setPotency = potency ? +potency : 0;
 
-    this.game.worldDB.setSpellMultiplierOverride(name, setPotency);
+    dbWorldSpellMultiplierSet(name, setPotency);
 
     this.sendMessage(
       player,

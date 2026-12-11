@@ -1,3 +1,4 @@
+import { dbWorldMotdSet } from '@lotr/db';
 import { GameAction } from '@lotr/interfaces';
 
 import type { ILobbyCommand } from '../../../interfaces';
@@ -14,7 +15,7 @@ export class MOTDCommand implements ILobbyCommand {
     const [cmd, ...rest] = message.split(' ');
 
     const motd = rest.join(' ') || 'Welcome to Land of the Rair!';
-    game.worldDB.setMOTD(motd);
+    dbWorldMotdSet(motd);
 
     wsBroadcast(messageGetSystemObject(motd));
 

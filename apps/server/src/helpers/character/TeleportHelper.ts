@@ -1,3 +1,5 @@
+import type { Player } from '@lotr/db';
+import { dbWorldMapBonusXPGet } from '@lotr/db';
 import { Injectable } from 'injection-js';
 
 import { truncate } from 'lodash';
@@ -18,7 +20,6 @@ import {
 import type { ICharacter, IDialogChatAction, IPlayer } from '@lotr/interfaces';
 import { GameAction, GameServerResponse } from '@lotr/interfaces';
 import { logCrashContextEntry } from '@lotr/logger';
-import type { Player } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
 import { effectAdd } from '@lotr/effects-engine';
@@ -161,7 +162,7 @@ export class TeleportHelper extends BaseService {
         effectAdd(player, '', 'EtherManipulation');
       }
 
-      if (this.game.worldDB.isMapBonusXPSkillGain(player.map)) {
+      if (dbWorldMapBonusXPGet(player.map)) {
         effectAdd(player, '', 'BonusGains');
       }
     }

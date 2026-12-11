@@ -1,3 +1,5 @@
+import type { Player } from '@lotr/db';
+import { dbWorldSpellMultiplierGet } from '@lotr/db';
 import { Injectable } from 'injection-js';
 import { cloneDeep, random, sum } from 'lodash';
 
@@ -40,7 +42,6 @@ import {
 } from '@lotr/interfaces';
 import { consoleError } from '@lotr/logger';
 import { diceRoll, oneToStat, rollInOneHundred } from '@lotr/rng';
-import type { Player } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 import { Spell } from '../../models/world/Spell';
 import * as allSpellRefs from '../game/spells';
@@ -84,7 +85,7 @@ export class SpellManager extends BaseService {
 
   private getPotencyMultiplier(spellData: ISpellData): number {
     return (
-      this.game.worldDB.getSpellMultiplierOverride(spellData.spellName) ||
+      dbWorldSpellMultiplierGet(spellData.spellName) ||
       spellData.potencyMultiplier ||
       1
     );

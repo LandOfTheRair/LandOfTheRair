@@ -1,3 +1,4 @@
+import { dbWorldMapBonusXPGet, dbWorldMapBonusXPToggle } from '@lotr/db';
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 
@@ -16,9 +17,9 @@ export class GMSetBonusMod extends MacroCommand {
     const [name] = args.arrayArgs;
     if (!name) return this.sendMessage(player, 'You must specify a map name.');
 
-    this.game.worldDB.setMapBonusXPSkillGain(name);
+    dbWorldMapBonusXPToggle(name);
 
-    const isSet = this.game.worldDB.isMapBonusXPSkillGain(name);
+    const isSet = dbWorldMapBonusXPGet(name);
 
     this.sendMessage(
       player,

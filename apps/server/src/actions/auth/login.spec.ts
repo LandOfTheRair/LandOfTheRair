@@ -15,6 +15,7 @@ vi.mock('@lotr/db', () => ({
   dbAccountGetForLogin: vi.fn(),
   dbAccountIPRegister: vi.fn(),
   dbPrepareForTransmission: vi.fn(),
+  dbWorldMotdGet: () => 'Welcome to the game!',
 }));
 
 // Mock the meta.json import
@@ -43,9 +44,6 @@ const createMockGame = () => ({
   logger: {
     error: vi.fn(),
     log: vi.fn(),
-  },
-  worldDB: {
-    motd: 'Welcome to the game!',
   },
   holidayHelper: {
     currentHoliday: vi.fn(),

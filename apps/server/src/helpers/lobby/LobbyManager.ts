@@ -1,9 +1,13 @@
+import type { Account, Player } from '@lotr/db';
+import {
+  dbPlayerAccountInfoLoad,
+  dbPlayerDailyInfoLoad,
+  dbPrepareForTransmission,
+} from '@lotr/db';
 import { Injectable } from 'injection-js';
 
 import type { IAccount } from '@lotr/interfaces';
 import { GameAction, GameServerResponse } from '@lotr/interfaces';
-import type { Account, Player } from '@lotr/db';
-import { dbPrepareForTransmission } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 
 import { wsBroadcast, wsSendToSocket } from '@lotr/core';
@@ -54,9 +58,9 @@ export class LobbyManager extends BaseService {
   }
 
   public async joinGame(account: Account, player: Player): Promise<void> {
-    await this.game.characterDB.reloadPlayerAccountInfo(player, account);
+    await dbPlayerAccountInfoLoad(player, account);
     this.game.migrationHelper.migrate(player, account);
-    await this.game.characterDB.loadPlayerDailyInfo(player, account);
+    await dbPlayerDailyInfoLoad(player, account);
     this.game.worldManager.checkPlayerForDoorsBeforeJoiningGame(player);
     this.game.playerManager.addPlayerToGame(player);
     this.game.worldManager.joinMap(player);

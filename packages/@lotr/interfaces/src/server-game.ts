@@ -346,9 +346,7 @@ export interface IContentLoader extends IGameService {
 }
 
 // Database service interfaces
-export interface ILogsDB extends IGameService {
-  addLogEntry(message: string, extraData?: any): Promise<void>;
-}
+export interface ILogsDB extends IGameService {}
 
 export interface IAccountDB extends IGameService {
   getAccount(username: string): Promise<IAccount | null>;
@@ -361,28 +359,11 @@ export interface IAccountDB extends IGameService {
 
 export interface ICharacterDB extends IGameService {
   createCharacter(account: IAccount, options: any): Promise<IPlayer>;
-  loadPlayers(account: IAccount): Promise<IPlayer[]>;
-  reloadPlayerAccountInfo(player: IPlayer, account: IAccount): Promise<void>;
-  loadPlayerDailyInfo(player: IPlayer, account: IAccount): Promise<void>;
-  populatePlayer(player: IPlayer, account: IAccount): Promise<void>;
-  deletePlayer(player: IPlayer): Promise<void>;
   saveAllPlayers(players: IPlayer[]): Promise<any>;
   savePlayer(player: IPlayer): Promise<void>;
 }
 
-export interface IWorldDB extends IGameService {
-  readonly motd: string;
-  readonly running: boolean;
-  loadSettings(): Promise<void>;
-  saveRunning(): Promise<void>;
-  saveStopped(): Promise<void>;
-  setMOTD(motd: string): void;
-  setSpellMultiplierOverride(spell: string, multiplier: number): Promise<void>;
-  getSpellMultiplierOverride(spell: string): number;
-  getAllSpellMultiplierOverrides(): Record<string, number>;
-  setMapBonusXPSkillGain(map: string): Promise<void>;
-  isMapBonusXPSkillGain(map: string): boolean;
-}
+export interface IWorldDB extends IGameService {}
 
 export interface IMarketDB extends IGameService {}
 
@@ -391,8 +372,6 @@ export interface IGroundDB extends IGameService {}
 export interface IEventsDB extends IGameService {}
 
 export interface IRedeemableDB extends IGameService {
-  addRedeemable(opts: Partial<IRedeemable>): Promise<IRedeemable>;
-  getRedeemable(code: string): Promise<IRedeemable | null>;
   claimRedeemable(code: string, claimingAccount: string): Promise<IRedeemable>;
 }
 
