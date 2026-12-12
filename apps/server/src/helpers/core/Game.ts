@@ -35,7 +35,6 @@ import {
   DialogActionHelper,
   InteractionHelper,
   ItemHelper,
-  LockerHelper,
   MigrationHelper,
   MovementHelper,
   NPCHelper,
@@ -144,7 +143,6 @@ export class Game implements IServerGame {
     public playerHelper: PlayerHelper,
     public groundManager: GroundManager,
     public spellManager: SpellManager,
-    public lockerHelper: LockerHelper,
     public partyManager: PartyManager,
     public trapHelper: TrapHelper,
 
@@ -234,7 +232,6 @@ export class Game implements IServerGame {
         'characterHelper',
         'itemHelper',
         'npcHelper',
-        'lockerHelper',
         'partyManager',
         'trapHelper',
         'messageHelper',

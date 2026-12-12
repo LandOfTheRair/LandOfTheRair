@@ -38,6 +38,7 @@ import {
   worldMapStateGetForCharacter,
   worldPartyIsInParty,
 } from '@lotr/world';
+import { lockerOpen } from './locker';
 import { playerStatusReset } from './playerstatus';
 import { teleport, teleportCanEnterMap } from './teleport';
 import {
@@ -287,7 +288,7 @@ function movementInteractableHandle(
     case 'Teleport':
       return movementTeleportHandle(game, player, obj);
     case 'Locker':
-      return game.lockerHelper.openLocker(player, obj.name);
+      return lockerOpen(player, obj.name);
   }
 }
 

@@ -132,6 +132,9 @@ vi.mock('@lotr/world', () => ({
   }),
   worldPartyIsInParty: () => !!m.flags.party,
 }));
+vi.mock('./locker', () => ({
+  lockerOpen: (_: unknown, n: string) => m.log.push(`locker:${n}`),
+}));
 vi.mock('./playerstatus', () => ({
   playerStatusReset: (_: unknown, o: unknown) => m.log.push({ status: o }),
 }));
@@ -160,9 +163,6 @@ const game = {
       return m.trap;
     },
     triggerTrap: () => m.log.push('trap'),
-  },
-  lockerHelper: {
-    openLocker: (_: unknown, n: string) => m.log.push(`locker:${n}`),
   },
   combatHelper: {
     dealOnesidedDamage: (_: unknown, o: unknown) => m.log.push({ damage: o }),

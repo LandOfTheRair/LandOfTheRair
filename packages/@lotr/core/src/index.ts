@@ -4,6 +4,7 @@ export * from './ai/ai-commands';
 export * from './ai/behaviors';
 export * from './command';
 export * from './commandregistry';
+export * from './locker';
 export * from './mapstate';
 export * from './playerfov';
 export * from './spawner';

@@ -588,10 +588,6 @@ export interface ISpellManager extends IGameService {
   ): void;
 }
 
-export interface ILockerHelper extends IGameService {
-  openLocker(player: IPlayer, lockerName: string): void;
-}
-
 export interface IPartyManager extends IGameService {
   tick(timer: any): void;
   removeParty(party: IParty): void;
@@ -732,7 +728,6 @@ export interface IServerGame {
   playerHelper: IPlayerHelper;
   groundManager: IGroundManager;
   spellManager: ISpellManager;
-  lockerHelper: ILockerHelper;
   partyManager: IPartyManager;
   trapHelper: ITrapHelper;
 
