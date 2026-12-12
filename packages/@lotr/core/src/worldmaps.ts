@@ -1,3 +1,4 @@
+import { playerRestore } from './playerrestore';
 import { cloneDeep, zipObject } from 'lodash';
 import type { LoggerTimer } from 'logger-timer';
 
@@ -289,7 +290,7 @@ export function worldMapLeave(
   // dead people leaving get auto-respawned; a respawn on another map rejoins there, so we leave wherever they end up
   if (isDead(player)) {
     player.isBeingForciblyRespawned = true;
-    game.deathHelper.restore(player);
+    playerRestore(game, player);
     player.isBeingForciblyRespawned = false;
   }
 

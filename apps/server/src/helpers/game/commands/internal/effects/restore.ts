@@ -1,5 +1,5 @@
 import { isDead } from '@lotr/characters';
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, playerRestore } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 
 export class RestoreCommand extends MacroCommand {
@@ -18,6 +18,6 @@ export class RestoreCommand extends MacroCommand {
       "Your soul departs the scene of it's death and returns to the mortal realm...",
     );
 
-    this.game.deathHelper.restore(player);
+    playerRestore(this.game, player);
   }
 }

@@ -14,7 +14,10 @@ const w = vi.hoisted(() => ({
   effects: new Set<string>(),
   groundSpawners: {} as Record<string, any[]>,
   failCreate: false,
+  restoreGame: undefined as unknown,
 }));
+
+const restore = vi.hoisted(() => vi.fn());
 
 const makeState = (name: string) => ({
   name,
@@ -32,6 +35,12 @@ vi.mock('./mapstate', () => ({
     constructor(_: unknown, map: { name: string }) {
       return makeState(map.name);
     }
+  },
+}));
+vi.mock('./playerrestore', () => ({
+  playerRestore: (g: unknown, p: unknown) => {
+    w.restoreGame = g;
+    restore(p as never);
   },
 }));
 vi.mock('./playerstatus', () => ({
@@ -124,11 +133,11 @@ const timer = {
   stopTimer: () => {},
 } as never;
 
-const restore = vi.fn((p: { name: string }) => {
+restore.mockImplementation((p: { name: string }) => {
   w.log.push(`restore:${p.name}`);
   w.dead.delete(p.name);
 });
-const game = { deathHelper: { restore } } as unknown as IServerGame;
+const game = {} as IServerGame;
 
 const mapJson = (props: Record<string, unknown> = {}) => ({
   properties: { ...props },
@@ -171,7 +180,6 @@ beforeEach(async () => {
     groundSpawners: {},
     failCreate: false,
   });
-  restore.mockClear();
   vi.spyOn(Date, 'now').mockReturnValue(5000);
   m = await import('./worldmaps');
 });
@@ -466,6 +474,7 @@ describe('join and leave', () => {
     w.log = [];
     m.worldMapLeave(game, bob);
     expect(w.log.slice(0, 2)).toEqual(['respawnReset', 'restore:Bob']);
+    expect(w.restoreGame).toBe(game);
     expect(bob.isBeingForciblyRespawned).toBe(false);
     expect(bob.respawnPoint).toEqual({ map: 'Rylt', x: 68, y: 13 });
   });

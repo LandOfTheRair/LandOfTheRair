@@ -458,10 +458,6 @@ export interface INPCCreator extends IGameService {
 
 // Combat and character helper interfaces
 export interface IDeathHelper extends IGameService {
-  restore(
-    player: IPlayer,
-    opts?: { x?: number; y?: number; map?: string; shouldRot?: boolean },
-  ): void;
   die(dead: ICharacter, killer?: ICharacter): void;
   kill(killer: ICharacter, dead: ICharacter): void;
 }

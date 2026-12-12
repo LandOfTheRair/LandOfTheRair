@@ -1,3 +1,4 @@
+import { playerRestore } from '../../playerrestore';
 import { teleport } from '../../teleport';
 import { groundItemsGet } from '@lotr/ground';
 import {
@@ -525,7 +526,7 @@ export class TrainerBehavior implements IAIBehavior {
 
       messageSendSimple(player, `${npc.name} revived you!`);
 
-      game.deathHelper.restore(player, { map: npc.map, x: npc.x, y: npc.y });
+      playerRestore(game, player, { map: npc.map, x: npc.x, y: npc.y });
       characterPermanentStatGain(player, Stat.CON, 1);
     });
   }

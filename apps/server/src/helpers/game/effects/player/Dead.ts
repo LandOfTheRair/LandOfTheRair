@@ -1,3 +1,4 @@
+import { playerRestore } from '@lotr/core';
 import { corpseRefGet } from '@lotr/ground';
 import { isDead } from '@lotr/characters';
 import type { ICharacter, IPlayer, IStatusEffect } from '@lotr/interfaces';
@@ -36,6 +37,6 @@ export class Dead extends Effect {
     // if you're not still dead, we won't rot
     if (!isDead(char)) return;
 
-    this.game.deathHelper.restore(char as Player, { shouldRot: true });
+    playerRestore(this.game, char as Player, { shouldRot: true });
   }
 }

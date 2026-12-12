@@ -8,6 +8,7 @@ import {
   worldPlayerGet,
   commandRegistryGet,
   worldPlayerMapStateRefresh,
+  playerRestore,
 } from '@lotr/core';
 import { characterPermanentStatGain } from '@lotr/characters';
 import { effectAdd } from '@lotr/effects-engine';
@@ -45,7 +46,7 @@ export class Revive extends Spell {
         SoundEffect.SpellSpecialRevive,
       );
 
-      this.game.deathHelper.restore(player, {
+      playerRestore(this.game, player, {
         map: caster.map,
         x: caster.x,
         y: caster.y,
