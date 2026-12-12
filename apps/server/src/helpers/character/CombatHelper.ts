@@ -19,6 +19,7 @@ import {
   transmissionResponseSendPlayer,
   worldGetMapAndState,
   agroAdd,
+  itemConditionLose,
 } from '@lotr/core';
 import { getEffect, hasEffect } from '@lotr/effects';
 import type {
@@ -541,11 +542,7 @@ export class CombatHelper extends BaseService {
     const itemToDamage = sample(allEquipment);
     if (itemToDamage) {
       const durabilityLoss = isPlayer(character) ? loss : loss * 5;
-      this.game.itemHelper.loseCondition(
-        itemToDamage,
-        durabilityLoss,
-        character,
-      );
+      itemConditionLose(itemToDamage, durabilityLoss, character);
       messageSendLogToPlayer(character, {
         message: `Your ${itemPropertyGet(itemToDamage, 'itemClass')?.toLowerCase() ?? 'item'} takes corrosion damage!`,
       });

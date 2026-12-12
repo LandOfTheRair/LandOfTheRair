@@ -1,5 +1,5 @@
 import { itemPropertyGet } from '@lotr/content';
-import { SkillCommand } from '@lotr/core';
+import { SkillCommand, playerSkillGain } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { Skill } from '@lotr/interfaces';
 import { rollInOneHundred } from '@lotr/rng';
@@ -38,7 +38,7 @@ export class Disarm extends SkillCommand {
     }
 
     this.game.trapHelper.removeTrap(player.map, target.x, target.y, trap);
-    this.game.playerHelper.gainSkill(player, Skill.Thievery, 5);
+    playerSkillGain(player, Skill.Thievery, 5);
     this.sendMessage(
       player,
       `You disarmed the ${trapEffect?.name ?? 'unknown'} trap.`,

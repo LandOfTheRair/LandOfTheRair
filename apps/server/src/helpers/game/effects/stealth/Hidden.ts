@@ -1,6 +1,6 @@
 import { isPlayer, mana, manaDamage, stealthGet } from '@lotr/characters';
 import { settingClassConfigGet, traitLevelValue } from '@lotr/content';
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, playerSkillTryGain } from '@lotr/core';
 import type { ICharacter, IPlayer, IStatusEffect } from '@lotr/interfaces';
 import { Skill, Stat } from '@lotr/interfaces';
 import { Effect } from '../../../../models';
@@ -67,11 +67,7 @@ export class Hidden extends Effect {
         );
 
         if (isPlayer(char)) {
-          this.game.playerHelper.tryGainSkill(
-            char as IPlayer,
-            Skill.Thievery,
-            1,
-          );
+          playerSkillTryGain(char as IPlayer, Skill.Thievery, 1);
         }
 
         manaDamage(char, totalReduction);

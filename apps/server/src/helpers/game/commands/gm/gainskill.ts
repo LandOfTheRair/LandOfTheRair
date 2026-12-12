@@ -1,4 +1,4 @@
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, playerSkillGain } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { Skill } from '@lotr/interfaces';
 
@@ -22,7 +22,7 @@ export class GMGainSkill extends MacroCommand {
     }
 
     try {
-      this.game.playerHelper.gainSkill(player, skill, value);
+      playerSkillGain(player, skill, value);
       this.sendMessage(player, `You gained ${value} skill in ${skill}.`);
     } catch (e) {
       this.sendMessage(player, `@skill function failed. ${e}`);

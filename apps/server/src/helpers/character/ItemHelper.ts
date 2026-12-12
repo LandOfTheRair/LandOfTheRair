@@ -15,13 +15,11 @@ import { BaseService } from '../../models/BaseService';
 import {
   itemCanGetBenefitsFrom,
   itemGet,
-  itemIsBroken,
   itemIsOwnedBy,
   itemPropertiesGet,
   itemPropertyGet,
   recipeGet,
   settingGameGet,
-  traitLevelValue,
   itemCreate,
   effectGet,
 } from '@lotr/content';
@@ -102,38 +100,6 @@ export class ItemHelper extends BaseService implements IItemHelper {
       perfect: 4,
       heavenly: 5,
     };
-  }
-
-  // gain or lose condition
-  public gainCondition(
-    item: ISimpleItem,
-    conditionLoss: number,
-    character: ICharacter,
-  ) {
-    if (!item) return;
-
-    const conditionLossModifier =
-      Math.abs(conditionLoss) *
-      (traitLevelValue(character, 'CarefulTouch') / 100);
-    if (conditionLoss < 0) {
-      conditionLoss += conditionLossModifier;
-    }
-
-    item.mods.condition = item.mods.condition || 20000;
-    item.mods.condition += conditionLoss;
-    item.mods.condition = Math.max(0, item.mods.condition);
-
-    if (itemIsBroken(item)) {
-      characterRecalculateEverything(character);
-    }
-  }
-
-  public loseCondition(
-    item: ISimpleItem,
-    conditionLoss: number,
-    character: ICharacter,
-  ) {
-    this.gainCondition(item, -conditionLoss, character);
   }
 
   // the AC modifier for an item in good or bad condition

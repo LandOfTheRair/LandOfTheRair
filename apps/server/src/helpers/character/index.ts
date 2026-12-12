@@ -5,7 +5,6 @@ export * from './DamageHelperOnesided';
 export * from './DamageHelperPhysical';
 export * from './DeathHelper';
 export * from './DialogActionHelper';
-export * from './InteractionHelper';
 export * from './ItemHelper';
 export * from './MigrationHelper';
 export * from './MovementHelper';

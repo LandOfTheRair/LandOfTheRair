@@ -3,7 +3,7 @@ import {
   itemPropertiesGet,
   traitLevelValue,
 } from '@lotr/content';
-import { SkillCommand } from '@lotr/core';
+import { SkillCommand, playerSkillGain } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemClass, ItemSlot, Skill } from '@lotr/interfaces';
 import { equipmentSlotSet } from '@lotr/equipment';
@@ -49,7 +49,7 @@ export class Set extends SkillCommand {
       equipmentSlotSet(player, ItemSlot.RightHand, undefined);
     }
 
-    this.game.playerHelper.gainSkill(player, Skill.Thievery, 3);
+    playerSkillGain(player, Skill.Thievery, 3);
     this.sendMessage(
       player,
       `You set the ${trapEffect?.name ?? 'unknown'} trap.`,

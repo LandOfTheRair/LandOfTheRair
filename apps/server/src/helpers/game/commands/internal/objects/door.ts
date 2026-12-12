@@ -1,4 +1,8 @@
-import { MacroCommand, worldGetMapAndState } from '@lotr/core';
+import {
+  MacroCommand,
+  worldGetMapAndState,
+  interactionDoorTryOpen,
+} from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { directionFromText, directionToOffset } from '@lotr/shared';
 
@@ -25,6 +29,6 @@ export class Door extends MacroCommand {
       return this.sendMessage(player, 'There is no door there.');
     }
 
-    this.game.interactionHelper.tryToOpenDoor(player, door);
+    interactionDoorTryOpen(player, door);
   }
 }

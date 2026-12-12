@@ -1,3 +1,4 @@
+import { playerSkillTryGain } from '@lotr/core';
 import { isPlayer } from '@lotr/characters';
 import { settingClassConfigGet, traitLevelValue } from '@lotr/content';
 import type { ICharacter, IPlayer, IStatusEffect } from '@lotr/interfaces';
@@ -24,7 +25,7 @@ export class Singing extends Effect {
     // thieves have to use their stealth bar
     if (gainsSkillFromSinging) {
       if (isPlayer(char)) {
-        this.game.playerHelper.tryGainSkill(char as IPlayer, Skill.Thievery, 1);
+        playerSkillTryGain(char as IPlayer, Skill.Thievery, 1);
       }
     }
   }

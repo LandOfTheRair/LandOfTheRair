@@ -1,3 +1,4 @@
+import { interactionDoorTryOpen } from './interaction';
 import { clamp, isUndefined, random } from 'lodash';
 
 import {
@@ -349,9 +350,7 @@ export function movementStepsTake(
       if (possibleDenseObj?.density) {
         if (possibleDenseObj.type === ObjectType.Door) {
           // if we bump into a door and can't open it: cannot move anymore
-          if (
-            !game.interactionHelper.tryToOpenDoor(character, possibleDenseObj)
-          ) {
+          if (!interactionDoorTryOpen(character, possibleDenseObj)) {
             wasSuccessfulWithNoInterruptions = false;
             return;
           }

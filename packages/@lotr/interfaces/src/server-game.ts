@@ -507,22 +507,7 @@ export interface ICombatHelper extends IGameService {
 
 export interface IMovementHelper extends IGameService {}
 
-export interface IInteractionHelper extends IGameService {
-  tryToOpenDoor(character: ICharacter, door: any): boolean;
-  openChest(character: ICharacter, chest: any): void;
-}
-
 export interface IItemHelper extends IGameService {
-  gainCondition(
-    item: ISimpleItem,
-    conditionLoss: number,
-    character: ICharacter,
-  ): void;
-  loseCondition(
-    item: ISimpleItem,
-    conditionLoss: number,
-    character: ICharacter,
-  ): void;
   conditionACModifier(item: ISimpleItem): number;
   canUseItem(player: IPlayer, item: ISimpleItem): boolean;
   useItemInSlot(player: IPlayer, source: ItemSlot, tryEffect?: boolean): void;
@@ -548,12 +533,8 @@ export interface IPlayerHelper extends IGameService {
   reformatPlayerBeforeSave(player: any): void;
   tick(player: any, type: 'fast' | 'slow', tick: number): void;
   flagSkill(player: IPlayer, skill: any): void;
-  canGainSkillOnMap(player: IPlayer, skill: any): boolean;
   canGainExpOnMap(player: IPlayer): boolean;
   expMultiplierForMap(player: IPlayer): number;
-  tryGainSkill(player: IPlayer, skill: any, skillGained: number): void;
-  loseSkill(player: IPlayer, skill: any, skillLost: number): void;
-  gainSkill(player: IPlayer, skill: any, skillGained: number): void;
   gainTradeskill(player: IPlayer, tradeskill: any, amount: number): void;
   gainCurrentSkills(player: IPlayer, skillGained: number): void;
   doSuccor(player: IPlayer, succorInfo: any): void;
@@ -721,7 +702,6 @@ export interface IServerGame {
   damageHelperPhysical: IDamageHelperPhysical;
   combatHelper: ICombatHelper;
   movementHelper: IMovementHelper;
-  interactionHelper: IInteractionHelper;
   itemHelper: IItemHelper;
   npcHelper: INPCHelper;
   characterHelper: ICharacterHelper;

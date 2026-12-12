@@ -21,7 +21,7 @@ import { BaseService } from '../../models/BaseService';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
 import { equipmentSlotSet } from '@lotr/equipment';
-import { agroAdd } from '@lotr/core';
+import { agroAdd, playerSkillTryGain } from '@lotr/core';
 
 @Injectable()
 export class StealHelper extends BaseService {
@@ -40,11 +40,7 @@ export class StealHelper extends BaseService {
 
   private gainThiefSkill(gainer: ICharacter, value: number): void {
     if (!isPlayer(gainer)) return;
-    this.game.playerHelper.tryGainSkill(
-      gainer as IPlayer,
-      Skill.Thievery,
-      value,
-    );
+    playerSkillTryGain(gainer as IPlayer, Skill.Thievery, value);
   }
 
   public async trySteal(char: ICharacter, target: ICharacter): Promise<void> {

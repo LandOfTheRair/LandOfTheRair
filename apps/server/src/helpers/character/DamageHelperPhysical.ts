@@ -80,6 +80,7 @@ import {
   agroAdd,
   worldItemDropLocationGet,
   movementFaceTowards,
+  itemConditionLose,
 } from '@lotr/core';
 
 interface WeaponAttackStats {
@@ -919,7 +920,7 @@ export class DamageHelperPhysical extends BaseService {
         ],
       );
 
-      this.game.itemHelper.loseCondition(defenderScope.armor, 1, defender);
+      itemConditionLose(defenderScope.armor, 1, defender);
       return true;
     }
 
@@ -1021,7 +1022,7 @@ export class DamageHelperPhysical extends BaseService {
         ],
       );
 
-      this.game.itemHelper.loseCondition(defenderScope.blocker, 1, defender);
+      itemConditionLose(defenderScope.blocker, 1, defender);
       return true;
     }
 
@@ -1126,7 +1127,7 @@ export class DamageHelperPhysical extends BaseService {
         ],
       );
 
-      this.game.itemHelper.loseCondition(defenderScope.shield, 1, defender);
+      itemConditionLose(defenderScope.shield, 1, defender);
       return true;
     }
 
@@ -1233,7 +1234,7 @@ export class DamageHelperPhysical extends BaseService {
         ],
       );
 
-      this.game.itemHelper.loseCondition(defenderScope.offhand, 1, defender);
+      itemConditionLose(defenderScope.offhand, 1, defender);
       return true;
     }
 
@@ -1458,11 +1459,7 @@ export class DamageHelperPhysical extends BaseService {
     agroAdd(attacker, defender, 1);
 
     const lostAtkCondition = 1;
-    this.game.itemHelper.loseCondition(
-      attackerWeapon,
-      lostAtkCondition,
-      attacker,
-    );
+    itemConditionLose(attackerWeapon, lostAtkCondition, attacker);
 
     const resolveThrow = () => {
       if (!isThrow || !throwHand) return;
@@ -1788,11 +1785,7 @@ export class DamageHelperPhysical extends BaseService {
         [MessageType.Combat],
       );
 
-      this.game.itemHelper.loseCondition(
-        attackerItem,
-        condition ?? 20000,
-        attacker,
-      );
+      itemConditionLose(attackerItem, condition ?? 20000, attacker);
 
       return;
     }
@@ -1806,7 +1799,7 @@ export class DamageHelperPhysical extends BaseService {
       if (type === Skill.Mace || type === Skill.Staff) modifierMultiplier = 2;
     }
 
-    this.game.itemHelper.loseCondition(
+    itemConditionLose(
       attackerItem,
       conditionDamage * modifierMultiplier,
       attacker,

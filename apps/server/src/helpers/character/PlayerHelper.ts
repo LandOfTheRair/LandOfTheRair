@@ -11,35 +11,28 @@ import {
   achievementsCheckAll,
   characterTick,
 } from '@lotr/characters';
-import {
-  isHoliday,
-  settingGameGet,
-  settingGetMaxSkillExp,
-} from '@lotr/content';
+import { isHoliday, settingGameGet } from '@lotr/content';
 import {
   transmissionMovementPatchSend,
   transmissionPlayerPatchMarkDirty,
   worldGetMapAndState,
-  worldEventStatGet,
   playerRespawnPointReset,
   teleport,
   teleportToRespawnPoint,
   movementDance,
+  playerSkillTryGain,
 } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
-import {
-  calcSkillLevelForCharacter,
-  calcTradeskillLevelForCharacter,
-} from '@lotr/exp';
+import { calcTradeskillLevelForCharacter } from '@lotr/exp';
 import type {
   Holiday,
   IPlayer,
   ISuccorInfo,
   Tradeskill,
+  Skill,
 } from '@lotr/interfaces';
-import { Skill, Stat } from '@lotr/interfaces';
+import { Stat } from '@lotr/interfaces';
 import { consoleLog, logCrashContextEntry } from '@lotr/logger';
-import { premiumSkillGained } from '@lotr/premium';
 import { cleanNumber } from '@lotr/shared';
 import type { Player } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
@@ -205,14 +198,6 @@ export class PlayerHelper extends BaseService {
     }
   }
 
-  // whether or not the player can get skill on the current map
-  public canGainSkillOnMap(player: IPlayer, skill: Skill): boolean {
-    const map = worldGetMapAndState(player.map)?.map;
-    if (!map) return false;
-
-    return (player.skills[skill.toLowerCase()] ?? 0) < map.maxSkillExp;
-  }
-
   // whether or not the player can get xp on the current map
   public canGainExpOnMap(player: IPlayer): boolean {
     const map = worldGetMapAndState(player.map)?.map;
@@ -230,69 +215,6 @@ export class PlayerHelper extends BaseService {
     if (player.exp < map.maxLevelExp) return this.mapXPMultiplier.secondSoftCut;
 
     return this.mapXPMultiplier.hardCut;
-  }
-
-  // try to gain skill based on the current map etc
-  public tryGainSkill(
-    player: IPlayer,
-    skill: Skill,
-    skillGained: number,
-  ): void {
-    if (!this.canGainSkillOnMap(player, skill)) {
-      this.gainSkill(player, skill, 1);
-      return;
-    }
-
-    this.gainSkill(player, skill, skillGained);
-  }
-
-  // lose some skill (eat, suck)
-  public loseSkill(player: IPlayer, skill: Skill, skillLost: number): void {
-    this.gainSkill(player, skill, -skillLost);
-  }
-
-  // gain skill for a character
-  public gainSkill(player: IPlayer, skill: Skill, skillGained: number): void {
-    if (isDead(player)) return;
-
-    if (!skill) skill = Skill.Martial;
-
-    const skillGainBoostPercent =
-      getStat(player, Stat.SkillBonusPercent) +
-      worldEventStatGet(Stat.SkillBonusPercent);
-
-    skillGained += Math.floor((skillGainBoostPercent / 100) * skillGained);
-
-    // paid skill is doubled as long as we have money in it
-    const paidVal = player.paidSkills?.[skill] ?? 0;
-    if (paidVal > 0) {
-      player.paidSkills[skill] = paidVal - skillGained;
-      skillGained *= 2;
-    }
-
-    skillGained = premiumSkillGained(player, skillGained);
-    skillGained = cleanNumber(skillGained, 0);
-
-    const oldSkillValue = calcSkillLevelForCharacter(player, skill);
-
-    player.skills[skill.toLowerCase()] = Math.max(
-      (player.skills[skill.toLowerCase()] ?? 0) + skillGained,
-      0,
-    );
-    player.skills[skill.toLowerCase()] = Math.min(
-      player.skills[skill.toLowerCase()],
-      settingGetMaxSkillExp(),
-    );
-
-    const newSkillValue = calcSkillLevelForCharacter(player, skill);
-
-    if (
-      oldSkillValue !== newSkillValue &&
-      newSkillValue % 5 === 0 &&
-      isPlayer(player)
-    ) {
-      achievementsCheckAll(player as Player);
-    }
   }
 
   // gain tradeskill skill for a character
@@ -328,38 +250,42 @@ export class PlayerHelper extends BaseService {
 
     if (quaternary) {
       const skillgain = settingGameGet('skillgain', 'four') ?? [];
-      this.tryGainSkill(player, primary, skillGained * (skillgain[0] ?? 0.45));
-      this.tryGainSkill(
+      playerSkillTryGain(player, primary, skillGained * (skillgain[0] ?? 0.45));
+      playerSkillTryGain(
         player,
         secondary,
         skillGained * (skillgain[1] ?? 0.25),
       );
-      this.tryGainSkill(player, tertiary, skillGained * (skillgain[2] ?? 0.15));
-      this.tryGainSkill(
+      playerSkillTryGain(
+        player,
+        tertiary,
+        skillGained * (skillgain[2] ?? 0.15),
+      );
+      playerSkillTryGain(
         player,
         quaternary,
         skillGained * (skillgain[3] ?? 0.15),
       );
     } else if (tertiary) {
       const skillgain = settingGameGet('skillgain', 'three') ?? [];
-      this.tryGainSkill(player, primary, skillGained * (skillgain[0] ?? 0.55));
-      this.tryGainSkill(
+      playerSkillTryGain(player, primary, skillGained * (skillgain[0] ?? 0.55));
+      playerSkillTryGain(
         player,
         secondary,
         skillGained * (skillgain[1] ?? 0.25),
       );
-      this.tryGainSkill(player, tertiary, skillGained * (skillgain[2] ?? 0.2));
+      playerSkillTryGain(player, tertiary, skillGained * (skillgain[2] ?? 0.2));
     } else if (secondary) {
       const skillgain = settingGameGet('skillgain', 'two') ?? [];
-      this.tryGainSkill(player, primary, skillGained * (skillgain[0] ?? 0.75));
-      this.tryGainSkill(
+      playerSkillTryGain(player, primary, skillGained * (skillgain[0] ?? 0.75));
+      playerSkillTryGain(
         player,
         secondary,
         skillGained * (skillgain[1] ?? 0.25),
       );
     } else {
       const skillgain = settingGameGet('skillgain', 'one') ?? [];
-      this.tryGainSkill(player, primary, skillGained * (skillgain[0] ?? 1));
+      playerSkillTryGain(player, primary, skillGained * (skillgain[0] ?? 1));
     }
   }
 

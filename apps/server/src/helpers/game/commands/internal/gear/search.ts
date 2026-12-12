@@ -1,5 +1,5 @@
 import { corpsesSearch } from '@lotr/ground';
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, interactionChestOpen } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemClass, ObjectType } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
@@ -30,7 +30,7 @@ export class SearchCommand extends LookCommand {
       ObjectType.TreasureChest,
     );
     if (chest) {
-      this.game.interactionHelper.openChest(player, chest);
+      interactionChestOpen(player, chest);
     }
 
     super.execute(player, args);

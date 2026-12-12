@@ -132,6 +132,12 @@ vi.mock('@lotr/world', () => ({
   }),
   worldPartyIsInParty: () => !!m.flags.party,
 }));
+vi.mock('./interaction', () => ({
+  interactionDoorTryOpen: (_: unknown, d: Obj) => {
+    m.log.push(`door:${d.name}`);
+    return m.doorOpens;
+  },
+}));
 vi.mock('./locker', () => ({
   lockerOpen: (_: unknown, n: string) => m.log.push(`locker:${n}`),
 }));
@@ -151,12 +157,6 @@ vi.mock('./worldmaps', () => ({
 }));
 
 const game = {
-  interactionHelper: {
-    tryToOpenDoor: (_: unknown, d: Obj) => {
-      m.log.push(`door:${d.name}`);
-      return m.doorOpens;
-    },
-  },
   trapHelper: {
     getTrapAt: (map: string, x: number, y: number) => {
       m.log.push(`trapAt:${map}:${x},${y}`);

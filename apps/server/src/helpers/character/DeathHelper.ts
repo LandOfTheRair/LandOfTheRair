@@ -28,6 +28,8 @@ import {
   npcDie,
   worldItemDropLocationGet,
   teleportToRespawnPoint,
+  playerSkillCanGainOnMap,
+  playerSkillLose,
 } from '@lotr/core';
 import { getCurrency, loseCurrency } from '@lotr/currency';
 import { hasEffect } from '@lotr/effects';
@@ -204,7 +206,7 @@ export class DeathHelper extends BaseService {
       playerExpGain(rewarded, earnedExp * multiplier * mult);
 
       rewarded.flaggedSkills = (rewarded.flaggedSkills || []).filter((x) =>
-        this.game.playerHelper.canGainSkillOnMap(rewarded, x),
+        playerSkillCanGainOnMap(rewarded, x),
       );
       this.game.playerHelper.gainCurrentSkills(
         rewarded,
@@ -257,7 +259,7 @@ export class DeathHelper extends BaseService {
       statLosePermanent(dead, Stat.HP, Math.floor(eatTier));
 
       playerExpLose(dead as IPlayer, lostXP);
-      this.game.playerHelper.loseSkill(dead as IPlayer, randomSkill, lostSkill);
+      playerSkillLose(dead as IPlayer, randomSkill, lostSkill);
     }
   }
 
