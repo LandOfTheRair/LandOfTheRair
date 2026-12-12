@@ -1,3 +1,4 @@
+import { movementPathfind } from '@lotr/core';
 import { Injectable } from 'injection-js';
 import { random } from 'lodash';
 
@@ -25,7 +26,7 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
     const danceLevel = traitLevelValue(char, 'DivineDancing');
     if (danceLevel === 0) return;
 
-    this.game.movementHelper.moveWithPathfinding(char, {
+    movementPathfind(this.game, char, {
       xDiff: random(-danceLevel, danceLevel),
       yDiff: random(-danceLevel, danceLevel),
     });

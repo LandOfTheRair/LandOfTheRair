@@ -1,0 +1,493 @@
+import { clamp, isUndefined, random } from 'lodash';
+
+import {
+  achievementEarn,
+  addStatistic,
+  getStat,
+  hasHeldItem,
+  isPlayer,
+} from '@lotr/characters';
+import { isHoliday, settingGameGet, traitLevel } from '@lotr/content';
+import type { Player } from '@lotr/db';
+import { hasEffect } from '@lotr/effects';
+import { effectAdd } from '@lotr/effects-engine';
+import type { ICharacter, INPC, IServerGame } from '@lotr/interfaces';
+import {
+  DamageClass,
+  ObjectType,
+  SoundEffect,
+  Stat,
+  TrackedStatistic,
+} from '@lotr/interfaces';
+import { messageSendLogToPlayer } from '@lotr/messages';
+import { isAtLeastTester, isPlayerSubscribed } from '@lotr/premium';
+import {
+  questHas,
+  questIsPermanentlyComplete,
+  questProgressGet,
+} from '@lotr/quests';
+import { directionDiagonalToWestEast, directionFromOffset } from '@lotr/shared';
+import { transmissionMovementPatchSend } from '@lotr/transmission';
+import {
+  worldGetMapAndState,
+  worldMapStateGetForCharacter,
+  worldPartyIsInParty,
+} from '@lotr/world';
+import { playerStatusReset } from './playerstatus';
+import { teleport, teleportCanEnterMap } from './teleport';
+import {
+  worldMapsCanInitDungeonSpawners,
+  worldMapsLoadPercentageGet,
+} from './worldmaps';
+
+let movementMaxMove = 4;
+
+export function movementSettingsLoad(): void {
+  movementMaxMove = settingGameGet('character', 'maxMove') ?? 4;
+}
+
+export function movementFaceTowards(
+  source: ICharacter,
+  target: { x: number; y: number },
+) {
+  const xDiff = target.x - source.x;
+  const yDiff = target.y - source.y;
+  if (xDiff === 0 && yDiff === 0) return;
+  const direction = directionFromOffset(xDiff, yDiff);
+  source.dir = directionDiagonalToWestEast(direction);
+}
+
+export function movementTeleportInteractablePost(
+  player: Player,
+  obj: any,
+): void {
+  const { teleportMessage } = obj.properties;
+
+  if (teleportMessage) {
+    messageSendLogToPlayer(player, {
+      message: teleportMessage,
+    });
+  }
+}
+
+export function movementTeleportInteractableCanUse(
+  player: Player,
+  obj: any,
+): boolean {
+  const {
+    requireHeld,
+    requireParty,
+    requireHoliday,
+    requireQuest,
+    requireQuestProgress,
+    requireQuestComplete,
+    requireWorldInit,
+    requireClass,
+    requireTester,
+    subscriberOnly,
+    teleportMap,
+  } = obj.properties;
+
+  if (requireTester && !isAtLeastTester(player)) {
+    messageSendLogToPlayer(player, {
+      message: 'This area is under construction!',
+    });
+    return false;
+  }
+
+  if (subscriberOnly && !isPlayerSubscribed(player)) {
+    messageSendLogToPlayer(player, {
+      message: "You found an easter egg! Sadly, it's spoiled.",
+    });
+    return false;
+  }
+
+  if (requireParty && !worldPartyIsInParty(player)) {
+    messageSendLogToPlayer(player, {
+      message: 'You must gather your party before venturing forth.',
+    });
+    return false;
+  }
+
+  if (requireWorldInit && !worldMapsCanInitDungeonSpawners()) {
+    messageSendLogToPlayer(player, {
+      message: `The ether is not yet ready to receive you! (${worldMapsLoadPercentageGet()})`,
+    });
+    return false;
+  }
+
+  if (requireHoliday && !isHoliday(requireHoliday)) {
+    messageSendLogToPlayer(player, {
+      message: `That location is only seasonally open during "${requireHoliday}"!`,
+    });
+    return false;
+  }
+
+  if (teleportMap && !teleportCanEnterMap(player, teleportMap)) {
+    messageSendLogToPlayer(player, {
+      message: 'You cannot enter this area!',
+    });
+    return false;
+  }
+
+  // check if player has a held item
+  if (
+    requireHeld &&
+    !hasHeldItem(player, requireHeld, 'left') &&
+    !hasHeldItem(player, requireHeld, 'right')
+  ) {
+    return false;
+  }
+
+  // check if player has a quest (and the corresponding quest progress, if necessary)
+  if (requireQuest) {
+    // if the player has permanent completion for it, they can always get through
+    if (!questIsPermanentlyComplete(player, requireQuest)) {
+      // but if not, we check if we need a certain quest progress
+      if (requireQuestProgress) {
+        const questData = questProgressGet(player, requireQuest);
+        if (!questData || !questData[requireQuestProgress]) return false;
+      }
+
+      // then we check if they have the quest
+      if (!questHas(player, requireQuest)) return false;
+    }
+  }
+
+  // check if player has completed quest
+  if (requireQuestComplete) {
+    if (!questIsPermanentlyComplete(player, requireQuestComplete)) {
+      return false;
+    }
+  }
+
+  if (requireClass && player.baseClass !== requireClass) {
+    messageSendLogToPlayer(player, {
+      message: "You can't quite figure out how to navigate this.",
+    });
+
+    return false;
+  }
+
+  return true;
+}
+
+export function movementTeleportInteractableDestinationGet(
+  player: Player,
+  obj: any,
+): undefined | { x: number; y: number; map: string } {
+  const { teleportX, teleportY, teleportMap, teleportTagMap, teleportTag } =
+    obj.properties;
+
+  if (teleportTag && teleportTagMap) {
+    const mapData = worldGetMapAndState(teleportTagMap);
+    const tagData = mapData?.map?.getTeleportTagRef(teleportTag);
+    if (!tagData) {
+      return undefined;
+    }
+
+    return { x: tagData.x, y: tagData.y, map: teleportTagMap };
+  } else if (teleportX && teleportY && teleportMap) {
+    return {
+      x: teleportX,
+      y: teleportY,
+      map: teleportMap,
+    };
+  } else if (teleportX && teleportY) {
+    return {
+      x: teleportX,
+      y: teleportY,
+      map: player.map,
+    };
+  }
+
+  return undefined;
+}
+
+function movementTeleportHandle(
+  game: IServerGame,
+  player: Player,
+  obj: any,
+  isFall = false,
+): void {
+  if (!obj.properties) return;
+
+  const { teleportMessage, damagePercent, applyEffect, giveAchievement } =
+    obj.properties;
+
+  if (!movementTeleportInteractableCanUse(player, obj)) return;
+
+  let didTeleport = false;
+
+  const teleportDestination = movementTeleportInteractableDestinationGet(
+    player,
+    obj,
+  );
+  if (!teleportDestination) {
+    messageSendLogToPlayer(player, {
+      message: 'It seems this portal is active, but the connection is severed.',
+    });
+    return;
+  }
+
+  didTeleport = teleport(game, player, {
+    x: teleportDestination.x,
+    y: teleportDestination.y,
+    map: teleportDestination.map,
+  });
+
+  if (!didTeleport) return;
+
+  if (applyEffect) {
+    effectAdd(player, '', applyEffect);
+  }
+
+  if (isFall) {
+    const fallDamagePercent =
+      settingGameGet('character', 'fallDamagePercent') ?? 15;
+    let hpLost = Math.floor(
+      player.hp.maximum * ((damagePercent || fallDamagePercent) / 100),
+    );
+
+    // Fleet Of Foot reduces fall damage to 1
+    if (hasEffect(player, 'FleetOfFoot')) {
+      hpLost = 1;
+    }
+
+    const damage = hpLost;
+    game.combatHelper.dealOnesidedDamage(player, {
+      damage,
+      damageClass: DamageClass.Physical,
+      damageMessage: "You've fallen!",
+      suppressIfNegative: true,
+      overrideSfx: SoundEffect.CombatHitMelee,
+    });
+  }
+
+  if (giveAchievement) {
+    achievementEarn(player, giveAchievement);
+  }
+
+  movementTeleportInteractablePost(player, obj);
+}
+
+function movementInteractableHandle(
+  game: IServerGame,
+  player: Player,
+  obj: any,
+): void {
+  switch (obj.type) {
+    case 'Fall':
+      return movementTeleportHandle(game, player, obj, true);
+    case 'Teleport':
+      return movementTeleportHandle(game, player, obj);
+    case 'Locker':
+      return game.lockerHelper.openLocker(player, obj.name);
+  }
+}
+
+// returns true or false based on if the steps were all taken or not
+export function movementStepsTake(
+  game: IServerGame,
+  character: ICharacter,
+  steps: Array<{ x: number; y: number }>,
+  opts: { isChasing: boolean } = { isChasing: false },
+): boolean {
+  const mapData = worldGetMapAndState(character.map);
+  if (!mapData.map || !mapData.state) return false;
+
+  const { map, state } = mapData;
+
+  let wasSuccessfulWithNoInterruptions = true;
+
+  const oldX = character.x;
+  const oldY = character.y;
+
+  steps.forEach((step) => {
+    if (!wasSuccessfulWithNoInterruptions) return;
+    const nextX = clamp(character.x + step.x, 0, map.width);
+    const nextY = clamp(character.y + step.y, 0, map.height);
+
+    if (character.x === nextX && character.y === nextY) {
+      wasSuccessfulWithNoInterruptions = false;
+      return;
+    }
+
+    const oldEventSource = map.getInteractableOfTypeAt(
+      character.x,
+      character.y,
+      ObjectType.EventSource,
+    );
+    const newEventSource = map.getInteractableOfTypeAt(
+      nextX,
+      nextY,
+      ObjectType.EventSource,
+    );
+
+    // aquatic npcs can't leave the water
+    if (!isPlayer(character)) {
+      const nextTileFluid = map.getFluidAt(nextX, nextY);
+      if ((character as INPC).aquaticOnly && !nextTileFluid) {
+        wasSuccessfulWithNoInterruptions = false;
+        return;
+      }
+    }
+
+    const nextTileWall = map.getWallAt(nextX, nextY);
+    const canWallWalk = hasEffect(character, 'WallWalk');
+    const hasPasswall = hasEffect(character, 'Passwall');
+
+    if (!nextTileWall || canWallWalk) {
+      const possibleDenseObj = map.getInteractableOrDenseObject(nextX, nextY);
+
+      if (possibleDenseObj?.density) {
+        if (possibleDenseObj.type === ObjectType.Door) {
+          // if we bump into a door and can't open it: cannot move anymore
+          if (
+            !game.interactionHelper.tryToOpenDoor(character, possibleDenseObj)
+          ) {
+            wasSuccessfulWithNoInterruptions = false;
+            return;
+          }
+
+          // if we bump into a dense object, we cannot move anymore
+        } else {
+          wasSuccessfulWithNoInterruptions = false;
+          return;
+        }
+      }
+
+      // if we have passwall and run near a passable wall, we can try to walk through it
+    } else if (hasPasswall) {
+      const possiblePasswall = map.getOpaqueDecorAt(nextX, nextY);
+      if (possiblePasswall?.type !== ObjectType.PassableWall) {
+        wasSuccessfulWithNoInterruptions = false;
+        return;
+      }
+
+      // if we run into a wall: nope, no more movement
+    } else {
+      wasSuccessfulWithNoInterruptions = false;
+      return;
+    }
+
+    movementFaceTowards(character, { x: nextX, y: nextY });
+    character.x = nextX;
+    character.y = nextY;
+
+    // handle step events
+    if (oldEventSource && oldEventSource.properties.offEvent) {
+      worldMapStateGetForCharacter(character)?.handleEvent(
+        oldEventSource.properties.offEvent,
+        character,
+      );
+    }
+
+    if (newEventSource && newEventSource.properties.onEvent) {
+      worldMapStateGetForCharacter(character)?.handleEvent(
+        newEventSource.properties.onEvent,
+        character,
+      );
+    }
+  });
+
+  if (isPlayer(character)) {
+    playerStatusReset(character as Player, {
+      sendFOV: false,
+    });
+    transmissionMovementPatchSend(character as Player);
+
+    const interactable = mapData?.map.getInteractableAt(
+      character.x,
+      character.y,
+    );
+
+    if (interactable) {
+      movementInteractableHandle(game, character as Player, interactable);
+    }
+  }
+
+  const trap = game.trapHelper.getTrapAt(
+    character.map,
+    character.x,
+    character.y,
+  );
+  if (trap && !traitLevel(character, 'GentleStep')) {
+    game.trapHelper.triggerTrap(character, trap);
+  }
+
+  state.moveNPCOrPlayer(character, { oldX, oldY });
+
+  return wasSuccessfulWithNoInterruptions;
+}
+
+export function movementPathfind(
+  game: IServerGame,
+  character: ICharacter,
+  { xDiff, yDiff }: { xDiff: number; yDiff: number },
+): boolean {
+  if (
+    isUndefined(xDiff) ||
+    isUndefined(yDiff) ||
+    isNaN(xDiff) ||
+    isNaN(yDiff)
+  ) {
+    return false;
+  }
+
+  const maxMoveRate = getStat(character, Stat.Move);
+  if (maxMoveRate <= 0) return false;
+
+  xDiff = clamp(xDiff, -movementMaxMove, movementMaxMove);
+  yDiff = clamp(yDiff, -movementMaxMove, movementMaxMove);
+
+  const map = worldGetMapAndState(character.map)?.map;
+  if (!map) return false;
+
+  const steps =
+    map.findPath(
+      character.x,
+      character.y,
+      character.x + xDiff,
+      character.y + yDiff,
+    ) ?? [];
+
+  if (steps.length > maxMoveRate) {
+    steps.length = maxMoveRate;
+  }
+
+  const didFinish = movementStepsTake(game, character, steps);
+
+  if (isPlayer(character)) {
+    addStatistic(character as Player, TrackedStatistic.Steps, steps.length);
+  }
+
+  return didFinish;
+}
+
+export function movementMoveTowards(
+  game: IServerGame,
+  source: ICharacter,
+  target: { x: number; y: number },
+): boolean {
+  const xDiff = target.x - source.x;
+  const yDiff = target.y - source.y;
+
+  return movementPathfind(game, source, {
+    xDiff,
+    yDiff,
+  });
+}
+
+export function movementMoveRandomly(
+  game: IServerGame,
+  character: ICharacter,
+  numSteps: number,
+): void {
+  const steps = Array(numSteps)
+    .fill(null)
+    .map(() => ({ x: random(-1, 1), y: random(-1, 1) }));
+  if (steps.length === 0) return;
+
+  movementStepsTake(game, character, steps);
+}

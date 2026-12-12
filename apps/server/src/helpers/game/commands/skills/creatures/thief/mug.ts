@@ -1,6 +1,6 @@
 import { hasEmptyHand } from '@lotr/characters';
 import { itemPropertyGet, traitLevel } from '@lotr/content';
-import { SpellCommand } from '@lotr/core';
+import { SpellCommand, movementMoveTowards } from '@lotr/core';
 import { getCurrency } from '@lotr/currency';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
@@ -64,7 +64,7 @@ export class Mug extends SpellCommand {
       }
     }
 
-    this.game.movementHelper.moveTowards(player, target);
+    movementMoveTowards(this.game, player, target);
 
     if (distanceFrom(player, target) > 0) {
       return this.sendMessage(player, 'That target is too far away!');

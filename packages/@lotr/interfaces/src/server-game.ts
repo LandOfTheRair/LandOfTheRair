@@ -505,26 +505,7 @@ export interface ICombatHelper extends IGameService {
   damageRandomItemForCharacter(target: ICharacter, damageAmt: number): void;
 }
 
-export interface IMovementHelper extends IGameService {
-  moveWithPathfinding(
-    character: ICharacter,
-    direction: { xDiff: number; yDiff: number },
-  ): boolean;
-  faceTowards(source: ICharacter, target: { x: number; y: number }): void;
-  moveTowards(source: ICharacter, target: { x: number; y: number }): boolean;
-  moveRandomly(character: ICharacter, numSteps: number): void;
-  takeSequenceOfSteps(
-    character: ICharacter,
-    steps: Array<{ x: number; y: number }>,
-    opts?: { isChasing: boolean },
-  ): boolean;
-  postTeleportInteractableActions(player: IPlayer, obj: any): void;
-  canUseTeleportInteractable(player: IPlayer, obj: any): boolean;
-  getDestinationForTeleportInteractable(
-    player: IPlayer,
-    obj: any,
-  ): undefined | { x: number; y: number; map: string };
-}
+export interface IMovementHelper extends IGameService {}
 
 export interface IInteractionHelper extends IGameService {
   tryToOpenDoor(character: ICharacter, door: any): boolean;

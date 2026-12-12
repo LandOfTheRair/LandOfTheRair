@@ -78,6 +78,7 @@ import {
   UpgraderBehavior,
   VendorBehavior,
   worldGetMapAndState,
+  movementFaceTowards,
 } from '@lotr/core';
 import { BaseService } from '../../models/BaseService';
 
@@ -631,7 +632,7 @@ export class NPCCreator extends BaseService {
           if (!shouldContinue) return retMessages;
         }
 
-        this.game.movementHelper.faceTowards(npc, env.player);
+        movementFaceTowards(npc, env.player);
         worldGetMapAndState(npc.map).state?.triggerNPCUpdateInRadius(
           npc.x,
           npc.y,

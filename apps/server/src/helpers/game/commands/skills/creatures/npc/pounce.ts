@@ -1,5 +1,5 @@
 import { isPlayer } from '@lotr/characters';
-import { SpellCommand } from '@lotr/core';
+import { SpellCommand, movementMoveTowards } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
 
 export class Pounce extends SpellCommand {
@@ -17,7 +17,7 @@ export class Pounce extends SpellCommand {
   override use(executor: ICharacter, target: ICharacter) {
     if (isPlayer(executor)) return;
 
-    this.game.movementHelper.moveTowards(executor, target);
+    movementMoveTowards(this.game, executor, target);
     this.game.combatHelper.physicalAttack(executor, target);
   }
 }

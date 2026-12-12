@@ -1,4 +1,11 @@
-import { MacroCommand, worldGetMapAndState, teleport } from '@lotr/core';
+import {
+  MacroCommand,
+  worldGetMapAndState,
+  teleport,
+  movementTeleportInteractableCanUse,
+  movementTeleportInteractableDestinationGet,
+  movementTeleportInteractablePost,
+} from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { IMacroCommandArgs } from '@lotr/interfaces';
 import { SoundEffect } from '@lotr/interfaces';
@@ -27,9 +34,7 @@ export class Stairs extends MacroCommand {
       return;
     }
 
-    if (
-      !this.game.movementHelper.canUseTeleportInteractable(player, interactable)
-    ) {
+    if (!movementTeleportInteractableCanUse(player, interactable)) {
       return;
     }
 
@@ -39,11 +44,10 @@ export class Stairs extends MacroCommand {
       SoundEffect.EnvStairs,
     );
 
-    const teleportDestination =
-      this.game.movementHelper.getDestinationForTeleportInteractable(
-        player,
-        interactable,
-      );
+    const teleportDestination = movementTeleportInteractableDestinationGet(
+      player,
+      interactable,
+    );
     if (!teleportDestination) {
       messageSendLogToPlayer(player, {
         message:
@@ -58,9 +62,6 @@ export class Stairs extends MacroCommand {
       map: teleportDestination.map,
     });
 
-    this.game.movementHelper.postTeleportInteractableActions(
-      player,
-      interactable,
-    );
+    movementTeleportInteractablePost(player, interactable);
   }
 }

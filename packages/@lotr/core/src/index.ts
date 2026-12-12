@@ -37,3 +37,4 @@ export * from './playerstatus';
 export * from './worldmaps';
 export * from './teleport';
 export * from './playerrestore';
+export * from './movement';

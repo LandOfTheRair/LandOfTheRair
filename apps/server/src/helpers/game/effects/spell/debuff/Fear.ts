@@ -1,3 +1,4 @@
+import { movementMoveRandomly } from '@lotr/core';
 import { random } from 'lodash';
 
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
@@ -11,6 +12,6 @@ export class Fear extends Effect {
   override tick(char: ICharacter, effect: IStatusEffect) {
     super.tick(char, effect);
 
-    this.game.movementHelper.moveRandomly(char, random(0, 1));
+    movementMoveRandomly(this.game, char, random(0, 1));
   }
 }

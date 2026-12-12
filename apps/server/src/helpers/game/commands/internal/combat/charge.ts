@@ -1,5 +1,5 @@
 import { isWeapon } from '@lotr/content';
-import { SkillCommand } from '@lotr/core';
+import { SkillCommand, movementMoveTowards } from '@lotr/core';
 import { getEffect } from '@lotr/effects';
 import type {
   ICharacter,
@@ -60,7 +60,7 @@ export class ChargeCommand extends SkillCommand {
     target: ICharacter,
     opts: PhysicalAttackArgs = {},
   ): void {
-    this.game.movementHelper.moveTowards(user, target);
+    movementMoveTowards(this.game, user, target);
 
     if (distanceFrom(user, target) > this.range(user)) {
       return this.sendMessage(user, 'That target is too far away!');

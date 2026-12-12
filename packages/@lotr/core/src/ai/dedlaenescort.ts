@@ -1,3 +1,4 @@
+import { movementMoveTowards } from '../movement';
 import { random, sample } from 'lodash';
 
 import type { IPlayer } from '@lotr/interfaces';
@@ -32,7 +33,7 @@ export class DedlaenEscortAI extends DefaultAIBehavior {
     if (this.following) {
       this.notFollowingTicks = 0;
 
-      this.game.movementHelper.moveTowards(npc, this.following);
+      movementMoveTowards(this.game, npc, this.following);
 
       responses.push(
         ...[

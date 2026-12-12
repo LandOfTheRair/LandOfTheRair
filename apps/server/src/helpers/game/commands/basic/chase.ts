@@ -1,4 +1,4 @@
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, movementMoveTowards } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 
@@ -15,6 +15,6 @@ export class Chase extends MacroCommand {
       return;
     }
 
-    this.game.movementHelper.moveTowards(player, target);
+    movementMoveTowards(this.game, player, target);
   }
 }

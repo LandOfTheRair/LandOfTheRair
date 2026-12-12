@@ -1,3 +1,4 @@
+import { movementPathfind } from '@lotr/core';
 import { random } from 'lodash';
 
 import { hasEffect } from '@lotr/effects';
@@ -44,10 +45,10 @@ export class Push extends Spell {
     }
 
     // first, try to push them in a direction
-    const didFirstPushWork = this.game.movementHelper.moveWithPathfinding(
-      target,
-      { xDiff: x, yDiff: y },
-    );
+    const didFirstPushWork = movementPathfind(this.game, target, {
+      xDiff: x,
+      yDiff: y,
+    });
 
     // then, reset the values and set up for another push
     let didSecondPushWork = false;
@@ -62,7 +63,7 @@ export class Push extends Spell {
         y = random(-1, 1);
       }
 
-      didSecondPushWork = this.game.movementHelper.moveWithPathfinding(target, {
+      didSecondPushWork = movementPathfind(this.game, target, {
         xDiff: x,
         yDiff: y,
       });

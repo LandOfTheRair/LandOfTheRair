@@ -1,3 +1,9 @@
+import {
+  movementMoveRandomly,
+  movementMoveTowards,
+  movementPathfind,
+  movementStepsTake,
+} from '../movement';
 import { groundItemAdd, groundItemsAtPositionGet } from '@lotr/ground';
 import {
   clamp,
@@ -414,13 +420,10 @@ export class DefaultAIBehavior implements IAI {
         if (npc.x === this.pathDisrupted.x && npc.y === this.pathDisrupted.y) {
           this.pathDisrupted = null;
         } else {
-          const didMoveHappen = this.game.movementHelper.moveWithPathfinding(
-            npc,
-            {
-              xDiff: this.pathDisrupted.x - npc.x,
-              yDiff: this.pathDisrupted.y - npc.y,
-            },
-          );
+          const didMoveHappen = movementPathfind(this.game, npc, {
+            xDiff: this.pathDisrupted.x - npc.x,
+            yDiff: this.pathDisrupted.y - npc.y,
+          });
 
           if (didMoveHappen) hasMovedAfterPathDisruption = true;
         }
@@ -437,7 +440,7 @@ export class DefaultAIBehavior implements IAI {
           }
         }
 
-        this.game.movementHelper.takeSequenceOfSteps(npc, steps);
+        movementStepsTake(this.game, npc, steps);
 
         if (this.path.length === 0) {
           this.pickNewPath();
@@ -650,13 +653,13 @@ export class DefaultAIBehavior implements IAI {
         steps[curStep] = step;
       }
 
-      this.game.movementHelper.takeSequenceOfSteps(npc, steps, {
+      movementStepsTake(this.game, npc, steps, {
         isChasing: true,
       });
 
       // if we're more than one space away, use normal pathfinding
     } else {
-      this.game.movementHelper.moveTowards(npc, target);
+      movementMoveTowards(this.game, npc, target);
     }
 
     const diffX = npc.x - oldX;
@@ -715,6 +718,6 @@ export class DefaultAIBehavior implements IAI {
   }
 
   protected moveRandomly(numSteps: number) {
-    this.game.movementHelper.moveRandomly(this.npc, numSteps);
+    movementMoveRandomly(this.game, this.npc, numSteps);
   }
 }

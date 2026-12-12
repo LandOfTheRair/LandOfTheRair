@@ -1,3 +1,4 @@
+import { movementMoveRandomly, movementMoveTowards } from '@lotr/core';
 import {
   characterStatTotalsCalculate,
   getStat,
@@ -108,7 +109,7 @@ export class Berserk extends Effect {
         return;
       }
 
-      this.game.movementHelper.moveTowards(char, target);
+      movementMoveTowards(this.game, char, target);
 
       const numAttacks = this.berserkTierNumAttacks(
         effect.effectInfo.currentBerserkTier ?? 1,
@@ -234,7 +235,7 @@ export class Berserk extends Effect {
     this.sendMessage(char, {
       message: 'You search for another head to smash!',
     });
-    this.game.movementHelper.moveRandomly(char, 3);
+    movementMoveRandomly(this.game, char, 3);
     manaDamage(char, 3);
   }
 
