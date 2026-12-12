@@ -7,7 +7,12 @@ import {
   hasHeldItem,
   isPlayer,
 } from '@lotr/characters';
-import { isHoliday, settingGameGet, traitLevel } from '@lotr/content';
+import {
+  isHoliday,
+  settingGameGet,
+  traitLevel,
+  traitLevelValue,
+} from '@lotr/content';
 import type { Player } from '@lotr/db';
 import { hasEffect } from '@lotr/effects';
 import { effectAdd } from '@lotr/effects-engine';
@@ -490,4 +495,14 @@ export function movementMoveRandomly(
   if (steps.length === 0) return;
 
   movementStepsTake(game, character, steps);
+}
+
+export function movementDance(game: IServerGame, char: ICharacter): void {
+  const danceLevel = traitLevelValue(char, 'DivineDancing');
+  if (danceLevel === 0) return;
+
+  movementPathfind(game, char, {
+    xDiff: random(-danceLevel, danceLevel),
+    yDiff: random(-danceLevel, danceLevel),
+  });
 }

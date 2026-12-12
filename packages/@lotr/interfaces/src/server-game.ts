@@ -537,7 +537,6 @@ export interface INPCHelper extends IGameService {
 }
 
 export interface ICharacterHelper extends IGameService {
-  tryDance(char: ICharacter): void;
   dropHands(char: ICharacter): void;
   abuseItemsForLearnedSkillAndGetEffect(
     character: ICharacter,

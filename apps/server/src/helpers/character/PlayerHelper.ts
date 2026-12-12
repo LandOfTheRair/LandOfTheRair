@@ -24,6 +24,7 @@ import {
   playerRespawnPointReset,
   teleport,
   teleportToRespawnPoint,
+  movementDance,
 } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import {
@@ -92,7 +93,7 @@ export class PlayerHelper extends BaseService {
     const canTakeActions = canAct(player);
 
     if (!canTakeActions && type === 'slow') {
-      this.game.characterHelper.tryDance(player);
+      movementDance(this.game, player);
       return;
     }
 

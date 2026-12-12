@@ -8,6 +8,7 @@ import {
 } from '@lotr/interfaces';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  movementDance,
   movementFaceTowards,
   movementMoveRandomly,
   movementMoveTowards,
@@ -53,7 +54,13 @@ const k = (x: number, y: number) => `${x},${y}`;
 
 vi.mock('lodash', async (orig) => {
   const lodash = (await orig<{ default: object }>()).default;
-  return { ...lodash, random: () => m.random.shift() ?? 0 };
+  return {
+    ...lodash,
+    random: (lo: number, hi: number) => {
+      m.log.push(`random:${lo},${hi}`);
+      return m.random.shift() ?? 0;
+    },
+  };
 });
 vi.mock('@lotr/characters', () => ({
   achievementEarn: (_: unknown, a: string) => m.log.push(`achieve:${a}`),
@@ -67,6 +74,7 @@ vi.mock('@lotr/content', () => ({
   isHoliday: (h: string) => !!m.flags[`holiday:${h}`],
   settingGameGet: (cat: string, key: string) => m.settings[`${cat}.${key}`],
   traitLevel: (_: unknown, t: string) => m.traits[t] ?? 0,
+  traitLevelValue: (_: unknown, t: string) => m.traits[t] ?? 0,
 }));
 vi.mock('@lotr/effects', () => ({
   hasEffect: (_: unknown, e: string) => m.effects.has(e),
@@ -626,5 +634,24 @@ describe('movementMoveRandomly', () => {
     m.log = [];
     movementMoveRandomly(game, char(), 0);
     expect(m.log).toEqual([]);
+  });
+});
+
+describe('movementDance', () => {
+  it('only dances with divine dancing, by a random offset in range', () => {
+    movementDance(game, char());
+    expect(m.log).toEqual([]);
+
+    m.traits.DivineDancing = 2;
+    m.random = [2, -1];
+    m.path = [{ x: 1, y: 0 }];
+    const c = char();
+    movementDance(game, c);
+    expect(m.log.slice(0, 3)).toEqual([
+      'random:-2,2',
+      'random:-2,2',
+      'path:5,5->7,4',
+    ]);
+    expect(c.x).toBe(6);
   });
 });

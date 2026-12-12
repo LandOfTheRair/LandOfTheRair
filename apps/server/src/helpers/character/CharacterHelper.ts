@@ -1,6 +1,4 @@
-import { movementPathfind } from '@lotr/core';
 import { Injectable } from 'injection-js';
-import { random } from 'lodash';
 
 import type {
   ICharacter,
@@ -21,16 +19,6 @@ import { equipmentHandDrop } from '@lotr/equipment';
 @Injectable()
 export class CharacterHelper extends BaseService implements ICharacterHelper {
   public init() {}
-
-  public tryDance(char: ICharacter): void {
-    const danceLevel = traitLevelValue(char, 'DivineDancing');
-    if (danceLevel === 0) return;
-
-    movementPathfind(this.game, char, {
-      xDiff: random(-danceLevel, danceLevel),
-      yDiff: random(-danceLevel, danceLevel),
-    });
-  }
 
   // drop your hands on the ground
   public dropHands(char: ICharacter): void {

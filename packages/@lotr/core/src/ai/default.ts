@@ -1,4 +1,5 @@
 import {
+  movementDance,
   movementMoveRandomly,
   movementMoveTowards,
   movementPathfind,
@@ -126,7 +127,7 @@ export class DefaultAIBehavior implements IAI {
       this.adjustTargetting();
       this.attemptMove();
     } else {
-      this.game.characterHelper.tryDance(npc);
+      movementDance(this.game, npc);
     }
 
     if (this.stanceCooldown > 0) this.stanceCooldown--;
