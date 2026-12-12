@@ -34,6 +34,8 @@ import {
   playerStatusReset,
   worldMapsCanInitDungeonSpawners,
   worldMapsLoadPercentageGet,
+  teleport,
+  teleportCanEnterMap,
 } from '@lotr/core';
 import type { IMovementHelper } from '@lotr/interfaces';
 import { isAtLeastTester, isPlayerSubscribed } from '@lotr/premium';
@@ -324,10 +326,7 @@ export class MovementHelper extends BaseService implements IMovementHelper {
       return false;
     }
 
-    if (
-      teleportMap &&
-      !this.game.teleportHelper.canEnterMap(player, teleportMap)
-    ) {
+    if (teleportMap && !teleportCanEnterMap(player, teleportMap)) {
       messageSendLogToPlayer(player, {
         message: 'You cannot enter this area!',
       });
@@ -430,7 +429,7 @@ export class MovementHelper extends BaseService implements IMovementHelper {
       return;
     }
 
-    didTeleport = this.game.teleportHelper.teleport(player, {
+    didTeleport = teleport(this.game, player, {
       x: teleportDestination.x,
       y: teleportDestination.y,
       map: teleportDestination.map,

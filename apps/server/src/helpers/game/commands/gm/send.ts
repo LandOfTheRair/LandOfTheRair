@@ -1,5 +1,5 @@
 import { isPlayer } from '@lotr/characters';
-import { MacroCommand, worldPlayerMapStateRefresh } from '@lotr/core';
+import { MacroCommand, worldPlayerMapStateRefresh, teleport } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
@@ -26,7 +26,7 @@ export class GMSend extends MacroCommand {
     }
 
     this.sendMessage(target, 'Woosh.');
-    this.game.teleportHelper.teleport(target as Player, { x: +x, y: +y, map });
+    teleport(this.game, target as Player, { x: +x, y: +y, map });
 
     worldPlayerMapStateRefresh(target as Player);
     this.game.playerManager.saveAllPlayers();

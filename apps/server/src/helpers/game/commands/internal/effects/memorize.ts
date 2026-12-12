@@ -1,5 +1,5 @@
 import { hasLearned } from '@lotr/characters';
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, teleportLocationMemorize } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { GameServerResponse } from '@lotr/interfaces';
 import { effectAdd } from '@lotr/effects-engine';
@@ -27,10 +27,7 @@ export class MemorizeCommand extends MacroCommand {
       return;
     }
 
-    const didMemorize = this.game.teleportHelper.memorizeLocation(
-      player,
-      args.stringArgs,
-    );
+    const didMemorize = teleportLocationMemorize(player, args.stringArgs);
     if (!didMemorize) return;
 
     this.sendMessage(

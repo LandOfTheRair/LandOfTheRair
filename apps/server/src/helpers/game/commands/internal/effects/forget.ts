@@ -1,5 +1,9 @@
 import { hasLearned } from '@lotr/characters';
-import { MacroCommand, transmissionSendResponseToAccount } from '@lotr/core';
+import {
+  MacroCommand,
+  transmissionSendResponseToAccount,
+  teleportLocationForget,
+} from '@lotr/core';
 import type {
   IDialogChatAction,
   IMacroCommandArgs,
@@ -43,10 +47,7 @@ export class ForgetCommand extends MacroCommand {
       return;
     }
 
-    const didForget = this.game.teleportHelper.forgetLocation(
-      player,
-      args.stringArgs,
-    );
+    const didForget = teleportLocationForget(player, args.stringArgs);
     if (!didForget) return;
 
     this.sendMessage(

@@ -35,3 +35,4 @@ export * from './playerlevel';
 export * from './dynamicevents';
 export * from './playerstatus';
 export * from './worldmaps';
+export * from './teleport';

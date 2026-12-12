@@ -1,5 +1,9 @@
 import { dailyResetTime } from '@lotr/content';
-import { worldGetMapAndState, worldMapIsEtherForce } from '@lotr/core';
+import {
+  worldGetMapAndState,
+  worldMapIsEtherForce,
+  teleport,
+} from '@lotr/core';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
 import { Effect } from '../../../../models';
@@ -25,11 +29,11 @@ export class AethericForce extends Effect {
       const x = mapData.map.properties.respawnX;
       const y = mapData.map.properties.respawnY;
 
-      this.game.teleportHelper.teleport(char as Player, { x, y, map });
+      teleport(this.game, char as Player, { x, y, map });
 
       // if there is no respawnKick for this map, we go to FL default safe area for solokar
     } else {
-      this.game.teleportHelper.teleport(char as Player, {
+      teleport(this.game, char as Player, {
         x: 174,
         y: 224,
         map: 'Frostlands',

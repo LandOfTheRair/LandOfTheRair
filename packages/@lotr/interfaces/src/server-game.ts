@@ -466,20 +466,6 @@ export interface IDeathHelper extends IGameService {
   kill(killer: ICharacter, dead: ICharacter): void;
 }
 
-export interface ITeleportHelper extends IGameService {
-  setCharXY(char: ICharacter, x: number, y: number): void;
-  teleportToRespawnPoint(player: IPlayer): void;
-  canEnterMap(player: IPlayer, map: string): boolean;
-  teleport(
-    player: IPlayer,
-    location: { x: number; y: number; map?: string },
-  ): boolean;
-  maxLocations(player: IPlayer): number;
-  memorizeLocation(player: IPlayer, name: string): boolean;
-  forgetLocation(player: IPlayer, name: string): boolean;
-  showTeleports(player: IPlayer, spell?: string): void;
-}
-
 export interface IDamageHelperOnesided extends IGameService {
   dealOnesidedDamage(defender: ICharacter, args: any): void;
 }
@@ -758,7 +744,6 @@ export interface IServerGame {
 
   // Combat and character helpers
   deathHelper: IDeathHelper;
-  teleportHelper: ITeleportHelper;
   damageHelperOnesided: IDamageHelperOnesided;
   damageHelperMagic: IDamageHelperMagic;
   damageHelperPhysical: IDamageHelperPhysical;

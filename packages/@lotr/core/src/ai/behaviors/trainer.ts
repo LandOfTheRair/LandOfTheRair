@@ -1,3 +1,4 @@
+import { teleport } from '../../teleport';
 import { groundItemsGet } from '@lotr/ground';
 import {
   assessPercentToNextSkill,
@@ -467,7 +468,7 @@ export class TrainerBehavior implements IAIBehavior {
           };
 
           if (player.map === teleportPoint.map) {
-            game.teleportHelper.teleport(player, {
+            teleport(game, player, {
               map: player.respawnPoint.map,
               x: player.respawnPoint.x,
               y: player.respawnPoint.y,
@@ -475,7 +476,7 @@ export class TrainerBehavior implements IAIBehavior {
             return `See ya, ${player.name}.`;
           }
 
-          game.teleportHelper.teleport(player, {
+          teleport(game, player, {
             map: teleportPoint.map,
             x: teleportPoint.x,
             y: teleportPoint.y,

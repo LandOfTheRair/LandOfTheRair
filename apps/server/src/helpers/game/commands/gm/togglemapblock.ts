@@ -1,4 +1,8 @@
-import { MacroCommand, worldGetMapAndState } from '@lotr/core';
+import {
+  MacroCommand,
+  worldGetMapAndState,
+  teleportToRespawnPoint,
+} from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
 import { worldPlayersInMap } from '@lotr/core';
@@ -30,7 +34,7 @@ export class GMToggleMapBlock extends MacroCommand {
     );
 
     worldPlayersInMap(map).forEach((p) => {
-      this.game.teleportHelper.teleportToRespawnPoint(p as Player);
+      teleportToRespawnPoint(this.game, p as Player);
       this.sendMessage(p, 'The ether forces you out of your current location!');
     });
   }

@@ -1,4 +1,4 @@
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, teleport } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
 import { worldPlayersAll } from '@lotr/core';
@@ -27,7 +27,7 @@ export class GMSummon extends MacroCommand {
     }
 
     this.sendMessage(player, 'Woosh.');
-    this.game.teleportHelper.teleport(targetRefs[0] as Player, {
+    teleport(this.game, targetRefs[0] as Player, {
       x: player.x,
       y: player.y,
       map: player.map,

@@ -2,6 +2,7 @@ import {
   MacroCommand,
   worldGetMapAndState,
   worldMapNamesGet,
+  teleport,
 } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { isUndefined } from 'lodash';
@@ -50,7 +51,7 @@ export class GMTeleportTo extends MacroCommand {
     );
     this.sendMessage(player, 'Woosh.');
 
-    this.game.teleportHelper.teleport(player as Player, {
+    teleport(this.game, player as Player, {
       x: target.x,
       y: target.y,
       map: target.map,

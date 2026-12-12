@@ -1,3 +1,5 @@
+import type { Player } from '@lotr/db';
+import { teleport } from '../../teleport';
 import type { Parser } from 'muud';
 
 import type {
@@ -119,7 +121,7 @@ export class TreasureClaimerBehavior implements IAIBehavior {
 
         dailyQuestFinish(player, claimKey);
 
-        game.teleportHelper.teleport(player as IPlayer, {
+        teleport(game, player as Player, {
           map: teleportMap,
           x: teleportX,
           y: teleportY,

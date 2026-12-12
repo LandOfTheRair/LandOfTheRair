@@ -1,4 +1,4 @@
-import { MacroCommand, worldGetMapAndState } from '@lotr/core';
+import { MacroCommand, worldGetMapAndState, teleport } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { IMacroCommandArgs } from '@lotr/interfaces';
 import { SoundEffect } from '@lotr/interfaces';
@@ -52,7 +52,7 @@ export class Stairs extends MacroCommand {
       return;
     }
 
-    this.game.teleportHelper.teleport(player, {
+    teleport(this.game, player, {
       x: teleportDestination.x,
       y: teleportDestination.y,
       map: teleportDestination.map,

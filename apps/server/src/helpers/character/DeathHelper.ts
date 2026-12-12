@@ -29,6 +29,8 @@ import {
   agroClear,
   npcDie,
   worldItemDropLocationGet,
+  teleport,
+  teleportToRespawnPoint,
 } from '@lotr/core';
 import { getCurrency, loseCurrency } from '@lotr/currency';
 import { hasEffect } from '@lotr/effects';
@@ -130,7 +132,7 @@ export class DeathHelper extends BaseService {
 
     // we're being revived
     if (x && y && map) {
-      this.game.teleportHelper.teleport(player as Player, { x, y, map });
+      teleport(this.game, player as Player, { x, y, map });
 
       // tele to respawn point (maybe), then reset some vars
     } else {
@@ -149,7 +151,7 @@ export class DeathHelper extends BaseService {
         const respawnX = props.kickX ?? 0;
         const respawnY = props.kickY ?? 0;
 
-        this.game.teleportHelper.teleport(player as Player, {
+        teleport(this.game, player as Player, {
           x: respawnX,
           y: respawnY,
           map: respawnMap,
@@ -157,7 +159,7 @@ export class DeathHelper extends BaseService {
 
         // if it isn't, then we can teleport to our respawn point
       } else {
-        this.game.teleportHelper.teleportToRespawnPoint(player as Player);
+        teleportToRespawnPoint(this.game, player as Player);
       }
     }
 
@@ -252,7 +254,7 @@ export class DeathHelper extends BaseService {
       const state = worldGetMapAndState(dead.map)?.state;
       state?.addItemToGround(dead.x, dead.y, corpse);
     } else {
-      this.game.teleportHelper.teleportToRespawnPoint(dead as Player);
+      teleportToRespawnPoint(this.game, dead as Player);
       // this.restore(dead);
     }
 

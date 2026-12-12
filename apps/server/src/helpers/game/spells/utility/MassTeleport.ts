@@ -1,6 +1,10 @@
 import { has } from 'lodash';
 import { mana, takeDamage } from '@lotr/characters';
-import { worldGetMapAndState } from '@lotr/core';
+import {
+  worldGetMapAndState,
+  teleport,
+  teleportLocationsShow,
+} from '@lotr/core';
 import type { ICharacter, IPlayer, SpellCastArgs } from '@lotr/interfaces';
 import { SoundEffect } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
@@ -32,7 +36,7 @@ export class MassTeleport extends Spell {
     const location = spellCastArgs.originalArgs?.stringArgs;
     if (!location) {
       mana(caster, 100);
-      this.game.teleportHelper.showTeleports(caster as IPlayer, 'massteleport');
+      teleportLocationsShow(caster as IPlayer, 'massteleport');
       this.game.spellManager.resetCooldown(caster, 'MassTeleport');
       return;
     }
@@ -56,10 +60,7 @@ export class MassTeleport extends Spell {
         message: 'Your vision blurs as you travel through the rift.',
         sfx: SoundEffect.SpellSpecialTeleport,
       });
-      this.game.teleportHelper.teleport(
-        teleportedTarget as Player,
-        teleportLocation,
-      );
+      teleport(this.game, teleportedTarget as Player, teleportLocation);
     });
   }
 }

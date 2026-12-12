@@ -1,3 +1,5 @@
+import type { Player } from '@lotr/db';
+import { teleport } from '../../teleport';
 import { sample } from 'lodash';
 import type { Parser } from 'muud';
 
@@ -41,7 +43,7 @@ export class ExitWarperBehavior implements IAIBehavior {
 
         const chosenPoint = sample(exits);
 
-        game.teleportHelper.teleport(player as IPlayer, {
+        teleport(game, player as Player, {
           x: chosenPoint.x / 64,
           y: chosenPoint.y / 64,
         });

@@ -22,6 +22,8 @@ import {
   worldGetMapAndState,
   worldEventStatGet,
   playerRespawnPointReset,
+  teleport,
+  teleportToRespawnPoint,
 } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import {
@@ -167,7 +169,7 @@ export class PlayerHelper extends BaseService {
         `Whoops. Tell a GM "invalid loc" happened at ${player.x}, ${player.y} on ${player.map}.`,
       );
 
-      this.game.teleportHelper.teleportToRespawnPoint(player);
+      teleportToRespawnPoint(this.game, player);
     }
 
     // bop players who aren't subscribers out of subscriber maps
@@ -178,7 +180,7 @@ export class PlayerHelper extends BaseService {
       );
 
       playerRespawnPointReset(player);
-      this.game.teleportHelper.teleportToRespawnPoint(player);
+      teleportToRespawnPoint(this.game, player);
     }
 
     if (map?.holiday && !isHoliday(map.holiday as Holiday) && !player.isGM) {
@@ -187,7 +189,7 @@ export class PlayerHelper extends BaseService {
         'This location is not active during this time of year!',
       );
 
-      this.game.teleportHelper.teleportToRespawnPoint(player);
+      teleportToRespawnPoint(this.game, player);
     }
   }
 
@@ -385,7 +387,7 @@ export class PlayerHelper extends BaseService {
       player,
       'You are whisked back to the place in your stored memories!',
     );
-    this.game.teleportHelper.teleport(player as Player, succorInfo);
+    teleport(this.game, player as Player, succorInfo);
     transmissionMovementPatchSend(player as Player);
   }
 }

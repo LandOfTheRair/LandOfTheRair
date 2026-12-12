@@ -3,7 +3,11 @@ import { Injectable } from 'injection-js';
 import type { Player } from '@lotr/db';
 
 import { coreRNGDungeonConfig, dailyResetTime } from '@lotr/content';
-import { worldGetMapAndState } from '@lotr/core';
+import {
+  worldGetMapAndState,
+  teleport,
+  teleportToRespawnPoint,
+} from '@lotr/core';
 import { consoleLog } from '@lotr/logger';
 import { GameEvent } from '../../interfaces';
 import { BaseService } from '../../models/BaseService';
@@ -83,7 +87,7 @@ export class RNGDungeonManager extends BaseService {
         const respawnX = props.kickX ?? 0;
         const respawnY = props.kickY ?? 0;
 
-        this.game.teleportHelper.teleport(p as Player, {
+        teleport(this.game, p as Player, {
           x: respawnX,
           y: respawnY,
           map: respawnMap,
@@ -91,7 +95,7 @@ export class RNGDungeonManager extends BaseService {
 
         // if it isn't, then we can teleport to our respawn point
       } else {
-        this.game.teleportHelper.teleportToRespawnPoint(p as Player);
+        teleportToRespawnPoint(this.game, p as Player);
       }
 
       messageSendLogToPlayer(p, {

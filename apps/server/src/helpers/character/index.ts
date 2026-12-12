@@ -13,6 +13,5 @@ export * from './MovementHelper';
 export * from './NPCHelper';
 export * from './PlayerHelper';
 export * from './StealHelper';
-export * from './TeleportHelper';
 export * from './TraitHelper';
 export * from './TrapHelper';

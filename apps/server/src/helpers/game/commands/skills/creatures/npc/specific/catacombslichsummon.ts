@@ -1,7 +1,11 @@
 import { sample } from 'lodash';
 
 import { isPlayer } from '@lotr/characters';
-import { SpellCommand, worldGetMapAndState } from '@lotr/core';
+import {
+  SpellCommand,
+  worldGetMapAndState,
+  teleportCharacterXYSet,
+} from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
 import { messageSendLogToRadius } from '@lotr/messages';
 
@@ -32,7 +36,7 @@ export class CatacombsLichSummon extends SpellCommand {
     const npc = sample(spawner.allNPCS);
     if (!npc) return;
 
-    this.game.teleportHelper.setCharXY(npc, executor.x, executor.y);
+    teleportCharacterXYSet(npc, executor.x, executor.y);
     messageSendLogToRadius(target, 8, {
       message: `${npc.name} was summoned through a hole in the rift!`,
     });
