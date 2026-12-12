@@ -23,7 +23,7 @@ import {
   spawnerCustomClearMap,
   rngDungeonSpoilerLogSet,
 } from '@lotr/content';
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, worldMapCreateOrReplace } from '@lotr/core';
 import { consoleError, consoleLog } from '@lotr/logger';
 import { BaseService } from '../../models/BaseService';
 import { MapGenerator } from './helpers/MapGenerator';
@@ -103,7 +103,7 @@ export class RNGDungeonGenerator extends BaseService {
       consoleError('RNGDungeonGenerator', e as Error);
     }
 
-    this.game.worldManager.createOrReplaceMap(mapName, mapJSON);
+    worldMapCreateOrReplace(this.game, mapName, mapJSON);
   }
 
   private updateMapDroptable(mapName: string, droptable: Rollable[]) {

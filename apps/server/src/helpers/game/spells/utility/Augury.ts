@@ -1,4 +1,4 @@
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, worldMapNamesGet } from '@lotr/core';
 import type { ICharacter, INPC, SpellCastArgs } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 import { Spell } from '../../../../models/world/Spell';
@@ -23,7 +23,7 @@ export class Augury extends Spell {
     if (!mapState) return;
 
     const targets: INPC[] = [];
-    this.game.worldManager.allMapNames.forEach((checkMap) => {
+    worldMapNamesGet().forEach((checkMap) => {
       const mapData = worldGetMapAndState(checkMap);
       if (!mapData) return;
 

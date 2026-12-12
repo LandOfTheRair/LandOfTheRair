@@ -1,5 +1,5 @@
 import { dailyResetTime } from '@lotr/content';
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, worldMapIsEtherForce } from '@lotr/core';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
 import { Effect } from '../../../../models';
@@ -12,7 +12,7 @@ export class AethericForce extends Effect {
   }
 
   override tick(char: ICharacter) {
-    if (this.game.worldManager.isEtherForceMap(char.map)) return;
+    if (worldMapIsEtherForce(char.map)) return;
     effectRemoveByName(char, 'AethericForce');
   }
 

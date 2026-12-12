@@ -595,7 +595,6 @@ export interface IPlayerHelper extends IGameService {
   gainTradeskill(player: IPlayer, tradeskill: any, amount: number): void;
   gainCurrentSkills(player: IPlayer, skillGained: number): void;
   doSuccor(player: IPlayer, succorInfo: any): void;
-  resetSpawnPointToDefault(player: any): void;
 }
 
 export interface IGroundManager extends IGameService {}
@@ -695,30 +694,7 @@ export interface IPlayerManager extends IGameService {
   slowTick(timer: any, trueTick: number): void;
 }
 
-export interface IWorldManager extends IGameService {
-  readonly allMapNames: string[];
-  readonly currentlyActiveMaps: string[];
-  readonly currentlyActiveMapHash: Record<string, any>;
-  readonly shouldAllowNewSpawnersToBeInitializedFromDungeons: boolean;
-  readonly loadPercentage: string;
-  initAllMaps(): void;
-  createOrReplaceMap(mapName: string, mapJson: any): void;
-  isAnyPlayerInPartyMap(partyName: string): boolean;
-  getDestinationMapName(player: IPlayer, mapName: string): string;
-  getMapScript(mapName: string): any;
-  ensureMapExists(
-    mapName: string,
-    partyName: string,
-    mapNameWithParty: string,
-  ): void;
-  isEtherForceMap(mapName: string): boolean;
-  checkPlayerForDoorsBeforeJoiningGame(player: IPlayer): void;
-  joinMap(player: IPlayer): void;
-  leaveMap(player: IPlayer, kickToRespawnPointIfInDungeon?: boolean): void;
-  spawnerTick(timer: any): void;
-  steadyTick(timer: any): void;
-  npcTick(timer: any): void;
-}
+export interface IWorldManager extends IGameService {}
 
 export interface IDiscordHelper extends IGameService {}
 

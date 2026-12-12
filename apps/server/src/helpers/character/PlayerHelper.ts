@@ -21,6 +21,7 @@ import {
   transmissionPlayerPatchMarkDirty,
   worldGetMapAndState,
   worldEventStatGet,
+  playerRespawnPointReset,
 } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import {
@@ -176,7 +177,7 @@ export class PlayerHelper extends BaseService {
         "This location is subscriber only, you'll have to come back later!",
       );
 
-      this.resetSpawnPointToDefault(player);
+      playerRespawnPointReset(player);
       this.game.teleportHelper.teleportToRespawnPoint(player);
     }
 
@@ -386,14 +387,5 @@ export class PlayerHelper extends BaseService {
     );
     this.game.teleportHelper.teleport(player as Player, succorInfo);
     transmissionMovementPatchSend(player as Player);
-  }
-
-  // reset the players respawn to the default
-  public resetSpawnPointToDefault(player: Player): void {
-    player.respawnPoint = settingGameGet('map', 'defaultRespawnPoint') ?? {
-      map: 'Rylt',
-      x: 68,
-      y: 13,
-    };
   }
 }

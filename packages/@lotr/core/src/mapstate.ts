@@ -53,6 +53,7 @@ import {
 import {
   worldCharacterAdd,
   worldCharacterRemove,
+  worldMapScriptGet,
   worldPlayerStateGet,
 } from '@lotr/world';
 
@@ -1112,8 +1113,8 @@ export class MapState implements IMapState {
 
   // handle a map event
   public handleEvent(event: string, trigger: ICharacter): void {
-    this.game.worldManager
-      .getMapScript(this.map.name)
-      ?.handleEvent(this.game, event, { trigger });
+    worldMapScriptGet(this.map.name)?.handleEvent(this.game, event, {
+      trigger,
+    });
   }
 }

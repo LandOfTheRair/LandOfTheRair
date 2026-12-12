@@ -1,5 +1,5 @@
 import { getStat, swimLevelGet } from '@lotr/characters';
-import { textGidDescriptionGet } from '@lotr/content';
+import { settingGameGet, textGidDescriptionGet } from '@lotr/content';
 import { hasEffect } from '@lotr/effects';
 import { effectAdd, effectRemoveByName } from '@lotr/effects-engine';
 import type { BGM, IPlayer } from '@lotr/interfaces';
@@ -122,4 +122,13 @@ export function playerStatusReset(
       ]);
     }
   }
+}
+
+// reset the players respawn to the default
+export function playerRespawnPointReset(player: IPlayer): void {
+  player.respawnPoint = settingGameGet('map', 'defaultRespawnPoint') ?? {
+    map: 'Rylt',
+    x: 68,
+    y: 13,
+  };
 }

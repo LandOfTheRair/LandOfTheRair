@@ -1,7 +1,7 @@
 import type { IPlayer } from '@lotr/interfaces';
 import { DamageClass, MessageType, Stat } from '@lotr/interfaces';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { playerStatusReset } from './playerstatus';
+import { playerRespawnPointReset, playerStatusReset } from './playerstatus';
 
 const state = vi.hoisted(() => ({
   log: [] as unknown[],
@@ -9,6 +9,7 @@ const state = vi.hoisted(() => ({
   map: undefined as Record<string, unknown> | undefined,
   swim: undefined as { element: string; swimLevel: number } | undefined,
   descs: {} as Record<number, string>,
+  respawn: undefined as unknown,
 }));
 
 vi.mock('./playerfov', () => ({
@@ -24,6 +25,8 @@ vi.mock('@lotr/characters', () => ({
 }));
 vi.mock('@lotr/content', () => ({
   textGidDescriptionGet: (gid?: number) => state.descs[gid ?? -1] ?? '',
+  settingGameGet: (cat: string, key: string) =>
+    cat === 'map' && key === 'defaultRespawnPoint' ? state.respawn : undefined,
 }));
 vi.mock('@lotr/effects', () => ({
   hasEffect: (_: unknown, name: string) => state.effects.has(name),
@@ -214,5 +217,18 @@ describe('playerStatusReset', () => {
     playerStatusReset(fresh);
     expect(messages()).toEqual([{ msg: 'A cave.', types: env }]);
     expect(fresh.lastTileDesc).toBe('');
+  });
+});
+
+describe('playerRespawnPointReset', () => {
+  it('uses the configured default or Rylt', () => {
+    const player = makePlayer();
+    playerRespawnPointReset(player);
+    expect(player.respawnPoint).toEqual({ map: 'Rylt', x: 68, y: 13 });
+
+    state.respawn = { map: 'Yzalt', x: 1, y: 2 };
+    playerRespawnPointReset(player);
+    expect(player.respawnPoint).toEqual({ map: 'Yzalt', x: 1, y: 2 });
+    state.respawn = undefined;
   });
 });

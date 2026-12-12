@@ -4,6 +4,7 @@ import {
   worldPartyIsInParty,
   worldPartyIsLeader,
   worldPartyNameOf,
+  worldMapPartyHasPlayers,
 } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 
@@ -23,7 +24,7 @@ export class PartyResetInstances extends MacroCommand {
     const partyName = worldPartyNameOf(player);
 
     // validate if any player exists in any party map
-    if (this.game.worldManager.isAnyPlayerInPartyMap(partyName)) {
+    if (worldMapPartyHasPlayers(partyName)) {
       return this.sendMessage(
         player,
         'Someone is in one of your party instances, and they cannot be cleared at this time.',

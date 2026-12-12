@@ -32,6 +32,8 @@ import {
   worldMapStateGetForCharacter,
   worldPartyIsInParty,
   playerStatusReset,
+  worldMapsCanInitDungeonSpawners,
+  worldMapsLoadPercentageGet,
 } from '@lotr/core';
 import type { IMovementHelper } from '@lotr/interfaces';
 import { isAtLeastTester, isPlayerSubscribed } from '@lotr/premium';
@@ -308,12 +310,9 @@ export class MovementHelper extends BaseService implements IMovementHelper {
       return false;
     }
 
-    if (
-      requireWorldInit &&
-      !this.game.worldManager.shouldAllowNewSpawnersToBeInitializedFromDungeons
-    ) {
+    if (requireWorldInit && !worldMapsCanInitDungeonSpawners()) {
       messageSendLogToPlayer(player, {
-        message: `The ether is not yet ready to receive you! (${this.game.worldManager.loadPercentage})`,
+        message: `The ether is not yet ready to receive you! (${worldMapsLoadPercentageGet()})`,
       });
       return false;
     }

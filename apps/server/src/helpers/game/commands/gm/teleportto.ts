@@ -1,4 +1,8 @@
-import { MacroCommand, worldGetMapAndState } from '@lotr/core';
+import {
+  MacroCommand,
+  worldGetMapAndState,
+  worldMapNamesGet,
+} from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { isUndefined } from 'lodash';
 import type { Player } from '@lotr/db';
@@ -16,7 +20,7 @@ export class GMTeleportTo extends MacroCommand {
 
     const allPossibleTargets: ICharacter[] = [];
 
-    this.game.worldManager.allMapNames.forEach((map) => {
+    worldMapNamesGet().forEach((map) => {
       const mapData = worldGetMapAndState(map);
       if (!mapData.state) return;
 

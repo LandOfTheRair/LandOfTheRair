@@ -10,6 +10,12 @@ import {
   worldMapStateGet,
   wsSetHandler,
   type TickProfilerSummary,
+  worldMapNPCTick,
+  worldMapSpawnerTick,
+  worldMapSteadyTick,
+  worldMapsActiveGet,
+  worldMapsActiveHashGet,
+  worldMapsInitAll,
 } from '@lotr/core';
 import type { IServerGame } from '@lotr/interfaces';
 import { consoleError, consoleLog, consoleWarn } from '@lotr/logger';
@@ -327,7 +333,7 @@ export class Game implements IServerGame {
 
     this.isReady = true;
 
-    this.worldManager.initAllMaps();
+    worldMapsInitAll();
 
     // don't let startup time count towards the first profile window
     tickProfiler.reset();
@@ -401,31 +407,29 @@ export class Game implements IServerGame {
       // slow tick actions
       if (this.ticksElapsed % 10 === 0) {
         section('slowTick', () => this.playerManager.slowTick(timer, trueTick));
-        section('groundTick', () =>
-          groundTick(timer, this.worldManager.currentlyActiveMaps),
-        );
+        section('groundTick', () => groundTick(timer, worldMapsActiveGet()));
         section('partyTick', () => this.partyManager.tick(timer));
       }
 
       // spawner tick - manage/generate spawners
       if (this.ticksElapsed % 5 === 0) {
-        section('spawnerTick', () => this.worldManager.spawnerTick(timer));
+        section('spawnerTick', () => worldMapSpawnerTick(timer));
       }
 
       // world steady tick actions
       if (this.ticksElapsed % 10 === 0) {
-        section('steadyTick', () => this.worldManager.steadyTick(timer));
+        section('steadyTick', () => worldMapSteadyTick(timer));
       }
 
       // map ticks (npcs), one tick after the steady tick so the heaviest sections don't stack on one tick
       if (this.ticksElapsed % 20 === 1 && settingIsAIActive()) {
-        section('npcTick', () => this.worldManager.npcTick(timer));
+        section('npcTick', () => worldMapNPCTick(timer));
       }
 
       // map ticks (corpses) & event tick
       if (this.ticksElapsed % 50 === 0) {
         section('corpseTick', () =>
-          corpseTick(timer, this.worldManager.currentlyActiveMapHash),
+          corpseTick(timer, worldMapsActiveHashGet()),
         );
         section('darknessTick', () => darknessCheckAll());
         section('dynamicEventTick', () => this.dynamicEventHelper.tick(timer));
@@ -456,7 +460,7 @@ export class Game implements IServerGame {
     if (tickProfiler.windowElapsedMs < this.tickProfileReportMs) return;
 
     try {
-      const activeMaps = this.worldManager.currentlyActiveMaps;
+      const activeMaps = worldMapsActiveGet();
       const npcs = activeMaps.reduce(
         (acc, map) => acc + (worldMapStateGet(map)?.allNPCS.length ?? 0),
         0,

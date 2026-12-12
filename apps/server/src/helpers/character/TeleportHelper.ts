@@ -17,6 +17,10 @@ import {
   worldPartyNameOf,
   worldMapIsDungeon,
   playerStatusReset,
+  worldMapDestinationNameGet,
+  worldMapEnsureExists,
+  worldMapJoin,
+  worldMapLeave,
 } from '@lotr/core';
 import type { ICharacter, IDialogChatAction, IPlayer } from '@lotr/interfaces';
 import { GameAction, GameServerResponse } from '@lotr/interfaces';
@@ -99,12 +103,10 @@ export class TeleportHelper extends BaseService {
     // check if the new map even exists before going
     if (map && player.map !== map) {
       // get the real destination name (in case of dungeon) and ensure it exists before traveling there
-      const destinationMapName = this.game.worldManager.getDestinationMapName(
-        player,
-        map,
-      );
+      const destinationMapName = worldMapDestinationNameGet(player, map);
 
-      this.game.worldManager.ensureMapExists(
+      worldMapEnsureExists(
+        this.game,
         map,
         worldPartyNameOf(player),
         destinationMapName,
@@ -128,7 +130,7 @@ export class TeleportHelper extends BaseService {
       }
 
       if (!player.isBeingForciblyRespawned) {
-        this.game.worldManager.leaveMap(player);
+        worldMapLeave(this.game, player);
       } else {
         worldMapStateGetForCharacter(player)?.removePlayer(player);
       }
@@ -137,7 +139,7 @@ export class TeleportHelper extends BaseService {
 
       // first we update the map, then join the map
       player.map = destinationMapName;
-      this.game.worldManager.joinMap(player);
+      worldMapJoin(this.game, player);
 
       // then we send a blank FOV patch to the player so they don't see a random spot on the map
       transmissionMovementPatchSend(player, true);

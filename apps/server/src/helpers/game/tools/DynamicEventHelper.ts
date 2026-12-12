@@ -35,6 +35,8 @@ import {
   worldEventsGet,
   npcDieFake,
   dynamicEventStart,
+  worldMapNamesGet,
+  worldMapsActiveHashGet,
 } from '@lotr/core';
 import { consoleError } from '@lotr/logger';
 import { oneInX } from '@lotr/rng';
@@ -158,17 +160,14 @@ export class DynamicEventHelper
       if (event.requiresPreviousEvent) return;
 
       // if the map isn't active, bail
-      if (
-        event.map &&
-        !this.game.worldManager.currentlyActiveMapHash[event.map]
-      ) {
+      if (event.map && !worldMapsActiveHashGet()[event.map]) {
         return;
       }
 
       if (event.npc) {
         let isAlive = false;
 
-        this.game.worldManager.allMapNames.forEach((map) => {
+        worldMapNamesGet().forEach((map) => {
           const mapData = worldGetMapAndState(map);
           if (!mapData || !mapData.state) return;
 
@@ -216,7 +215,7 @@ export class DynamicEventHelper
   private canDoDoubleTrouble(): boolean {
     let hasTarget = false;
 
-    this.game.worldManager.allMapNames.forEach((map) => {
+    worldMapNamesGet().forEach((map) => {
       if (hasTarget) return;
 
       const mapData = worldGetMapAndState(map);
@@ -247,7 +246,7 @@ export class DynamicEventHelper
   private doDoubleTrouble(event: IDynamicEventMeta): void {
     const targets: INPC[] = [];
 
-    this.game.worldManager.allMapNames.forEach((map) => {
+    worldMapNamesGet().forEach((map) => {
       const mapData = worldGetMapAndState(map);
       if (!mapData) return;
 

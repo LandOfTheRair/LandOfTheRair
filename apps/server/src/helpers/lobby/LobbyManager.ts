@@ -8,7 +8,13 @@ import type { IAccount } from '@lotr/interfaces';
 import { GameAction, GameServerResponse } from '@lotr/interfaces';
 import { BaseService } from '../../models/BaseService';
 
-import { wsBroadcast, wsSendToSocket } from '@lotr/core';
+import {
+  wsBroadcast,
+  wsSendToSocket,
+  worldMapDoorCheckOnLogin,
+  worldMapJoin,
+  worldMapLeave,
+} from '@lotr/core';
 import {
   lobbyAddUser,
   lobbyDiscordUserCount,
@@ -59,9 +65,9 @@ export class LobbyManager extends BaseService {
     await dbPlayerAccountInfoLoad(player, account);
     this.game.migrationHelper.migrate(player, account);
     await dbPlayerDailyInfoLoad(player, account);
-    this.game.worldManager.checkPlayerForDoorsBeforeJoiningGame(player);
+    worldMapDoorCheckOnLogin(player);
     this.game.playerManager.addPlayerToGame(player);
-    this.game.worldManager.joinMap(player);
+    worldMapJoin(this.game, player);
     corpsesInHandsDelete(player);
 
     lobbyPlayerJoinGame(account.username);
@@ -77,7 +83,7 @@ export class LobbyManager extends BaseService {
     }
 
     this.game.partyManager.leaveParty(player);
-    this.game.worldManager.leaveMap(player, true);
+    worldMapLeave(this.game, player as Player, true);
     this.game.playerManager.savePlayer(player);
     this.game.playerManager.removePlayerFromGame(player);
     corpsesHeldDrop(player);
