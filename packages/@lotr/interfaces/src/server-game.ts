@@ -603,7 +603,6 @@ export interface ICharacterHelper extends IGameService {
 }
 
 export interface IPlayerHelper extends IGameService {
-  becomeClass(player: IPlayer, baseClass: BaseClass): void;
   reformatPlayerBeforeSave(player: any): void;
   tick(player: any, type: 'fast' | 'slow', tick: number): void;
   resetStatus(
@@ -619,8 +618,6 @@ export interface IPlayerHelper extends IGameService {
   gainSkill(player: IPlayer, skill: any, skillGained: number): void;
   gainTradeskill(player: IPlayer, tradeskill: any, amount: number): void;
   gainCurrentSkills(player: IPlayer, skillGained: number): void;
-  gainLevelStats(player: IPlayer): void;
-  tryLevelUp(player: IPlayer, maxLevel?: number): void;
   doSuccor(player: IPlayer, succorInfo: any): void;
   resetSpawnPointToDefault(player: any): void;
 }
@@ -767,10 +764,6 @@ export interface IDynamicEventHelper extends IGameService {
 }
 
 export interface ITraitHelper extends IGameService {
-  getTraitTree(baseClass: any): any;
-  getTraitInTree(baseClass: any, trait: string): any;
-  canLearnTrait(player: IPlayer, trait: string): boolean;
-  learnTrait(player: IPlayer, trait: string, sendMessage?: boolean): void;
   unlearnTrait(player: IPlayer, trait: string): void;
   saveBuild(player: IPlayer, buildSlot: number): void;
   hasBuild(player: IPlayer, buildSlot: number): boolean;

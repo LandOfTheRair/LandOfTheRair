@@ -31,3 +31,4 @@ export {
 export * from './loot';
 export * from './npcdeath';
 export * from './npcbuffs';
+export * from './playerlevel';

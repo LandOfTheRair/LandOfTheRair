@@ -38,6 +38,7 @@ import {
 } from '@lotr/characters';
 import { equipmentSlotSet } from '@lotr/equipment';
 import { traitsReset } from '../../traits';
+import { playerClassBecome, playerLevelUpTry } from '../../playerlevel';
 import { commandRegistryGet } from '../../commandregistry';
 
 function cantTrainReason(
@@ -180,7 +181,7 @@ export class TrainerBehavior implements IAIBehavior {
           return 'You seem to have made a choice already.';
         }
 
-        game.playerHelper.becomeClass(player, behavior.joinClass);
+        playerClassBecome(player, behavior.joinClass);
 
         env?.callbacks.emit({
           type: GameServerResponse.SendAlert,
@@ -334,7 +335,7 @@ export class TrainerBehavior implements IAIBehavior {
         }
 
         const oldLevel = player.level;
-        game.playerHelper.tryLevelUp(player, maxLevelUpLevel);
+        playerLevelUpTry(player, maxLevelUpLevel);
         const newLevel = player.level;
 
         if (oldLevel === newLevel) {

@@ -1,76 +1,18 @@
 import { Injectable } from 'injection-js';
 import { cloneDeep } from 'lodash';
 
-import type {
-  BaseClass,
-  IClassTraitTree,
-  IPlayer,
-  ITraitTreeTrait,
-} from '@lotr/interfaces';
+import type { IPlayer } from '@lotr/interfaces';
 
 import { traitRunesLearnedOnly } from '@lotr/characters';
-import { traitGet, traitLevel, traitTreeGet } from '@lotr/content';
+import { traitGet, traitLevel } from '@lotr/content';
 import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer } from '@lotr/messages';
 import { characterRecalculateEverything } from '@lotr/equipment';
-import { traitsReset } from '@lotr/core';
+import { traitLearn, traitsReset } from '@lotr/core';
 
 @Injectable()
 export class TraitHelper extends BaseService {
   public init() {}
-
-  // get the raw trait tree from the trait info hash
-  public getTraitTree(baseClass: BaseClass): IClassTraitTree {
-    return traitTreeGet(baseClass)!;
-  }
-
-  // get the specific trait in the tree
-  public getTraitInTree(baseClass: BaseClass, trait: string): ITraitTreeTrait {
-    return this.getTraitTree(baseClass).allTreeTraits[trait];
-  }
-
-  // whether or not the player can learn the trait
-  public canLearnTrait(player: IPlayer, trait: string): boolean {
-    const traitRef = this.getTraitInTree(player.baseClass, trait);
-    if (!traitRef) return false;
-
-    return (
-      (traitRef.isAncient ? player.traits.ap > 0 : player.traits.tp > 0) &&
-      (player.traits.traitsLearned[trait] ?? 0) < traitRef.maxLevel &&
-      player.level >= traitRef.requiredLevel &&
-      (traitRef.requires
-        ? traitLevel(player, traitRef.requires) >=
-          this.getTraitInTree(player.baseClass, traitRef.requires).maxLevel
-        : true)
-    );
-  }
-
-  // learn a trait! very easy. increment a number, decrement a diff one
-  public learnTrait(
-    player: IPlayer,
-    trait: string,
-    doRecalculate = true,
-  ): void {
-    if (!this.canLearnTrait(player, trait)) return;
-
-    const traitRef = traitGet(trait, `LT:${player.name}`);
-    if (!traitRef) return;
-
-    if (traitRef.isAncient) {
-      player.traits.ap--;
-    } else {
-      player.traits.tp--;
-    }
-
-    player.traits.traitsLearned[trait] =
-      player.traits.traitsLearned[trait] || 0;
-    player.traits.traitsLearned[trait]++;
-
-    if (doRecalculate) {
-      // last, recalculate stats because lots of traits affect stats
-      characterRecalculateEverything(player);
-    }
-  }
 
   // unlearn a trait! it's the opposite of the above.
   public unlearnTrait(player: IPlayer, trait: string): void {
@@ -119,7 +61,7 @@ export class TraitHelper extends BaseService {
 
     Object.keys(loadBuild.traits).forEach((trait) => {
       for (let i = 0; i < loadBuild.traits[trait]; i++) {
-        this.learnTrait(player, trait, false);
+        traitLearn(player, trait, false);
       }
     });
 

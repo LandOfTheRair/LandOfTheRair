@@ -1,5 +1,5 @@
 import { Injectable } from 'injection-js';
-import { isArray, random } from 'lodash';
+import { isArray } from 'lodash';
 
 import {
   canAct,
@@ -10,12 +10,10 @@ import {
   isPlayer,
   swimLevelGet,
   achievementsCheckAll,
-  characterPermanentStatGain,
   characterTick,
 } from '@lotr/characters';
 import {
   isHoliday,
-  settingClassConfigGet,
   settingGameGet,
   settingGetMaxSkillExp,
   textGidDescriptionGet,
@@ -31,11 +29,8 @@ import { hasEffect } from '@lotr/effects';
 import {
   calcSkillLevelForCharacter,
   calcTradeskillLevelForCharacter,
-  calculateSkillXPRequiredForLevel,
-  calculateXPRequiredForLevel,
 } from '@lotr/exp';
 import type {
-  BaseClass,
   BGM,
   Holiday,
   IPlayer,
@@ -50,8 +45,6 @@ import type { Player } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
 import { effectAdd, effectRemoveByName } from '@lotr/effects-engine';
-import { characterRecalculateEverything } from '@lotr/equipment';
-import { guildPlayerSet, guildPlayerSync } from '@lotr/guilds';
 
 @Injectable()
 export class PlayerHelper extends BaseService {
@@ -71,49 +64,6 @@ export class PlayerHelper extends BaseService {
       hardCut: 0.5,
       unknown: 0.1,
     };
-  }
-
-  public becomeClass(
-    player: IPlayer,
-    baseClass: BaseClass,
-    recalculateAfterTrait = true,
-  ) {
-    const maxMP = settingClassConfigGet<'baseMP'>(baseClass, 'baseMP');
-
-    player.baseClass = baseClass;
-    player.mp.maximum = maxMP;
-    player.stats.mp = maxMP;
-
-    player.mp.current = 0;
-
-    const learnTrait = settingClassConfigGet<'learnedTrait'>(
-      player.baseClass,
-      'learnedTrait',
-    );
-
-    if (learnTrait) {
-      this.game.traitHelper.learnTrait(
-        player,
-        learnTrait,
-        recalculateAfterTrait,
-      );
-    }
-
-    const castSkill = settingClassConfigGet<'castSkill'>(
-      player.baseClass,
-      'castSkill',
-    );
-
-    if (castSkill === Skill.Restoration) {
-      player.skills[Skill.Restoration] = calculateSkillXPRequiredForLevel(1);
-    }
-
-    if (castSkill === Skill.Conjuration) {
-      player.skills[Skill.Conjuration] = calculateSkillXPRequiredForLevel(1);
-    }
-
-    guildPlayerSet(player as Player);
-    guildPlayerSync(player as Player);
   }
 
   public reformatPlayerBeforeSave(player: Player): void {
@@ -528,68 +478,6 @@ export class PlayerHelper extends BaseService {
       const skillgain = settingGameGet('skillgain', 'one') ?? [];
       this.tryGainSkill(player, primary, skillGained * (skillgain[0] ?? 1));
     }
-  }
-
-  // gain stats for leveling up
-  public gainLevelStats(player: IPlayer): void {
-    const con = getStat(player, Stat.CON);
-
-    const { hp, mp } = settingClassConfigGet<'levelup'>(
-      player.baseClass,
-      'levelup',
-    );
-
-    const hpGained = Math.floor(
-      random(
-        hp.base,
-        (hp.randomConBonusMultiplier * con) / hp.randomConDivisor,
-      ) +
-        con / (hp.bonusConDivisor ?? 2),
-    );
-
-    if (hpGained > 0) {
-      characterPermanentStatGain(player, Stat.HP, hpGained);
-
-      messageSendSimple(player, `You gained ${hpGained} max HP!`);
-    }
-
-    const mpGainStat = getStat(player, mp.statUsed);
-
-    const mpGained = Math.floor(
-      random(mp.base, mpGainStat * mp.randomMultiplier) +
-        mpGainStat / mp.randomDivisor,
-    );
-
-    if (mpGained > 0 && mp.base > 0) {
-      characterPermanentStatGain(player, Stat.MP, mpGained);
-
-      messageSendSimple(player, `You gained ${mpGained} max MP!`);
-    }
-
-    characterRecalculateEverything(player);
-  }
-
-  // try to level up a player to the maximum possible level they can go based on the trainer they see
-  public tryLevelUp(player: IPlayer, maxLevel = 0): void {
-    do {
-      if (player.level >= maxLevel) break;
-
-      const neededXp = calculateXPRequiredForLevel(player.level + 1);
-      if (player.exp >= neededXp) {
-        player.level += 1;
-        if (player.level > player.highestLevel) {
-          player.highestLevel = player.level;
-          player.traits.tp += 1;
-          this.gainLevelStats(player);
-        }
-        break;
-      } else {
-        break;
-      }
-    } while (player.level < maxLevel);
-
-    achievementsCheckAll(player as Player);
-    guildPlayerSync(player as Player);
   }
 
   // teleport the player to the succor location

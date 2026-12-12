@@ -14,6 +14,7 @@ import { Injectable } from 'injection-js';
 
 import { healToFull, syncBaseStatistics } from '@lotr/characters';
 import { settingGameGet, itemCreate } from '@lotr/content';
+import { playerClassBecome } from '@lotr/core';
 import { initializeCharacter } from '@lotr/initializers';
 import type { IPlayer } from '@lotr/interfaces';
 import { BaseService } from '../../../models/BaseService';
@@ -93,7 +94,7 @@ export class CharacterDB extends BaseService {
     player.lockers = lockers;
     player._lockers = lockers._id;
 
-    this.game.playerHelper.becomeClass(player, player.baseClass);
+    playerClassBecome(player, player.baseClass);
     healToFull(player);
 
     player.items.sack.items = [itemCreate('Newbie Book')];
