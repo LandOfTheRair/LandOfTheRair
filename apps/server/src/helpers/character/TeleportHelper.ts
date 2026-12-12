@@ -16,6 +16,7 @@ import {
   worldPartyIsInParty,
   worldPartyNameOf,
   worldMapIsDungeon,
+  playerStatusReset,
 } from '@lotr/core';
 import type { ICharacter, IDialogChatAction, IPlayer } from '@lotr/interfaces';
 import { GameAction, GameServerResponse } from '@lotr/interfaces';
@@ -91,7 +92,7 @@ export class TeleportHelper extends BaseService {
     // if we're not changing maps, move on this one
     if (!map || player.map === map) {
       this.setCharXY(player, x, y);
-      this.game.playerHelper.resetStatus(player, { sendFOV: false });
+      playerStatusReset(player, { sendFOV: false });
       transmissionMovementPatchSend(player);
     }
 
@@ -155,7 +156,7 @@ export class TeleportHelper extends BaseService {
       });
 
       // then we update their status based on the new map, and send them the new movement patch with their real FOV
-      this.game.playerHelper.resetStatus(player, { sendFOV: false });
+      playerStatusReset(player, { sendFOV: false });
       transmissionMovementPatchSend(player);
 
       if (worldMapIsDungeon(player.map)) {

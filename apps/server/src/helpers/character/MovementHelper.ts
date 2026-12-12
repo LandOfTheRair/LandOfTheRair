@@ -31,6 +31,7 @@ import {
   worldGetMapAndState,
   worldMapStateGetForCharacter,
   worldPartyIsInParty,
+  playerStatusReset,
 } from '@lotr/core';
 import type { IMovementHelper } from '@lotr/interfaces';
 import { isAtLeastTester, isPlayerSubscribed } from '@lotr/premium';
@@ -221,7 +222,7 @@ export class MovementHelper extends BaseService implements IMovementHelper {
     });
 
     if (isPlayer(character)) {
-      this.game.playerHelper.resetStatus(character as Player, {
+      playerStatusReset(character as Player, {
         sendFOV: false,
       });
       transmissionMovementPatchSend(character as Player);

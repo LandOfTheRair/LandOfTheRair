@@ -33,3 +33,4 @@ export * from './npcdeath';
 export * from './npcbuffs';
 export * from './playerlevel';
 export * from './dynamicevents';
+export * from './playerstatus';

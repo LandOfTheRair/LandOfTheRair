@@ -5,6 +5,7 @@ import {
   SpellCommand,
   transmissionMovementPatchSend,
   worldGetMapAndState,
+  playerStatusReset,
 } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
 import { oneInX } from '@lotr/rng';
@@ -45,7 +46,7 @@ export class DedlaenCryptThingPunch extends SpellCommand {
       this.game.teleportHelper.setCharXY(target, x, y);
 
       if (isPlayer(target)) {
-        this.game.playerHelper.resetStatus(target as Player, {
+        playerStatusReset(target as Player, {
           sendFOV: false,
         });
         transmissionMovementPatchSend(target as Player);

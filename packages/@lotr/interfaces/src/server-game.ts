@@ -585,10 +585,6 @@ export interface ICharacterHelper extends IGameService {
 export interface IPlayerHelper extends IGameService {
   reformatPlayerBeforeSave(player: any): void;
   tick(player: any, type: 'fast' | 'slow', tick: number): void;
-  resetStatus(
-    player: IPlayer,
-    opts?: { ignoreMessages?: boolean; sendFOV?: boolean },
-  ): void;
   flagSkill(player: IPlayer, skill: any): void;
   canGainSkillOnMap(player: IPlayer, skill: any): boolean;
   canGainExpOnMap(player: IPlayer): boolean;

@@ -1,5 +1,5 @@
 import { isPlayer } from '@lotr/characters';
-import { transmissionMovementPatchSend } from '@lotr/core';
+import { transmissionMovementPatchSend, playerStatusReset } from '@lotr/core';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
 import { Spell } from '../../../../models/world/Spell';
@@ -15,7 +15,7 @@ export class Pull extends Spell {
     this.game.teleportHelper.setCharXY(target, caster.x, caster.y);
 
     if (isPlayer(target)) {
-      this.game.playerHelper.resetStatus(target as Player, { sendFOV: false });
+      playerStatusReset(target as Player, { sendFOV: false });
       transmissionMovementPatchSend(target as Player);
     }
 

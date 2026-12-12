@@ -13,6 +13,7 @@ import {
   worldPlayersAll,
   worldPlayerStateSet,
   worldPlayerStateRemove,
+  playerStatusReset,
 } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
 import { GameAction } from '@lotr/interfaces';
@@ -44,7 +45,7 @@ export class PlayerManager extends BaseService {
     worldPlayerStateSet(username, state);
     transmissionStartWatching(player, state);
 
-    this.game.playerHelper.resetStatus(player);
+    playerStatusReset(player);
     this.updatePlayerData(player);
   }
 

@@ -1,3 +1,4 @@
+import { playerStatusReset } from '@lotr/core';
 import { isPlayer } from '@lotr/characters';
 import type { ICharacter, IPlayer } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
@@ -15,7 +16,7 @@ export class WaterBreathing extends Effect {
 
   override unapply(char: ICharacter) {
     if (!isPlayer(char)) return;
-    this.game.playerHelper.resetStatus(char as Player, {
+    playerStatusReset(char as Player, {
       ignoreMessages: true,
       sendFOV: false,
     });
