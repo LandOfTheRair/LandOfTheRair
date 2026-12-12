@@ -5,6 +5,8 @@ import { fovInputsRecord, fovInputsUnchanged } from '@lotr/visibility';
 
 let states: Record<string, { ground?: object }>;
 
+const groundAroundGet = vi.hoisted(() => vi.fn((..._: unknown[]) => ({})));
+
 vi.mock('@lotr/visibility', async (importOriginal) => ({
   ...(await importOriginal<typeof Visibility>()),
   visibilityCanSeeThroughStealthOf: () => true,
@@ -13,16 +15,14 @@ vi.mock('@lotr/world', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   worldPlayerStateGet: (p: IPlayer) => states[p.uuid],
 }));
+vi.mock('@lotr/ground', () => ({
+  groundAroundGet,
+}));
 
 import { groundViewKey, MapState } from './mapstate';
 
-let getGroundAround: ReturnType<typeof vi.fn>;
-
 function makeMapState(name = 'Map'): MapState {
-  const game = {
-    groundManager: { getGroundAround },
-  };
-  return new MapState(game as any, { name } as any);
+  return new MapState({} as any, { name } as any);
 }
 
 function addPlayer(mapState: MapState, uuid: string, x = 10, y = 10): IPlayer {
@@ -34,7 +34,7 @@ function addPlayer(mapState: MapState, uuid: string, x = 10, y = 10): IPlayer {
 
 beforeEach(() => {
   states = {};
-  getGroundAround = vi.fn(() => ({}));
+  groundAroundGet.mockClear();
 });
 
 describe('groundViewKey', () => {
@@ -57,7 +57,7 @@ describe('MapState ground rebuilds', () => {
     mapState.updateStateForPlayer(player);
 
     expect(states.a!.ground).toBe(ground);
-    expect(getGroundAround).toHaveBeenCalledTimes(1);
+    expect(groundAroundGet).toHaveBeenCalledTimes(1);
   });
 
   it.each([
@@ -128,15 +128,15 @@ describe('MapState.triggerGroundUpdateAt', () => {
     const mapState = makeMapState();
     addPlayer(mapState, 'a', 10, 10);
     addPlayer(mapState, 'far', 100, 100);
-    getGroundAround.mockClear();
+    groundAroundGet.mockClear();
 
     mapState.triggerGroundUpdateAt([
       { x: 10, y: 10 },
       { x: 11, y: 11 },
     ]);
 
-    expect(getGroundAround).toHaveBeenCalledTimes(1);
-    expect(getGroundAround.mock.calls[0]).toEqual(['Map', 10, 10, 4]);
+    expect(groundAroundGet).toHaveBeenCalledTimes(1);
+    expect(groundAroundGet.mock.calls[0]).toEqual(['Map', 10, 10, 4]);
   });
 });
 

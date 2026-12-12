@@ -25,6 +25,7 @@ interface TestGround {
 const state = vi.hoisted(() => ({
   log: [] as string[],
   saves: [] as TestGround[][],
+  savedKeys: [] as string[][],
   stored: [] as TestGround[],
   settings: {} as Record<string, number | undefined>,
   maps: {} as Record<string, Record<string, unknown>>,
@@ -52,6 +53,7 @@ vi.mock('@lotr/db', () => {
       state.log.push(`dbRemoveParty:${party}`),
     dbGroundsSave: async (grounds: TestGround[]) => {
       state.saves.push(JSON.parse(JSON.stringify(grounds)));
+      state.savedKeys.push(...grounds.map((ground) => Object.keys(ground)));
     },
   };
 });
@@ -115,6 +117,7 @@ beforeEach(async () => {
   vi.spyOn(Date, 'now').mockReturnValue(NOW);
   state.log = [];
   state.saves = [];
+  state.savedKeys = [];
   state.stored = [];
   state.settings = {};
   state.maps = {};
@@ -143,7 +146,7 @@ describe('groundItemAdd', () => {
 
   it('defaults a missing item class to box', () => {
     g.groundItemAdd('town', 1, 2, {
-      ...item('a'),
+      ...makeItem('a'),
       itemClass: undefined,
     } as unknown as ISimpleItem);
     expect(Object.keys(tile('town', 1, 2))).toEqual([ItemClass.Box]);
@@ -186,7 +189,7 @@ describe('groundItemAdd', () => {
 
   it('adds coin values together whatever their mods', () => {
     const coin = (uuid: string, mods: Record<string, unknown>) =>
-      item(uuid, { name: 'gold', itemClass: ItemClass.Coin, mods });
+      makeItem(uuid, { name: 'gold', itemClass: ItemClass.Coin, mods });
     g.groundItemAdd('town', 1, 1, coin('a', { value: 5 }));
     g.groundItemAdd('town', 1, 1, coin('b', { value: 7, extra: true }));
     g.groundItemAdd('town', 1, 1, coin('c', {}));
@@ -417,7 +420,7 @@ describe('map entities', () => {
   it('leaves party unset without one', async () => {
     g.groundMapInit('town');
     await g.groundSingleSave('town');
-    expect(lastSave()[0].partyName).toBeUndefined();
+    expect(state.savedKeys[0]).not.toContain('partyName');
   });
 
   it('removes a map ground and starts it fresh', async () => {
@@ -642,12 +645,14 @@ describe('groundTick', () => {
     ]);
   });
 
-  it('uses default tick counts without settings', () => {
+  it('uses default tick counts without settings', async () => {
     g.groundSettingsLoad();
     g.groundMapInit('town');
     for (let i = 0; i < 149; i++) g.groundTick(timer, ['town']);
     expect(state.saves).toEqual([]);
     g.groundTick(timer, ['town']);
+    await Promise.resolve();
+    expect(state.saves.length).toBe(1);
     for (let i = 0; i < 1649; i++) g.groundTick(timer, []);
     expect(state.log.some((l) => l.startsWith('start:groundexpire'))).toBe(
       false,

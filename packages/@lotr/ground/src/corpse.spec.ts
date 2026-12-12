@@ -193,6 +193,8 @@ describe('corpseRemove', () => {
     c.corpseAdd('town', corpse, 1, 1);
     c.corpseRemove(corpse);
     expect(c.corpseRefGet('c1')).toBeUndefined();
+    c.corpsesSearch(['c1']);
+    expect(state.log.some((l) => l.startsWith('add'))).toBe(false);
     expect(c.corpseRefGet('bob')).toBeUndefined();
 
     vi.spyOn(Date, 'now').mockReturnValue(999_999_999);
@@ -310,6 +312,7 @@ describe('corpsesSearch', () => {
     expect(state.log).toEqual(['add:town:5:6:l1,l2,l3']);
     expect(a.mods.searchItems).toEqual([]);
     expect(b.mods.searchItems).toEqual([]);
+    expect(d.mods.searchItems).toBeUndefined();
   });
 
   it('needs the first corpse to be tracked', () => {
@@ -338,7 +341,7 @@ describe('corpseSearch', () => {
 
 describe('corpsesInHandsDelete', () => {
   it('removes only corpses from each hand', () => {
-    const corpse = { ...item('c'), itemClass: ItemClass.Corpse };
+    const corpse = { ...makeItem('c'), itemClass: ItemClass.Corpse };
     c.corpsesInHandsDelete(
       makePlayer({ right: corpse, left: makeItem('sword') }),
     );
@@ -355,8 +358,8 @@ describe('corpsesInHandsDelete', () => {
 
 describe('corpsesHeldDrop', () => {
   it('moves held corpses onto the map and drops them', () => {
-    const right = { ...item('r'), itemClass: ItemClass.Corpse };
-    const left = { ...item('l'), itemClass: ItemClass.Corpse };
+    const right = { ...makeItem('r'), itemClass: ItemClass.Corpse };
+    const left = { ...makeItem('l'), itemClass: ItemClass.Corpse };
     c.corpsesHeldDrop(makePlayer({ right, left }));
     expect(state.log).toEqual(['move:r', 'drop:right', 'move:l', 'drop:left']);
   });

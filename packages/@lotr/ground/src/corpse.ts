@@ -86,7 +86,7 @@ export function corpseAdd(
 
 // remove a corpse from special management
 export function corpseRemove(corpse: ISimpleItem): void {
-  
+  delete corpseExpiration[corpse.uuid];
   delete corpsePositions[corpse.uuid];
   delete corpseRefs[corpse.uuid];
   delete corpsePlayers[corpse.mods?.corpseUsername ?? ''];
