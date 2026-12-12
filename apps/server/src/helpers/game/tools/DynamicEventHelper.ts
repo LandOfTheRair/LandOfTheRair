@@ -1,25 +1,20 @@
 /* eslint-disable brace-style */
 import { messageSystemBroadcast } from '@lotr/messages';
 import {
-  ObjectId,
   DynamicEvent,
   dbPrepareForTransmission,
   dbDelete,
   dbFindMany,
-  dbSave,
 } from '@lotr/db';
 import { Injectable } from 'injection-js';
-import { cloneDeep, merge, random, sample } from 'lodash';
+import { cloneDeep, random, sample } from 'lodash';
 
 import { hasEffect } from '@lotr/effects';
 import type {
-  FestivalStat,
-  IAccount,
   IDynamicEvent,
   IDynamicEventHelper,
   IDynamicEventMeta,
   INPC,
-  Stat,
 } from '@lotr/interfaces';
 import { DynamicEventSuccessType, GameAction } from '@lotr/interfaces';
 
@@ -36,10 +31,10 @@ import {
   wsBroadcast,
   worldEventsRecalculateStatTotals,
   worldEventIsActive,
-  worldEventAdd,
   worldEventsSet,
   worldEventsGet,
   npcDieFake,
+  dynamicEventStart,
 } from '@lotr/core';
 import { consoleError } from '@lotr/logger';
 import { oneInX } from '@lotr/rng';
@@ -76,66 +71,6 @@ export class DynamicEventHelper
     timer.stopTimer(`dynamicevent-${now}`);
   }
 
-  public startFestival(
-    account: IAccount,
-    festival: {
-      name: string;
-      stats: Partial<Record<Stat | FestivalStat, number>>;
-    },
-  ): void {
-    const oldEvent = this.getEvents().find((x) => x.name === festival.name);
-    if (oldEvent) {
-      oldEvent.endsAt += 6 * 3600 * 1000;
-      this.updateEvent(oldEvent);
-      messageSystemBroadcast(
-        `${account.username} extended the ${oldEvent.name} by 6 hours!`,
-      );
-    } else {
-      const newEvent = {
-        name: festival.name,
-        description: 'A Player-started festival!',
-        endsAt: Date.now() + 6 * 3600 * 1000,
-        statBoost: festival.stats,
-      };
-
-      this.startEvent(newEvent);
-      messageSystemBroadcast(
-        `${account.username} started the ${newEvent.name} for 6 hours!`,
-      );
-    }
-  }
-
-  // start a new event
-  public startEvent(event: IDynamicEvent): void {
-    // if we have an event by this name, we update it
-    if (worldEventIsActive(event.name)) {
-      this.updateEvent(event);
-      return;
-    }
-
-    const setEvent = new DynamicEvent();
-    setEvent._id = new ObjectId();
-    merge(setEvent, event);
-
-    worldEventAdd(setEvent);
-    worldEventsRecalculateStatTotals();
-    dbSave(setEvent);
-
-    wsBroadcast({
-      action: GameAction.EventCreate,
-      event: dbPrepareForTransmission(setEvent),
-    });
-
-    const eventRef = event.eventRef ?? '';
-    if (!eventRef) return;
-
-    const ref = this.getEventRef(eventRef);
-    const startMessage = event.eventData?.startMessage ?? ref?.startMessage;
-    if (ref && startMessage) {
-      messageSystemBroadcast(startMessage);
-    }
-  }
-
   // stop an event
   public stopEvent(event: IDynamicEvent): void {
     worldEventsSet(worldEventsGet().filter((x) => x !== event));
@@ -162,28 +97,6 @@ export class DynamicEventHelper
     this.tryToStartFollowUpEvent(event);
   }
 
-  // update an event to have new props (extending a festival f.ex)
-  public updateEvent(event: IDynamicEvent): void {
-    const updEvent = worldEventsGet().find((x) => x.name === event.name);
-    if (!updEvent) return;
-
-    merge(updEvent, event);
-
-    dbSave(updEvent as DynamicEvent);
-
-    wsBroadcast({
-      action: GameAction.EventCreate,
-      event: dbPrepareForTransmission(updEvent),
-    });
-
-    worldEventsRecalculateStatTotals();
-  }
-
-  // get all active events
-  public getEvents(): IDynamicEvent[] {
-    return worldEventsGet() || [];
-  }
-
   // get events formatted to send to a player
   public getEventsForPlayer(): IDynamicEvent[] {
     return worldEventsGet().map((x) => dbPrepareForTransmission(x));
@@ -205,7 +118,7 @@ export class DynamicEventHelper
     const newEvent = cloneDeep(event);
     this.handleSpecialEventsStart(newEvent);
 
-    this.startEvent({
+    dynamicEventStart({
       description: newEvent.description,
       endsAt: Date.now() + newEvent.duration * 1000,
       name: newEvent.name,

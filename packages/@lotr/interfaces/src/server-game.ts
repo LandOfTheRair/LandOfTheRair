@@ -667,19 +667,9 @@ export interface IMessageHelper extends IGameService {
 
 export interface IDynamicEventHelper extends IGameService {
   tick(timer: any): void;
-  startEvent(event: IDynamicEvent): void;
   stopEvent(event: IDynamicEvent): void;
-  updateEvent(event: IDynamicEvent): void;
-  getEvents(): IDynamicEvent[];
   getEventsForPlayer(): IDynamicEvent[];
   startDynamicEvent(event: IDynamicEventMeta): void;
-  startFestival(
-    account: IAccount,
-    festival: {
-      name: string;
-      stats: Partial<Record<Stat | FestivalStat, number>>;
-    },
-  ): void;
   getEventRef(ref: string): IDynamicEventMeta | undefined;
 }
 

@@ -1,3 +1,4 @@
+import { dynamicEventStart } from '@lotr/core';
 import { messageSystemBroadcast } from '@lotr/messages';
 import type { ILobbyCommand } from '../../../interfaces';
 
@@ -25,7 +26,7 @@ export class CreateEventCommand implements ILobbyCommand {
     formattedArgs.endsAt = Date.now() + formattedArgs.duration * 1000 * 60;
     delete formattedArgs.duration;
 
-    game.dynamicEventHelper.startEvent(formattedArgs);
+    dynamicEventStart(formattedArgs);
 
     messageSystemBroadcast(
       `A new event "${formattedArgs.name}" has been started!`,

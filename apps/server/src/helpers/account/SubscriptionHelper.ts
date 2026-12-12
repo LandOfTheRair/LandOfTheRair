@@ -2,7 +2,7 @@ import { Injectable } from 'injection-js';
 import stripe from 'stripe';
 
 import { corePremium } from '@lotr/content';
-import { wsSendToSocket } from '@lotr/core';
+import { dynamicEventFestivalStart, wsSendToSocket } from '@lotr/core';
 import type { IAccount, ISilverPerk, SilverPurchase } from '@lotr/interfaces';
 import { GameServerResponse, SubscriptionTier } from '@lotr/interfaces';
 import { consoleLog } from '@lotr/logger';
@@ -140,7 +140,7 @@ export class SubscriptionHelper extends BaseService {
 
     const festival = this.getSilverItem(purchase)?.festival;
     if (festival) {
-      this.game.dynamicEventHelper.startFestival(account, festival);
+      dynamicEventFestivalStart(account, festival);
     }
 
     consoleLog(

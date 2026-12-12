@@ -11,6 +11,7 @@ import {
 } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { dynamicEventFestivalStart } from '../../dynamicevents';
 
 export class EventPlannerBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -98,7 +99,7 @@ export class EventPlannerBehavior implements IAIBehavior {
 
           loseCurrency(player, festivalData.cost, Currency.Gold);
 
-          game.dynamicEventHelper.startFestival(player, festivalData.festival);
+          dynamicEventFestivalStart(player, festivalData.festival);
 
           return 'There you go!';
         });

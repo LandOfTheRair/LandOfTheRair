@@ -32,3 +32,4 @@ export * from './loot';
 export * from './npcdeath';
 export * from './npcbuffs';
 export * from './playerlevel';
+export * from './dynamicevents';
