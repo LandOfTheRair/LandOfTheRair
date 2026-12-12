@@ -1,3 +1,4 @@
+import { messageSystemBroadcast } from '@lotr/messages';
 import type { ILobbyCommand } from '../../../interfaces';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
@@ -26,7 +27,7 @@ export class CreateEventCommand implements ILobbyCommand {
 
     game.dynamicEventHelper.startEvent(formattedArgs);
 
-    game.messageHelper.broadcastSystemMessage(
+    messageSystemBroadcast(
       `A new event "${formattedArgs.name}" has been started!`,
     );
 

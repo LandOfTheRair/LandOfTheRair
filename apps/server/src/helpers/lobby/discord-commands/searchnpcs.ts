@@ -1,3 +1,4 @@
+import { discordNPCEmbedCreate } from '@lotr/discord';
 import * as Discord from 'discord.js';
 import { escapeRegExp } from 'lodash';
 
@@ -29,7 +30,7 @@ export class SearchNPCsCommand implements IDiscordCommand {
     if (!npc) return interaction.reply(`No NPC matches the query "${query}".`);
 
     const fullCreature = npcGet(npc)!;
-    const embed = game.discordHelper.createNPCEmbed(fullCreature);
+    const embed = discordNPCEmbedCreate(fullCreature);
 
     return interaction.reply({ embeds: [embed] });
   }

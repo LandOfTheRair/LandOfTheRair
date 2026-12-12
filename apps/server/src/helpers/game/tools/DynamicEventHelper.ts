@@ -1,4 +1,5 @@
 /* eslint-disable brace-style */
+import { messageSystemBroadcast } from '@lotr/messages';
 import {
   ObjectId,
   DynamicEvent,
@@ -86,7 +87,7 @@ export class DynamicEventHelper
     if (oldEvent) {
       oldEvent.endsAt += 6 * 3600 * 1000;
       this.updateEvent(oldEvent);
-      this.game.messageHelper.broadcastSystemMessage(
+      messageSystemBroadcast(
         `${account.username} extended the ${oldEvent.name} by 6 hours!`,
       );
     } else {
@@ -98,7 +99,7 @@ export class DynamicEventHelper
       };
 
       this.startEvent(newEvent);
-      this.game.messageHelper.broadcastSystemMessage(
+      messageSystemBroadcast(
         `${account.username} started the ${newEvent.name} for 6 hours!`,
       );
     }
@@ -131,7 +132,7 @@ export class DynamicEventHelper
     const ref = this.getEventRef(eventRef);
     const startMessage = event.eventData?.startMessage ?? ref?.startMessage;
     if (ref && startMessage) {
-      this.game.messageHelper.broadcastSystemMessage(startMessage);
+      messageSystemBroadcast(startMessage);
     }
   }
 
@@ -152,7 +153,7 @@ export class DynamicEventHelper
     const ref = this.getEventRef(eventRef);
     const endMessage = event.eventData?.endMessage ?? ref?.endMessage;
     if (ref && endMessage) {
-      this.game.messageHelper.broadcastSystemMessage(endMessage);
+      messageSystemBroadcast(endMessage);
       this.eventCooldowns[eventRef] = Date.now() + 1000 * (ref.cooldown ?? 0);
     }
 
@@ -478,9 +479,7 @@ export class DynamicEventHelper
       respectKnowledge: false,
       doInitialSpawnImmediately: true,
       npcCreateCallback: (npc: INPC, npcSpawner: Spawner) => {
-        this.game.messageHelper.broadcastSystemMessage(
-          `${npc.name} is descending upon ${spawnMap}!`,
-        );
+        messageSystemBroadcast(`${npc.name} is descending upon ${spawnMap}!`);
 
         const ai = npcSpawner.getNPCAI(npc.uuid);
         if (ai) {
@@ -490,7 +489,7 @@ export class DynamicEventHelper
               message = `${npc.name} has been slain by ${killer.name}!`;
             }
 
-            this.game.messageHelper.broadcastSystemMessage(message);
+            messageSystemBroadcast(message);
           };
         }
       },

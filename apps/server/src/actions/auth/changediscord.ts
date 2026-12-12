@@ -1,3 +1,8 @@
+import {
+  discordRolesRemove,
+  discordRolesUpdate,
+  discordTagIsInGuild,
+} from '@lotr/discord';
 import type { IServerGame } from '@lotr/interfaces';
 import { GameServerEvent } from '@lotr/interfaces';
 import { consoleError, consoleLog } from '@lotr/logger';
@@ -12,11 +17,9 @@ export class ChangeDiscordTagAction extends ServerAction {
   override async act(game: IServerGame, callbacks, data) {
     try {
       try {
-        await game.discordHelper.removeDiscordRoles(data.account);
+        await discordRolesRemove(data.account);
 
-        const isUserInDiscord = await game.discordHelper.isTagInDiscord(
-          data.discordTag,
-        );
+        const isUserInDiscord = await discordTagIsInGuild(data.discordTag);
         if (data.discordTag && !isUserInDiscord) {
           return {
             wasSuccess: false,
@@ -26,7 +29,7 @@ export class ChangeDiscordTagAction extends ServerAction {
         }
 
         await dbAccountDiscordTagChange(data.account, data.discordTag);
-        await game.discordHelper.updateDiscordRoles(data.account);
+        await discordRolesUpdate(data.account);
       } catch {
         return {
           wasSuccess: false,

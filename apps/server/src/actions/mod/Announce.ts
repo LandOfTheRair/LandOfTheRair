@@ -1,3 +1,4 @@
+import { messageSystemBroadcast } from '@lotr/messages';
 import type { IServerGame } from '@lotr/interfaces';
 import { GameServerEvent } from '@lotr/interfaces';
 
@@ -16,7 +17,7 @@ export class AnnounceAction extends ServerAction {
     }
 
     try {
-      game.messageHelper.broadcastSystemMessage(data.message);
+      messageSystemBroadcast(data.message);
     } catch (e) {
       consoleError('AnnounceAction', e as Error);
       return {

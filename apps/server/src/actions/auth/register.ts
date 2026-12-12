@@ -1,3 +1,4 @@
+import { messageSystemBroadcast } from '@lotr/messages';
 import {
   dbWorldMotdGet,
   dbAccountExists,
@@ -113,7 +114,7 @@ export class RegisterAction extends ServerAction {
         serverTimestamp: Date.now(),
       });
 
-      game.messageHelper.broadcastSystemMessage(
+      messageSystemBroadcast(
         `Welcome ${account.username} to Land of the Rair!`,
       );
     } catch (e) {

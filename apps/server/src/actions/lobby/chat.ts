@@ -4,7 +4,7 @@ import { GameServerEvent } from '@lotr/interfaces';
 import { consoleError } from '@lotr/logger';
 import { cleanMessage } from '@lotr/shared';
 import { ServerAction } from '../../models/ServerAction';
-import { messageGetSystemObject } from '@lotr/messages';
+import { messageGetSystemObject, messageChatSend } from '@lotr/messages';
 
 export class ChatAction extends ServerAction {
   override type = GameServerEvent.Chat;
@@ -48,7 +48,7 @@ export class ChatAction extends ServerAction {
     }
 
     try {
-      game.messageHelper.sendMessage(data.username, data.content);
+      messageChatSend(data.username, data.content);
     } catch (e) {
       consoleError('ChatAction', e as Error);
       return {

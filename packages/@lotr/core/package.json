@@ -21,6 +21,7 @@
     "@lotr/content": "*",
     "@lotr/currency": "*",
     "@lotr/db": "*",
+    "@lotr/discord": "*",
     "@lotr/effects": "*",
     "@lotr/effects-engine": "*",
     "@lotr/equipment": "*",

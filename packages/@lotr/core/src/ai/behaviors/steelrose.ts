@@ -1,3 +1,4 @@
+import { discordMarketplaceSend } from '@lotr/discord';
 import type { Parser } from 'muud';
 
 import type {
@@ -219,7 +220,7 @@ export class SteelroseBehavior implements IAIBehavior {
           throw e;
         }
 
-        game.discordHelper.sendMarketplaceMessage(player, sellItem, price);
+        discordMarketplaceSend(player, sellItem, price);
 
         return "I've listed the item for sale!";
       });

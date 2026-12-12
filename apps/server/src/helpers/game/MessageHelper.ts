@@ -1,12 +1,9 @@
 import { Injectable } from 'injection-js';
 import { set } from 'lodash';
 
-import { wsBroadcast, worldNumStepsTo } from '@lotr/core';
-import type { ICharacter, IMessageHelper } from '@lotr/interfaces';
-import { GameAction, GameServerResponse } from '@lotr/interfaces';
-import { lobbyGetAccount } from '@lotr/lobby';
+import { worldNumStepsTo } from '@lotr/core';
+import type { IMessageHelper } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
-import type { Player } from '@lotr/db';
 import { BaseService } from '../../models/BaseService';
 
 @Injectable()
@@ -32,53 +29,6 @@ export class MessageHelper extends BaseService implements IMessageHelper {
     }
 
     return tiles;
-  }
-
-  public broadcastSystemMessage(message: string): void {
-    this.sendMessage('★System', message, true);
-    this.game.discordHelper.broadcastSystemMessage(message);
-  }
-
-  public broadcastChatMessage(player: ICharacter, message: string): void {
-    const account = lobbyGetAccount((player as Player).username);
-    if (!account) return;
-
-    const username = (player as Player).username;
-
-    this.sendMessage(username, message);
-  }
-
-  public sendMessage(
-    from: string,
-    message: string,
-    fromDiscord = false,
-    verified = false,
-  ): void {
-    message = message.trim();
-    if (!message) return;
-
-    const source =
-      fromDiscord && from !== '★System' ? `${verified ? 'ᐎ' : ''}Discord` : '';
-
-    wsBroadcast({
-      action: GameAction.ChatAddMessage,
-      timestamp: Date.now(),
-      message,
-      from,
-      source,
-    });
-
-    wsBroadcast({
-      type: GameServerResponse.Chat,
-      timestamp: Date.now(),
-      message,
-      from,
-      source,
-    });
-
-    if (!fromDiscord) {
-      this.game.discordHelper.chatMessage(from, message);
-    }
   }
 
   public getMergeObjectFromArgs(args: string): any {

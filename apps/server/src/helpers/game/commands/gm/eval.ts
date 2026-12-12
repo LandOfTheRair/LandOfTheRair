@@ -4,6 +4,7 @@ import * as lotrContent from '@lotr/content';
 import * as lotrCore from '@lotr/core';
 import * as lotrCurrency from '@lotr/currency';
 import * as lotrDb from '@lotr/db';
+import * as lotrDiscord from '@lotr/discord';
 import * as lotrEffects from '@lotr/effects';
 import * as lotrEffectsEngine from '@lotr/effects-engine';
 import * as lotrEquipment from '@lotr/equipment';
@@ -33,6 +34,7 @@ const lotrPackages = {
   core: lotrCore,
   currency: lotrCurrency,
   db: lotrDb,
+  discord: lotrDiscord,
   effects: lotrEffects,
   effectsEngine: lotrEffectsEngine,
   equipment: lotrEquipment,

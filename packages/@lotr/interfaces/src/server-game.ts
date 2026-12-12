@@ -1,11 +1,6 @@
 import { IAccount } from './account';
 import { IAI } from './ai';
-import {
-  FestivalStat,
-  ItemSlot,
-  Rollable,
-  Stat,
-} from './building-blocks';
+import { FestivalStat, ItemSlot, Rollable, Stat } from './building-blocks';
 import { ICharacter } from './character';
 import { MagicalAttackArgs, OnesidedDamageArgs } from './combat';
 import { IDynamicEvent, IDynamicEventMeta } from './dynamicevent';
@@ -667,14 +662,6 @@ export interface IMessageHelper extends IGameService {
     center: { x: number; y: number; map: string },
     radius: number,
   ): { x: number; y: number }[];
-  broadcastSystemMessage(message: string): void;
-  broadcastChatMessage(player: ICharacter, message: string): void;
-  sendMessage(
-    from: string,
-    message: string,
-    fromDiscord?: boolean,
-    verified?: boolean,
-  ): void;
   getMergeObjectFromArgs(args: string): any;
 }
 
@@ -747,33 +734,7 @@ export interface IWorldManager extends IGameService {
   npcTick(timer: any): void;
 }
 
-export interface IDiscordHelper extends IGameService {
-  readonly canSendBugReports: boolean;
-  getDiscordUserByTag(tag: string): Promise<any>;
-  isTagInDiscord(tag: string): Promise<boolean>;
-  updateDiscordRoles(account: IAccount): Promise<void>;
-  removeDiscordRoles(account: IAccount): Promise<void>;
-  addRole(user: any, role: any): Promise<void>;
-  removeRole(user: any, role: any): Promise<void>;
-  getRole(name: string): any;
-  updateLobbyChannel(): Promise<void>;
-  broadcastSystemMessage(message: string): Promise<void>;
-  chatMessage(from: string, message: string): Promise<void>;
-  sendMarketplaceMessage(
-    player: IPlayer,
-    sellItem: ISimpleItem,
-    price: number,
-  ): void;
-  createMarketplaceEmbed(
-    player: IPlayer,
-    sellItem: ISimpleItem,
-    price: number,
-  ): any;
-  createItemEmbed(sellItem: any): any;
-  createNPCEmbed(fullCreature: any): any;
-  getBugReportEmbed(player: IPlayer, embedData: any): any;
-  sendBugReport(player: IPlayer, embedData: any): Promise<void>;
-}
+export interface IDiscordHelper extends IGameService {}
 
 export interface IRNGDungeonGenerator extends IGameService {
   generateDungeon(map: IRNGDungeonMetaConfig, seed?: number): any;

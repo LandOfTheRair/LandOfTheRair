@@ -1,3 +1,4 @@
+import { discordLobbyChannelUpdate, discordRolesUpdate } from '@lotr/discord';
 import { corpsesHeldDrop, corpsesInHandsDelete } from '@lotr/ground';
 import type { Account, Player } from '@lotr/db';
 import { dbPlayerAccountInfoLoad, dbPlayerDailyInfoLoad } from '@lotr/db';
@@ -45,13 +46,13 @@ export class LobbyManager extends BaseService {
 
   public joinLobby(account: Account): void {
     lobbyAddUser(account.username, account);
-    this.game.discordHelper.updateLobbyChannel();
-    this.game.discordHelper.updateDiscordRoles(account);
+    discordLobbyChannelUpdate();
+    discordRolesUpdate(account);
   }
 
   public leaveLobby(username: string): void {
     lobbyRemoveUser(username);
-    this.game.discordHelper.updateLobbyChannel();
+    discordLobbyChannelUpdate();
   }
 
   public async joinGame(account: Account, player: Player): Promise<void> {
@@ -64,7 +65,7 @@ export class LobbyManager extends BaseService {
     corpsesInHandsDelete(player);
 
     lobbyPlayerJoinGame(account.username);
-    this.game.discordHelper.updateLobbyChannel();
+    discordLobbyChannelUpdate();
   }
 
   public leaveGame(username: string): void {
@@ -82,7 +83,7 @@ export class LobbyManager extends BaseService {
     corpsesHeldDrop(player);
 
     lobbyPlayerLeaveGame(username);
-    this.game.discordHelper.updateLobbyChannel();
+    discordLobbyChannelUpdate();
   }
 
   public forceLeaveGame(username: string) {

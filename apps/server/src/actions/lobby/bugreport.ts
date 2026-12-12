@@ -1,3 +1,4 @@
+import { discordBugReportSend, discordBugReportsCanSend } from '@lotr/discord';
 import type { IServerGame } from '@lotr/interfaces';
 import { GameServerEvent } from '@lotr/interfaces';
 
@@ -18,14 +19,14 @@ export class BugReportAction extends ServerAction {
       return { message: '' };
     }
 
-    if (!game.discordHelper.canSendBugReports) {
+    if (!discordBugReportsCanSend()) {
       return { message: 'Server not configured to handle bug reports.' };
     }
 
     data.report = cleanMessage(data.report);
     data.userAgent = cleanMessage(data.userAgent);
 
-    game.discordHelper.sendBugReport(player, data);
+    discordBugReportSend(player, data);
 
     return {
       message: `Your bug was sent to #bugs on Discord. Follow ups will be there!`,

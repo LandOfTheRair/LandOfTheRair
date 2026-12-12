@@ -1,3 +1,4 @@
+import { discordItemEmbedCreate } from '@lotr/discord';
 import * as Discord from 'discord.js';
 import { escapeRegExp } from 'lodash';
 
@@ -30,7 +31,7 @@ export class SearchItemsCommand implements IDiscordCommand {
     }
 
     const fullItem = itemGet(item)!;
-    const embed = game.discordHelper.createItemEmbed({
+    const embed = discordItemEmbedCreate({
       name: fullItem.name,
       mods: {},
       uuid: '',

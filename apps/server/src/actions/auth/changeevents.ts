@@ -1,3 +1,4 @@
+import { discordRolesUpdate } from '@lotr/discord';
 import type { IServerGame } from '@lotr/interfaces';
 import { GameServerEvent } from '@lotr/interfaces';
 
@@ -13,7 +14,7 @@ export class ChangeEventWatcherAction extends ServerAction {
   override async act(game: IServerGame, callbacks, data) {
     try {
       await dbAccountEventWatcherSet(data.account, data.eventWatcher);
-      await game.discordHelper.updateDiscordRoles(data.account);
+      await discordRolesUpdate(data.account);
       consoleLog(
         'Auth:ChangeEventWatcher',
         `${data.username} changed event watcher.`,
