@@ -1,3 +1,4 @@
+import { groundChestLoot } from '@lotr/ground';
 import { Injectable } from 'injection-js';
 import { random } from 'lodash';
 
@@ -154,7 +155,7 @@ export class InteractionHelper extends BaseService {
   public openChest(character: ICharacter, chest: any): void {
     if (!chest.searchItems || chest.searchItems.length === 0) return;
 
-    this.game.groundManager.lootChest(character.map, chest.name);
+    groundChestLoot(character.map, chest.name);
     worldGetMapAndState(character.map).state?.addItemsToGround(
       character.x,
       character.y,

@@ -1,3 +1,4 @@
+import { groundItemAdd, groundItemsAtPositionGet } from '@lotr/ground';
 import {
   clamp,
   difference,
@@ -277,12 +278,7 @@ export class DefaultAIBehavior implements IAI {
     // toss it on the ground
     potion.mods.ounces = 0;
     inventoryRemoveItemsFromSackByUUID(this.npc, [potion.uuid]);
-    this.game.groundManager.addItemToGround(
-      this.npc.map,
-      this.npc.x,
-      this.npc.y,
-      potion,
-    );
+    groundItemAdd(this.npc.map, this.npc.x, this.npc.y, potion);
     this.mapState.triggerGroundUpdateInRadius(this.npc.x, this.npc.y);
 
     messageSendLogToRadius(this.npc, 4, {
@@ -560,11 +556,7 @@ export class DefaultAIBehavior implements IAI {
     if (isTwoHanded) return;
 
     // Get all items from ground at NPC's position
-    const groundItems = this.game.groundManager.getAllItemsFromGroundAtPosition(
-      npc.map,
-      npc.x,
-      npc.y,
-    );
+    const groundItems = groundItemsAtPositionGet(npc.map, npc.x, npc.y);
 
     if (groundItems.length === 0) return;
 

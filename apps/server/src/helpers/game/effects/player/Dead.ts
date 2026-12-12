@@ -1,3 +1,4 @@
+import { corpseRefGet } from '@lotr/ground';
 import { isDead } from '@lotr/characters';
 import type { ICharacter, IPlayer, IStatusEffect } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
@@ -5,9 +6,7 @@ import { Effect } from '../../../../models';
 
 export class Dead extends Effect {
   override tick(char: ICharacter, effect: IStatusEffect) {
-    const corpse = this.game.corpseManager.getCorpseRef(
-      (char as IPlayer).username,
-    );
+    const corpse = corpseRefGet((char as IPlayer).username);
 
     if (!corpse) {
       this.unapply(char, effect);

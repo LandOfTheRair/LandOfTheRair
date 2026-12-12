@@ -1,3 +1,4 @@
+import { groundItemAdd } from '@lotr/ground';
 import {
   itemGetMatchingName,
   itemPropertyGet,
@@ -257,7 +258,7 @@ export class BanditWaves extends Effect {
 
       if (tier === 'III') {
         const head = itemCreate('Bandit Cave Leader Head');
-        this.game.groundManager.addItemToGround(char.map, char.x, char.y, head);
+        groundItemAdd(char.map, char.x, char.y, head);
         worldMapStateGetForCharacter(char)?.triggerGroundUpdateInRadius(
           char.x,
           char.y,
@@ -277,12 +278,7 @@ export class BanditWaves extends Effect {
       if (!lootItem) return;
 
       const item = itemCreate(lootItem);
-      this.game.groundManager.addItemToGround(
-        char.map,
-        spawner.pos.x,
-        spawner.pos.y,
-        item,
-      );
+      groundItemAdd(char.map, spawner.pos.x, spawner.pos.y, item);
       worldMapStateGetForCharacter(char)?.triggerGroundUpdateInRadius(
         spawner.pos.x,
         spawner.pos.y,

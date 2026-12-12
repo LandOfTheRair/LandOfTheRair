@@ -6,15 +6,16 @@ import type {
   ICharacterHelper,
   IItemEffect,
   ISimpleItem,
+  ItemSlot,
 } from '@lotr/interfaces';
-import { ItemClass, ItemSlot, LearnedSpell } from '@lotr/interfaces';
+import { ItemClass, LearnedSpell } from '@lotr/interfaces';
 import { BaseService } from '../../models/BaseService';
 
 import { isPlayer } from '@lotr/characters';
 import { itemPropertiesGet, traitLevelValue } from '@lotr/content';
 import { rollInOneHundred } from '@lotr/rng';
 
-import { equipmentSlotSet } from '@lotr/equipment';
+import { equipmentHandDrop } from '@lotr/equipment';
 
 @Injectable()
 export class CharacterHelper extends BaseService implements ICharacterHelper {
@@ -30,29 +31,6 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
     });
   }
 
-  public dropHand(char: ICharacter, hand: 'left' | 'right'): void {
-    const item = char.items.equipment[`${hand}Hand`];
-    if (!item) return;
-
-    const {
-      state,
-      x: dropX,
-      y: dropY,
-    } = this.game.worldManager.getMapStateAndXYForCharacterItemDrop(
-      char,
-      char.x,
-      char.y,
-    );
-
-    state.addItemToGround(dropX, dropY, item);
-
-    if (hand === 'left') {
-      equipmentSlotSet(char, ItemSlot.LeftHand, undefined);
-    } else if (hand === 'right') {
-      equipmentSlotSet(char, ItemSlot.RightHand, undefined);
-    }
-  }
-
   // drop your hands on the ground
   public dropHands(char: ICharacter): void {
     if (isPlayer(char)) {
@@ -62,8 +40,8 @@ export class CharacterHelper extends BaseService implements ICharacterHelper {
       if (rollInOneHundred(value)) return;
     }
 
-    this.dropHand(char, 'left');
-    this.dropHand(char, 'right');
+    equipmentHandDrop(char, 'left');
+    equipmentHandDrop(char, 'right');
   }
 
   // try to break items that have a limited number of uses

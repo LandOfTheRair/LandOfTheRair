@@ -13,6 +13,7 @@ import {
 import type { ICharacter, ISimpleItem } from '@lotr/interfaces';
 import { EquipHash, ItemClass, ItemSlot } from '@lotr/interfaces';
 import { inventoryTryToBindItem } from '@lotr/inventory';
+import { worldItemDropLocationGet } from '@lotr/world';
 import { isString } from 'lodash';
 import { corpseMarkHeld, corpseMoveOntoMap } from './corpses';
 import { characterRecalculateEverything } from './recalculate';
@@ -142,6 +143,28 @@ export function equipmentTakeFromEitherHand(
   }
 
   if (hasHeldItem(char, item, 'right')) {
+    equipmentSlotSet(char, ItemSlot.RightHand, undefined);
+  }
+}
+
+export function equipmentHandDrop(
+  char: ICharacter,
+  hand: 'left' | 'right',
+): void {
+  const item = char.items.equipment[`${hand}Hand`];
+  if (!item) return;
+
+  const {
+    state,
+    x: dropX,
+    y: dropY,
+  } = worldItemDropLocationGet(char, char.x, char.y);
+
+  state.addItemToGround(dropX, dropY, item);
+
+  if (hand === 'left') {
+    equipmentSlotSet(char, ItemSlot.LeftHand, undefined);
+  } else if (hand === 'right') {
     equipmentSlotSet(char, ItemSlot.RightHand, undefined);
   }
 }

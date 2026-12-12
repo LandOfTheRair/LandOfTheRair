@@ -1,3 +1,4 @@
+import { corpseRemove, corpsesSearch, groundItemsGet } from '@lotr/ground';
 import { healToFull, manaToFull } from '@lotr/characters';
 import { traitLevelValue } from '@lotr/content';
 import { Spawner, worldGetMapAndState } from '@lotr/core';
@@ -18,7 +19,7 @@ export class Resurrect extends Spell {
 
     let didRevive = false;
 
-    const corpses = this.game.groundManager.getItemsFromGround(
+    const corpses = groundItemsGet(
       caster.map,
       caster.x,
       caster.y,
@@ -32,8 +33,8 @@ export class Resurrect extends Spell {
       messageSendSimple(caster, 'You resurrected a corpse!');
 
       this.spawnZombie(caster, corpse.item.mods.corpseLevel ?? 1);
-      this.game.corpseManager.searchCorpses([corpse.item.uuid]);
-      this.game.corpseManager.removeCorpse(corpse.item);
+      corpsesSearch([corpse.item.uuid]);
+      corpseRemove(corpse.item);
       worldGetMapAndState(caster.map).state?.removeItemFromGround(
         caster.x,
         caster.y,

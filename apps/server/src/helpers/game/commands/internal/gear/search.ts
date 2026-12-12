@@ -1,3 +1,4 @@
+import { corpsesSearch } from '@lotr/ground';
 import { worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemClass, ObjectType } from '@lotr/interfaces';
@@ -20,7 +21,7 @@ export class SearchCommand extends LookCommand {
       .filter((x) => (x.item.mods?.searchItems?.length ?? 0) > 0)
       .map((x) => x.item.uuid);
     if (uuids.length > 0) {
-      this.game.corpseManager.searchCorpses(uuids);
+      corpsesSearch(uuids);
     }
 
     const chest = mapData.map.getInteractableOfTypeAt(

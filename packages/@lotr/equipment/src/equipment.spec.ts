@@ -54,6 +54,16 @@ vi.mock('@lotr/effects-engine', () => ({
     return state.similar;
   },
 }));
+vi.mock('@lotr/world', () => ({
+  worldItemDropLocationGet: (char: ICharacter, x: number, y: number) => ({
+    state: {
+      addItemToGround: (dx: number, dy: number, item: ISimpleItem) =>
+        state.log.push(`ground:${dx}:${dy}:${item.name}`),
+    },
+    x: x + 100,
+    y: y + 200,
+  }),
+}));
 vi.mock('@lotr/inventory', () => ({
   inventoryTryToBindItem: (_: ICharacter, item: ISimpleItem) =>
     state.log.push(`bind:${item.name}`),
@@ -68,6 +78,7 @@ import {
 } from './corpses';
 import {
   equipmentEffectsTryCast,
+  equipmentHandDrop,
   equipmentSlotSet,
   equipmentTakeFromEitherHand,
 } from './equipment';
@@ -408,6 +419,28 @@ describe('equipmentTakeFromEitherHand', () => {
     const me = character({ [ItemSlot.RightHand]: makeItem('Rock') });
     equipmentTakeFromEitherHand(me, 'Gem');
     expect(me.items.equipment[ItemSlot.RightHand]).toBeDefined();
+    expect(state.log).toEqual([]);
+  });
+});
+
+describe('equipmentHandDrop', () => {
+  it('drops each hand where the map sends gear and empties it', () => {
+    const char = character({
+      [ItemSlot.LeftHand]: makeItem('Shield'),
+      [ItemSlot.RightHand]: makeItem('Sword'),
+    });
+    equipmentHandDrop(char, 'left');
+    expect(state.log[0]).toBe('ground:105:206:Shield');
+    expect(char.items.equipment[ItemSlot.LeftHand]).toBeUndefined();
+    expect(char.items.equipment[ItemSlot.RightHand]?.name).toBe('Sword');
+
+    equipmentHandDrop(char, 'right');
+    expect(state.log).toContain('ground:105:206:Sword');
+    expect(char.items.equipment[ItemSlot.RightHand]).toBeUndefined();
+  });
+
+  it('does nothing with an empty hand', () => {
+    equipmentHandDrop(character(), 'left');
     expect(state.log).toEqual([]);
   });
 });

@@ -1,3 +1,4 @@
+import { groundChestIsLooted } from '@lotr/ground';
 import type { IMapScript } from '@lotr/interfaces';
 
 import type { MapState, WorldMap } from '@lotr/core';
@@ -9,7 +10,7 @@ export class YzaltBasementScript implements IMapScript {
   readonly name = 'Yzalt Basement';
 
   setup(game: IServerGame, map: WorldMap, mapState: MapState) {
-    if (!game.groundManager.isChestLooted(map.name, 'Chest 1')) {
+    if (!groundChestIsLooted(map.name, 'Chest 1')) {
       const possibleItems = [
         'Steffen Offensive Sash',
         'Yzalt Basic Sash',

@@ -1,3 +1,4 @@
+import { groundTrapsGet } from '@lotr/ground';
 import { Injectable } from 'injection-js';
 import { cloneDeep } from 'lodash';
 
@@ -29,7 +30,7 @@ export class TrapHelper extends BaseService {
   }
 
   public getTrapAt(map: string, x: number, y: number): IGroundItem {
-    return this.game.groundManager.getTrapsFromGround(map, x, y)[0];
+    return groundTrapsGet(map, x, y)[0];
   }
 
   public triggerTrap(target: ICharacter, trap: IGroundItem) {

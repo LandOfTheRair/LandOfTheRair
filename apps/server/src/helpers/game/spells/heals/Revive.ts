@@ -1,3 +1,4 @@
+import { groundItemsGet } from '@lotr/ground';
 import { traitLevel } from '@lotr/content';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { ItemClass, SoundEffect, Stat } from '@lotr/interfaces';
@@ -21,7 +22,7 @@ export class Revive extends Spell {
 
     let didRevive = false;
 
-    const corpses = this.game.groundManager.getItemsFromGround(
+    const corpses = groundItemsGet(
       caster.map,
       caster.x,
       caster.y,

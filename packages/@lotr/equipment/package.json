@@ -21,6 +21,7 @@
     "@lotr/effects-engine": "*",
     "@lotr/interfaces": "*",
     "@lotr/inventory": "*",
+    "@lotr/world": "*",
     "lodash": "^4.17.21"
   }
 }

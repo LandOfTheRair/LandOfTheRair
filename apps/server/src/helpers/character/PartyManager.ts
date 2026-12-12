@@ -1,3 +1,4 @@
+import { groundsPartyRemove } from '@lotr/ground';
 import type { IParty, IPartyMember, IPlayer } from '@lotr/interfaces';
 import { GameAction } from '@lotr/interfaces';
 import { Injectable } from 'injection-js';
@@ -73,7 +74,7 @@ export class PartyManager extends BaseService {
 
   public removeParty(party: IParty): void {
     worldPartyRemove(party);
-    this.game.groundManager.removeGroundsForParties(party.name);
+    groundsPartyRemove(party.name);
   }
 
   public removePartyMember(member: IPartyMember): void {

@@ -1,3 +1,4 @@
+import { groundItemAdd } from '@lotr/ground';
 import { itemExists, itemCreate } from '@lotr/content';
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
@@ -35,12 +36,7 @@ export class GMCreateItem extends MacroCommand {
     if (hand) {
       equipmentSlotSet(player, hand, item);
     } else {
-      this.game.groundManager.addItemToGround(
-        player.map,
-        player.x,
-        player.y,
-        item,
-      );
+      groundItemAdd(player.map, player.x, player.y, item);
       worldGetMapAndState(player.map).state?.triggerGroundUpdateInRadius(
         player.x,
         player.y,

@@ -42,7 +42,6 @@ import {
 import { PartyManager } from '../character/PartyManager';
 import {
   ContentLoader,
-  CorpseManager,
   EffectManager,
   GroundManager,
   NPCCreator,
@@ -77,6 +76,7 @@ import {
   dbConnect,
   dbLogEntryAdd,
 } from '@lotr/db';
+import { corpseTick, groundAllSave, groundTick } from '@lotr/ground';
 
 @Injectable()
 export class Game implements IServerGame {
@@ -120,7 +120,6 @@ export class Game implements IServerGame {
 
     public migrationHelper: MigrationHelper,
     public effectManager: EffectManager,
-    public corpseManager: CorpseManager,
     public lobbyManager: LobbyManager,
     public subscriptionHelper: SubscriptionHelper,
     public characterRoller: CharacterRoller,
@@ -218,7 +217,6 @@ export class Game implements IServerGame {
       // these don't really have anything special, and can be initialized whenever, as their value is mostly at runtime
       [GameEvent.InitChill]: [
         'migrationHelper',
-        'corpseManager',
         'characterRoller',
         'dialogActionHelper',
         'npcCreator',
@@ -354,7 +352,7 @@ export class Game implements IServerGame {
     consoleLog('Game:Exit', 'Beginning save of players and ground...');
     await Promise.all([
       this.playerManager.saveAllPlayers(),
-      this.groundManager.saveAllGround(),
+      groundAllSave(),
       dbWorldStoppedSave(),
     ]);
     consoleLog('Game:Exit', 'Finished save of players and ground.');
@@ -403,7 +401,9 @@ export class Game implements IServerGame {
       // slow tick actions
       if (this.ticksElapsed % 10 === 0) {
         section('slowTick', () => this.playerManager.slowTick(timer, trueTick));
-        section('groundTick', () => this.groundManager.tick(timer));
+        section('groundTick', () =>
+          groundTick(timer, this.worldManager.currentlyActiveMaps),
+        );
         section('partyTick', () => this.partyManager.tick(timer));
       }
 
@@ -424,7 +424,9 @@ export class Game implements IServerGame {
 
       // map ticks (corpses) & event tick
       if (this.ticksElapsed % 50 === 0) {
-        section('corpseTick', () => this.corpseManager.tick(timer));
+        section('corpseTick', () =>
+          corpseTick(timer, this.worldManager.currentlyActiveMapHash),
+        );
         section('darknessTick', () => darknessCheckAll());
         section('dynamicEventTick', () => this.dynamicEventHelper.tick(timer));
         section('rngDungeonTick', () => this.rngDungeonManager.tick(timer));

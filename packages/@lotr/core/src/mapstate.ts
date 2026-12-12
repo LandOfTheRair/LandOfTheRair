@@ -1,3 +1,11 @@
+import {
+  groundAroundGet,
+  groundEntireGet,
+  groundItemAdd,
+  groundItemRemove,
+  groundItemsGet,
+  groundMapSpawnersGet,
+} from '@lotr/ground';
 import { LoggerTimer } from 'logger-timer';
 import RBush from 'rbush';
 
@@ -265,9 +273,7 @@ export class MapState implements IMapState {
 
   // create mob spawners
   private createOtherSpawners() {
-    const spawnerSavedData = this.game.groundManager.getMapSpawners(
-      this.map.name,
-    );
+    const spawnerSavedData = groundMapSpawnersGet(this.map.name);
 
     this.map.allSpawners.forEach((spawner: any) => {
       const spawnerX = spawner.x / 64;
@@ -953,7 +959,7 @@ export class MapState implements IMapState {
 
   // GROUND FUNCTIONS
   public getGroundVision(x: number, y: number, radius = 4): IGround {
-    return this.game.groundManager.getGroundAround(this.map.name, x, y, radius);
+    return groundAroundGet(this.map.name, x, y, radius);
   }
 
   // add multiple items to the ground across various x/y
@@ -967,13 +973,7 @@ export class MapState implements IMapState {
       const destroyOnDrop = itemPropertyGet(ref.item, 'destroyOnDrop');
       if (destroyOnDrop) return;
 
-      this.game.groundManager.addItemToGround(
-        this.map.name,
-        ref.x,
-        ref.y,
-        ref.item,
-        forceSave,
-      );
+      groundItemAdd(this.map.name, ref.x, ref.y, ref.item, forceSave);
     });
 
     // if player knowledge x/y, update ground
@@ -995,13 +995,7 @@ export class MapState implements IMapState {
       const destroyOnDrop = itemPropertyGet(item, 'destroyOnDrop');
       if (destroyOnDrop) return;
 
-      this.game.groundManager.addItemToGround(
-        this.map.name,
-        x,
-        y,
-        item,
-        forceSave,
-      );
+      groundItemAdd(this.map.name, x, y, item, forceSave);
     });
 
     // if player knowledge x/y, update ground
@@ -1018,13 +1012,7 @@ export class MapState implements IMapState {
     const destroyOnDrop = itemPropertyGet(item, 'destroyOnDrop');
     if (destroyOnDrop) return;
 
-    this.game.groundManager.addItemToGround(
-      this.map.name,
-      x,
-      y,
-      item,
-      forceSave,
-    );
+    groundItemAdd(this.map.name, x, y, item, forceSave);
 
     // if player knowledge x/y, update ground
     this.triggerGroundUpdateInRadius(x, y);
@@ -1034,7 +1022,7 @@ export class MapState implements IMapState {
     x: number,
     y: number,
   ): Record<ItemClass, IGroundItem[]> {
-    return this.game.groundManager.getEntireGround(this.map.name, x, y);
+    return groundEntireGet(this.map.name, x, y);
   }
 
   public getItemsFromGround(
@@ -1043,13 +1031,7 @@ export class MapState implements IMapState {
     itemClass: ItemClass,
     uuid?: string,
   ): IGroundItem[] {
-    return this.game.groundManager.getItemsFromGround(
-      this.map.name,
-      x,
-      y,
-      itemClass,
-      uuid,
-    );
+    return groundItemsGet(this.map.name, x, y, itemClass, uuid);
   }
 
   public removeItemsFromGround(
@@ -1061,7 +1043,7 @@ export class MapState implements IMapState {
       const itemClass = itemPropertyGet(item.item, 'itemClass');
       if (!itemClass) return;
 
-      this.game.groundManager.removeItemFromGround(
+      groundItemRemove(
         this.map.name,
         x,
         y,
@@ -1082,14 +1064,7 @@ export class MapState implements IMapState {
     uuid: string,
     count = 1,
   ): void {
-    this.game.groundManager.removeItemFromGround(
-      this.map.name,
-      x,
-      y,
-      itemClass,
-      uuid,
-      count,
-    );
+    groundItemRemove(this.map.name, x, y, itemClass, uuid, count);
 
     // if player knowledge x/y, update ground
     this.triggerGroundUpdateInRadius(x, y);

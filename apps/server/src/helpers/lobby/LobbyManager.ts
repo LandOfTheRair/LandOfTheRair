@@ -1,3 +1,4 @@
+import { corpsesHeldDrop, corpsesInHandsDelete } from '@lotr/ground';
 import type { Account, Player } from '@lotr/db';
 import { dbPlayerAccountInfoLoad, dbPlayerDailyInfoLoad } from '@lotr/db';
 import { Injectable } from 'injection-js';
@@ -60,7 +61,7 @@ export class LobbyManager extends BaseService {
     this.game.worldManager.checkPlayerForDoorsBeforeJoiningGame(player);
     this.game.playerManager.addPlayerToGame(player);
     this.game.worldManager.joinMap(player);
-    this.game.corpseManager.deleteCorpsesFromHandsOfPlayer(player);
+    corpsesInHandsDelete(player);
 
     lobbyPlayerJoinGame(account.username);
     this.game.discordHelper.updateLobbyChannel();
@@ -78,7 +79,7 @@ export class LobbyManager extends BaseService {
     this.game.worldManager.leaveMap(player, true);
     this.game.playerManager.savePlayer(player);
     this.game.playerManager.removePlayerFromGame(player);
-    this.game.corpseManager.forciblyDropCorpsesHeldByPlayer(player);
+    corpsesHeldDrop(player);
 
     lobbyPlayerLeaveGame(username);
     this.game.discordHelper.updateLobbyChannel();

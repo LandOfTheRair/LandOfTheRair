@@ -8,6 +8,7 @@ import * as lotrEffects from '@lotr/effects';
 import * as lotrEffectsEngine from '@lotr/effects-engine';
 import * as lotrEquipment from '@lotr/equipment';
 import * as lotrExp from '@lotr/exp';
+import * as lotrGround from '@lotr/ground';
 import * as lotrGuilds from '@lotr/guilds';
 import * as lotrInitializers from '@lotr/initializers';
 import * as lotrInterfaces from '@lotr/interfaces';
@@ -36,6 +37,7 @@ const lotrPackages = {
   effectsEngine: lotrEffectsEngine,
   equipment: lotrEquipment,
   exp: lotrExp,
+  ground: lotrGround,
   guilds: lotrGuilds,
   initializers: lotrInitializers,
   interfaces: lotrInterfaces,

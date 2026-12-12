@@ -25,6 +25,7 @@
     "@lotr/effects-engine": "*",
     "@lotr/equipment": "*",
     "@lotr/exp": "*",
+    "@lotr/ground": "*",
     "@lotr/guilds": "*",
     "@lotr/interfaces": "*",
     "@lotr/inventory": "*",

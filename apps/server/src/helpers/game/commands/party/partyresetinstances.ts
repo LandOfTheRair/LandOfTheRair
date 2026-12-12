@@ -1,3 +1,4 @@
+import { groundsPartyRemove } from '@lotr/ground';
 import {
   MacroCommand,
   worldPartyIsInParty,
@@ -30,7 +31,7 @@ export class PartyResetInstances extends MacroCommand {
     }
 
     // remove all the grounds for the party that exists
-    await this.game.groundManager.removeGroundsForParties(partyName);
+    await groundsPartyRemove(partyName);
 
     this.sendMessage(player, "You've reset all instances for your party!");
   }

@@ -1,3 +1,4 @@
+import { groundRemove } from '@lotr/ground';
 import type {
   IItemDefinition,
   INPCDefinition,
@@ -97,7 +98,7 @@ export class RNGDungeonGenerator extends BaseService {
 
     // replace the map even if the ground wipe fails, or it stays locked until the next reset
     try {
-      await this.game.groundManager.removeGround(mapName);
+      await groundRemove(mapName);
     } catch (e) {
       consoleError('RNGDungeonGenerator', e as Error);
     }

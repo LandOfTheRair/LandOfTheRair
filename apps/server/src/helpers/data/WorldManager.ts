@@ -1,3 +1,9 @@
+import {
+  groundMapInit,
+  groundMapSpawnersGet,
+  groundSingleSave,
+  groundSpawnersBoost,
+} from '@lotr/ground';
 import { Injectable } from 'injection-js';
 import { LoggerTimer } from 'logger-timer';
 import path from 'path';
@@ -8,7 +14,6 @@ import readdir from 'recursive-readdir';
 
 import { hasEffect } from '@lotr/effects';
 import type {
-  ICharacter,
   IMapScript,
   IMapState,
   IPlayer,
@@ -216,7 +221,7 @@ export class WorldManager extends BaseService implements IWorldManager {
     consoleDebug('WorldManager', `Creating map ${mapName}`);
 
     try {
-      this.game.groundManager.initGroundForMap(mapName);
+      groundMapInit(mapName);
       worldMapAdd(mapName, mapJson);
 
       const mapRef = worldMapGet(mapName);
@@ -235,7 +240,7 @@ export class WorldManager extends BaseService implements IWorldManager {
   }
 
   private createInstancedMap(mapName: string, mapJson: any, partyName: string) {
-    this.game.groundManager.initGroundForMap(mapName, partyName);
+    groundMapInit(mapName, partyName);
 
     worldMapInstanceAdd(mapName, cloneDeep(mapJson));
 
@@ -304,48 +309,6 @@ export class WorldManager extends BaseService implements IWorldManager {
       .includes(mapName);
   }
 
-  public getMapStateAndXYForCharacterItemDrop(
-    character: ICharacter,
-    defaultX: number,
-    defaultY: number,
-  ): { state: IMapState; x: number; y: number } {
-    let state = worldMapStateGet(character.map)!;
-    let x = defaultX;
-    let y = defaultY;
-
-    if (worldMapIsDungeon(character.map)) {
-      const instanceRef = worldMapInstanceGet(character.map);
-
-      const newMap = instanceRef?.properties.gearDropMap ?? character.map;
-
-      const instanceNewRef = worldMapInstanceGet(newMap);
-
-      if (newMap !== character.map) {
-        state = worldMapStateGet(newMap)!;
-        x =
-          instanceRef?.properties.gearDropX ??
-          instanceNewRef?.respawnPoint.x ??
-          10;
-        y =
-          instanceRef?.properties.gearDropY ??
-          instanceNewRef?.respawnPoint.y ??
-          10;
-      }
-    }
-
-    // special case for non-dungeon, volatile maps (solokar, etc)
-    const mapData = worldGetMapAndState(character.map);
-    if (mapData.map?.properties.gearDropMap) {
-      state = worldMapStateGet(mapData.map.properties.gearDropMap)!;
-      if (state) {
-        x = mapData.map.properties.gearDropX ?? mapData.map.respawnPoint.x;
-        y = mapData.map.properties.gearDropY ?? mapData.map.respawnPoint.y;
-      }
-    }
-
-    return { state, x, y };
-  }
-
   // if a player logs into a closed door, send them to the respawn point
   public checkPlayerForDoorsBeforeJoiningGame(player: Player): void {
     const { x, y } = player;
@@ -380,10 +343,7 @@ export class WorldManager extends BaseService implements IWorldManager {
 
     if (!this.activeMaps.has(mapName)) {
       this.activeMaps.add(mapName);
-      this.game.groundManager.boostSpawnersInMapBasedOnTimestamp(
-        mapName,
-        this.mapsInactiveSince[mapName] ?? 0,
-      );
+      groundSpawnersBoost(mapName, this.mapsInactiveSince[mapName] ?? 0);
       delete this.mapsInactiveSince[mapName];
     }
 
@@ -464,7 +424,7 @@ export class WorldManager extends BaseService implements IWorldManager {
     }
 
     if (this.mapPlayerCounts[oldMap] === 0) {
-      this.game.groundManager.saveSingleGround(oldMap);
+      groundSingleSave(oldMap);
 
       if (worldMapIsDungeon(oldMap)) {
         this.cleanUpInstancedMap(oldMap);
@@ -492,9 +452,7 @@ export class WorldManager extends BaseService implements IWorldManager {
 
     nextSpawners.forEach((spawner) => {
       try {
-        const oldSpawners = this.game.groundManager.getMapSpawners(
-          spawner.mapName,
-        );
+        const oldSpawners = groundMapSpawnersGet(spawner.mapName);
         const spawnerRef = oldSpawners.find(
           (s) =>
             spawner.pos.x === s.x &&

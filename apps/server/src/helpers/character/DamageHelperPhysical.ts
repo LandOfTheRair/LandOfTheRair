@@ -76,7 +76,7 @@ import { distanceFrom } from '@lotr/shared';
 import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
 import { effectAdd, effectRemove } from '@lotr/effects-engine';
 import { equipmentSlotSet } from '@lotr/equipment';
-import { agroAdd } from '@lotr/core';
+import { agroAdd, worldItemDropLocationGet } from '@lotr/core';
 
 interface WeaponAttackStats {
   damage: number[];
@@ -424,11 +424,7 @@ export class DamageHelperPhysical extends BaseService {
         state,
         x: dropX,
         y: dropY,
-      } = this.game.worldManager.getMapStateAndXYForCharacterItemDrop(
-        attacker,
-        defender.x,
-        defender.y,
-      );
+      } = worldItemDropLocationGet(attacker, defender.x, defender.y);
       state.addItemToGround(dropX, dropY, item);
     }
   }

@@ -4,7 +4,7 @@ import type {
   IPlayer,
   IWorldMap,
 } from '@lotr/interfaces';
-import { InstancedWorldMap, WorldMap } from './worldmap';
+import { InstancedWorldMap, WorldMap, worldMapIsDungeon } from './worldmap';
 
 class WorldState {
   maps: Record<string, IWorldMap> = {};
@@ -164,4 +164,47 @@ export function worldNumStepsTo(
     ) ?? [];
 
   return steps.length;
+}
+
+// where a character's dropped gear goes, since some maps send it elsewhere
+export function worldItemDropLocationGet(
+  character: ICharacter,
+  defaultX: number,
+  defaultY: number,
+): { state: IMapState; x: number; y: number } {
+  let state = worldMapStateGet(character.map)!;
+  let x = defaultX;
+  let y = defaultY;
+
+  if (worldMapIsDungeon(character.map)) {
+    const instanceRef = worldMapInstanceGet(character.map);
+
+    const newMap = instanceRef?.properties.gearDropMap ?? character.map;
+
+    const instanceNewRef = worldMapInstanceGet(newMap);
+
+    if (newMap !== character.map) {
+      state = worldMapStateGet(newMap)!;
+      x =
+        instanceRef?.properties.gearDropX ??
+        instanceNewRef?.respawnPoint.x ??
+        10;
+      y =
+        instanceRef?.properties.gearDropY ??
+        instanceNewRef?.respawnPoint.y ??
+        10;
+    }
+  }
+
+  // special case for non-dungeon, volatile maps (solokar, etc)
+  const mapData = worldGetMapAndState(character.map);
+  if (mapData.map?.properties.gearDropMap) {
+    state = worldMapStateGet(mapData.map.properties.gearDropMap)!;
+    if (state) {
+      x = mapData.map.properties.gearDropX ?? mapData.map.respawnPoint.x;
+      y = mapData.map.properties.gearDropY ?? mapData.map.respawnPoint.y;
+    }
+  }
+
+  return { state, x, y };
 }

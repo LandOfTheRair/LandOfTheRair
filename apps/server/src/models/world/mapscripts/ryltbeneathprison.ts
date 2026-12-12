@@ -1,3 +1,4 @@
+import { groundChestIsLooted } from '@lotr/ground';
 import type { IMapScript } from '@lotr/interfaces';
 
 import type { MapState, WorldMap } from '@lotr/core';
@@ -8,7 +9,7 @@ export class RyltBeneathPrisonScript implements IMapScript {
   readonly name = 'Rylt Beneath Prison';
 
   setup(game: IServerGame, map: WorldMap, mapState: MapState) {
-    if (!game.groundManager.isChestLooted(map.name, 'Chest 1')) {
+    if (!groundChestIsLooted(map.name, 'Chest 1')) {
       const gold = itemCreateGold(100000);
       const scale = itemCreate('Ether Scale');
 

@@ -1,3 +1,4 @@
+import { groundItemsGet } from '@lotr/ground';
 import {
   assessPercentToNextSkill,
   calcSkillLevelForCharacter,
@@ -514,12 +515,7 @@ export class TrainerBehavior implements IAIBehavior {
     const recallDisabled = mapData.map?.properties.respawnKick;
     if (recallDisabled) return;
 
-    const corpses = game.groundManager.getItemsFromGround(
-      npc.map,
-      npc.x,
-      npc.y,
-      ItemClass.Corpse,
-    );
+    const corpses = groundItemsGet(npc.map, npc.x, npc.y, ItemClass.Corpse);
     corpses.forEach((corpse) => {
       if (!corpse.item.mods.corpseUsername) return;
 

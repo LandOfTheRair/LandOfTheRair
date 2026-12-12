@@ -1,7 +1,6 @@
 import { IAccount } from './account';
 import { IAI } from './ai';
 import {
-  BaseClass,
   FestivalStat,
   ItemSlot,
   Rollable,
@@ -391,19 +390,6 @@ export interface IMigrationHelper extends IGameService {
 
 export interface IEffectManager extends IGameService {}
 
-export interface ICorpseManager extends IGameService {
-  tick(timer: any): void;
-  addCorpse(map: string, corpse: ISimpleItem, x: number, y: number): void;
-  removeCorpse(corpse: ISimpleItem): void;
-  removeCorpsesFromMap(map: string): void;
-  removePlayerCorpse(username: string): void;
-  searchCorpses(uuids: string[]): void;
-  getCorpseRef(search: string): ISimpleItem | undefined;
-  deleteCorpsesFromHandsOfPlayer(player: IPlayer): void;
-  forciblyDropCorpsesHeldByPlayer(player: IPlayer): void;
-  searchCorpse(uuid: string): void;
-}
-
 export interface ILobbyManager extends IGameService {
   readonly simpleOnlineAccounts: any[];
   joinLobby(account: IAccount): void;
@@ -594,7 +580,6 @@ export interface INPCHelper extends IGameService {
 
 export interface ICharacterHelper extends IGameService {
   tryDance(char: ICharacter): void;
-  dropHand(char: ICharacter, hand: 'left' | 'right'): void;
   dropHands(char: ICharacter): void;
   abuseItemsForLearnedSkillAndGetEffect(
     character: ICharacter,
@@ -622,59 +607,7 @@ export interface IPlayerHelper extends IGameService {
   resetSpawnPointToDefault(player: any): void;
 }
 
-export interface IGroundManager extends IGameService {
-  tick(timer: any): void;
-  saveAllGround(): Promise<void>;
-  getMapSpawners(mapName: string): ISerializableSpawner[];
-  getGroundAround(
-    mapName: string,
-    x: number,
-    y: number,
-    radius: number,
-  ): IGround;
-  addItemToGround(
-    mapName: string,
-    x: number,
-    y: number,
-    item: ISimpleItem,
-    forceSave?: boolean,
-  ): void;
-  getEntireGround(
-    mapName: string,
-    x: number,
-    y: number,
-  ): Record<ItemClass, IGroundItem[]>;
-  getItemsFromGround(
-    mapName: string,
-    x: number,
-    y: number,
-    itemClass: ItemClass,
-    uuid?: string,
-    allowTraps?: boolean,
-  ): IGroundItem[];
-  removeItemFromGround(
-    mapName: string,
-    x: number,
-    y: number,
-    itemClass: ItemClass,
-    uuid: string,
-    count?: number,
-  ): void;
-  initGroundForMap(mapName: string, partyName?: string): void;
-  boostSpawnersInMapBasedOnTimestamp(mapName: string, timestamp: number): void;
-  saveSingleGround(mapName: string): void;
-  removeGround(mapName: string): Promise<void>;
-  removeGroundsForParties(partyName: string): Promise<void>;
-  lootChest(map: string, chestName: string): void;
-  getTrapsFromGround(mapName: string, x: number, y: number): IGroundItem[];
-  getAllItemsFromGround(mapName: string): IGroundItem[];
-  getAllItemsFromGroundAtPosition(
-    mapName: string,
-    x: number,
-    y: number,
-  ): IGroundItem[];
-  isChestLooted(mapName: string, chestName: string): boolean;
-}
+export interface IGroundManager extends IGameService {}
 
 export interface ISpellManager extends IGameService {
   getSpell(key: string): any;
@@ -806,11 +739,6 @@ export interface IWorldManager extends IGameService {
     mapNameWithParty: string,
   ): void;
   isEtherForceMap(mapName: string): boolean;
-  getMapStateAndXYForCharacterItemDrop(
-    character: ICharacter,
-    defaultX: number,
-    defaultY: number,
-  ): { state: IMapState; x: number; y: number };
   checkPlayerForDoorsBeforeJoiningGame(player: IPlayer): void;
   joinMap(player: IPlayer): void;
   leaveMap(player: IPlayer, kickToRespawnPointIfInDungeon?: boolean): void;
@@ -899,7 +827,6 @@ export interface IServerGame {
   emailHelper: IEmailHelper;
   migrationHelper: IMigrationHelper;
   effectManager: IEffectManager;
-  corpseManager: ICorpseManager;
   lobbyManager: ILobbyManager;
   subscriptionHelper: ISubscriptionHelper;
   characterRoller: ICharacterRoller;

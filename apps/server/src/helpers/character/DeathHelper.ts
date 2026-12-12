@@ -1,3 +1,4 @@
+import { corpsePlayerRemove, corpseRefGet, corpseRemove } from '@lotr/ground';
 import { Injectable } from 'injection-js';
 import { random, sample } from 'lodash';
 
@@ -27,6 +28,7 @@ import {
   worldPartyXPMultiplier,
   agroClear,
   npcDie,
+  worldItemDropLocationGet,
 } from '@lotr/core';
 import { getCurrency, loseCurrency } from '@lotr/currency';
 import { hasEffect } from '@lotr/effects';
@@ -84,7 +86,7 @@ export class DeathHelper extends BaseService {
     const oldY = player.y;
     const oldMap = player.map;
 
-    const corpseRef = this.game.corpseManager.getCorpseRef(player.username);
+    const corpseRef = corpseRefGet(player.username);
 
     // remove our corpse if we have one
     if (corpseRef) {
@@ -106,10 +108,10 @@ export class DeathHelper extends BaseService {
         );
       }
 
-      this.game.corpseManager.removeCorpse(corpseRef);
+      corpseRemove(corpseRef);
     }
 
-    this.game.corpseManager.removePlayerCorpse(player.username);
+    corpsePlayerRemove(player.username);
 
     if (!isDead(player)) return;
 
@@ -412,11 +414,7 @@ export class DeathHelper extends BaseService {
       state,
       x: dropX,
       y: dropY,
-    } = this.game.worldManager.getMapStateAndXYForCharacterItemDrop(
-      character,
-      x,
-      y,
-    );
+    } = worldItemDropLocationGet(character, x, y);
 
     const pickSlot = () => ({
       x: random(dropX - radius, dropX + radius),

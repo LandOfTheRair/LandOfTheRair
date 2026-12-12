@@ -13,7 +13,11 @@ import {
   itemReroll,
 } from '@lotr/content';
 import type { VendorBehavior } from '@lotr/core';
-import { MacroCommand, worldGetMapAndState } from '@lotr/core';
+import {
+  MacroCommand,
+  worldGetMapAndState,
+  worldItemDropLocationGet,
+} from '@lotr/core';
 import { getCurrency, hasCurrency, loseCurrency } from '@lotr/currency';
 import type {
   IGroundItem,
@@ -475,11 +479,7 @@ export class MoveItems extends MacroCommand {
           state,
           x: dropX,
           y: dropY,
-        } = this.game.worldManager.getMapStateAndXYForCharacterItemDrop(
-          player,
-          player.x,
-          player.y,
-        );
+        } = worldItemDropLocationGet(player, player.x, player.y);
         state.addItemToGround(dropX, dropY, srcItem);
 
         break;
@@ -614,11 +614,7 @@ export class MoveItems extends MacroCommand {
           state,
           x: dropX,
           y: dropY,
-        } = this.game.worldManager.getMapStateAndXYForCharacterItemDrop(
-          player,
-          player.x,
-          player.y,
-        );
+        } = worldItemDropLocationGet(player, player.x, player.y);
 
         equipmentSlotSet(player, ItemSlot.LeftHand, undefined);
         state.addItemToGround(dropX, dropY, srcItem);
@@ -832,11 +828,7 @@ export class MoveItems extends MacroCommand {
           state,
           x: dropX,
           y: dropY,
-        } = this.game.worldManager.getMapStateAndXYForCharacterItemDrop(
-          player,
-          player.x,
-          player.y,
-        );
+        } = worldItemDropLocationGet(player, player.x, player.y);
 
         equipmentSlotSet(player, ItemSlot.RightHand, undefined);
         state.addItemToGround(dropX, dropY, srcItem);
@@ -1061,11 +1053,7 @@ export class MoveItems extends MacroCommand {
           state,
           x: dropX,
           y: dropY,
-        } = this.game.worldManager.getMapStateAndXYForCharacterItemDrop(
-          player,
-          player.x,
-          player.y,
-        );
+        } = worldItemDropLocationGet(player, player.x, player.y);
         state.addItemToGround(dropX, dropY, srcItem);
 
         break;
@@ -1218,11 +1206,7 @@ export class MoveItems extends MacroCommand {
           state,
           x: dropX,
           y: dropY,
-        } = this.game.worldManager.getMapStateAndXYForCharacterItemDrop(
-          player,
-          player.x,
-          player.y,
-        );
+        } = worldItemDropLocationGet(player, player.x, player.y);
         state.addItemToGround(dropX, dropY, srcItem);
 
         break;
@@ -1406,11 +1390,7 @@ export class MoveItems extends MacroCommand {
           state,
           x: dropX,
           y: dropY,
-        } = this.game.worldManager.getMapStateAndXYForCharacterItemDrop(
-          player,
-          player.x,
-          player.y,
-        );
+        } = worldItemDropLocationGet(player, player.x, player.y);
         state.addItemToGround(dropX, dropY, srcItem);
 
         break;
@@ -2336,11 +2316,7 @@ export class MoveItems extends MacroCommand {
           state,
           x: dropX,
           y: dropY,
-        } = this.game.worldManager.getMapStateAndXYForCharacterItemDrop(
-          player,
-          player.x,
-          player.y,
-        );
+        } = worldItemDropLocationGet(player, player.x, player.y);
         state.addItemToGround(dropX, dropY, srcItem);
 
         break;
@@ -2526,11 +2502,7 @@ export class MoveItems extends MacroCommand {
           state,
           x: dropX,
           y: dropY,
-        } = this.game.worldManager.getMapStateAndXYForCharacterItemDrop(
-          player,
-          player.x,
-          player.y,
-        );
+        } = worldItemDropLocationGet(player, player.x, player.y);
         state.addItemToGround(dropX, dropY, srcItem);
 
         break;
@@ -2706,11 +2678,7 @@ export class MoveItems extends MacroCommand {
           state,
           x: dropX,
           y: dropY,
-        } = this.game.worldManager.getMapStateAndXYForCharacterItemDrop(
-          player,
-          player.x,
-          player.y,
-        );
+        } = worldItemDropLocationGet(player, player.x, player.y);
         state.addItemToGround(dropX, dropY, srcItem);
         break;
       }
