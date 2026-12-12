@@ -1,6 +1,7 @@
 import { MacroCommand } from '@lotr/core';
 import type { IPlayer } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
+import { guildDisband } from '@lotr/guilds';
 
 export class GuildDisband extends MacroCommand {
   override aliases = ['guild disband'];
@@ -8,6 +9,6 @@ export class GuildDisband extends MacroCommand {
   override canBeFast = false;
 
   override execute(player: IPlayer) {
-    this.game.guildManager.disbandGuild(player as Player);
+    guildDisband(player as Player);
   }
 }

@@ -3,7 +3,11 @@ import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { ItemClass, SoundEffect, Stat } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { messageSendSimple } from '@lotr/messages';
-import { worldPlayerGet, commandRegistryGet } from '@lotr/core';
+import {
+  worldPlayerGet,
+  commandRegistryGet,
+  worldPlayerMapStateRefresh,
+} from '@lotr/core';
 import { characterPermanentStatGain } from '@lotr/characters';
 import { effectAdd } from '@lotr/effects-engine';
 
@@ -55,7 +59,7 @@ export class Revive extends Spell {
         commandRegistryGet('Cure').use(caster, player);
       }
 
-      this.game.playerHelper.refreshPlayerMapState(player);
+      worldPlayerMapStateRefresh(player);
     });
 
     if (!didRevive) {

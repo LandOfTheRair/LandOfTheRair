@@ -1,6 +1,7 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
+import { guildMemberKick } from '@lotr/guilds';
 
 export class GuildKick extends MacroCommand {
   override aliases = ['guild kick'];
@@ -8,6 +9,6 @@ export class GuildKick extends MacroCommand {
   override canBeFast = false;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    this.game.guildManager.removeMember(player as Player, args.stringArgs);
+    guildMemberKick(player as Player, args.stringArgs);
   }
 }

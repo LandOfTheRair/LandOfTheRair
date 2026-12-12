@@ -15,6 +15,7 @@ import { coreSettings } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { consoleError } from '@lotr/logger';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { guildCreate } from '@lotr/guilds';
 
 export class GuildmasterBehavior implements IAIBehavior {
   init(
@@ -175,7 +176,7 @@ export class GuildmasterBehavior implements IAIBehavior {
         loseCurrency(player, creationCost, Currency.Gold);
 
         try {
-          await game.guildManager.createGuild(player as IPlayer, name, tag);
+          await guildCreate(player as IPlayer, name, tag);
         } catch (e) {
           consoleError('GuildCreate', e as Error);
           return 'Hmm. I could not create your guild for some reason. You should try again with a new name and/or tag.';

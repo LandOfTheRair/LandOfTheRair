@@ -1,6 +1,7 @@
 import { MacroCommand } from '@lotr/core';
 import type { IPlayer } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
+import { guildInviteDeny } from '@lotr/guilds';
 
 export class GuildInviteReject extends MacroCommand {
   override aliases = ['guild invitereject'];
@@ -8,6 +9,6 @@ export class GuildInviteReject extends MacroCommand {
   override canBeFast = false;
 
   override execute(player: IPlayer) {
-    this.game.guildManager.denyInvite(player as Player);
+    guildInviteDeny(player as Player);
   }
 }

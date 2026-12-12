@@ -3,6 +3,7 @@ import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
+import { guildMemberInvite } from '@lotr/guilds';
 
 export class GuildInvite extends MacroCommand {
   override aliases = ['guild invite'];
@@ -18,6 +19,6 @@ export class GuildInvite extends MacroCommand {
       return;
     }
 
-    this.game.guildManager.inviteMember(player as Player, target as Player);
+    guildMemberInvite(player as Player, target as Player);
   }
 }

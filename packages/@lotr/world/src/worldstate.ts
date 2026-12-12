@@ -40,6 +40,14 @@ export function worldGetMapAndState(mapName: string): {
   };
 }
 
+// refresh the players state based on their map, shortcut
+export function worldPlayerMapStateRefresh(player: IPlayer): void {
+  const state = worldGetMapAndState(player.map)?.state;
+  if (!state) return;
+
+  state.triggerFullUpdateForPlayer(player);
+}
+
 export function worldMapInstanceAdd(mapName: string, mapJson: any): void {
   worldState.instances[mapName] = new InstancedWorldMap(mapName, mapJson);
 }

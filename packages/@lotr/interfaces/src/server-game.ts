@@ -622,7 +622,6 @@ export interface IPlayerHelper extends IGameService {
   gainLevelStats(player: IPlayer): void;
   tryLevelUp(player: IPlayer, maxLevel?: number): void;
   doSuccor(player: IPlayer, succorInfo: any): void;
-  refreshPlayerMapState(player: any): void;
   resetSpawnPointToDefault(player: any): void;
 }
 
@@ -865,40 +864,7 @@ export interface IRNGDungeonManager extends IGameService {
   generateDungeon(map: any, seed?: number): void;
 }
 
-export interface IGuildManager extends IGameService {
-  setGuildForPlayer(player: IPlayer): void;
-  syncPlayerWithGuild(player: IPlayer): void;
-  getGuildForPlayer(player: IPlayer): IGuild | undefined;
-  getGuildById(id: string): IGuild | undefined;
-  getGuildByTag(tag: string): IGuild | undefined;
-  getGuildMembers(guild: IGuild): IGuildMember[];
-  getGuildMemberForPlayer(
-    guild: IGuild,
-    player: IPlayer,
-  ): IGuildMember | undefined;
-  getGuildMemberForPlayerById(
-    guild: IGuild,
-    id: string,
-  ): IGuildMember | undefined;
-  sendGuildUpdateToPlayer(player: IPlayer): void;
-  loadGuilds(): Promise<void>;
-  createGuild(player: IPlayer, name: string, tag: string): Promise<any>;
-  disbandGuild(actor: IPlayer): Promise<void>;
-  deleteGuild(guild: IGuild): Promise<void>;
-  addGuildMember(guild: IGuild, member: IPlayer, role: GuildRole): void;
-  inviteMember(actor: IPlayer, target: IPlayer): Promise<void>;
-  acceptInvite(actor: IPlayer): Promise<void>;
-  denyInvite(actor: IPlayer): Promise<void>;
-  leaveGuild(actor: IPlayer): Promise<void>;
-  removeMember(actor: IPlayer, target: string): Promise<void>;
-  promoteMember(actor: IPlayer, target: string): Promise<void>;
-  demoteMember(actor: IPlayer, target: string): Promise<void>;
-  addToTreasury(actor: IPlayer, amount: number): Promise<boolean>;
-  removeFromTreasury(actor: IPlayer, amount: number): Promise<boolean>;
-  updateMOTD(actor: IPlayer, newMOTD: string): Promise<void>;
-  getAuditLog(actor: IPlayer): Promise<void>;
-  guildMessage(guild: IGuild, message: string): void;
-}
+export interface IGuildManager extends IGameService {}
 
 export interface ITestHelper extends IGameService {
   readonly autoApplyUserData: Partial<ICharacter>;

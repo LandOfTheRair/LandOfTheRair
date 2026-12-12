@@ -1,6 +1,7 @@
 import { MacroCommand } from '@lotr/core';
 import type { IPlayer } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
+import { guildInviteAccept } from '@lotr/guilds';
 
 export class GuildInviteAccept extends MacroCommand {
   override aliases = ['guild inviteaccept'];
@@ -8,6 +9,6 @@ export class GuildInviteAccept extends MacroCommand {
   override canBeFast = false;
 
   override execute(player: IPlayer) {
-    this.game.guildManager.acceptInvite(player as Player);
+    guildInviteAccept(player as Player);
   }
 }

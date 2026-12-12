@@ -51,6 +51,7 @@ import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
 import { effectAdd, effectRemoveByName } from '@lotr/effects-engine';
 import { characterRecalculateEverything } from '@lotr/equipment';
+import { guildPlayerSet, guildPlayerSync } from '@lotr/guilds';
 
 @Injectable()
 export class PlayerHelper extends BaseService {
@@ -111,8 +112,8 @@ export class PlayerHelper extends BaseService {
       player.skills[Skill.Conjuration] = calculateSkillXPRequiredForLevel(1);
     }
 
-    this.game.guildManager.setGuildForPlayer(player as Player);
-    this.game.guildManager.syncPlayerWithGuild(player as Player);
+    guildPlayerSet(player as Player);
+    guildPlayerSync(player as Player);
   }
 
   public reformatPlayerBeforeSave(player: Player): void {
@@ -588,7 +589,7 @@ export class PlayerHelper extends BaseService {
     } while (player.level < maxLevel);
 
     achievementsCheckAll(player as Player);
-    this.game.guildManager.syncPlayerWithGuild(player as Player);
+    guildPlayerSync(player as Player);
   }
 
   // teleport the player to the succor location
@@ -618,14 +619,6 @@ export class PlayerHelper extends BaseService {
     );
     this.game.teleportHelper.teleport(player as Player, succorInfo);
     transmissionMovementPatchSend(player as Player);
-  }
-
-  // refresh the players state based on their map, shortcut
-  public refreshPlayerMapState(player: Player): void {
-    const state = worldGetMapAndState(player.map)?.state;
-    if (!state) return;
-
-    state.triggerFullUpdateForPlayer(player as Player);
   }
 
   // reset the players respawn to the default

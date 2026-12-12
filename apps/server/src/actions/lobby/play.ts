@@ -3,7 +3,7 @@ import { merge } from 'lodash';
 import type { IServerGame, IWorldMap } from '@lotr/interfaces';
 import { GameAction, GameServerEvent } from '@lotr/interfaces';
 
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, worldPlayerMapStateRefresh } from '@lotr/core';
 import { lobbyBlockingGame, lobbyGetAccount } from '@lotr/lobby';
 import type { Player } from '@lotr/db';
 import { dbPrepareForTransmission } from '@lotr/db';
@@ -124,7 +124,7 @@ export class PlayAction extends ServerAction {
       username: data.username,
     });
 
-    game.playerHelper.refreshPlayerMapState(player);
+    worldPlayerMapStateRefresh(player);
 
     return {};
   }

@@ -12,6 +12,11 @@ import { cleanNumber, distanceFrom } from '@lotr/shared';
 
 import { getCurrency } from '@lotr/currency';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import {
+  guildByIdGet,
+  guildTreasuryAdd,
+  guildTreasuryRemove,
+} from '@lotr/guilds';
 
 export class GuildClerkBehavior implements IAIBehavior {
   init(
@@ -148,7 +153,7 @@ export class GuildClerkBehavior implements IAIBehavior {
         amount = Math.min(amount, getCurrency(player, Currency.Gold));
         if (amount <= 0) return 'You cannot deposit that much.';
 
-        const added = await game.guildManager.addToTreasury(player, amount);
+        const added = await guildTreasuryAdd(player, amount);
         if (!added) return 'I could not add that to your treasury.';
 
         return `I've added ${amount.toLocaleString()} gold to your guild treasury!`;
@@ -197,7 +202,7 @@ export class GuildClerkBehavior implements IAIBehavior {
           return 'Come back when you have a guild!';
         }
 
-        const guildRef = game.guildManager.getGuildById(player.guildId);
+        const guildRef = guildByIdGet(player.guildId);
         if (!guildRef) {
           return 'Your guild does not exist?';
         }
@@ -208,10 +213,7 @@ export class GuildClerkBehavior implements IAIBehavior {
         amount = Math.min(amount, guildRef.treasury);
         if (amount <= 0) return 'You cannot take that much.';
 
-        const taken = await game.guildManager.removeFromTreasury(
-          player,
-          amount,
-        );
+        const taken = await guildTreasuryRemove(player, amount);
         if (!taken) return 'I could not take that from your treasury.';
 
         return `I've given ${amount.toLocaleString()} to you from your treasury!`;

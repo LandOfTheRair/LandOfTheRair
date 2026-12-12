@@ -20,6 +20,14 @@ import {
 } from '@lotr/inventory';
 import { messageSendLogToPlayer } from '@lotr/messages';
 import { effectAdd } from '@lotr/effects-engine';
+import {
+  guildByIdGet,
+  guildByTagGet,
+  guildMemberAdd,
+  guildPlayerSet,
+  guildPlayerSync,
+  guildUpdateSendToPlayer,
+} from '@lotr/guilds';
 
 @Injectable()
 export class MigrationHelper extends BaseService {
@@ -161,8 +169,8 @@ export class MigrationHelper extends BaseService {
 
     achievementsCheckAll(player);
 
-    this.game.guildManager.setGuildForPlayer(player);
-    this.game.guildManager.syncPlayerWithGuild(player);
+    guildPlayerSet(player);
+    guildPlayerSync(player);
 
     wsSendToSocket(player.username, {
       action: GameAction.UpdateGuild,
@@ -170,29 +178,25 @@ export class MigrationHelper extends BaseService {
     });
 
     if (player.isGM) {
-      const gmGuild = this.game.guildManager.getGuildByTag('GM') as Guild;
+      const gmGuild = guildByTagGet('GM') as Guild;
       if (gmGuild) {
         player.guildId = gmGuild._id.toHexString();
-        this.game.guildManager.addGuildMember(gmGuild, player, GuildRole.Owner);
+        guildMemberAdd(gmGuild, player, GuildRole.Owner);
       }
     }
 
     if (player.isTester) {
-      const testGuild = this.game.guildManager.getGuildByTag('TEST') as Guild;
+      const testGuild = guildByTagGet('TEST') as Guild;
       if (testGuild) {
         player.guildId = testGuild._id.toHexString();
-        this.game.guildManager.addGuildMember(
-          testGuild,
-          player,
-          GuildRole.Owner,
-        );
+        guildMemberAdd(testGuild, player, GuildRole.Owner);
       }
     }
 
     if (player.guildId) {
-      const guild = this.game.guildManager.getGuildById(player.guildId);
+      const guild = guildByIdGet(player.guildId);
       if (guild) {
-        this.game.guildManager.sendGuildUpdateToPlayer(player);
+        guildUpdateSendToPlayer(player);
       }
 
       if (guild?.motd) {

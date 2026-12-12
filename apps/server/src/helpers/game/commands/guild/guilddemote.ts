@@ -1,6 +1,7 @@
 import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
+import { guildMemberDemote } from '@lotr/guilds';
 
 export class GuildDemote extends MacroCommand {
   override aliases = ['guild demote'];
@@ -8,6 +9,6 @@ export class GuildDemote extends MacroCommand {
   override canBeFast = false;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    this.game.guildManager.demoteMember(player as Player, args.stringArgs);
+    guildMemberDemote(player as Player, args.stringArgs);
   }
 }
