@@ -46,7 +46,6 @@ import {
   ContentLoader,
   EffectManager,
   GroundManager,
-  NPCCreator,
   SpellManager,
   WorldManager,
 } from '../data';
@@ -126,7 +125,6 @@ export class Game implements IServerGame {
     public subscriptionHelper: SubscriptionHelper,
     public characterRoller: CharacterRoller,
     public dialogActionHelper: DialogActionHelper,
-    public npcCreator: NPCCreator,
 
     public deathHelper: DeathHelper,
     public damageHelperOnesided: DamageHelperOnesided,
@@ -217,7 +215,6 @@ export class Game implements IServerGame {
         'migrationHelper',
         'characterRoller',
         'dialogActionHelper',
-        'npcCreator',
         'deathHelper',
         'damageHelperOnesided',
         'damageHelperMagic',

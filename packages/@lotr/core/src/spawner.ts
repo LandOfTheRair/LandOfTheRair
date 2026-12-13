@@ -18,6 +18,7 @@ import { rollInOneHundred, rngLootChooseWithReplacement } from '@lotr/rng';
 import { visibilityCalculateFOV } from '@lotr/visibility';
 import { AllAIBehaviors } from './ai';
 import { npcAddAttribute, npcMakeElite } from './npcbuffs';
+import { npcCreateFromDefinition } from './npccreate';
 import { effectsTick, effectAdd } from '@lotr/effects-engine';
 import { equipmentEffectsTryCast } from '@lotr/equipment';
 import { worldEventStatGet, worldEventIsActive } from '@lotr/world';
@@ -461,7 +462,8 @@ export class Spawner implements ISpawner {
       return null;
     }
 
-    const npc = this.game.npcCreator.createCharacterFromNPCDefinition(
+    const npc: INPC = npcCreateFromDefinition(
+      this.game,
       chosenNPCDef as INPCDefinition,
     );
 

@@ -450,12 +450,6 @@ export interface IDialogActionHelper extends IGameService {
   handleAction(action: any, npc: INPC, player: IPlayer): any;
 }
 
-export interface INPCCreator extends IGameService {
-  createCharacterFromNPC(npcId: string): INPC;
-  createCharacterFromNPCDefinition(npcDef: INPCDefinition): INPC;
-  getNPCName(npc: INPCDefinition): string;
-}
-
 // Combat and character helper interfaces
 export interface IDeathHelper extends IGameService {
   die(dead: ICharacter, killer?: ICharacter): void;
@@ -656,7 +650,6 @@ export interface IServerGame {
   subscriptionHelper: ISubscriptionHelper;
   characterRoller: ICharacterRoller;
   dialogActionHelper: IDialogActionHelper;
-  npcCreator: INPCCreator;
 
   // Combat and character helpers
   deathHelper: IDeathHelper;

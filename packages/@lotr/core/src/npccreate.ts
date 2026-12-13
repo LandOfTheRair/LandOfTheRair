@@ -1,0 +1,706 @@
+import uuid from 'uuid/v4';
+
+import type { Gender } from 'fantastical';
+import { species } from 'fantastical';
+import {
+  clamp,
+  cloneDeep,
+  isNumber,
+  isString,
+  merge,
+  random,
+  sample,
+  zipObject,
+} from 'lodash';
+import { Parser } from 'muud';
+
+import type {
+  IAIBehavior,
+  IServerGame,
+  IChallengeMeta,
+  INPC,
+  INPCDefinition,
+  Rollable,
+  StatBlock,
+} from '@lotr/interfaces';
+import {
+  Alignment,
+  Allegiance,
+  BaseClass,
+  BehaviorType,
+  Currency,
+  Hostility,
+  ItemSlot,
+  LearnedSpell,
+  MonsterClass,
+  Skill,
+  Stat,
+} from '@lotr/interfaces';
+
+import { trickOrTreat } from './ai/ai-commands';
+import {
+  AlchemistBehavior,
+  AXPSwapperBehavior,
+  BankerBehavior,
+  BinderBehavior,
+  BufferBehavior,
+  ChristmasSantaBehavior,
+  CosmeticBehavior,
+  CrierBehavior,
+  CulinarianBehavior,
+  EncrusterBehavior,
+  EventPlannerBehavior,
+  ExitWarperBehavior,
+  FurUpgraderBehavior,
+  GuildClerkBehavior,
+  GuildmasterBehavior,
+  HallOfHeroesBehavior,
+  HalloweenCandyBehavior,
+  HPDocBehavior,
+  IdentifierBehavior,
+  ItemModderBehavior,
+  MagicianBehavior,
+  MPDocBehavior,
+  PeddlerBehavior,
+  ResetterBehavior,
+  RNGArtificerBehavior,
+  SmithBehavior,
+  SpoilerLoggerBehavior,
+  SteelroseBehavior,
+  SuccorerBehavior,
+  TannerBehavior,
+  ThanksgivingFoodBehavior,
+  ThanksgivingGunsBehavior,
+  ThanksgivingTurkeyBehavior,
+  TrainerBehavior,
+  TreasureClaimerBehavior,
+  TrinketManagerBehavior,
+  UpgraderBehavior,
+  VendorBehavior,
+} from './ai/behaviors';
+import { movementFaceTowards } from './movement';
+
+import {
+  healToFull,
+  manaToFull,
+  characterPermanentStatGain,
+} from '@lotr/characters';
+import {
+  coreChallenge,
+  coreNPCNames,
+  itemGet,
+  npcGet,
+  settingGameGet,
+  settingGetMaxLevel,
+  itemCreate,
+} from '@lotr/content';
+import { calculateSkillXPRequiredForLevel } from '@lotr/exp';
+import { initializeNPC } from '@lotr/initializers';
+import {
+  rollInOneHundred,
+  rollInY,
+  rngLootChooseWithReplacement,
+} from '@lotr/rng';
+import { inventoryAddItemToSack } from '@lotr/inventory';
+import { effectAdd } from '@lotr/effects-engine';
+import { characterRecalculateEverything } from '@lotr/equipment';
+import { worldGetMapAndState } from '@lotr/world';
+
+function npcChallengeStatsGet(npcDef: INPCDefinition): Partial<StatBlock> {
+  const challengeData = coreChallenge();
+  const cr = clamp(npcDef.cr ?? 0, -10, 10);
+  // content is frozen and every cr value is a number, so a shallow copy is enough
+  const base: Record<string, number> = {
+    ...(challengeData.global.cr[cr] ?? {}),
+  };
+
+  if (npcDef.baseClass) {
+    const classData: Record<string, number> =
+      challengeData.byClass[npcDef.baseClass]?.cr[cr] ?? {};
+    Object.keys(classData).forEach((key) => {
+      base[key] ??= 0;
+      base[key] += classData[key]!;
+    });
+  }
+
+  if (npcDef.monsterClass) {
+    const monsterClassData: Record<string, number> =
+      challengeData.byType[npcDef.monsterClass]?.cr[cr] ?? {};
+    Object.keys(monsterClassData).forEach((key) => {
+      base[key] ??= 0;
+      base[key] += monsterClassData[key]!;
+    });
+  }
+
+  return base;
+}
+
+function npcChallengeMultiplierGet(
+  npcDef: INPCDefinition,
+  multKey: keyof IChallengeMeta,
+): number {
+  const challengeData = coreChallenge();
+
+  let classMult = 1;
+  let typeMult = 1;
+
+  if (npcDef.baseClass) {
+    classMult = challengeData.byClass[npcDef.baseClass]?.meta[multKey] ?? 1;
+  }
+
+  if (npcDef.monsterClass) {
+    typeMult = challengeData.byType[npcDef.monsterClass]?.meta[multKey] ?? 1;
+  }
+
+  return classMult * typeMult;
+}
+
+// attempt to give the NPC potions to heal themselves with
+function npcPotionsTryCreate(npc: INPC) {
+  if (npc.monsterClass !== MonsterClass.Humanoid) return;
+
+  let potentialMaxPotions = 0;
+  if (npc.level > 25) potentialMaxPotions++;
+  if (npc.level > 40) potentialMaxPotions++;
+
+  const numPotions = random(0, potentialMaxPotions);
+
+  for (let i = 0; i < numPotions; i++) {
+    const potion = itemCreate('Instant Heal Bottle');
+    inventoryAddItemToSack(npc, potion);
+  }
+}
+
+export function npcNameGet(npc: INPCDefinition): string {
+  if (npc.name && isString(npc.name)) return npc.name as unknown as string;
+
+  // if the npc has a static name
+  if (npc.name) {
+    if (rollInOneHundred(99)) return npc.name[0]!;
+    return sample(npc.name) ?? 'unknown';
+  }
+
+  const gender = sample(['male', 'female']) as Gender;
+
+  switch (npc.monsterClass) {
+    case MonsterClass.Dragon:
+      return species.dragon(gender);
+    case MonsterClass.Beast:
+      return species.ogre();
+    case MonsterClass.Undead:
+      return species.human();
+  }
+
+  switch (npc.allegiance) {
+    case Allegiance.Pirates:
+      return species.dwarf(gender);
+    case Allegiance.Royalty:
+      return species.highelf(gender);
+    case Allegiance.Townsfolk:
+      return species.human();
+    case Allegiance.Underground:
+      return species.cavePerson(gender);
+    case Allegiance.Wilderness:
+      return species.fairy(gender);
+    case Allegiance.Adventurers:
+      return species.gnome(gender);
+  }
+
+  if (rollInOneHundred(1)) {
+    return sample(coreNPCNames()) as string;
+  }
+
+  return species.human();
+}
+
+function npcLevelSet(npc: INPC, npcDef: INPCDefinition): void {
+  npc.level = npcDef.level || 1;
+
+  const levelFuzzMinLevel = settingGameGet('npcgen', 'levelFuzzMinLevel') ?? 10;
+  const levelFuzz = settingGameGet('npcgen', 'levelFuzz') ?? 2;
+
+  // npcs that are > lv 10 can have their level fuzzed a bit
+  if (npc.level > levelFuzzMinLevel) {
+    npc.level += random(-levelFuzz, levelFuzz);
+  }
+}
+
+function npcContainerItemShouldLoad(item: Rollable): boolean {
+  if (item.chance < 0) return true;
+
+  return rollInY(item.chance, item.maxChance ?? 100);
+}
+
+function npcItemChoose(
+  choices?: string | string[] | any[] | Rollable[] | Rollable,
+): string {
+  if (!choices) return '';
+  if (isString(choices)) return choices as string;
+
+  const chosenItem = rngLootChooseWithReplacement(
+    choices as string[] | any[],
+    1,
+  );
+  if (chosenItem && chosenItem[0] && chosenItem[0] !== 'none') {
+    return chosenItem[0] as string;
+  }
+
+  return '';
+}
+
+function npcSpriteChoose(choices: number | number[]) {
+  if (isNumber(choices)) return choices;
+  if (!choices || !(choices as number[]).length) return 0;
+  return sample(choices) ?? 0;
+}
+
+function npcDialogParserCreate(
+  game: IServerGame,
+  npc: INPC,
+  npcDef: INPCDefinition,
+): Parser {
+  const parser = new Parser();
+
+  trickOrTreat(game, npc, parser);
+
+  if (!npcDef.dialog) return parser;
+
+  Object.keys(npcDef.dialog.keyword || {}).forEach((keyword) => {
+    const actions = npcDef.dialog?.keyword[keyword]!.actions ?? [];
+
+    const logicCallback: any = ({ env }: any) => {
+      if (!env || !env.player) return;
+
+      const retMessages: string[] = [];
+
+      for (const action of actions) {
+        const { messages, shouldContinue } =
+          game.dialogActionHelper.handleAction(action, npc, env.player);
+        retMessages.push(...messages);
+
+        if (!shouldContinue) return retMessages;
+      }
+
+      movementFaceTowards(npc, env.player);
+      worldGetMapAndState(npc.map).state?.triggerNPCUpdateInRadius(
+        npc.x,
+        npc.y,
+      );
+
+      return retMessages;
+    };
+
+    parser.addCommand(keyword).setSyntax([keyword]).setLogic(logicCallback);
+  });
+
+  return parser;
+}
+
+function npcBehaviorsAssign(
+  game: IServerGame,
+  npc: INPC,
+  npcDef: INPCDefinition,
+): void {
+  if (!npcDef.behaviors) return;
+
+  const behaviors: IAIBehavior[] = [];
+
+  const behaviorTypes: Record<BehaviorType, any> = {
+    [BehaviorType.Crier]: CrierBehavior,
+    [BehaviorType.Trainer]: TrainerBehavior,
+    [BehaviorType.Vendor]: VendorBehavior,
+    [BehaviorType.Peddler]: PeddlerBehavior,
+    [BehaviorType.Identifier]: IdentifierBehavior,
+    [BehaviorType.Tanner]: TannerBehavior,
+    [BehaviorType.Culinarian]: CulinarianBehavior,
+    [BehaviorType.Alchemist]: AlchemistBehavior,
+    [BehaviorType.Banker]: BankerBehavior,
+    [BehaviorType.Encruster]: EncrusterBehavior,
+    [BehaviorType.Smith]: SmithBehavior,
+    [BehaviorType.Magician]: MagicianBehavior,
+    [BehaviorType.Steelrose]: SteelroseBehavior,
+    [BehaviorType.Succorer]: SuccorerBehavior,
+    [BehaviorType.Upgrader]: UpgraderBehavior,
+    [BehaviorType.HallOfHeroes]: HallOfHeroesBehavior,
+    [BehaviorType.HPDoc]: HPDocBehavior,
+    [BehaviorType.MPDoc]: MPDocBehavior,
+    [BehaviorType.Binder]: BinderBehavior,
+    [BehaviorType.ItemModder]: ItemModderBehavior,
+    [BehaviorType.Cosmetic]: CosmeticBehavior,
+    [BehaviorType.Buffer]: BufferBehavior,
+    [BehaviorType.Resetter]: ResetterBehavior,
+    [BehaviorType.AXPSwapper]: AXPSwapperBehavior,
+    [BehaviorType.FurUpgrader]: FurUpgraderBehavior,
+    [BehaviorType.GuildClerk]: GuildClerkBehavior,
+    [BehaviorType.Guildmaster]: GuildmasterBehavior,
+    [BehaviorType.ExitWarper]: ExitWarperBehavior,
+    [BehaviorType.SpoilerLogger]: SpoilerLoggerBehavior,
+    [BehaviorType.RNGArtificer]: RNGArtificerBehavior,
+    [BehaviorType.TreasureClaimer]: TreasureClaimerBehavior,
+    [BehaviorType.EventPlanner]: EventPlannerBehavior,
+    [BehaviorType.TrinketManager]: TrinketManagerBehavior,
+    [BehaviorType.HalloweenCandy]: HalloweenCandyBehavior,
+    [BehaviorType.ThanksgivingFood]: ThanksgivingFoodBehavior,
+    [BehaviorType.ThanksgivingGuns]: ThanksgivingGunsBehavior,
+    [BehaviorType.ThanksgivingTurkey]: ThanksgivingTurkeyBehavior,
+    [BehaviorType.ChristmasSanta]: ChristmasSantaBehavior,
+  };
+
+  npcDef.behaviors.forEach((behavior) => {
+    behavior = cloneDeep(behavior);
+
+    const initBehavior = behaviorTypes[behavior.type];
+    if (!initBehavior) {
+      throw new Error(`Could not find npc behavior type ${behavior.type}`);
+    }
+    const behaviorInst: IAIBehavior = new initBehavior();
+
+    if (behavior.props) {
+      const propsObj = zipObject(
+        behavior.props,
+        behavior.props.map((x) => npcDef.extraProps[x]),
+      );
+
+      merge(behavior, propsObj);
+    }
+
+    behaviorInst.init(game, npc, (npc as any).dialogParser, behavior);
+
+    behaviors.push(behaviorInst);
+  });
+
+  npc.behaviors = behaviors;
+}
+
+// create character from npc def - also useful for greens
+export function npcCreateFromDefinition(
+  game: IServerGame,
+  npcDef: INPCDefinition,
+): INPC & { dialogParser?: Parser } {
+  const challengeData = coreChallenge();
+
+  const baseChar: INPC & { dialogParser?: Parser } = initializeNPC({});
+  baseChar.uuid = uuid();
+  baseChar.name = npcNameGet(npcDef);
+  baseChar.npcId = npcDef.npcId;
+  baseChar.sprite = npcSpriteChoose(npcDef.sprite);
+  baseChar.affiliation = npcDef.affiliation ?? '';
+  baseChar.allegiance = npcDef.allegiance ?? Allegiance.Enemy;
+  baseChar.alignment = npcDef.alignment ?? Alignment.Evil;
+  baseChar.hostility = npcDef.hostility ?? Hostility.OnHit;
+  baseChar.noCorpseDrop = npcDef.noCorpseDrop ?? false;
+  baseChar.noItemDrop = npcDef.noItemDrop ?? false;
+  baseChar.drops = cloneDeep(npcDef.drops) ?? [];
+  baseChar.copyDrops = npcDef.copyDrops ?? [];
+  baseChar.dropPool = npcDef.dropPool ?? undefined;
+  baseChar.triggers = npcDef.triggers ?? {};
+  baseChar.aquaticOnly = npcDef.aquaticOnly ?? false;
+  baseChar.baseClass = npcDef.baseClass ?? BaseClass.Traveller;
+  baseChar.maxWanderRandomlyDistance = npcDef.maxWanderRandomlyDistance ?? 0;
+  baseChar.tansFor = npcDef.tansFor ?? '';
+
+  npcLevelSet(baseChar, npcDef);
+
+  const items = cloneDeep(npcDef.items || {});
+
+  const rightHandItemChoice = npcItemChoose(items?.equipment?.rightHand);
+
+  const rightHandItem = rightHandItemChoice
+    ? itemGet(rightHandItemChoice)!
+    : null;
+
+  // set the right hand if we load one
+  if (rightHandItemChoice) {
+    baseChar.items.equipment[ItemSlot.RightHand] =
+      itemCreate(rightHandItemChoice);
+  }
+
+  // if we didnt load a right hand, or it's not two handed, or it can shoot
+  if (
+    !rightHandItem ||
+    (rightHandItem && (!rightHandItem.twoHanded || rightHandItem.canShoot))
+  ) {
+    const potentialLeftHand = npcItemChoose(items?.equipment?.leftHand);
+
+    if (potentialLeftHand) {
+      const leftHandItem = itemGet(potentialLeftHand)!;
+
+      // check if the left hand is ammo
+      if (leftHandItem.shots && rightHandItem && rightHandItem.canShoot) {
+        baseChar.items.equipment[ItemSlot.LeftHand] =
+          itemCreate(potentialLeftHand);
+
+        // check if it can't shoot (ie, is ammo) and we don't have a right hand, or it's not two handed (useful for shields and others)
+      } else if (
+        !leftHandItem.shots &&
+        (!rightHandItem ||
+          (rightHandItem &&
+            !rightHandItem.twoHanded &&
+            !rightHandItem.canShoot))
+      ) {
+        baseChar.items.equipment[ItemSlot.LeftHand] =
+          itemCreate(potentialLeftHand);
+      }
+    }
+  }
+
+  if (items?.equipment) {
+    const equipment = items?.equipment ?? {};
+
+    Object.keys(equipment).forEach((slot: string) => {
+      if (slot === ItemSlot.LeftHand || slot === ItemSlot.RightHand) return;
+
+      const item = npcItemChoose(equipment[slot as ItemSlot]);
+      if (!item) return;
+
+      baseChar.items.equipment[slot as ItemSlot] = itemCreate(item);
+    });
+  }
+
+  if (items?.sack) {
+    baseChar.items.sack.items = (items?.sack ?? [])
+      .filter((i) => npcContainerItemShouldLoad(i))
+      .map((i) => itemCreate(i.result))
+      .filter(Boolean);
+  }
+
+  if (items?.belt) {
+    baseChar.items.belt.items = (items?.belt ?? [])
+      .filter((i) => npcContainerItemShouldLoad(i))
+      .map((i) => itemCreate(i.result))
+      .filter(Boolean);
+  }
+
+  const rep: Record<Allegiance, number> = npcDef.allegianceReputation as Record<
+    Allegiance,
+    number
+  >;
+
+  baseChar.allegianceReputation = rep;
+
+  baseChar.stats = { ...(npcDef.stats || {}) };
+  baseChar.skills = { ...(npcDef.skills || {}) };
+  baseChar.allegianceMods = [...(npcDef.repMod || [])];
+  baseChar.monsterClass = npcDef.monsterClass;
+  baseChar.monsterGroup = npcDef.monsterGroup;
+  baseChar.giveXp = { ...(npcDef.giveXp || { min: 1, max: 100 }) };
+  baseChar.skillOnKill = npcDef.skillOnKill;
+
+  // set base from global if needed (stats)
+  if (baseChar.stats[Stat.STR] === 0) {
+    const statMult = npcChallengeMultiplierGet(npcDef, 'allStatsMult');
+
+    const setStats: Stat[] = [
+      Stat.STR,
+      Stat.AGI,
+      Stat.DEX,
+      Stat.INT,
+      Stat.WIS,
+      Stat.WIL,
+      Stat.CON,
+      Stat.CHA,
+      Stat.LUK,
+    ];
+
+    setStats.forEach((stat) => {
+      const globalSetStat = challengeData.global.stats.allStats[baseChar.level];
+      baseChar.stats[stat] = Math.floor(globalSetStat! * statMult);
+    });
+  }
+
+  // set base from global if needed (skills)
+  // martial is set to 1 (or the correct number) if any skills are set
+  if (baseChar.skills[Skill.Martial] === 0) {
+    Object.values(Skill).forEach((skill) => {
+      const skillMult = npcChallengeMultiplierGet(npcDef, 'allSkillsMult');
+
+      const globalSetSkill =
+        challengeData.global.stats.allSkills[baseChar.level];
+      baseChar.skills[skill] = calculateSkillXPRequiredForLevel(
+        Math.floor(globalSetSkill! * skillMult),
+      );
+    });
+  }
+
+  // otherStats is a straight override
+  Object.keys(npcDef.otherStats || {}).forEach((stat) => {
+    baseChar.stats[stat as Stat] = npcDef.otherStats?.[stat as Stat] ?? 0;
+  });
+
+  // further boost by challenge rating stats
+  Object.keys(
+    challengeData.global.stats.otherStats[baseChar.level] ?? {},
+  ).forEach((boostStat) => {
+    baseChar.stats[boostStat as Stat] ??= 0;
+    baseChar.stats[boostStat as Stat]! +=
+      challengeData.global.stats.otherStats[baseChar.level]![
+        boostStat as Stat
+      ] ?? 0;
+  });
+
+  if (baseChar.hostility === Hostility.Never) {
+    const statSet = Math.max(5, (baseChar.level || 1) / 3);
+
+    const buffStats: Stat[] = [
+      Stat.STR,
+      Stat.AGI,
+      Stat.DEX,
+      Stat.INT,
+      Stat.WIS,
+      Stat.WIL,
+      Stat.CON,
+      Stat.CHA,
+      Stat.LUK,
+    ];
+
+    buffStats.forEach((stat) => {
+      characterPermanentStatGain(baseChar, stat as Stat, statSet);
+    });
+
+    Object.values(Skill).forEach((skill) => {
+      baseChar.skills[skill] = calculateSkillXPRequiredForLevel(statSet);
+    });
+
+    baseChar.monsterClass ??= MonsterClass.Humanoid;
+  }
+
+  const crLevel = clamp(baseChar.level, 1, settingGetMaxLevel());
+
+  const statOverrides = npcChallengeStatsGet(npcDef);
+
+  baseChar.stats[Stat.DamageFactor] = statOverrides.damageFactor ?? 1;
+
+  Object.keys(statOverrides).forEach((stat) => {
+    if (stat === 'damageFactor') return;
+
+    baseChar.stats[stat as Stat] ??= 0;
+    baseChar.stats[stat as Stat]! += statOverrides[stat as Stat]!;
+  });
+
+  if (baseChar.skills[Skill.Thievery] === 0) {
+    baseChar.skills[Skill.Thievery] = calculateSkillXPRequiredForLevel(
+      Math.floor(baseChar.level / 2),
+    );
+  }
+
+  if (npcDef.giveXp) {
+    if (npcDef.giveXp.min === -1 || npcDef.giveXp.max === -1) {
+      const giveXpMult = npcChallengeMultiplierGet(npcDef, 'giveXpMult');
+
+      const { min: lvlMin, max: lvlMax } =
+        challengeData.global.stats.giveXp[crLevel]!;
+
+      baseChar.giveXp.min = Math.floor(lvlMin * giveXpMult);
+      baseChar.giveXp.max = Math.floor(lvlMax * giveXpMult);
+    }
+  }
+
+  if (npcDef.gold) {
+    let { min, max } = npcDef.gold;
+
+    if (npcDef.gold.min === -1 || npcDef.gold.max === -1) {
+      const goldMult = npcChallengeMultiplierGet(npcDef, 'goldMult');
+
+      const { min: lvlMin, max: lvlMax } =
+        challengeData.global.stats.gold[crLevel]!;
+      min = Math.floor(lvlMin * goldMult);
+      max = Math.floor(lvlMax * goldMult);
+    }
+
+    baseChar.currency[Currency.Gold] = random(min, max);
+  }
+
+  if (npcDef.hp) {
+    let { min, max } = npcDef.hp;
+
+    // build based on the level
+    if (npcDef.hp.min === -1 || npcDef.hp.max === -1) {
+      const hpMult = npcChallengeMultiplierGet(npcDef, 'hpMult');
+
+      const { min: lvlMin, max: lvlMax } =
+        challengeData.global.stats.hp[crLevel]!;
+      const hpMultNPC = npcDef.hpMult ?? 1;
+      min = Math.floor(lvlMin * hpMultNPC * hpMult);
+      max = Math.floor(lvlMax * hpMultNPC * hpMult);
+    }
+
+    baseChar.hp.maximum = random(min, max);
+    baseChar.stats[Stat.HP] = baseChar.hp.maximum;
+  }
+
+  if (npcDef.mp) {
+    const mpMult = npcChallengeMultiplierGet(npcDef, 'mpMult');
+
+    baseChar.mp.maximum = Math.floor(
+      random(npcDef.mp.min, npcDef.mp.max) * mpMult,
+    );
+    baseChar.stats[Stat.MP] = baseChar.mp.maximum;
+  }
+
+  baseChar.usableSkills = cloneDeep(npcDef.usableSkills || []);
+  if (
+    !baseChar.usableSkills.find(
+      (s) => (s as unknown as string) === 'Charge' || s.result === 'Charge',
+    )
+  ) {
+    baseChar.usableSkills.push({ result: 'Attack', chance: 1 });
+  }
+
+  baseChar.usableSkills = baseChar.usableSkills.map(
+    (skill: Rollable | string) => {
+      if ((skill as Rollable).result) return skill as Rollable;
+      return { result: skill as unknown as string, chance: 1 };
+    },
+  );
+
+  // learn all spells so they can be cast
+  baseChar.usableSkills.forEach(({ result }) => {
+    baseChar.learnedSpells[result.toLowerCase()] = LearnedSpell.FromTraits;
+  });
+
+  baseChar.traitLevels = cloneDeep(npcDef.traitLevels || {});
+
+  // green npcs never drop items
+  if (baseChar.hostility === Hostility.Never) {
+    baseChar.traitLevels.DeathGrip = 10;
+  }
+
+  (npcDef.baseEffects || []).forEach((effect) => {
+    const effectData = {
+      extra: effect.extra,
+      duration: effect.endsAt,
+    };
+
+    // stats are recalculated once below, after every base effect is added
+    effectAdd(baseChar, '', effect.name, { effect: effectData }, false);
+  });
+
+  characterRecalculateEverything(baseChar);
+
+  healToFull(baseChar);
+  manaToFull(baseChar);
+
+  if (baseChar.allegiance !== Allegiance.NaturalResource) {
+    const parser = npcDialogParserCreate(game, baseChar, npcDef);
+    baseChar.dialogParser = parser;
+  }
+
+  npcBehaviorsAssign(game, baseChar, npcDef);
+
+  npcPotionsTryCreate(baseChar);
+
+  return baseChar;
+}
+
+// actually make a character from an npc id
+export function npcCreateFromId(
+  game: IServerGame,
+  npcId: string,
+): INPC & { dialogParser?: Parser } {
+  const npc = npcGet(npcId)!;
+  if (!npc) {
+    throw new Error(`NPC ${npcId} does not exist and cannot be created.`);
+  }
+
+  return npcCreateFromDefinition(game, npc);
+}

@@ -4,7 +4,6 @@ import { npcAllGet } from '@lotr/content';
 import { BaseService } from '../../models/BaseService';
 
 // functions related to MODIFYING an NPC
-// not to be confused with NPCCreator which is for HELPER FUNCTIONS that CREATE NPCs
 
 @Injectable()
 export class NPCHelper extends BaseService {
