@@ -474,7 +474,9 @@ describe('spellCast', () => {
     ]);
 
     s.log = [];
-    s.settings['spell.encumberedDivisor'] = 4;
+    s.settings['spell.encumberedDivisor'] = 7;
+    s.settings['spell.skillGainedPerCast'] = 4;
+    s.settings['spell.skillGainedPerAOECast'] = 0.5;
     spellSettingsLoad();
     s.effects = {};
     s.spells.Bolt = spell({}, { maxSkillForGain: 5 });
@@ -484,7 +486,7 @@ describe('spellCast', () => {
     s.log = [];
     s.spells.Bolt = spell({ aoe: true }, { maxSkillForGain: 5 });
     spellCast(game, 'Bolt', char('me'), char('you'));
-    expect(s.log[3]).toBe('gainCurrent:me:4');
+    expect(s.log[3]).toBe('gainCurrent:me:0.5');
 
     s.log = [];
     s.classSkill.Mage = Skill.Thievery;

@@ -60,9 +60,9 @@ export function spellRefAdd(key: string, spellRef: BaseSpell): void {
 export function spellSettingsLoad(): void {
   spellDazedDivisor = settingGameGet('spell', 'dazedDivisor') ?? 2;
   spellEncumberedDivisor = settingGameGet('spell', 'encumberedDivisor') ?? 2;
-  spellSkillGainedPerCast = settingGameGet('spell', 'encumberedDivisor') ?? 1;
+  spellSkillGainedPerCast = settingGameGet('spell', 'skillGainedPerCast') ?? 1;
   spellSkillGainedPerAOECast =
-    settingGameGet('spell', 'encumberedDivisor') ?? 0.01;
+    settingGameGet('spell', 'skillGainedPerAOECast') ?? 0.01;
 }
 
 // get the ref to the spell for casting
