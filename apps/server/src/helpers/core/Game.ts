@@ -31,7 +31,6 @@ import {
   DamageHelperMagic,
   DamageHelperOnesided,
   DamageHelperPhysical,
-  DeathHelper,
   DialogActionHelper,
   ItemHelper,
   MigrationHelper,
@@ -126,7 +125,6 @@ export class Game implements IServerGame {
     public characterRoller: CharacterRoller,
     public dialogActionHelper: DialogActionHelper,
 
-    public deathHelper: DeathHelper,
     public damageHelperOnesided: DamageHelperOnesided,
     public damageHelperMagic: DamageHelperMagic,
     public damageHelperPhysical: DamageHelperPhysical,
@@ -215,7 +213,6 @@ export class Game implements IServerGame {
         'migrationHelper',
         'characterRoller',
         'dialogActionHelper',
-        'deathHelper',
         'damageHelperOnesided',
         'damageHelperMagic',
         'damageHelperPhysical',

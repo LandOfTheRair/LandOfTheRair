@@ -451,11 +451,6 @@ export interface IDialogActionHelper extends IGameService {
 }
 
 // Combat and character helper interfaces
-export interface IDeathHelper extends IGameService {
-  die(dead: ICharacter, killer?: ICharacter): void;
-  kill(killer: ICharacter, dead: ICharacter): void;
-}
-
 export interface IDamageHelperOnesided extends IGameService {
   dealOnesidedDamage(defender: ICharacter, args: any): void;
 }
@@ -652,7 +647,6 @@ export interface IServerGame {
   dialogActionHelper: IDialogActionHelper;
 
   // Combat and character helpers
-  deathHelper: IDeathHelper;
   damageHelperOnesided: IDamageHelperOnesided;
   damageHelperMagic: IDamageHelperMagic;
   damageHelperPhysical: IDamageHelperPhysical;

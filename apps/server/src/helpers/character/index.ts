@@ -3,7 +3,6 @@ export * from './CombatHelper';
 export * from './DamageHelperMagic';
 export * from './DamageHelperOnesided';
 export * from './DamageHelperPhysical';
-export * from './DeathHelper';
 export * from './DialogActionHelper';
 export * from './ItemHelper';
 export * from './MigrationHelper';

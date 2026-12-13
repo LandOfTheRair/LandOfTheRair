@@ -3,6 +3,7 @@ import { Injectable } from 'injection-js';
 import { engageInCombat, isDead, isPlayer, takeDamage } from '@lotr/characters';
 import type { ICharacter, OnesidedDamageArgs } from '@lotr/interfaces';
 import { MessageType, SoundEffect } from '@lotr/interfaces';
+import { deathDie } from '@lotr/core';
 import { BaseService } from '../../models/BaseService';
 import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
 
@@ -75,7 +76,7 @@ export class DamageHelperOnesided extends BaseService {
         [defender],
       );
 
-      this.game.deathHelper.die(defender);
+      deathDie(this.game, defender);
     }
   }
 }

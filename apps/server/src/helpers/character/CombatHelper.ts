@@ -21,6 +21,8 @@ import {
   agroAdd,
   itemConditionLose,
   spellCast,
+  deathDie,
+  deathKill,
 } from '@lotr/core';
 import { getEffect, hasEffect } from '@lotr/effects';
 import type {
@@ -459,10 +461,10 @@ export class CombatHelper extends BaseService {
         );
 
         // killllllllllllllllllll
-        this.game.deathHelper.kill(attacker, defender);
+        deathKill(this.game, attacker, defender);
 
         // but everyone die()s
-        this.game.deathHelper.die(defender, attacker);
+        deathDie(this.game, defender, attacker);
 
         // otherwise, we just let everyone know this person died. probably their own fault. probably.
       } else {
@@ -489,7 +491,7 @@ export class CombatHelper extends BaseService {
           [MessageType.Combat, MessageType.Other, MessageType.Kill],
         );
 
-        this.game.deathHelper.die(defender);
+        deathDie(this.game, defender);
       }
     }
   }

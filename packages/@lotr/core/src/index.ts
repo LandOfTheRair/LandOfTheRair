@@ -45,3 +45,4 @@ export * from './playerrestore';
 export * from './movement';
 export * from './trap';
 export * from './npccreate';
+export * from './death';
