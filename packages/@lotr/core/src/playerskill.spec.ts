@@ -91,11 +91,15 @@ describe('playerSkillGain', () => {
     expect(p.skills[Skill.Martial.toLowerCase() as Skill]).toBe(4);
   });
 
-  it('does nothing for the dead', () => {
+  it('blocks gains but not losses for the dead', () => {
     k.dead = true;
     const p = makePlayer({ sword: 5 });
     playerSkillGain(p, Skill.Sword, 3);
     expect(p.skills).toEqual({ sword: 5 });
+    playerSkillGain(p, Skill.Sword, 1);
+    expect(p.skills).toEqual({ sword: 5 });
+    playerSkillLose(p, Skill.Sword, 2);
+    expect(p.skills).toEqual({ sword: 3 });
   });
 
   it('applies stat and event bonus percents, floored', () => {

@@ -30,7 +30,7 @@ export function playerSkillGain(
   skill: Skill,
   skillGained: number,
 ): void {
-  if (isDead(player)) return;
+  if (isDead(player) && skillGained > 0) return;
 
   if (!skill) skill = Skill.Martial;
 
