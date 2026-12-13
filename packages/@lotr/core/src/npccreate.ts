@@ -1,5 +1,6 @@
 import uuid from 'uuid/v4';
 
+import { dialogActionHandle } from './dialogaction';
 import type { Gender } from 'fantastical';
 import { species } from 'fantastical';
 import {
@@ -274,8 +275,11 @@ function npcDialogParserCreate(
       const retMessages: string[] = [];
 
       for (const action of actions) {
-        const { messages, shouldContinue } =
-          game.dialogActionHelper.handleAction(action, npc, env.player);
+        const { messages, shouldContinue } = dialogActionHandle(
+          action,
+          npc,
+          env.player,
+        );
         retMessages.push(...messages);
 
         if (!shouldContinue) return retMessages;

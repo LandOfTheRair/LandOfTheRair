@@ -27,7 +27,6 @@ import type { BaseService } from '../../models/BaseService';
 import { EmailHelper, SubscriptionHelper } from '../account';
 import {
   CharacterHelper,
-  DialogActionHelper,
   ItemHelper,
   MigrationHelper,
   MovementHelper,
@@ -119,7 +118,6 @@ export class Game implements IServerGame {
     public lobbyManager: LobbyManager,
     public subscriptionHelper: SubscriptionHelper,
     public characterRoller: CharacterRoller,
-    public dialogActionHelper: DialogActionHelper,
 
     public movementHelper: MovementHelper,
     public itemHelper: ItemHelper,
@@ -204,7 +202,6 @@ export class Game implements IServerGame {
       [GameEvent.InitChill]: [
         'migrationHelper',
         'characterRoller',
-        'dialogActionHelper',
         'movementHelper',
         'characterHelper',
         'itemHelper',

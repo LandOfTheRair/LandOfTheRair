@@ -1,5 +1,4 @@
 export * from './CharacterHelper';
-export * from './DialogActionHelper';
 export * from './ItemHelper';
 export * from './MigrationHelper';
 export * from './MovementHelper';

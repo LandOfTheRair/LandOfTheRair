@@ -1,4 +1,4 @@
-import { MacroCommand } from '@lotr/core';
+import { dialogCommandHandle, MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, INPC, IPlayer } from '@lotr/interfaces';
 import { cleanMessage, truncateMessage } from '@lotr/shared';
 import { messageSendPrivate } from '@lotr/messages';
@@ -17,12 +17,7 @@ export class PrivateSay extends MacroCommand {
     if (!target) return this.youDontSeeThatPerson(player, args.stringArgs);
 
     if ((target as any).dialogParser) {
-      this.game.dialogActionHelper.handleDialog(
-        player,
-        target as INPC,
-        aargs[1],
-        args.callbacks,
-      );
+      dialogCommandHandle(player, target as INPC, aargs[1], args.callbacks);
       return;
     }
 

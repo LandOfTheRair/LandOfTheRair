@@ -133,14 +133,14 @@ vi.mock('./ai/behaviors', async (orig) => ({
   },
 }));
 
-const game = {
-  dialogActionHelper: {
-    handleAction: (action: string, npc: INPC, player: { uuid: string }) => {
-      n.log.push(`action:${action}:${player.uuid}`);
-      return n.actions.shift();
-    },
+vi.mock('./dialogaction', () => ({
+  dialogActionHandle: (action: string, npc: INPC, player: { uuid: string }) => {
+    n.log.push(`action:${action}:${player.uuid}`);
+    return n.actions.shift();
   },
-} as unknown as IServerGame;
+}));
+
+const game = {} as unknown as IServerGame;
 
 const def = (extra: object = {}) =>
   ({ npcId: 'Goblin', name: 'Gob', sprite: 3, ...extra }) as INPCDefinition;

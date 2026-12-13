@@ -439,16 +439,6 @@ export interface ICharacterRoller extends IGameService {
   };
 }
 
-export interface IDialogActionHelper extends IGameService {
-  handleDialog(
-    player: IPlayer,
-    npc: INPC,
-    command: string,
-    callbacks: any,
-  ): Promise<void>;
-  handleAction(action: any, npc: INPC, player: IPlayer): any;
-}
-
 // Combat and character helper interfaces
 export interface IMovementHelper extends IGameService {}
 
@@ -597,7 +587,6 @@ export interface IServerGame {
   lobbyManager: ILobbyManager;
   subscriptionHelper: ISubscriptionHelper;
   characterRoller: ICharacterRoller;
-  dialogActionHelper: IDialogActionHelper;
 
   // Combat and character helpers
   movementHelper: IMovementHelper;
