@@ -183,6 +183,7 @@ vi.mock('./movement', () => ({
     n.log.push(`face:${a.uuid}:${d.uuid}`),
 }));
 vi.mock('./itemcondition', () => ({
+  itemConditionACModifierGet: (item: any) => item.acMod ?? 0,
   itemConditionLose: (item: ISimpleItem, v: number, c: ICharacter) =>
     n.log.push(`cond:${item.uuid}:${v}:${c.uuid}`),
 }));
@@ -209,11 +210,7 @@ vi.mock('./combat', () => ({
     n.log.push(`cfx:${a.uuid}:${uuid}:${eff}`),
 }));
 
-const game = {
-  itemHelper: {
-    conditionACModifier: (item: any) => item.acMod ?? 0,
-  },
-} as unknown as IServerGame;
+const game = {} as unknown as IServerGame;
 
 function itemMake(uuid: string, extra: Record<string, unknown> = {}): Item {
   return { name: uuid, uuid, mods: {}, ...extra } as Item;

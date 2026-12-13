@@ -10,28 +10,11 @@ import type {
 import { ItemClass, LearnedSpell } from '@lotr/interfaces';
 import { BaseService } from '../../models/BaseService';
 
-import { isPlayer } from '@lotr/characters';
-import { itemPropertiesGet, traitLevelValue } from '@lotr/content';
-import { rollInOneHundred } from '@lotr/rng';
-
-import { equipmentHandDrop } from '@lotr/equipment';
+import { itemPropertiesGet } from '@lotr/content';
 
 @Injectable()
 export class CharacterHelper extends BaseService implements ICharacterHelper {
   public init() {}
-
-  // drop your hands on the ground
-  public dropHands(char: ICharacter): void {
-    if (isPlayer(char)) {
-      const value =
-        traitLevelValue(char, 'DeathGrip') +
-        traitLevelValue(char, 'AncientGrip');
-      if (rollInOneHundred(value)) return;
-    }
-
-    equipmentHandDrop(char, 'left');
-    equipmentHandDrop(char, 'right');
-  }
 
   // try to break items that have a limited number of uses
   public abuseItemsForLearnedSkillAndGetEffect(

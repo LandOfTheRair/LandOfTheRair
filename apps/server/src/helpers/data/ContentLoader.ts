@@ -23,7 +23,12 @@ import type {
   IStatusEffectData,
   ITrait,
 } from '@lotr/interfaces';
-import { combatSettingsLoad, damagePhysicalSettingsLoad } from '@lotr/core';
+import {
+  combatSettingsLoad,
+  damagePhysicalSettingsLoad,
+  deathSettingsLoad,
+  itemConditionSettingsLoad,
+} from '@lotr/core';
 import { consoleLog, consoleWarn } from '@lotr/logger';
 import { BaseService } from '../../models/BaseService';
 
@@ -68,9 +73,7 @@ export class ContentLoader extends BaseService {
     [
       this.game.spellManager,
       this.game.commandHandler,
-      this.game.itemHelper,
       this.game.movementHelper,
-      this.game.playerHelper,
       this.game.playerManager,
     ].forEach((service) => service.init());
   }
@@ -96,6 +99,8 @@ export class ContentLoader extends BaseService {
     settingsLoadForGame();
     combatSettingsLoad();
     damagePhysicalSettingsLoad();
+    deathSettingsLoad();
+    itemConditionSettingsLoad();
     textLoadForGame();
     holidaysLoadForGame();
     achievementsLoadForGame();

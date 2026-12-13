@@ -19,7 +19,6 @@ import {
   itemPropertiesGet,
   itemPropertyGet,
   recipeGet,
-  settingGameGet,
   itemCreate,
   effectGet,
 } from '@lotr/content';
@@ -46,97 +45,7 @@ import {
 
 @Injectable()
 export class ItemHelper extends BaseService implements IItemHelper {
-  private conditionThresholds = {
-    broken: 0,
-    rough: 2500,
-    tattered: 5000,
-    belowAverage: 10000,
-    average: 20000,
-    aboveAverage: 30000,
-    mint: 40000,
-    aboveMint: 50000,
-    perfect: 99999,
-    heavenly: 999999,
-  };
-
-  private conditionACMods = {
-    broken: -4,
-    rough: -3,
-    tattered: -2,
-    belowAverage: -1,
-    average: 0,
-    aboveAverage: 1,
-    mint: 2,
-    aboveMint: 3,
-    perfect: 4,
-    heavenly: 5,
-  };
-
-  public init() {
-    this.conditionThresholds = settingGameGet(
-      'item',
-      'conditionThresholds',
-    ) ?? {
-      broken: 0,
-      rough: 2500,
-      tattered: 5000,
-      belowAverage: 10000,
-      average: 20000,
-      aboveAverage: 30000,
-      mint: 40000,
-      aboveMint: 50000,
-      perfect: 99999,
-      heavenly: 999999,
-    };
-
-    this.conditionACMods = settingGameGet('item', 'conditionACMods') ?? {
-      broken: -4,
-      rough: -3,
-      tattered: -2,
-      belowAverage: -1,
-      average: 0,
-      aboveAverage: 1,
-      mint: 2,
-      aboveMint: 3,
-      perfect: 4,
-      heavenly: 5,
-    };
-  }
-
-  // the AC modifier for an item in good or bad condition
-  public conditionACModifier(item: ISimpleItem): number {
-    item.mods.condition = item.mods.condition || 20000;
-
-    if (item.mods.condition <= this.conditionThresholds.broken) {
-      return this.conditionACMods.broken;
-    }
-    if (item.mods.condition <= this.conditionThresholds.rough) {
-      return this.conditionACMods.rough;
-    }
-    if (item.mods.condition <= this.conditionThresholds.tattered) {
-      return this.conditionACMods.tattered;
-    }
-    if (item.mods.condition <= this.conditionThresholds.belowAverage) {
-      return this.conditionACMods.belowAverage;
-    }
-    if (item.mods.condition <= this.conditionThresholds.average) {
-      return this.conditionACMods.average;
-    }
-    if (item.mods.condition <= this.conditionThresholds.aboveAverage) {
-      return this.conditionACMods.aboveAverage;
-    }
-    if (item.mods.condition <= this.conditionThresholds.mint) {
-      return this.conditionACMods.mint;
-    }
-    if (item.mods.condition <= this.conditionThresholds.aboveMint) {
-      return this.conditionACMods.aboveMint;
-    }
-    if (item.mods.condition <= this.conditionThresholds.perfect) {
-      return this.conditionACMods.perfect;
-    }
-
-    return this.conditionACMods.heavenly;
-  }
+  public init() {}
 
   // whether or not the player can use the item
   public canUseItem(player: IPlayer, item: ISimpleItem): boolean {

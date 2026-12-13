@@ -453,7 +453,6 @@ export interface IDialogActionHelper extends IGameService {
 export interface IMovementHelper extends IGameService {}
 
 export interface IItemHelper extends IGameService {
-  conditionACModifier(item: ISimpleItem): number;
   canUseItem(player: IPlayer, item: ISimpleItem): boolean;
   useItemInSlot(player: IPlayer, source: ItemSlot, tryEffect?: boolean): void;
   tryToBreakItem(player: ICharacter, item: ISimpleItem, source: ItemSlot): void;
@@ -467,7 +466,6 @@ export interface INPCHelper extends IGameService {
 }
 
 export interface ICharacterHelper extends IGameService {
-  dropHands(char: ICharacter): void;
   abuseItemsForLearnedSkillAndGetEffect(
     character: ICharacter,
     spell: string,
@@ -478,7 +476,6 @@ export interface IPlayerHelper extends IGameService {
   reformatPlayerBeforeSave(player: any): void;
   tick(player: any, type: 'fast' | 'slow', tick: number): void;
   canGainExpOnMap(player: IPlayer): boolean;
-  expMultiplierForMap(player: IPlayer): number;
   gainTradeskill(player: IPlayer, tradeskill: any, amount: number): void;
   doSuccor(player: IPlayer, succorInfo: any): void;
 }

@@ -9,12 +9,16 @@ import {
   it,
   vi,
 } from 'vitest';
-import { deathDie, deathKill } from './death';
+import { deathDie, deathKill, deathSettingsLoad } from './death';
 
 const n = vi.hoisted(() => ({
   log: [] as unknown[],
   settings: {} as Record<string, any>,
   party: [] as unknown[],
+  map: undefined as unknown,
+  hands: [] as string[],
+  grips: [] as number[],
+  gripHold: false,
 }));
 
 vi.mock('lodash', async (orig) => {
@@ -53,6 +57,14 @@ vi.mock('@lotr/content', () => ({
     key ? n.settings[`${cat}.${key}`] : n.settings[cat],
   itemCreate: (name: string) => ({ name, mods: {} }),
   itemCreateGold: (value: number) => ({ name: 'Gold', value }),
+  traitLevelValue: (c: ICharacter, trait: string) =>
+    (c as any).traitLevels?.[trait] ?? 0,
+}));
+vi.mock('@lotr/rng', () => ({
+  rollInOneHundred: (v: number) => {
+    n.grips.push(v);
+    return n.gripHold;
+  },
 }));
 vi.mock('./agro', () => ({
   agroClear: (a: ICharacter, b: ICharacter) =>
@@ -105,6 +117,10 @@ vi.mock('@lotr/effects-engine', () => ({
   effectsClearForDeath: (c: ICharacter) => n.log.push(`clear:${c.uuid}`),
 }));
 vi.mock('@lotr/equipment', () => ({
+  equipmentHandDrop: (c: ICharacter, hand: string) => {
+    n.hands.push(`${c.uuid}:${hand}`);
+    if (hand === 'right') n.log.push(`drop:${c.uuid}`);
+  },
   equipmentSlotSet: (c: ICharacter, slot: ItemSlot, item: unknown) => {
     c.items.equipment[slot] = item as ISimpleItem;
     n.log.push(`slot:${slot}`);
@@ -118,7 +134,7 @@ vi.mock('@lotr/world', () => {
       n.log.push({ spread: args }),
   };
   return {
-    worldGetMapAndState: () => ({ state }),
+    worldGetMapAndState: () => ({ state, map: n.map }),
     worldItemDropLocationGet: (_: unknown, x: number, y: number) => ({
       state,
       x: x + 1,
@@ -129,12 +145,7 @@ vi.mock('@lotr/world', () => {
   };
 });
 
-const game = {
-  characterHelper: {
-    dropHands: (c: ICharacter) => n.log.push(`drop:${c.uuid}`),
-  },
-  playerHelper: { expMultiplierForMap: () => 0.5 },
-} as unknown as IServerGame;
+const game = {} as unknown as IServerGame;
 
 const NOW = new Date('2026-12-13T12:00:00Z').getTime();
 
@@ -189,8 +200,14 @@ afterAll(() => {
 
 beforeEach(() => {
   n.log = [];
-  n.settings = {};
   n.party = [];
+  n.map = undefined;
+  n.hands = [];
+  n.grips = [];
+  n.gripHold = false;
+  n.settings = { 'map.xpMultiplier': { unknown: 0.5 } };
+  deathSettingsLoad();
+  n.settings = {};
 });
 
 describe('deathDie', () => {
@@ -332,13 +349,13 @@ describe('deathDie', () => {
 
 describe('deathKill', () => {
   it('does nothing when the target lives', () => {
-    deathKill(game, playerMake(), npcMake({ hp: { current: 1 } }));
+    deathKill(playerMake(), npcMake({ hp: { current: 1 } }));
     expect(n.log).toEqual([]);
   });
 
   it('rewards a player for an npc kill', () => {
     const me = playerMake();
-    deathKill(game, me, npcMake());
+    deathKill(me, npcMake());
     expect(n.log).toEqual([
       'queue:me:rat',
       'stat:me:kills',
@@ -352,22 +369,14 @@ describe('deathKill', () => {
   });
 
   it('counts lair kills', () => {
-    deathKill(
-      game,
-      playerMake(),
-      npcMake({ effects: { _hash: { Dangerous: {} } } }),
-    );
+    deathKill(playerMake(), npcMake({ effects: { _hash: { Dangerous: {} } } }));
     expect(n.log).toContain('stat:me:killslair');
   });
 
   it('scales xp by how long the npc lived, up to the cap', () => {
     const expFor = (minutes: number) => {
       n.log = [];
-      deathKill(
-        game,
-        playerMake(),
-        npcMake({ spawnedAt: NOW - minutes * 60000 }),
-      );
+      deathKill(playerMake(), npcMake({ spawnedAt: NOW - minutes * 60000 }));
       return n.log.find((x) => `${x}`.startsWith('exp:'));
     };
     expect(expFor(0)).toBe('exp:me:10');
@@ -383,7 +392,7 @@ describe('deathKill', () => {
     const axp = (level: number, threshold?: number) => {
       n.log = [];
       n.settings['character.axpRewardThreshold'] = threshold;
-      deathKill(game, playerMake({ level }), npcMake());
+      deathKill(playerMake({ level }), npcMake());
       return n.log.includes('axp:me:7');
     };
     expect(axp(10)).toBe(true);
@@ -393,7 +402,7 @@ describe('deathKill', () => {
 
   it('shares rewards with the party at the party multiplier', () => {
     n.party = [playerMake({ uuid: 'friend', flaggedSkills: undefined })];
-    deathKill(game, playerMake(), npcMake());
+    deathKill(playerMake(), npcMake());
     expect(n.log.slice(-5)).toEqual([
       'axp:friend:7',
       'quest:friend:Rat',
@@ -405,26 +414,22 @@ describe('deathKill', () => {
   });
 
   it('gives nothing beyond the queue for killing a player', () => {
-    deathKill(
-      game,
-      playerMake(),
-      playerMake({ uuid: 'them', hp: { current: 0 } }),
-    );
+    deathKill(playerMake(), playerMake({ uuid: 'them', hp: { current: 0 } }));
     expect(n.log).toEqual(['queue:me:them']);
   });
 
   it('rewards the owner of a pet', () => {
     const owner = playerMake({ uuid: 'owner' });
-    deathKill(game, npcMake({ uuid: 'pet', owner }), npcMake());
+    deathKill(npcMake({ uuid: 'pet', owner }), npcMake());
     expect(n.log[0]).toBe('queue:owner:rat');
     expect(n.log).toContain('exp:owner:10');
   });
 
   it('only clears agro when an npc cannot strip or eat', () => {
     const me = playerMake({ hp: { current: 0 } });
-    deathKill(game, npcMake({ shouldStrip: true, stripX: 0, stripY: 3 }), me);
-    deathKill(game, npcMake({ shouldStrip: true, stripX: 3, stripY: 0 }), me);
-    deathKill(game, npcMake({ stripX: 3, stripY: 3 }), me);
+    deathKill(npcMake({ shouldStrip: true, stripX: 0, stripY: 3 }), me);
+    deathKill(npcMake({ shouldStrip: true, stripX: 3, stripY: 0 }), me);
+    deathKill(npcMake({ stripX: 3, stripY: 3 }), me);
     expect(n.log).toEqual([
       'agro:rat:me',
       'agro:me:rat',
@@ -457,7 +462,7 @@ describe('deathKill', () => {
       stripY: 20,
       stripRadius: 2,
     });
-    deathKill(game, killer, me);
+    deathKill(killer, me);
     expect(me.currency.gold).toBe(0);
     expect(me.items.equipment[ItemSlot.RightHand]).toBeUndefined();
     expect(me.items.equipment[ItemSlot.Potion]).toBe(potion);
@@ -488,11 +493,7 @@ describe('deathKill', () => {
 
   it('strips an npc with no gold at radius zero', () => {
     const victim = npcMake({ uuid: 'victim' });
-    deathKill(
-      game,
-      npcMake({ shouldStrip: true, stripX: 10, stripY: 20 }),
-      victim,
-    );
+    deathKill(npcMake({ shouldStrip: true, stripX: 10, stripY: 20 }), victim);
     expect(n.log).not.toContain('stat:victim:strips');
     expect(n.log.at(-1)).toEqual({
       spread: [[], { x: 11, y: 22 }, 0, true],
@@ -504,7 +505,7 @@ describe('deathKill', () => {
       hp: { current: 0 },
       effects: { _hash: { SecondWind: {} } },
     });
-    deathKill(game, npcMake({ shouldStrip: true, stripX: 1, stripY: 1 }), me);
+    deathKill(npcMake({ shouldStrip: true, stripX: 1, stripY: 1 }), me);
     expect(n.log).toEqual(['agro:rat:me', 'agro:me:rat']);
   });
 
@@ -517,7 +518,7 @@ describe('deathKill', () => {
       hp: { current: 0 },
       skills: { sword: 1, mace: 2 },
     });
-    deathKill(game, npcMake({ name: 'Grue', shouldEatTier: 1.5 }), me);
+    deathKill(npcMake({ name: 'Grue', shouldEatTier: 1.5 }), me);
     expect(me.stats[Stat.HP]).toBe(19);
     expect(n.log).toEqual([
       'agro:rat:me',
@@ -535,12 +536,72 @@ describe('deathKill', () => {
       eatSkillLossMultiplier: 10,
     };
     const me = playerMake({ hp: { current: 0 }, skills: { mace: 2 } });
-    deathKill(game, npcMake({ name: 'Grue', shouldEatTier: 0.5 }), me);
+    deathKill(npcMake({ name: 'Grue', shouldEatTier: 0.5 }), me);
     expect(n.log.slice(2)).toEqual([
       'msg:me:Grue makes a quick meal out of you!',
       'lose:me:hp:0',
       'exploss:me:400',
       'skillloss:me:mace:5',
     ]);
+  });
+});
+
+describe('hand drops', () => {
+  it('rolls death grip and ancient grip for players', () => {
+    const me = () =>
+      playerMake({
+        hp: { current: 0, minimum: 0, maximum: 10 },
+        traitLevels: { DeathGrip: 3, AncientGrip: 4 },
+      });
+    deathDie(game, me(), npcMake({ uuid: 'k' }));
+    expect(n.grips).toEqual([7]);
+    expect(n.hands).toEqual(['me:left', 'me:right']);
+    n.hands = [];
+    n.gripHold = true;
+    deathDie(game, me(), npcMake({ uuid: 'k' }));
+    expect(n.hands).toEqual([]);
+  });
+
+  it('drops npc hands without rolling when stripped', () => {
+    deathKill(npcMake({ shouldStrip: true, stripX: 1, stripY: 1 }), npcMake());
+    expect(n.hands).toEqual(['rat:left', 'rat:right']);
+    expect(n.grips).toEqual([]);
+  });
+});
+
+describe('map xp multiplier', () => {
+  const expFor = (exp: number) => {
+    n.log = [];
+    deathKill(playerMake({ exp }), npcMake());
+    return n.log.find((x) => `${x}`.startsWith('exp:'));
+  };
+
+  it('uses the map cuts', () => {
+    n.settings['map.xpMultiplier'] = {
+      uncut: 1,
+      firstSoftCut: 2,
+      secondSoftCut: 3,
+      hardCut: 4,
+      unknown: 5,
+    };
+    deathSettingsLoad();
+    expect(expFor(0)).toBe('exp:me:100');
+    n.map = { firstCutExp: 100, secondCutExp: 200, maxLevelExp: 300 };
+    expect(expFor(99)).toBe('exp:me:20');
+    expect(expFor(100)).toBe('exp:me:40');
+    expect(expFor(199)).toBe('exp:me:40');
+    expect(expFor(200)).toBe('exp:me:60');
+    expect(expFor(299)).toBe('exp:me:60');
+    expect(expFor(300)).toBe('exp:me:80');
+  });
+
+  it('has defaults', () => {
+    deathSettingsLoad();
+    expect(expFor(0)).toBe('exp:me:2');
+    n.map = { firstCutExp: 100, secondCutExp: 200, maxLevelExp: 300 };
+    expect(expFor(0)).toBe('exp:me:20');
+    expect(expFor(100)).toBe('exp:me:18');
+    expect(expFor(200)).toBe('exp:me:15');
+    expect(expFor(300)).toBe('exp:me:10');
   });
 });

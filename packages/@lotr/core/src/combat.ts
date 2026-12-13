@@ -468,7 +468,7 @@ export function combatDamageDeal(
       );
 
       // killllllllllllllllllll
-      deathKill(game, attacker, defender);
+      deathKill(attacker, defender);
 
       // but everyone die()s
       deathDie(game, defender, attacker);

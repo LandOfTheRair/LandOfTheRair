@@ -10,7 +10,7 @@ import {
   achievementsCheckAll,
   characterTick,
 } from '@lotr/characters';
-import { isHoliday, settingGameGet } from '@lotr/content';
+import { isHoliday } from '@lotr/content';
 import {
   transmissionMovementPatchSend,
   transmissionPlayerPatchMarkDirty,
@@ -38,23 +38,7 @@ import { messageSendSimple } from '@lotr/messages';
 
 @Injectable()
 export class PlayerHelper extends BaseService {
-  private mapXPMultiplier = {
-    uncut: 1,
-    firstSoftCut: 0.9,
-    secondSoftCut: 0.75,
-    hardCut: 0.5,
-    unknown: 0.1,
-  };
-
-  public init() {
-    this.mapXPMultiplier = settingGameGet('map', 'xpMultiplier') ?? {
-      uncut: 1,
-      firstSoftCut: 0.9,
-      secondSoftCut: 0.75,
-      hardCut: 0.5,
-      unknown: 0.1,
-    };
-  }
+  public init() {}
 
   public reformatPlayerBeforeSave(player: Player): void {
     // persist remaining ticks so on load we don't lose effect times
@@ -191,17 +175,6 @@ export class PlayerHelper extends BaseService {
     if (!map) return false;
 
     return player.exp < map.maxLevelExp;
-  }
-
-  public expMultiplierForMap(player: IPlayer): number {
-    const map = worldGetMapAndState(player.map)?.map;
-    if (!map) return this.mapXPMultiplier.unknown;
-
-    if (player.exp < map.firstCutExp) return this.mapXPMultiplier.uncut;
-    if (player.exp < map.secondCutExp) return this.mapXPMultiplier.firstSoftCut;
-    if (player.exp < map.maxLevelExp) return this.mapXPMultiplier.secondSoftCut;
-
-    return this.mapXPMultiplier.hardCut;
   }
 
   // gain tradeskill skill for a character

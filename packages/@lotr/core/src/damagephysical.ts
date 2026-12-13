@@ -78,7 +78,7 @@ import { equipmentSlotSet } from '@lotr/equipment';
 import { agroAdd } from './agro';
 import { worldItemDropLocationGet } from '@lotr/world';
 import { movementFaceTowards } from './movement';
-import { itemConditionLose } from './itemcondition';
+import { itemConditionLose, itemConditionACModifierGet } from './itemcondition';
 import { playerSkillFlag, playerSkillGainCurrent } from './playerskill';
 import { spellCast } from './spellcast';
 import {
@@ -602,10 +602,7 @@ function damagePhysicalAttackerScopeGet(
   };
 }
 
-function damagePhysicalDefenderScopeGet(
-  game: IServerGame,
-  defender: ICharacter,
-): DefenderScope {
+function damagePhysicalDefenderScopeGet(defender: ICharacter): DefenderScope {
   const {
     armor: defenderArmor,
     blocker: defenderBlocker,
@@ -613,9 +610,9 @@ function damagePhysicalDefenderScopeGet(
     offhand: defenderOffhand,
   } = damagePhysicalDefenderArmorGet(defender);
 
-  let defenderACBoost = game.itemHelper.conditionACModifier(defenderArmor);
+  let defenderACBoost = itemConditionACModifierGet(defenderArmor);
   if (defenderShield) {
-    defenderACBoost += game.itemHelper.conditionACModifier(defenderShield);
+    defenderACBoost += itemConditionACModifierGet(defenderShield);
   }
 
   const armorStats = itemPropertyGet(
@@ -1449,7 +1446,7 @@ function damagePhysicalAttackHandle(
     args,
     levelDifference,
   );
-  const defenderScope = damagePhysicalDefenderScopeGet(game, defender);
+  const defenderScope = damagePhysicalDefenderScopeGet(defender);
 
   agroAdd(attacker, defender, 1);
 

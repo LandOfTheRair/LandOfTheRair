@@ -127,7 +127,7 @@ vi.mock('./agro', () => ({
 vi.mock('./death', () => ({
   deathDie: (_: unknown, d: ICharacter, k?: ICharacter) =>
     n.log.push(`die:${d.uuid}:${k?.uuid}`),
-  deathKill: (_: unknown, k: ICharacter, d: ICharacter) =>
+  deathKill: (k: ICharacter, d: ICharacter) =>
     n.log.push(`kill:${k.uuid}:${d.uuid}`),
 }));
 vi.mock('./itemcondition', () => ({

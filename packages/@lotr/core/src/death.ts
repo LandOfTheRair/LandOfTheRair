@@ -17,6 +17,7 @@ import {
 import {
   itemPropertyGet,
   settingGameGet,
+  traitLevelValue,
   itemCreate,
   itemCreateGold,
 } from '@lotr/content';
@@ -62,7 +63,49 @@ import {
 } from '@lotr/world';
 import { questProgressKillTryUpdate } from '@lotr/quests';
 import { effectAdd, effectsClearForDeath } from '@lotr/effects-engine';
-import { equipmentSlotSet } from '@lotr/equipment';
+import { equipmentHandDrop, equipmentSlotSet } from '@lotr/equipment';
+import { rollInOneHundred } from '@lotr/rng';
+
+let deathMapXPMultiplier = {
+  uncut: 1,
+  firstSoftCut: 0.9,
+  secondSoftCut: 0.75,
+  hardCut: 0.5,
+  unknown: 0.1,
+};
+
+export function deathSettingsLoad(): void {
+  deathMapXPMultiplier = settingGameGet('map', 'xpMultiplier') ?? {
+    uncut: 1,
+    firstSoftCut: 0.9,
+    secondSoftCut: 0.75,
+    hardCut: 0.5,
+    unknown: 0.1,
+  };
+}
+
+// drop your hands on the ground
+export function characterHandsDrop(char: ICharacter): void {
+  if (isPlayer(char)) {
+    const value =
+      traitLevelValue(char, 'DeathGrip') + traitLevelValue(char, 'AncientGrip');
+    if (rollInOneHundred(value)) return;
+  }
+
+  equipmentHandDrop(char, 'left');
+  equipmentHandDrop(char, 'right');
+}
+
+function playerMapExpMultiplierGet(player: IPlayer): number {
+  const map = worldGetMapAndState(player.map)?.map;
+  if (!map) return deathMapXPMultiplier.unknown;
+
+  if (player.exp < map.firstCutExp) return deathMapXPMultiplier.uncut;
+  if (player.exp < map.secondCutExp) return deathMapXPMultiplier.firstSoftCut;
+  if (player.exp < map.maxLevelExp) return deathMapXPMultiplier.secondSoftCut;
+
+  return deathMapXPMultiplier.hardCut;
+}
 
 function deathPlayerKillXPMultiplierGet(spawnTime: number): number {
   const deathXPMultiplierMaxHours =
@@ -156,7 +199,7 @@ function deathPlayerDie(
 
   // drop your hand items
   if (killer && !isPlayer(killer)) {
-    game.characterHelper.dropHands(dead);
+    characterHandsDrop(dead);
   }
 
   characterStatTotalsCalculate(dead);
@@ -199,11 +242,7 @@ export function deathDie(
 }
 
 // clear action queue of the dead uuid
-function deathPlayerKill(
-  game: IServerGame,
-  killer: IPlayer,
-  dead: ICharacter,
-): void {
+function deathPlayerKill(killer: IPlayer, dead: ICharacter): void {
   playerActionQueueClear(killer as Player, dead.uuid);
   if (isPlayer(dead)) return;
 
@@ -230,7 +269,7 @@ function deathPlayerKill(
 
     questProgressKillTryUpdate(rewarded, npc.npcId);
 
-    const mult = game.playerHelper.expMultiplierForMap(rewarded);
+    const mult = playerMapExpMultiplierGet(rewarded);
     playerExpGain(rewarded, earnedExp * multiplier * mult);
 
     rewarded.flaggedSkills = (rewarded.flaggedSkills || []).filter((x) =>
@@ -255,7 +294,6 @@ function deathPlayerKill(
 
 // strip a character to a location w/ a radius
 function deathStrip(
-  game: IServerGame,
   character: ICharacter,
   x: number,
   y: number,
@@ -283,7 +321,7 @@ function deathStrip(
     y: random(dropY - radius, dropY + radius),
   });
 
-  game.characterHelper.dropHands(character);
+  characterHandsDrop(character);
 
   const allItemDrops: Array<{ x: number; y: number; item: ISimpleItem }> = [];
 
@@ -339,14 +377,14 @@ function deathStrip(
 }
 
 // try to strip, try to eat
-function deathNpcKill(game: IServerGame, killer: INPC, dead: ICharacter): void {
+function deathNpcKill(killer: INPC, dead: ICharacter): void {
   // clear the agro when something is killed by an npc
   agroClear(killer, dead);
   agroClear(dead, killer);
 
   // if they can strip, they strip
   if (killer.shouldStrip && killer.stripX && killer.stripY) {
-    deathStrip(game, dead, killer.stripX, killer.stripY, killer.stripRadius);
+    deathStrip(dead, killer.stripX, killer.stripY, killer.stripRadius);
   }
 
   // if they can eat, they eat
@@ -374,20 +412,16 @@ function deathNpcKill(game: IServerGame, killer: INPC, dead: ICharacter): void {
 }
 
 // killin'
-export function deathKill(
-  game: IServerGame,
-  killer: ICharacter,
-  dead: ICharacter,
-): void {
+export function deathKill(killer: ICharacter, dead: ICharacter): void {
   if (!isDead(dead)) return;
 
   if (isPlayer(killer)) {
-    deathPlayerKill(game, killer as IPlayer, dead);
+    deathPlayerKill(killer as IPlayer, dead);
   } else {
     if ((killer as INPC).owner) {
-      deathPlayerKill(game, (killer as INPC).owner as IPlayer, dead);
+      deathPlayerKill((killer as INPC).owner as IPlayer, dead);
     } else {
-      deathNpcKill(game, killer as INPC, dead);
+      deathNpcKill(killer as INPC, dead);
     }
   }
 }
