@@ -156,14 +156,15 @@ vi.mock('./worldmaps', () => ({
   worldMapsLoadPercentageGet: () => '42%',
 }));
 
-const game = {
-  trapHelper: {
-    getTrapAt: (map: string, x: number, y: number) => {
-      m.log.push(`trapAt:${map}:${x},${y}`);
-      return m.trap;
-    },
-    triggerTrap: () => m.log.push('trap'),
+vi.mock('./trap', () => ({
+  trapGet: (map: string, x: number, y: number) => {
+    m.log.push(`trapAt:${map}:${x},${y}`);
+    return m.trap;
   },
+  trapTrigger: () => m.log.push('trap'),
+}));
+
+const game = {
   combatHelper: {
     dealOnesidedDamage: (_: unknown, o: unknown) => m.log.push({ damage: o }),
   },

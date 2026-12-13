@@ -1,6 +1,6 @@
 import { isPlayer } from '@lotr/characters';
 import { itemPropertyGet } from '@lotr/content';
-import { SpellCommand } from '@lotr/core';
+import { SpellCommand, trapPlace } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
 import { ItemClass } from '@lotr/interfaces';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
@@ -30,7 +30,7 @@ export class SetTrap extends SpellCommand {
 
     if (!trap) return;
 
-    this.game.trapHelper.placeTrap(executor.x, executor.y, executor, trap);
+    trapPlace(executor.x, executor.y, executor, trap);
 
     inventoryRemoveItemsFromSackByUUID(executor, [trap.uuid]);
   }

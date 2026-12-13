@@ -1,4 +1,5 @@
 import { interactionDoorTryOpen } from './interaction';
+import { trapGet, trapTrigger } from './trap';
 import { clamp, isUndefined, random } from 'lodash';
 
 import {
@@ -412,13 +413,9 @@ export function movementStepsTake(
     }
   }
 
-  const trap = game.trapHelper.getTrapAt(
-    character.map,
-    character.x,
-    character.y,
-  );
+  const trap = trapGet(character.map, character.x, character.y);
   if (trap && !traitLevel(character, 'GentleStep')) {
-    game.trapHelper.triggerTrap(character, trap);
+    trapTrigger(game, character, trap);
   }
 
   state.moveNPCOrPlayer(character, { oldX, oldY });

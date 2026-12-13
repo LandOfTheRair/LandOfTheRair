@@ -40,7 +40,6 @@ import {
   PlayerHelper,
   StealHelper,
   TraitHelper,
-  TrapHelper,
 } from '../character';
 import { PartyManager } from '../character/PartyManager';
 import {
@@ -142,7 +141,6 @@ export class Game implements IServerGame {
     public groundManager: GroundManager,
     public spellManager: SpellManager,
     public partyManager: PartyManager,
-    public trapHelper: TrapHelper,
 
     public messageHelper: MessageHelper,
     public dynamicEventHelper: DynamicEventHelper,
@@ -230,7 +228,6 @@ export class Game implements IServerGame {
         'itemHelper',
         'npcHelper',
         'partyManager',
-        'trapHelper',
         'messageHelper',
         'traitHelper',
         'stealHelper',

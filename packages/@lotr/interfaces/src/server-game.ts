@@ -553,16 +553,6 @@ export interface IPartyManager extends IGameService {
   partyMessage(party: IParty, message: string): void;
 }
 
-export interface ITrapHelper extends IGameService {
-  getTrapAt(map: string, x: number, y: number): IGroundItem;
-  triggerTrap(target: ICharacter, trap: IGroundItem): void;
-  canPlaceTrap(map: string, x: number, y: number): boolean;
-  castEffectFromTrap(target: ICharacter, trap: IGroundItem): void;
-  placeTrap(x: number, y: number, placer: ICharacter, trap: ISimpleItem): void;
-  canDisarmTrap(user: ICharacter, trap: ISimpleItem): boolean;
-  removeTrap(map: string, x: number, y: number, trap: IGroundItem): void;
-}
-
 // Communication and management interfaces
 export interface IMessageHelper extends IGameService {
   getVFXTilesForTile(
@@ -682,7 +672,6 @@ export interface IServerGame {
   groundManager: IGroundManager;
   spellManager: ISpellManager;
   partyManager: IPartyManager;
-  trapHelper: ITrapHelper;
 
   // Communication and management
   messageHelper: IMessageHelper;

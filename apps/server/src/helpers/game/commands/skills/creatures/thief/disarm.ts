@@ -1,5 +1,12 @@
 import { itemPropertyGet } from '@lotr/content';
-import { SkillCommand, playerSkillGain } from '@lotr/core';
+import {
+  SkillCommand,
+  playerSkillGain,
+  trapCanDisarm,
+  trapGet,
+  trapRemove,
+  trapTrigger,
+} from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { Skill } from '@lotr/interfaces';
 import { rollInOneHundred } from '@lotr/rng';
@@ -16,7 +23,7 @@ export class Disarm extends SkillCommand {
     const target = this.getTarget(player, args.stringArgs, true, true);
     if (!target) return;
 
-    const trap = this.game.trapHelper.getTrapAt(player.map, target.x, target.y);
+    const trap = trapGet(player.map, target.x, target.y);
     if (!trap) {
       this.sendMessage(player, 'There is not a trap there!');
       return;
@@ -28,16 +35,16 @@ export class Disarm extends SkillCommand {
       return this.sendMessage(player, 'You cannot disarm your own traps!');
     }
 
-    if (!this.game.trapHelper.canDisarmTrap(player, trapItem)) {
+    if (!trapCanDisarm(player, trapItem)) {
       // if you fail to disarm, you have a chance of springing it
       if (rollInOneHundred(10)) {
-        this.game.trapHelper.triggerTrap(player, trap);
+        trapTrigger(this.game, player, trap);
       }
 
       return this.sendMessage(player, 'You fail to disarm the trap!');
     }
 
-    this.game.trapHelper.removeTrap(player.map, target.x, target.y, trap);
+    trapRemove(player.map, target.x, target.y, trap);
     playerSkillGain(player, Skill.Thievery, 5);
     this.sendMessage(
       player,

@@ -12,4 +12,3 @@ export * from './NPCHelper';
 export * from './PlayerHelper';
 export * from './StealHelper';
 export * from './TraitHelper';
-export * from './TrapHelper';

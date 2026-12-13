@@ -3,7 +3,12 @@ import {
   itemPropertiesGet,
   traitLevelValue,
 } from '@lotr/content';
-import { SkillCommand, playerSkillGain } from '@lotr/core';
+import {
+  SkillCommand,
+  playerSkillGain,
+  trapCanPlace,
+  trapPlace,
+} from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemClass, ItemSlot, Skill } from '@lotr/interfaces';
 import { equipmentSlotSet } from '@lotr/equipment';
@@ -38,11 +43,11 @@ export class Set extends SkillCommand {
     const target = this.getTarget(player, args.stringArgs, true, true);
     if (!target) return;
 
-    if (!this.game.trapHelper.canPlaceTrap(player.map, target.x, target.y)) {
+    if (!trapCanPlace(player.map, target.x, target.y)) {
       return this.sendMessage(player, 'You cannot place a trap there!');
     }
 
-    this.game.trapHelper.placeTrap(target.x, target.y, player, rightHand);
+    trapPlace(target.x, target.y, player, rightHand);
     rightHand.mods.trapUses = (trapUses ?? 1) - 1;
 
     if (rightHand.mods.trapUses <= 0) {
