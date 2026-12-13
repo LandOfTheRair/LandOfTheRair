@@ -1,5 +1,5 @@
 import { getStat, isPlayer } from '@lotr/characters';
-import { SpellCommand } from '@lotr/core';
+import { SpellCommand, combatMagicalAttack } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter } from '@lotr/interfaces';
 import { DamageClass, Stat } from '@lotr/interfaces';
@@ -26,7 +26,7 @@ export class HeatBiteMedium extends SpellCommand {
 
     const damage = diceRoll(4, getStat(executor, Stat.STR));
 
-    this.game.combatHelper.magicalAttack(executor, target, {
+    combatMagicalAttack(this.game, executor, target, {
       damage,
       damageClass: DamageClass.Fire,
       atkMsg: 'You sunk hot fangs into %0!',

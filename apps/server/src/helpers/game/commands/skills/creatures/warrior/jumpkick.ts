@@ -1,6 +1,10 @@
 import { getStat, isUtilizingMartialWeapon } from '@lotr/characters';
 import { traitHasLearned, traitLevel } from '@lotr/content';
-import { SpellCommand, movementMoveTowards } from '@lotr/core';
+import {
+  SpellCommand,
+  movementMoveTowards,
+  combatPhysicalAttack,
+} from '@lotr/core';
 import type {
   ICharacter,
   IMacroCommandArgs,
@@ -56,13 +60,13 @@ export class Jumpkick extends SpellCommand {
   ): void {
     movementMoveTowards(this.game, user, target);
 
-    this.game.combatHelper.physicalAttack(user, target, {
+    combatPhysicalAttack(this.game, user, target, {
       ...opts,
       isKick: true,
     });
 
     if (traitLevel(user, 'Punchkick')) {
-      this.game.combatHelper.physicalAttack(user, target, {
+      combatPhysicalAttack(this.game, user, target, {
         ...opts,
         isPunch: true,
       });

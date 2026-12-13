@@ -47,6 +47,7 @@ import {
   worldMapsCanInitDungeonSpawners,
   worldMapsLoadPercentageGet,
 } from './worldmaps';
+import { combatOnesidedDamageDeal } from './combat';
 
 let movementMaxMove = 4;
 
@@ -263,7 +264,7 @@ function movementTeleportHandle(
     }
 
     const damage = hpLost;
-    game.combatHelper.dealOnesidedDamage(player, {
+    combatOnesidedDamageDeal(game, player, {
       damage,
       damageClass: DamageClass.Physical,
       damageMessage: "You've fallen!",

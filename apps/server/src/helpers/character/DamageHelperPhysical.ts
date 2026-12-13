@@ -84,6 +84,9 @@ import {
   playerSkillFlag,
   playerSkillGainCurrent,
   spellCast,
+  combatDamageDeal,
+  combatDamageModify,
+  combatEffectSend,
 } from '@lotr/core';
 
 interface WeaponAttackStats {
@@ -791,11 +794,7 @@ export class DamageHelperPhysical extends BaseService {
     if (forceMiss || dodgeRoll < 0 || attackDistance < distBetween) {
       const itemClass = itemPropertyGet(weapon, 'itemClass') ?? ItemClass.Rock;
 
-      this.game.combatHelper.combatEffect(
-        attacker,
-        defender.uuid,
-        CombatEffect.BlockMiss,
-      );
+      combatEffectSend(attacker, defender.uuid, CombatEffect.BlockMiss);
 
       messageSendLogToPlayer(
         attacker,
@@ -872,11 +871,7 @@ export class DamageHelperPhysical extends BaseService {
     if (acRoll < 0) {
       const itemClass = itemPropertyGet(weapon, 'itemClass') ?? ItemClass.Rock;
 
-      this.game.combatHelper.combatEffect(
-        attacker,
-        defender.uuid,
-        CombatEffect.BlockArmor,
-      );
+      combatEffectSend(attacker, defender.uuid, CombatEffect.BlockArmor);
 
       messageSendLogToPlayer(
         attacker,
@@ -974,11 +969,7 @@ export class DamageHelperPhysical extends BaseService {
       const defenderItemClass =
         itemPropertyGet(defenderScope.blocker, 'itemClass') ?? ItemClass.Rock;
 
-      this.game.combatHelper.combatEffect(
-        attacker,
-        defender.uuid,
-        CombatEffect.BlockWeapon,
-      );
+      combatEffectSend(attacker, defender.uuid, CombatEffect.BlockWeapon);
 
       messageSendLogToPlayer(
         attacker,
@@ -1079,11 +1070,7 @@ export class DamageHelperPhysical extends BaseService {
     if (acRoll < 0 && canDefenderUseShield) {
       const itemClass = itemPropertyGet(weapon, 'itemClass') ?? ItemClass.Rock;
 
-      this.game.combatHelper.combatEffect(
-        attacker,
-        defender.uuid,
-        CombatEffect.BlockShield,
-      );
+      combatEffectSend(attacker, defender.uuid, CombatEffect.BlockShield);
 
       messageSendLogToPlayer(
         attacker,
@@ -1186,11 +1173,7 @@ export class DamageHelperPhysical extends BaseService {
       const defenderItemClass =
         itemPropertyGet(defenderScope.offhand, 'itemClass') ?? ItemClass.Rock;
 
-      this.game.combatHelper.combatEffect(
-        attacker,
-        defender.uuid,
-        CombatEffect.BlockOffhand,
-      );
+      combatEffectSend(attacker, defender.uuid, CombatEffect.BlockOffhand);
 
       messageSendLogToPlayer(
         attacker,
@@ -1581,11 +1564,7 @@ export class DamageHelperPhysical extends BaseService {
     if (attackerScope.isWeak) {
       damageType = 'was a grazing blow';
       criticality = 1;
-      this.game.combatHelper.combatEffect(
-        attacker,
-        defender.uuid,
-        CombatEffect.HitWeak,
-      );
+      combatEffectSend(attacker, defender.uuid, CombatEffect.HitWeak);
 
       if (rollTraitValue(defender, 'SterlingArmor')) {
         damage = 0;
@@ -1593,17 +1572,9 @@ export class DamageHelperPhysical extends BaseService {
     } else if (attackerScope.isStrong) {
       damageType = 'left a grievous wound';
       criticality = 4;
-      this.game.combatHelper.combatEffect(
-        attacker,
-        defender.uuid,
-        CombatEffect.HitStrong,
-      );
+      combatEffectSend(attacker, defender.uuid, CombatEffect.HitStrong);
     } else {
-      this.game.combatHelper.combatEffect(
-        attacker,
-        defender.uuid,
-        CombatEffect.HitNormal,
-      );
+      combatEffectSend(attacker, defender.uuid, CombatEffect.HitNormal);
     }
 
     damageMult ??= 1;
@@ -1655,11 +1626,7 @@ export class DamageHelperPhysical extends BaseService {
       isAttackerVisible,
     };
 
-    let totalDamageDealt = this.game.combatHelper.modifyDamage(
-      attacker,
-      defender,
-      damageArgs,
-    );
+    let totalDamageDealt = combatDamageModify(attacker, defender, damageArgs);
 
     if (defender.allegiance === Allegiance.NaturalResource) {
       totalDamageDealt = criticality;
@@ -1676,7 +1643,7 @@ export class DamageHelperPhysical extends BaseService {
     this.attemptToStun(attacker, defender, attackerWeapon);
     this.attemptToShadowSwap(attacker);
 
-    this.game.combatHelper.dealDamage(attacker, defender, damageArgs);
+    combatDamageDeal(this.game, attacker, defender, damageArgs);
 
     // if we're singing, try to do offensive encore
     if (hasEffect(attacker, 'Singing')) {

@@ -6,7 +6,11 @@ import { Effect } from '../../../../../models';
 import { messageSendLogToRadius } from '@lotr/messages';
 import { spellGet } from '@lotr/content';
 import { effectRemoveByName } from '@lotr/effects-engine';
-import { commandRegistryGet, spellPotencyGet } from '@lotr/core';
+import {
+  commandRegistryGet,
+  spellPotencyGet,
+  combatMagicalAttack,
+} from '@lotr/core';
 
 // missiles can't carry the reflect flag, so two wizards would retaliate forever
 const retaliatingUUIDs = new Set<string>();
@@ -60,7 +64,7 @@ export class WizardStance extends Effect {
         retaliatingUUIDs.delete(char.uuid);
       }
     } else {
-      this.game.damageHelperMagic.magicalAttack(char, attacker, {
+      combatMagicalAttack(this.game, char, attacker, {
         atkMsg: 'You unleash energetic fury on %0!',
         defMsg: '%0 hit you with a burst of energetic power!',
         damage: effect.effectInfo.potency,

@@ -3,6 +3,7 @@ import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 import { Effect } from '../../../../../models';
 import { effectRemove } from '@lotr/effects-engine';
+import { combatOnesidedDamageDeal } from '@lotr/core';
 
 export class Covered extends Effect {
   public override incoming(
@@ -24,7 +25,7 @@ export class Covered extends Effect {
         const sentDamage =
           damageCut - Math.floor((damageCut * percentageToBlock) / 100);
 
-        this.game.damageHelperOnesided.dealOnesidedDamage(protector, {
+        combatOnesidedDamageDeal(this.game, protector, {
           damageMessage: `You redirect damage from ${char.name}!`,
           damage: sentDamage,
           damageClass: damageArgs.damageClass,

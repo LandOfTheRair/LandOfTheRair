@@ -1,5 +1,5 @@
 import { isPlayer } from '@lotr/characters';
-import { SpellCommand } from '@lotr/core';
+import { SpellCommand, combatPhysicalAttack } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
@@ -18,7 +18,7 @@ export class DoubleAttack extends SpellCommand {
   override use(executor: ICharacter, target: ICharacter) {
     if (isPlayer(executor)) return;
 
-    this.game.combatHelper.physicalAttack(executor, target);
-    this.game.combatHelper.physicalAttack(executor, target);
+    combatPhysicalAttack(this.game, executor, target);
+    combatPhysicalAttack(this.game, executor, target);
   }
 }

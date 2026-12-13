@@ -23,6 +23,7 @@ import type {
   IStatusEffectData,
   ITrait,
 } from '@lotr/interfaces';
+import { combatSettingsLoad } from '@lotr/core';
 import { consoleLog, consoleWarn } from '@lotr/logger';
 import { BaseService } from '../../models/BaseService';
 
@@ -68,7 +69,6 @@ export class ContentLoader extends BaseService {
       this.game.spellManager,
       this.game.commandHandler,
       this.game.damageHelperPhysical,
-      this.game.damageHelperMagic,
       this.game.itemHelper,
       this.game.movementHelper,
       this.game.playerHelper,
@@ -95,6 +95,7 @@ export class ContentLoader extends BaseService {
     this.pending.forEach((commit) => commit());
 
     settingsLoadForGame();
+    combatSettingsLoad();
     textLoadForGame();
     holidaysLoadForGame();
     achievementsLoadForGame();

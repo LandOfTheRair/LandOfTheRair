@@ -1,7 +1,7 @@
 import { sample } from 'lodash';
 
 import { traitHasLearned, traitLevelValue } from '@lotr/content';
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, combatMagicalAttack } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter, IPlayer, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
@@ -41,7 +41,7 @@ export class Plague extends Effect {
       caster = mapState?.getCharacterByUUID(effect.sourceUUID) ?? undefined;
     }
 
-    this.game.combatHelper.magicalAttack(caster, char, {
+    combatMagicalAttack(this.game, caster, char, {
       damage: effect.effectInfo.potency,
       damageClass: DamageClass.Disease,
       isOverTime: true,

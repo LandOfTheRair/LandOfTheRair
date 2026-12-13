@@ -1,6 +1,6 @@
 import { getStat, isUtilizingMartialWeapon } from '@lotr/characters';
 import { traitHasLearned, traitLevelValue } from '@lotr/content';
-import { SpellCommand } from '@lotr/core';
+import { SpellCommand, combatPhysicalAttack } from '@lotr/core';
 import type {
   ICharacter,
   IMacroCommandArgs,
@@ -68,7 +68,7 @@ export class Rapidpunch extends SpellCommand {
     const accuracyLoss = accuracy / (10 + improvedLevel * 2);
 
     for (let i = 0; i < numAttacks; i++) {
-      this.game.combatHelper.physicalAttack(user, target, {
+      combatPhysicalAttack(this.game, user, target, {
         ...opts,
         isPunch: true,
         damageMult,

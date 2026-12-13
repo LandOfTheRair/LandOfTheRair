@@ -1,5 +1,9 @@
 import { isWeapon, traitLevel } from '@lotr/content';
-import { SpellCommand, movementMoveTowards } from '@lotr/core';
+import {
+  SpellCommand,
+  movementMoveTowards,
+  combatPhysicalAttack,
+} from '@lotr/core';
 import type {
   ICharacter,
   IMacroCommandArgs,
@@ -66,13 +70,13 @@ export class Thruststrike extends SpellCommand {
   ): void {
     movementMoveTowards(this.game, user, target);
 
-    this.game.combatHelper.physicalAttack(user, target, {
+    combatPhysicalAttack(this.game, user, target, {
       ...opts,
       damageMult: 1.25,
     });
 
     if (traitLevel(user, 'DoubleThrust')) {
-      this.game.combatHelper.physicalAttack(user, target, { ...opts });
+      combatPhysicalAttack(this.game, user, target, { ...opts });
     }
   }
 }

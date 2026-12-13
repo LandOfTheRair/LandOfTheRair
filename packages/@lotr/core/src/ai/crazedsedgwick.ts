@@ -7,6 +7,7 @@ import {
   messageSendSimple,
   messageSendToMap,
 } from '@lotr/messages';
+import { combatMagicalAttack } from '../combat';
 
 export class CrazedSedgwickAIBehavior extends DefaultAIBehavior {
   private trigger75 = false;
@@ -40,7 +41,7 @@ export class CrazedSedgwickAIBehavior extends DefaultAIBehavior {
           return;
         }
 
-        this.game.combatHelper.magicalAttack(npc, p, {
+        combatMagicalAttack(this.game, npc, p, {
           damage: 1500,
           damageClass: DamageClass.Energy,
           atkMsg: 'You blast %0 with energy!',

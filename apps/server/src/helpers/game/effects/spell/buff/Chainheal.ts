@@ -1,4 +1,4 @@
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, combatMagicalAttack } from '@lotr/core';
 import {
   DamageClass,
   type ICharacter,
@@ -19,7 +19,7 @@ export class Chainheal extends Effect {
       caster = mapState?.getCharacterByUUID(effect.sourceUUID) ?? undefined;
     }
 
-    this.game.combatHelper.magicalAttack(caster, char, {
+    combatMagicalAttack(this.game, caster, char, {
       atkMsg: 'You heal %0!',
       defMsg: 'You feel a warm surge from your neck!',
       damage: -effect.effectInfo.potency,

@@ -1,5 +1,9 @@
 import { itemPropertyGet, traitLevelValue } from '@lotr/content';
-import { SpellCommand } from '@lotr/core';
+import {
+  SpellCommand,
+  combatArrowBounceAttempt,
+  combatPhysicalAttack,
+} from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
@@ -74,11 +78,11 @@ export class Multishot extends SpellCommand {
         numAttacks: attacks,
         attackNum: i,
       };
-      this.game.combatHelper.physicalAttack(char, target, args);
+      combatPhysicalAttack(this.game, char, target, args);
 
       // bouncing arrows
       if (char && target) {
-        this.game.combatHelper.attemptArrowBounce(char, target, args);
+        combatArrowBounceAttempt(this.game, char, target, args);
       }
     }
   }

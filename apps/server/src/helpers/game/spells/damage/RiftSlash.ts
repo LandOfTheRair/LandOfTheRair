@@ -3,6 +3,7 @@ import {
   transmissionMovementPatchSend,
   playerStatusReset,
   teleportCharacterXYSet,
+  combatPhysicalAttack,
 } from '@lotr/core';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
@@ -22,6 +23,6 @@ export class RiftSlash extends Spell {
       transmissionMovementPatchSend(caster as Player);
     }
 
-    this.game.combatHelper.physicalAttack(caster, target);
+    combatPhysicalAttack(this.game, caster, target);
   }
 }

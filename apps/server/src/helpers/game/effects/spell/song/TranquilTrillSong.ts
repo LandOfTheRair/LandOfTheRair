@@ -1,7 +1,7 @@
 import { sample } from 'lodash';
 
 import { traitLevelValue } from '@lotr/content';
-import { worldMapStateGetForCharacter } from '@lotr/core';
+import { worldMapStateGetForCharacter, combatMagicalAttack } from '@lotr/core';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass, SoundEffect } from '@lotr/interfaces';
 import { Song } from './Song';
@@ -24,7 +24,7 @@ export class TranquilTrillSong extends Song {
       const target = sample(allies) as ICharacter;
       if (target.hp.current === target.hp.maximum) continue;
 
-      this.game.combatHelper.magicalAttack(char, target, {
+      combatMagicalAttack(this.game, char, target, {
         atkMsg: 'Your tranquility reaches %0!',
         defMsg: 'You feel at peace by the tranquil trill!',
         sfx: SoundEffect.SpellHeal,

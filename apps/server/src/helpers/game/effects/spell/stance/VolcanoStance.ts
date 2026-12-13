@@ -4,7 +4,7 @@ import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass, Skill, Stat } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
 import { messageSendLogToRadius } from '@lotr/messages';
-import { commandRegistryGet } from '@lotr/core';
+import { commandRegistryGet, combatMagicalAttack } from '@lotr/core';
 
 export class VolcanoStance extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -35,7 +35,7 @@ export class VolcanoStance extends Effect {
     if (hasEffect(char, 'ImbueFlame') && hasLearned(char, 'Combust')) {
       commandRegistryGet('Combust').use(char, target);
     } else {
-      this.game.damageHelperMagic.magicalAttack(char, target, {
+      combatMagicalAttack(this.game, char, target, {
         atkMsg: 'You unleash volcanic fury on %0!',
         defMsg: '%0 hit you with a burst of volcanic heat!',
         damage: effect.effectInfo.potency,

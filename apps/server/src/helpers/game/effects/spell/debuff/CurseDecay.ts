@@ -1,4 +1,4 @@
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, combatMagicalAttack } from '@lotr/core';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
@@ -15,7 +15,7 @@ export class CurseDecay extends Effect {
 
     const damage = Math.floor(char.hp.maximum / 100);
 
-    this.game.combatHelper.magicalAttack(caster, char, {
+    combatMagicalAttack(this.game, caster, char, {
       damage,
       damageClass: DamageClass.Sonic,
       atkMsg: 'You shredded the flesh of %0!',

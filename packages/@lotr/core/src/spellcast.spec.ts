@@ -122,12 +122,12 @@ vi.mock('./playerskill', () => ({
     s.log.push(`gainCurrent:${c.name}:${n}`),
 }));
 
-const game = {
-  combatHelper: {
-    magicalAttack: (a: ICharacter, b: ICharacter, opts: any) =>
-      s.log.push({ attack: a?.name, target: b.name, ...opts }),
-  },
-} as unknown as IServerGame;
+vi.mock('./combat', () => ({
+  combatMagicalAttack: (_: unknown, a: ICharacter, b: ICharacter, opts: any) =>
+    s.log.push({ attack: a?.name, target: b.name, ...opts }),
+}));
+
+const game = {} as unknown as IServerGame;
 
 const makeRef = () =>
   ({

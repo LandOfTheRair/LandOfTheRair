@@ -1,4 +1,8 @@
-import { movementMoveRandomly, movementMoveTowards } from '@lotr/core';
+import {
+  movementMoveRandomly,
+  movementMoveTowards,
+  combatPhysicalAttack,
+} from '@lotr/core';
 import {
   characterStatTotalsCalculate,
   getStat,
@@ -116,7 +120,7 @@ export class Berserk extends Effect {
       );
 
       for (let i = 0; i < numAttacks; i++) {
-        const ret = this.game.combatHelper.physicalAttack(char, target, {
+        const ret = combatPhysicalAttack(this.game, char, target, {
           numAttacks,
           attackNum: i,
         });
@@ -135,7 +139,7 @@ export class Berserk extends Effect {
             message: `A thundering strike hits ${bonusTarget.name}!`,
           });
 
-          this.game.combatHelper.physicalAttack(char, bonusTarget, {
+          combatPhysicalAttack(this.game, char, bonusTarget, {
             attackRange: 2,
           });
         }

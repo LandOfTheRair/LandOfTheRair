@@ -1,5 +1,5 @@
 import { isDead } from '@lotr/characters';
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, combatDamageDeal } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
@@ -19,7 +19,7 @@ export class GMKill extends MacroCommand {
     const target = targetGetFirstPossibleInViewRange(player, args.stringArgs);
     if (!target) return this.youDontSeeThatPerson(player, args.stringArgs);
 
-    this.game.combatHelper.dealDamage(player, target, {
+    combatDamageDeal(this.game, player, target, {
       damage: target.hp.maximum,
       damageClass: DamageClass.GM,
     });

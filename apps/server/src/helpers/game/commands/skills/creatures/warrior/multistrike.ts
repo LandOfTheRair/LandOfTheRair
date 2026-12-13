@@ -1,5 +1,9 @@
 import { isWeapon, traitLevelValue } from '@lotr/content';
-import { SpellCommand, worldMapStateGetForCharacter } from '@lotr/core';
+import {
+  SpellCommand,
+  worldMapStateGetForCharacter,
+  combatPhysicalAttack,
+} from '@lotr/core';
 import type {
   ICharacter,
   IMacroCommandArgs,
@@ -71,7 +75,7 @@ export class Multistrike extends SpellCommand {
     }
 
     foundTargets.forEach((chosenTarget, i) => {
-      this.game.combatHelper.physicalAttack(user, chosenTarget, {
+      combatPhysicalAttack(this.game, user, chosenTarget, {
         ...opts,
         damageMult: 0.5,
         numAttacks: foundTargets.length,

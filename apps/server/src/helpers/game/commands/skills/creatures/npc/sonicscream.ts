@@ -1,5 +1,9 @@
 import { isPlayer } from '@lotr/characters';
-import { SpellCommand, worldMapStateGetForCharacter } from '@lotr/core';
+import {
+  SpellCommand,
+  worldMapStateGetForCharacter,
+  combatMagicalAttack,
+} from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { effectAdd } from '@lotr/effects-engine';
@@ -29,7 +33,7 @@ export class SonicScream extends SpellCommand {
           },
         });
 
-        this.game.combatHelper.magicalAttack(executor, char, {
+        combatMagicalAttack(this.game, executor, char, {
           damage: 300,
           damageClass: DamageClass.Sonic,
           atkMsg: 'You scream deafeningly at %0!',

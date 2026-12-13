@@ -1,12 +1,7 @@
-import type {
-  ICharacter,
-  IPlayer,
-  IStatusEffect } from '@lotr/interfaces';
-import {
-  DamageClass,
-  SoundEffect,
-} from '@lotr/interfaces';
+import type { ICharacter, IPlayer, IStatusEffect } from '@lotr/interfaces';
+import { DamageClass, SoundEffect } from '@lotr/interfaces';
 import { Effect } from '../../../../models';
+import { combatOnesidedDamageDeal } from '@lotr/core';
 
 export class Drowning extends Effect {
   override create(char: ICharacter, effect: IStatusEffect) {
@@ -20,7 +15,7 @@ export class Drowning extends Effect {
       Math.floor(char.hp.maximum * (effect.effectInfo.potency / 100)),
       minDamage,
     );
-    this.game.combatHelper.dealOnesidedDamage(char, {
+    combatOnesidedDamageDeal(this.game, char, {
       damage: hpLost,
       damageClass:
         ((char as IPlayer).swimElement as DamageClass) || DamageClass.Water,

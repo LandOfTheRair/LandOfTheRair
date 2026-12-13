@@ -45,6 +45,7 @@ import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
 import { effectAdd } from '@lotr/effects-engine';
 import { agroAdd } from './agro';
 import { playerSkillFlag, playerSkillGainCurrent } from './playerskill';
+import { combatMagicalAttack } from './combat';
 
 let spellDazedDivisor = 2;
 let spellEncumberedDivisor = 2;
@@ -469,7 +470,7 @@ export function spellCast(
     const duration = override.duration || 0;
 
     if (target && doesAttack) {
-      game.combatHelper.magicalAttack(caster, target, {
+      combatMagicalAttack(game, caster, target, {
         atkMsg: spellData.spellMeta.casterAttackMessage || '',
         defMsg: spellData.spellMeta.targetAttackMessage || '',
         sfx: i === 0 ? SoundEffect.CombatHitSpell : undefined,
@@ -481,7 +482,7 @@ export function spellCast(
     }
 
     if (target && doesHeal) {
-      game.combatHelper.magicalAttack(caster, target, {
+      combatMagicalAttack(game, caster, target, {
         atkMsg: spellData.spellMeta.casterAttackMessage || '',
         defMsg: spellData.spellMeta.targetAttackMessage || '',
         sfx: i === 0 ? SoundEffect.SpellHeal : undefined,

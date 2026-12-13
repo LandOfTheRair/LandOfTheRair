@@ -2,6 +2,7 @@ import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { rollInOneHundred } from '@lotr/rng';
 import { Effect } from '../../../../../models';
+import { combatMagicalAttack } from '@lotr/core';
 
 export class PhysicalToEnergy extends Effect {
   public override outgoing(
@@ -14,7 +15,7 @@ export class PhysicalToEnergy extends Effect {
 
     if (!rollInOneHundred(20)) return;
 
-    this.game.combatHelper.magicalAttack(char, target, {
+    combatMagicalAttack(this.game, char, target, {
       damage: damageArgs.damage * (effect.effectInfo.potency ?? 1),
       damageClass: DamageClass.Energy,
       atkMsg: 'You strike %0 with raw energy!',

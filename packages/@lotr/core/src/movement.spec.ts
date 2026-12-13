@@ -164,11 +164,12 @@ vi.mock('./trap', () => ({
   trapTrigger: () => m.log.push('trap'),
 }));
 
-const game = {
-  combatHelper: {
-    dealOnesidedDamage: (_: unknown, o: unknown) => m.log.push({ damage: o }),
-  },
-} as unknown as IServerGame;
+vi.mock('./combat', () => ({
+  combatOnesidedDamageDeal: (_: unknown, __: unknown, o: unknown) =>
+    m.log.push({ damage: o }),
+}));
+
+const game = {} as unknown as IServerGame;
 
 const char = (over: Record<string, unknown> = {}) =>
   ({

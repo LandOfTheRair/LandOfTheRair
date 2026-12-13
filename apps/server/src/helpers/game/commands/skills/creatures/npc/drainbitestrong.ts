@@ -1,5 +1,5 @@
 import { getStat, isPlayer } from '@lotr/characters';
-import { SpellCommand, spellCast } from '@lotr/core';
+import { SpellCommand, spellCast, combatMagicalAttack } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
 import { DamageClass, Stat } from '@lotr/interfaces';
 import { diceRoll } from '@lotr/rng';
@@ -23,7 +23,7 @@ export class DrainBiteStrong extends SpellCommand {
 
     const damage = diceRoll(4, getStat(executor, Stat.STR));
 
-    this.game.combatHelper.magicalAttack(executor, target, {
+    combatMagicalAttack(this.game, executor, target, {
       damage,
       damageClass: DamageClass.Physical,
       atkMsg: 'You bit %0!',

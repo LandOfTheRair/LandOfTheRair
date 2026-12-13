@@ -1,5 +1,9 @@
 import { itemPropertyGet } from '@lotr/content';
-import { SkillCommand } from '@lotr/core';
+import {
+  SkillCommand,
+  combatArrowBounceAttempt,
+  combatPhysicalAttack,
+} from '@lotr/core';
 import { getEffect } from '@lotr/effects';
 import type {
   ICharacter,
@@ -54,11 +58,11 @@ export class AttackCommand extends SkillCommand {
     this.tryToEquipAmmoForBow(user);
 
     opts.attackRange = this.range(user);
-    this.game.combatHelper.physicalAttack(user, target, opts);
+    combatPhysicalAttack(this.game, user, target, opts);
 
     // bouncing arrows
     if (opts.attackRange > 1 && user && target) {
-      this.game.combatHelper.attemptArrowBounce(user, target, opts);
+      combatArrowBounceAttempt(this.game, user, target, opts);
     }
   }
 

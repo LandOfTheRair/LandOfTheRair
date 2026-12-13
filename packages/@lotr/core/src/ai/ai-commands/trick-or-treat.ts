@@ -15,6 +15,7 @@ import { isHoliday, itemCreate } from '@lotr/content';
 import { rollInOneHundred } from '@lotr/rng';
 import { equipmentSlotSet } from '@lotr/equipment';
 import { playerExpLose } from '@lotr/characters';
+import { combatOnesidedDamageDeal } from '../../combat';
 
 export const trickOrTreat = (
   game: IServerGame,
@@ -56,7 +57,7 @@ export const trickOrTreat = (
         if (rollInOneHundred(30) && player.exp > 5000) {
           playerExpLose(player, random(100, 1000));
         } else {
-          game.combatHelper.dealOnesidedDamage(player, {
+          combatOnesidedDamageDeal(game, player, {
             damage: 10,
             damageClass: DamageClass.Physical,
             damageMessage: 'You were hit by surprise!',

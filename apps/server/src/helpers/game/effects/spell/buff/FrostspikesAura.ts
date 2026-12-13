@@ -1,6 +1,7 @@
 import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
+import { combatMagicalAttack } from '@lotr/core';
 
 export class FrostspikesAura extends Effect {
   public override incoming(
@@ -16,7 +17,7 @@ export class FrostspikesAura extends Effect {
       return currentDamage;
     }
 
-    this.game.damageHelperMagic.magicalAttack(char, attacker, {
+    combatMagicalAttack(this.game, char, attacker, {
       atkMsg: 'Your frostspikes strike %0!',
       defMsg: "%0's spiky aura struck you!",
       damage: effect.effectInfo.potency,

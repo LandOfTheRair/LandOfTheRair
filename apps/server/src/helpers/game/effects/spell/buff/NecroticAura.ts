@@ -1,4 +1,4 @@
-import { worldMapStateGetForCharacter } from '@lotr/core';
+import { worldMapStateGetForCharacter, combatMagicalAttack } from '@lotr/core';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
@@ -14,7 +14,7 @@ export class NecroticAura extends Effect {
 
     const nearby = state.getAllHostilesInRange(char, 1);
     nearby.forEach((target) => {
-      this.game.damageHelperMagic.magicalAttack(char, target, {
+      combatMagicalAttack(this.game, char, target, {
         atkMsg: 'Your aura of death damages %0!',
         defMsg: "%0's aura of death damages you!",
         isOverTime: true,

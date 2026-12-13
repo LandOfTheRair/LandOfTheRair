@@ -27,9 +27,6 @@ import type { BaseService } from '../../models/BaseService';
 import { EmailHelper, SubscriptionHelper } from '../account';
 import {
   CharacterHelper,
-  CombatHelper,
-  DamageHelperMagic,
-  DamageHelperOnesided,
   DamageHelperPhysical,
   DialogActionHelper,
   ItemHelper,
@@ -125,10 +122,7 @@ export class Game implements IServerGame {
     public characterRoller: CharacterRoller,
     public dialogActionHelper: DialogActionHelper,
 
-    public damageHelperOnesided: DamageHelperOnesided,
-    public damageHelperMagic: DamageHelperMagic,
     public damageHelperPhysical: DamageHelperPhysical,
-    public combatHelper: CombatHelper,
     public movementHelper: MovementHelper,
     public itemHelper: ItemHelper,
     public npcHelper: NPCHelper,
@@ -213,10 +207,7 @@ export class Game implements IServerGame {
         'migrationHelper',
         'characterRoller',
         'dialogActionHelper',
-        'damageHelperOnesided',
-        'damageHelperMagic',
         'damageHelperPhysical',
-        'combatHelper',
         'movementHelper',
         'characterHelper',
         'itemHelper',

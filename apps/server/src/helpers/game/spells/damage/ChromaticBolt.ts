@@ -1,4 +1,4 @@
-import { spellPotencyGet } from '@lotr/core';
+import { spellPotencyGet, combatMagicalAttack } from '@lotr/core';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { DamageClass, SoundEffect } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
@@ -13,7 +13,7 @@ export class ChromaticBolt extends Spell {
 
     const damage = spellPotencyGet(caster, target, spellCastArgs.spellData);
 
-    this.game.combatHelper.magicalAttack(caster, target, {
+    combatMagicalAttack(this.game, caster, target, {
       atkMsg: 'You strike %0 with chromatic fire!',
       defMsg: '%0 struck you with chromatic fire!',
       sfx: SoundEffect.CombatHitSpell,
@@ -22,7 +22,7 @@ export class ChromaticBolt extends Spell {
       spellData: spellCastArgs.spellData,
     });
 
-    this.game.combatHelper.magicalAttack(caster, target, {
+    combatMagicalAttack(this.game, caster, target, {
       atkMsg: 'You strike %0 with chromatic frost!',
       defMsg: '%0 struck you with chromatic frost!',
       sfx: SoundEffect.CombatHitSpell,
@@ -31,7 +31,7 @@ export class ChromaticBolt extends Spell {
       spellData: spellCastArgs.spellData,
     });
 
-    this.game.combatHelper.magicalAttack(caster, target, {
+    combatMagicalAttack(this.game, caster, target, {
       atkMsg: 'You strike %0 with chromatic water!',
       defMsg: '%0 struck you with chromatic water!',
       sfx: SoundEffect.CombatHitSpell,
@@ -40,7 +40,7 @@ export class ChromaticBolt extends Spell {
       spellData: spellCastArgs.spellData,
     });
 
-    this.game.combatHelper.magicalAttack(caster, target, {
+    combatMagicalAttack(this.game, caster, target, {
       atkMsg: 'You strike %0 with chromatic energy!',
       defMsg: '%0 struck you with chromatic energy!',
       sfx: SoundEffect.CombatHitSpell,
@@ -49,7 +49,7 @@ export class ChromaticBolt extends Spell {
       spellData: spellCastArgs.spellData,
     });
 
-    this.game.combatHelper.magicalAttack(caster, target, {
+    combatMagicalAttack(this.game, caster, target, {
       atkMsg: 'You strike %0 with chromatic necrosis!',
       defMsg: '%0 struck you with chromatic necrosis!',
       sfx: SoundEffect.CombatHitSpell,

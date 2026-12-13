@@ -46,3 +46,4 @@ export * from './movement';
 export * from './trap';
 export * from './npccreate';
 export * from './death';
+export * from './combat';

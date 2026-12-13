@@ -2,7 +2,6 @@ import { IAccount } from './account';
 import { IAI } from './ai';
 import { FestivalStat, ItemSlot, Rollable, Stat } from './building-blocks';
 import { ICharacter } from './character';
-import { MagicalAttackArgs, OnesidedDamageArgs } from './combat';
 import { IDynamicEvent, IDynamicEventMeta } from './dynamicevent';
 import { IItemEffect } from './effect';
 import { IGround, IGroundItem } from './ground';
@@ -451,47 +450,8 @@ export interface IDialogActionHelper extends IGameService {
 }
 
 // Combat and character helper interfaces
-export interface IDamageHelperOnesided extends IGameService {
-  dealOnesidedDamage(defender: ICharacter, args: any): void;
-}
-
-export interface IDamageHelperMagic extends IGameService {
-  magicalAttack(
-    attacker: ICharacter | undefined,
-    defender: ICharacter,
-    args: MagicalAttackArgs,
-  ): void;
-}
-
 export interface IDamageHelperPhysical extends IGameService {
   physicalAttack(attacker: ICharacter, defender: ICharacter, args: any): any;
-}
-
-export interface ICombatHelper extends IGameService {
-  dealOnesidedDamage(defender: ICharacter, args: OnesidedDamageArgs): void;
-  physicalAttack(attacker: ICharacter, defender: ICharacter, args?: any): any;
-  magicalAttack(
-    attacker: ICharacter | undefined,
-    defender: ICharacter,
-    args?: any,
-  ): void;
-  combatEffect(target: ICharacter, defenderUUID: string, effect: any): void;
-  modifyDamage(
-    attacker: ICharacter | undefined,
-    defender: ICharacter,
-    args: any,
-  ): number;
-  dealDamage(
-    attacker: ICharacter | undefined,
-    defender: ICharacter,
-    args: any,
-  ): void;
-  attemptArrowBounce(
-    attacker: ICharacter,
-    defender: ICharacter,
-    args: any,
-  ): void;
-  damageRandomItemForCharacter(target: ICharacter, damageAmt: number): void;
 }
 
 export interface IMovementHelper extends IGameService {}
@@ -647,10 +607,7 @@ export interface IServerGame {
   dialogActionHelper: IDialogActionHelper;
 
   // Combat and character helpers
-  damageHelperOnesided: IDamageHelperOnesided;
-  damageHelperMagic: IDamageHelperMagic;
   damageHelperPhysical: IDamageHelperPhysical;
-  combatHelper: ICombatHelper;
   movementHelper: IMovementHelper;
   itemHelper: IItemHelper;
   npcHelper: INPCHelper;

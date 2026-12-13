@@ -1,4 +1,4 @@
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, combatOnesidedDamageDeal } from '@lotr/core';
 import { DamageClass, type ICharacter } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
 
@@ -8,7 +8,7 @@ export class Passwall extends Effect {
     if (!map) return;
 
     if (map.getWallAt(char.x, char.y)) {
-      this.game.damageHelperOnesided.dealOnesidedDamage(char, {
+      combatOnesidedDamageDeal(this.game, char, {
         damage: 999999,
         damageClass: DamageClass.Blunt,
         damageMessage: 'You were killed by a wall!',

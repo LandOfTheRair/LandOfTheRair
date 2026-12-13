@@ -2,7 +2,11 @@ import { sample } from 'lodash';
 
 import { isDead } from '@lotr/characters';
 import { traitLevelValue } from '@lotr/content';
-import { worldMapStateGetForCharacter, worldNumStepsTo } from '@lotr/core';
+import {
+  worldMapStateGetForCharacter,
+  worldNumStepsTo,
+  combatMagicalAttack,
+} from '@lotr/core';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
@@ -30,18 +34,14 @@ export class DeadlyDirgeSong extends Song {
     const numAttacks = 1 + traitLevelValue(char, 'DirgeOfCerberus');
 
     for (let i = 0; i < numAttacks; i++) {
-      this.game.damageHelperMagic.magicalAttack(
-        char,
-        sample(enemies) as ICharacter,
-        {
-          atkMsg: 'Your deadly dirge pierces %0!',
-          defMsg: '%0 is singing a deadly dirge!',
-          isOverTime: true,
-          damage: effect.effectInfo.potency,
-          damageClass: DamageClass.Sonic,
-          attackNum: i,
-        },
-      );
+      combatMagicalAttack(this.game, char, sample(enemies) as ICharacter, {
+        atkMsg: 'Your deadly dirge pierces %0!',
+        defMsg: '%0 is singing a deadly dirge!',
+        isOverTime: true,
+        damage: effect.effectInfo.potency,
+        damageClass: DamageClass.Sonic,
+        attackNum: i,
+      });
 
       // Remove anybody who died after the last attack
       enemies = enemies.filter((enemy) => !isDead(enemy));

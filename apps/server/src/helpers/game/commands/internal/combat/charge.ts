@@ -1,5 +1,9 @@
 import { isWeapon } from '@lotr/content';
-import { SkillCommand, movementMoveTowards } from '@lotr/core';
+import {
+  SkillCommand,
+  movementMoveTowards,
+  combatPhysicalAttack,
+} from '@lotr/core';
 import { getEffect } from '@lotr/effects';
 import type {
   ICharacter,
@@ -66,6 +70,6 @@ export class ChargeCommand extends SkillCommand {
       return this.sendMessage(user, 'That target is too far away!');
     }
 
-    this.game.combatHelper.physicalAttack(user, target, opts);
+    combatPhysicalAttack(this.game, user, target, opts);
   }
 }

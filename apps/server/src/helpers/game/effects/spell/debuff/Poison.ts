@@ -1,5 +1,5 @@
 import { traitLevel } from '@lotr/content';
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, combatMagicalAttack } from '@lotr/core';
 import { calcSkillLevelForCharacter } from '@lotr/exp';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass, Skill, Stat } from '@lotr/interfaces';
@@ -32,7 +32,7 @@ export class Poison extends Effect {
       caster = mapState?.getCharacterByUUID(effect.sourceUUID) ?? undefined;
     }
 
-    this.game.combatHelper.magicalAttack(caster, char, {
+    combatMagicalAttack(this.game, caster, char, {
       damage: effect.effectInfo.potency,
       damageClass: DamageClass.Poison,
       isOverTime: true,

@@ -7,6 +7,7 @@ import { distanceFrom } from '@lotr/shared';
 import { Effect } from '../../../../../models';
 import { messageSendLogToRadius } from '@lotr/messages';
 import { effectRemove } from '@lotr/effects-engine';
+import { combatPhysicalAttack } from '@lotr/core';
 
 export class ParryStance extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -68,7 +69,7 @@ export class ParryStance extends Effect {
       rollInOneHundred(traitLevelValue(char, 'Riposte')) &&
       distanceFrom(char, attacker) === 0
     ) {
-      this.game.combatHelper.physicalAttack(char, attacker);
+      combatPhysicalAttack(this.game, char, attacker);
     }
 
     return Math.floor(

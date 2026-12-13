@@ -1,7 +1,7 @@
 import { random, sample } from 'lodash';
 
 import { getStat, isPlayer, playerExpLose } from '@lotr/characters';
-import { SpellCommand, playerSkillLose } from '@lotr/core';
+import { SpellCommand, playerSkillLose, combatMagicalAttack } from '@lotr/core';
 import type { ICharacter, IPlayer, Skill } from '@lotr/interfaces';
 import { DamageClass, Stat } from '@lotr/interfaces';
 import { diceRoll } from '@lotr/rng';
@@ -33,7 +33,7 @@ export class SkillSuckMedium extends SpellCommand {
       );
     }
 
-    this.game.combatHelper.magicalAttack(executor, target, {
+    combatMagicalAttack(this.game, executor, target, {
       damage,
       damageClass: DamageClass.Physical,
       atkMsg: 'You sucked knowledge from %0!',

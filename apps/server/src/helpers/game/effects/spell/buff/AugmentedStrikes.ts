@@ -3,6 +3,7 @@ import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { rollInOneHundred } from '@lotr/rng';
 import { Effect } from '../../../../../models';
+import { combatMagicalAttack } from '@lotr/core';
 
 export class AugmentedStrikes extends Effect {
   public override outgoing(
@@ -18,7 +19,7 @@ export class AugmentedStrikes extends Effect {
 
     manaDamage(char, 20);
 
-    this.game.damageHelperMagic.magicalAttack(char, target, {
+    combatMagicalAttack(this.game, char, target, {
       atkMsg: 'Your strikes are augmented by arcane energies!',
       defMsg: '%0 hit you with an augmented strike!',
       damage: Math.floor(damageArgs.damage * (effect.effectInfo.potency / 100)),

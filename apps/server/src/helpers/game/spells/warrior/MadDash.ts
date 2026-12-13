@@ -1,4 +1,8 @@
-import { movementMoveTowards, spellPotencyGet } from '@lotr/core';
+import {
+  movementMoveTowards,
+  spellPotencyGet,
+  combatPhysicalAttack,
+} from '@lotr/core';
 import { mana } from '@lotr/characters';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
@@ -17,7 +21,7 @@ export class MadDash extends Spell {
 
     movementMoveTowards(this.game, caster, target);
 
-    this.game.combatHelper.physicalAttack(caster, target, {
+    combatPhysicalAttack(this.game, caster, target, {
       damageMult: maddashPotency,
     });
 

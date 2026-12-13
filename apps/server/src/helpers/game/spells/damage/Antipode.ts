@@ -1,4 +1,4 @@
-import { spellPotencyGet } from '@lotr/core';
+import { spellPotencyGet, combatMagicalAttack } from '@lotr/core';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { DamageClass, SoundEffect } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
@@ -11,7 +11,7 @@ export class Antipode extends Spell {
   ): void {
     if (!caster || !target) return;
 
-    this.game.combatHelper.magicalAttack(caster, target, {
+    combatMagicalAttack(this.game, caster, target, {
       atkMsg: 'You strike %0 with antipodal fire!',
       defMsg: '%0 struck you with antipodal fire!',
       sfx: SoundEffect.CombatHitSpell,
@@ -20,7 +20,7 @@ export class Antipode extends Spell {
       spellData: spellCastArgs.spellData,
     });
 
-    this.game.combatHelper.magicalAttack(caster, target, {
+    combatMagicalAttack(this.game, caster, target, {
       atkMsg: 'You strike %0 with antipodal frost!',
       defMsg: '%0 struck you with antipodal frost!',
       sfx: SoundEffect.CombatHitSpell,

@@ -9,6 +9,7 @@ import { Effect } from '../../../../../models';
 import { messageSendLogToRadius, messageSendVFXToRadius } from '@lotr/messages';
 import { targetGetPossibleAOE } from '@lotr/visibility';
 import { effectRemove } from '@lotr/effects-engine';
+import { combatMagicalAttack } from '@lotr/core';
 
 export class FrostfireMist extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -32,7 +33,7 @@ export class FrostfireMist extends Effect {
     const center = effect.effectInfo.center;
     if (center) {
       targetGetPossibleAOE(char, center, 2, 8).forEach((target) => {
-        this.game.combatHelper.magicalAttack(char, target, {
+        combatMagicalAttack(this.game, char, target, {
           atkMsg: 'You envelop %0 in a cold heat!',
           defMsg: 'You are overtaken by a cold heat.',
           damage: effect.effectInfo.potency,

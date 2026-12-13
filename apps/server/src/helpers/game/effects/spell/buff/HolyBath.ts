@@ -9,6 +9,7 @@ import { Effect } from '../../../../../models';
 import { messageSendLogToRadius, messageSendVFXToRadius } from '@lotr/messages';
 import { targetGetPossibleFriendlyAOE } from '@lotr/visibility';
 import { effectRemove } from '@lotr/effects-engine';
+import { combatMagicalAttack } from '@lotr/core';
 
 export class HolyBath extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -32,7 +33,7 @@ export class HolyBath extends Effect {
     const center = effect.effectInfo.center;
     if (center) {
       targetGetPossibleFriendlyAOE(char, center, 2).forEach((target) => {
-        this.game.combatHelper.magicalAttack(char, target, {
+        combatMagicalAttack(this.game, char, target, {
           atkMsg: 'You bathe %0 in a warm light!',
           defMsg: 'You feel a warm light heal your wounds.',
           damage: -Math.abs(effect.effectInfo.potency),

@@ -1,5 +1,5 @@
 import { isPlayer } from '@lotr/characters';
-import { SpellCommand } from '@lotr/core';
+import { SpellCommand, combatMagicalAttack } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
@@ -26,7 +26,7 @@ export class ShredTwentyPercent extends SpellCommand {
 
     const damage = Math.floor(target.hp.maximum / 5);
 
-    this.game.combatHelper.magicalAttack(executor, target, {
+    combatMagicalAttack(this.game, executor, target, {
       damage,
       damageClass: DamageClass.Sonic,
       atkMsg: 'You shredded the flesh of %0!',

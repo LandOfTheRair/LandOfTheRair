@@ -1,4 +1,4 @@
-import { SkillCommand } from '@lotr/core';
+import { SkillCommand, combatPhysicalAttack } from '@lotr/core';
 import type {
   ICharacter,
   IMacroCommandArgs,
@@ -40,6 +40,6 @@ export class KickCommand extends SkillCommand {
   ): void {
     opts.isKick = true;
     opts.attackRange = 0;
-    this.game.combatHelper.physicalAttack(user, target, opts);
+    combatPhysicalAttack(this.game, user, target, opts);
   }
 }

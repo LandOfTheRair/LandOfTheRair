@@ -1,4 +1,4 @@
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, combatMagicalAttack } from '@lotr/core';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
@@ -13,7 +13,7 @@ export class PiercingScream extends Effect {
       caster = mapState?.getCharacterByUUID(effect.sourceUUID) ?? undefined;
     }
 
-    this.game.combatHelper.magicalAttack(caster, char, {
+    combatMagicalAttack(this.game, caster, char, {
       damage: effect.effectInfo.potency,
       damageClass: DamageClass.Sonic,
       isOverTime: true,

@@ -1,5 +1,9 @@
 import { isWeapon } from '@lotr/content';
-import { SkillCommand, movementMoveTowards } from '@lotr/core';
+import {
+  SkillCommand,
+  movementMoveTowards,
+  combatPhysicalAttack,
+} from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import type {
   ICharacter,
@@ -78,7 +82,7 @@ export class Backstab extends SkillCommand {
   ): void {
     movementMoveTowards(this.game, user, target);
 
-    this.game.combatHelper.physicalAttack(user, target, {
+    combatPhysicalAttack(this.game, user, target, {
       ...opts,
       isBackstab: true,
       attackRange: 0,

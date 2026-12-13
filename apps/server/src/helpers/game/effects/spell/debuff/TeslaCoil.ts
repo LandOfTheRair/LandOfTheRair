@@ -1,4 +1,4 @@
-import { worldGetMapAndState } from '@lotr/core';
+import { worldGetMapAndState, combatMagicalAttack } from '@lotr/core';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { Effect } from '../../../../../models';
@@ -19,7 +19,7 @@ export class TeslaCoil extends Effect {
     );
 
     nearby.forEach((target) => {
-      this.game.combatHelper.magicalAttack(char, target, {
+      combatMagicalAttack(this.game, char, target, {
         damage: effect.effectInfo.potency,
         damageClass: DamageClass.Lightning,
         defMsg: 'Raw electricity courses through your body!',

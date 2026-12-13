@@ -1,6 +1,10 @@
 import { hasEmptyHand } from '@lotr/characters';
 import { itemPropertyGet, traitLevel } from '@lotr/content';
-import { SpellCommand, movementMoveTowards } from '@lotr/core';
+import {
+  SpellCommand,
+  movementMoveTowards,
+  combatPhysicalAttack,
+} from '@lotr/core';
 import { getCurrency } from '@lotr/currency';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
@@ -76,7 +80,7 @@ export class Mug extends SpellCommand {
   override use(char: ICharacter, target: ICharacter): void {
     this.game.stealHelper.trySteal(char, target);
 
-    const res = this.game.combatHelper.physicalAttack(char, target, {
+    const res = combatPhysicalAttack(this.game, char, target, {
       isMug: true,
       attackRange: this.range(),
     });

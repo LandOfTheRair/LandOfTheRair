@@ -1,7 +1,7 @@
 import { sample } from 'lodash';
 
 import { traitLevelValue } from '@lotr/content';
-import { SkillCommand } from '@lotr/core';
+import { SkillCommand, combatPhysicalAttack } from '@lotr/core';
 import type {
   ICharacter,
   IMacroCommandArgs,
@@ -57,7 +57,7 @@ export class ThrowCommand extends SkillCommand {
 
     const numThrows = 1 + traitLevelValue(user, 'Multithrow');
     for (let i = 0; i < numThrows; i++) {
-      this.game.combatHelper.physicalAttack(user, target, opts);
+      combatPhysicalAttack(this.game, user, target, opts);
 
       if (user && target && rollTraitValue(user, 'BouncingThrows')) {
         const nearby = targetGetPossibleAOE(user, user, 4).filter(
@@ -66,7 +66,7 @@ export class ThrowCommand extends SkillCommand {
 
         const bounceTo = sample(nearby);
         if (bounceTo) {
-          this.game.combatHelper.physicalAttack(user, bounceTo, opts);
+          combatPhysicalAttack(this.game, user, bounceTo, opts);
         }
       }
     }

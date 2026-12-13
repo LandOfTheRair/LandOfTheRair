@@ -2,6 +2,7 @@ import { hasEffect } from '@lotr/effects';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
+import { combatMagicalAttack } from '@lotr/core';
 
 export class Shred extends Spell {
   override cast(
@@ -14,7 +15,7 @@ export class Shred extends Spell {
 
     const damage = Math.floor(target.hp.maximum / (spellCastArgs.potency ?? 1));
 
-    this.game.combatHelper.magicalAttack(caster, target, {
+    combatMagicalAttack(this.game, caster, target, {
       damage,
       damageClass: DamageClass.Sonic,
       atkMsg: 'You shred the flesh of %0!',
