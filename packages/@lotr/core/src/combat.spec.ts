@@ -139,14 +139,19 @@ vi.mock('./spellcast', () => ({
     n.log.push(`cast:${spell}:${a.uuid}:${d.uuid}`),
 }));
 
-const game = {
-  damageHelperPhysical: {
-    physicalAttack: (a: ICharacter, d: ICharacter, args: unknown) => {
-      n.log.push({ phys: [a.uuid, d.uuid, args] });
-      return n.physRes;
-    },
+vi.mock('./damagephysical', () => ({
+  damagePhysicalAttack: (
+    _: unknown,
+    a: ICharacter,
+    d: ICharacter,
+    args: unknown,
+  ) => {
+    n.log.push({ phys: [a.uuid, d.uuid, args] });
+    return n.physRes;
   },
-} as unknown as IServerGame;
+}));
+
+const game = {} as unknown as IServerGame;
 
 function charMake(uuid: string, extra: Record<string, unknown> = {}) {
   return {

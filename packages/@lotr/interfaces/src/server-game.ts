@@ -450,10 +450,6 @@ export interface IDialogActionHelper extends IGameService {
 }
 
 // Combat and character helper interfaces
-export interface IDamageHelperPhysical extends IGameService {
-  physicalAttack(attacker: ICharacter, defender: ICharacter, args: any): any;
-}
-
 export interface IMovementHelper extends IGameService {}
 
 export interface IItemHelper extends IGameService {
@@ -607,7 +603,6 @@ export interface IServerGame {
   dialogActionHelper: IDialogActionHelper;
 
   // Combat and character helpers
-  damageHelperPhysical: IDamageHelperPhysical;
   movementHelper: IMovementHelper;
   itemHelper: IItemHelper;
   npcHelper: INPCHelper;

@@ -52,6 +52,7 @@ import { transmissionResponseSendPlayer } from '@lotr/transmission';
 import { targetGetPossibleAOE } from '@lotr/visibility';
 import { worldGetMapAndState } from '@lotr/world';
 import { agroAdd } from './agro';
+import { damagePhysicalAttack } from './damagephysical';
 import { deathDie, deathKill } from './death';
 import { itemConditionLose } from './itemcondition';
 import { spellCast } from './spellcast';
@@ -668,11 +669,7 @@ export function combatPhysicalAttack(
   defender: ICharacter,
   args: PhysicalAttackArgs = {},
 ): PhysicalAttackReturn {
-  const res = game.damageHelperPhysical.physicalAttack(
-    attacker,
-    defender,
-    args,
-  );
+  const res = damagePhysicalAttack(game, attacker, defender, args);
 
   const gainsManaOnHitOrDodge = settingClassConfigGet<'gainsManaOnHitOrDodge'>(
     attacker.baseClass,
