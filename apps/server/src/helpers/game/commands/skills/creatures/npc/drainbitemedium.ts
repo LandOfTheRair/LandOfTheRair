@@ -1,5 +1,5 @@
 import { getStat, isPlayer } from '@lotr/characters';
-import { SpellCommand } from '@lotr/core';
+import { SpellCommand, spellCast } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
 import { DamageClass, Stat } from '@lotr/interfaces';
 import { diceRoll } from '@lotr/rng';
@@ -30,7 +30,7 @@ export class DrainBiteMedium extends SpellCommand {
       defMsg: '%0 bit you!',
     });
 
-    this.game.spellManager.castSpell('Drain', executor, target, {
+    spellCast(this.game, 'Drain', executor, target, {
       potency: random(5, 7) * executor.level,
       chance: 100,
     });

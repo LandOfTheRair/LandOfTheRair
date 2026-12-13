@@ -1,3 +1,4 @@
+import { spellCast, spellCastVFX } from './spellcast';
 import { isNumber, uniq } from 'lodash';
 
 import type {
@@ -401,7 +402,7 @@ export class SpellCommand extends SkillCommand {
       const map = primaryTarget?.map ?? caster?.map ?? '';
 
       if (x > 0 && y > 0 && map) {
-        this.game.spellManager.castSpellVFX(this.spellRef, caster, x, y, map);
+        spellCastVFX(this.spellRef, caster, x, y, map);
       }
     }
 
@@ -557,7 +558,8 @@ export class SpellCommand extends SkillCommand {
         hitTarget = caster;
       }
 
-      this.game.spellManager.castSpell(
+      spellCast(
+        this.game,
         this.spellRef,
         caster,
         hitTarget,

@@ -81,6 +81,9 @@ import {
   worldItemDropLocationGet,
   movementFaceTowards,
   itemConditionLose,
+  playerSkillFlag,
+  playerSkillGainCurrent,
+  spellCast,
 } from '@lotr/core';
 
 interface WeaponAttackStats {
@@ -1256,7 +1259,7 @@ export class DamageHelperPhysical extends BaseService {
 
     // if we can prone a target, we prone a target
     if (!hasFleetOfFoot && proneChance > 0 && rollInOneHundred(proneChance)) {
-      this.game.spellManager.castSpell('Push', undefined, defender, {
+      spellCast(this.game, 'Push', undefined, defender, {
         potency: 999,
         chance: proneChance,
       });
@@ -1406,10 +1409,7 @@ export class DamageHelperPhysical extends BaseService {
         flagSkills.push(Skill.Thievery);
       }
 
-      this.game.playerHelper.flagSkill(
-        attacker as IPlayer,
-        flagSkills as Skill[],
-      );
+      playerSkillFlag(attacker as IPlayer, flagSkills as Skill[]);
     }
 
     // if we have ammo equipped, shoot it if our weapon is pew-pew
@@ -1729,10 +1729,7 @@ export class DamageHelperPhysical extends BaseService {
     if (totalDamageDealt <= 0) return { noDamage: true };
 
     if (isAttackerPlayer && canGainSkillFromTarget(defender)) {
-      this.game.playerHelper.gainCurrentSkills(
-        attacker as IPlayer,
-        1 / (args.numAttacks ?? 1),
-      );
+      playerSkillGainCurrent(attacker as IPlayer, 1 / (args.numAttacks ?? 1));
     }
 
     return {
@@ -1759,7 +1756,7 @@ export class DamageHelperPhysical extends BaseService {
         });
       }
     } else {
-      this.game.spellManager.castSpell(effect.name, attacker, defender, {
+      spellCast(this.game, effect.name, attacker, defender, {
         potency: effect.potency,
         chance: effect.chance ?? 100,
       });

@@ -1,3 +1,4 @@
+import { spellCooldownReset } from '@lotr/core';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
@@ -15,7 +16,7 @@ export class Wellspring extends Spell {
     const rightHand = caster?.items.equipment[ItemSlot.RightHand];
     if (rightHand) {
       this.sendMessage(caster, { message: 'You need to empty right hand!' });
-      this.game.spellManager.resetCooldown(caster, 'Wellspring');
+      spellCooldownReset(caster, 'Wellspring');
       return;
     }
 

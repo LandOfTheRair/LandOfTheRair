@@ -3,6 +3,8 @@ import { Skill, Stat } from '@lotr/interfaces';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   playerSkillCanGainOnMap,
+  playerSkillFlag,
+  playerSkillGainCurrent,
   playerSkillGain,
   playerSkillLose,
   playerSkillTryGain,
@@ -18,6 +20,7 @@ const k = vi.hoisted(() => ({
   maxSkill: 1000,
   maxMapSkill: 100 as number | undefined,
   levelOf: (n: number) => Math.floor(n / 10),
+  settings: {} as Record<string, any>,
 }));
 
 vi.mock('@lotr/characters', () => ({
@@ -28,6 +31,7 @@ vi.mock('@lotr/characters', () => ({
   isPlayer: () => k.player,
 }));
 vi.mock('@lotr/content', () => ({
+  settingGameGet: (cat: string, key: string) => k.settings[`${cat}.${key}`],
   settingGetMaxSkillExp: () => k.maxSkill,
 }));
 vi.mock('@lotr/exp', () => ({
@@ -60,6 +64,7 @@ beforeEach(() => {
     maxSkill: 1000,
     maxMapSkill: 100,
     levelOf: (n: number) => Math.floor(n / 10),
+    settings: {},
   });
 });
 
@@ -160,5 +165,87 @@ describe('playerSkillTryGain', () => {
     const q = makePlayer({ sword: 100 });
     playerSkillTryGain(q, Skill.Sword, 20);
     expect(q.skills['sword' as Skill]).toBe(101);
+  });
+});
+
+describe('playerSkillFlag', () => {
+  it('flags one or many skills and sets skill ticks', () => {
+    const p = makePlayer() as IPlayer & { flaggedSkills: Skill[] };
+    playerSkillFlag(p, Skill.Sword);
+    expect(p.flaggedSkills).toEqual([Skill.Sword]);
+    expect(p.skillTicks).toBe(30);
+
+    k.settings['character.skillActiveTicks'] = 12;
+    playerSkillFlag(p, [Skill.Sword, Skill.Mace]);
+    expect(p.flaggedSkills).toEqual([Skill.Sword, Skill.Mace]);
+    expect(p.skillTicks).toBe(12);
+
+    p.skillTicks = 0;
+    playerSkillFlag(p, []);
+    expect(p.flaggedSkills).toEqual([]);
+    expect(p.skillTicks).toBe(0);
+  });
+
+  it('ignores non-players', () => {
+    k.player = false;
+    const p = makePlayer();
+    playerSkillFlag(p, Skill.Sword);
+    expect(p.flaggedSkills).toBeUndefined();
+  });
+});
+
+describe('playerSkillGainCurrent', () => {
+  const gains = (flagged: Skill[] | undefined, n: number) => {
+    const p = makePlayer();
+    p.flaggedSkills = flagged as Skill[];
+    playerSkillGainCurrent(p, n);
+    return p.skills;
+  };
+
+  it('splits gains across one to four flagged skills', () => {
+    expect(gains(undefined, 100)).toEqual({});
+    expect(gains([], 100)).toEqual({});
+    expect(gains([Skill.Sword], 100)).toEqual({ sword: expect.closeTo(100) });
+    expect(gains([Skill.Sword, Skill.Mace], 100)).toEqual({
+      sword: expect.closeTo(75),
+      mace: expect.closeTo(25),
+    });
+    expect(gains([Skill.Sword, Skill.Mace, Skill.Dagger], 100)).toEqual({
+      sword: expect.closeTo(55),
+      mace: expect.closeTo(25),
+      dagger: expect.closeTo(20),
+    });
+    expect(
+      gains([Skill.Sword, Skill.Mace, Skill.Dagger, Skill.Axe], 100),
+    ).toEqual({
+      sword: expect.closeTo(45),
+      mace: expect.closeTo(25),
+      dagger: expect.closeTo(15),
+      axe: expect.closeTo(15),
+    });
+  });
+
+  it('uses the skill gain settings', () => {
+    k.settings = {
+      'skillgain.one': [2],
+      'skillgain.two': [3, 4],
+      'skillgain.three': [5, 6, 7],
+      'skillgain.four': [8, 9, 10, 11],
+    };
+    k.maxMapSkill = 100000;
+    k.maxSkill = 100000;
+    expect(gains([Skill.Sword], 10)).toEqual({ sword: 20 });
+    expect(gains([Skill.Sword, Skill.Mace], 10)).toEqual({
+      sword: 30,
+      mace: 40,
+    });
+    expect(gains([Skill.Sword, Skill.Mace, Skill.Dagger], 10)).toEqual({
+      sword: 50,
+      mace: 60,
+      dagger: 70,
+    });
+    expect(
+      gains([Skill.Sword, Skill.Mace, Skill.Dagger, Skill.Axe], 10),
+    ).toEqual({ sword: 80, mace: 90, dagger: 100, axe: 110 });
   });
 });

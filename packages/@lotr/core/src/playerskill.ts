@@ -4,7 +4,7 @@ import {
   isDead,
   isPlayer,
 } from '@lotr/characters';
-import { settingGetMaxSkillExp } from '@lotr/content';
+import { settingGameGet, settingGetMaxSkillExp } from '@lotr/content';
 import type { Player } from '@lotr/db';
 import { calcSkillLevelForCharacter } from '@lotr/exp';
 import type { IPlayer } from '@lotr/interfaces';
@@ -93,4 +93,54 @@ export function playerSkillTryGain(
   }
 
   playerSkillGain(player, skill, skillGained);
+}
+
+// flag a certain skill for a player
+export function playerSkillFlag(player: IPlayer, skill: Skill | Skill[]): void {
+  if (!isPlayer(player)) return;
+
+  player.flaggedSkills = Array.isArray(skill) ? skill : [skill];
+
+  if (skill.length !== 0) {
+    player.skillTicks = settingGameGet('character', 'skillActiveTicks') ?? 30;
+  }
+}
+
+// gain all currently flagged skills
+export function playerSkillGainCurrent(
+  player: IPlayer,
+  skillGained: number,
+): void {
+  if (!player.flaggedSkills || !player.flaggedSkills.length) return;
+
+  const [primary, secondary, tertiary, quaternary] = player.flaggedSkills as [
+    Skill,
+    Skill,
+    Skill,
+    Skill,
+  ];
+
+  if (quaternary) {
+    const skillgain = settingGameGet('skillgain', 'four') ?? [];
+    playerSkillTryGain(player, primary, skillGained * (skillgain[0] ?? 0.45));
+    playerSkillTryGain(player, secondary, skillGained * (skillgain[1] ?? 0.25));
+    playerSkillTryGain(player, tertiary, skillGained * (skillgain[2] ?? 0.15));
+    playerSkillTryGain(
+      player,
+      quaternary,
+      skillGained * (skillgain[3] ?? 0.15),
+    );
+  } else if (tertiary) {
+    const skillgain = settingGameGet('skillgain', 'three') ?? [];
+    playerSkillTryGain(player, primary, skillGained * (skillgain[0] ?? 0.55));
+    playerSkillTryGain(player, secondary, skillGained * (skillgain[1] ?? 0.25));
+    playerSkillTryGain(player, tertiary, skillGained * (skillgain[2] ?? 0.2));
+  } else if (secondary) {
+    const skillgain = settingGameGet('skillgain', 'two') ?? [];
+    playerSkillTryGain(player, primary, skillGained * (skillgain[0] ?? 0.75));
+    playerSkillTryGain(player, secondary, skillGained * (skillgain[1] ?? 0.25));
+  } else {
+    const skillgain = settingGameGet('skillgain', 'one') ?? [];
+    playerSkillTryGain(player, primary, skillGained * (skillgain[0] ?? 1));
+  }
 }

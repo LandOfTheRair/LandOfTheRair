@@ -1,3 +1,4 @@
+import { spellCast } from '@lotr/core';
 import { getSkillLevel, mana } from '@lotr/characters';
 import { itemPropertyGet } from '@lotr/content';
 import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
@@ -62,7 +63,7 @@ export class RageStance extends Effect {
       rollTraitValue(char, 'ViciousAssault') &&
       distanceFrom(char, target) === 0
     ) {
-      this.game.spellManager.castSpell('Cleave', char, target);
+      spellCast(this.game, 'Cleave', char, target);
     }
   }
 }

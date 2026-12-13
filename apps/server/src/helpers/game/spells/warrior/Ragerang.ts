@@ -1,3 +1,4 @@
+import { spellPotencyGet } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
@@ -11,11 +12,7 @@ export class Ragerang extends Spell {
     if (!caster || !target) return;
 
     const ragerangData = spellGet('Ragerang', `RR:${caster?.name}`)!;
-    const ragerangPotency = this.game.spellManager.getPotency(
-      caster,
-      caster,
-      ragerangData,
-    );
+    const ragerangPotency = spellPotencyGet(caster, caster, ragerangData);
 
     this.game.combatHelper.physicalAttack(caster, target, {
       isThrow: true,

@@ -2,7 +2,7 @@ import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { MessageType } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
-import { agroAdd } from '@lotr/core';
+import { agroAdd, spellPotencyGet } from '@lotr/core';
 
 export class Provoke extends Spell {
   override cast(
@@ -28,11 +28,7 @@ export class Provoke extends Spell {
     agroAdd(
       caster,
       target,
-      this.game.spellManager.getPotency(
-        caster,
-        target,
-        spellCastArgs.spellData,
-      ),
+      spellPotencyGet(caster, target, spellCastArgs.spellData),
     );
   }
 }

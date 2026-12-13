@@ -20,6 +20,7 @@ import {
   worldGetMapAndState,
   agroAdd,
   itemConditionLose,
+  spellCast,
 } from '@lotr/core';
 import { getEffect, hasEffect } from '@lotr/effects';
 import type {
@@ -102,7 +103,7 @@ export class CombatHelper extends BaseService {
       drainChance > 0 &&
       rollInOneHundred(drainChance)
     ) {
-      this.game.spellManager.castSpell('Drain', attacker, defender);
+      spellCast(this.game, 'Drain', attacker, defender);
     }
 
     const asperChance = traitLevelValue(attacker, 'AsperSlash');
@@ -111,7 +112,7 @@ export class CombatHelper extends BaseService {
       asperChance > 0 &&
       rollInOneHundred(asperChance)
     ) {
-      this.game.spellManager.castSpell('Asper', attacker, defender);
+      spellCast(this.game, 'Asper', attacker, defender);
     }
 
     attacker.lastTargetUUID = defender.uuid;

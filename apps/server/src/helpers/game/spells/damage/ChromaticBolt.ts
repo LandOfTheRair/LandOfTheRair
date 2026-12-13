@@ -1,3 +1,4 @@
+import { spellPotencyGet } from '@lotr/core';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { DamageClass, SoundEffect } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
@@ -10,11 +11,7 @@ export class ChromaticBolt extends Spell {
   ): void {
     if (!caster || !target) return;
 
-    const damage = this.game.spellManager.getPotency(
-      caster,
-      target,
-      spellCastArgs.spellData,
-    );
+    const damage = spellPotencyGet(caster, target, spellCastArgs.spellData);
 
     this.game.combatHelper.magicalAttack(caster, target, {
       atkMsg: 'You strike %0 with chromatic fire!',

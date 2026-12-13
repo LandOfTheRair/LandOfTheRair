@@ -1,3 +1,4 @@
+import { spellCooldownReset } from '@lotr/core';
 import { getSkillLevel } from '@lotr/characters';
 import { itemSetOwner, traitLevelValue, itemCreate } from '@lotr/content';
 import type { ICharacter, IPlayer, SpellCastArgs } from '@lotr/interfaces';
@@ -18,7 +19,7 @@ export class ConjureHealing extends Spell {
       this.sendMessage(caster, {
         message: 'You need to empty your right hand!',
       });
-      this.game.spellManager.resetCooldown(caster, 'ConjureHealing');
+      spellCooldownReset(caster, 'ConjureHealing');
       return;
     }
 

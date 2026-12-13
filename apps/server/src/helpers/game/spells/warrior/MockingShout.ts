@@ -1,4 +1,8 @@
-import { worldMapStateGetForCharacter, agroAdd } from '@lotr/core';
+import {
+  worldMapStateGetForCharacter,
+  agroAdd,
+  spellPotencyGet,
+} from '@lotr/core';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { messageSendSimple } from '@lotr/messages';
@@ -23,11 +27,7 @@ export class MockingShout extends Spell {
         agroAdd(
           caster,
           foundTarget,
-          this.game.spellManager.getPotency(
-            caster,
-            target,
-            spellCastArgs.spellData,
-          ),
+          spellPotencyGet(caster, target, spellCastArgs.spellData),
         );
       });
   }

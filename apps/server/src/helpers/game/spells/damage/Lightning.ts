@@ -1,3 +1,4 @@
+import { spellCast } from '@lotr/core';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 
@@ -9,6 +10,6 @@ export class Lightning extends Spell {
   ): void {
     if (!target) return;
 
-    this.game.spellManager.castSpell('Push', undefined, target);
+    spellCast(this.game, 'Push', undefined, target);
   }
 }

@@ -6,7 +6,7 @@ import { Effect } from '../../../../../models';
 import { messageSendLogToRadius } from '@lotr/messages';
 import { spellGet } from '@lotr/content';
 import { effectRemoveByName } from '@lotr/effects-engine';
-import { commandRegistryGet } from '@lotr/core';
+import { commandRegistryGet, spellPotencyGet } from '@lotr/core';
 
 // missiles can't carry the reflect flag, so two wizards would retaliate forever
 const retaliatingUUIDs = new Set<string>();
@@ -25,16 +25,8 @@ export class WizardStance extends Effect {
     const absorptionData = spellGet('Absorption', `WS:${char.name}`)!;
     const protectionData = spellGet('Protection', `WS:${char.name}`)!;
 
-    const absorptionPotency = this.game.spellManager.getPotency(
-      char,
-      char,
-      absorptionData,
-    );
-    const protectionPotency = this.game.spellManager.getPotency(
-      char,
-      char,
-      protectionData,
-    );
+    const absorptionPotency = spellPotencyGet(char, char, absorptionData);
+    const protectionPotency = spellPotencyGet(char, char, protectionData);
 
     effect.effectInfo.statChanges = {
       [Stat.PhysicalResist]: Math.floor(protectionPotency * 1.5),

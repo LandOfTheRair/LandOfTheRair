@@ -1,4 +1,5 @@
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
+import { spellPotencyGet } from '@lotr/core';
 import type { IServerGame } from '@lotr/interfaces';
 
 import type {
@@ -154,7 +155,7 @@ export class Spell implements BaseSpell {
     target: ICharacter | undefined,
     spellData: ISpellData,
   ): number {
-    return this.game.spellManager.getPotency(caster, target, spellData);
+    return spellPotencyGet(caster, target, spellData);
   }
 
   public showAoEVFX(

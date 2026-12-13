@@ -1,4 +1,4 @@
-import { movementMoveTowards } from '@lotr/core';
+import { movementMoveTowards, spellPotencyGet } from '@lotr/core';
 import { mana } from '@lotr/characters';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
@@ -13,11 +13,7 @@ export class MadDash extends Spell {
     if (!caster || !target) return;
 
     const maddashData = spellGet('MadDash', `MD:${caster?.name}`)!;
-    const maddashPotency = this.game.spellManager.getPotency(
-      caster,
-      caster,
-      maddashData,
-    );
+    const maddashPotency = spellPotencyGet(caster, caster, maddashData);
 
     movementMoveTowards(this.game, caster, target);
 

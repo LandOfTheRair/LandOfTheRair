@@ -30,6 +30,7 @@ import {
   teleportToRespawnPoint,
   playerSkillCanGainOnMap,
   playerSkillLose,
+  playerSkillGainCurrent,
 } from '@lotr/core';
 import { getCurrency, loseCurrency } from '@lotr/currency';
 import { hasEffect } from '@lotr/effects';
@@ -208,10 +209,7 @@ export class DeathHelper extends BaseService {
       rewarded.flaggedSkills = (rewarded.flaggedSkills || []).filter((x) =>
         playerSkillCanGainOnMap(rewarded, x),
       );
-      this.game.playerHelper.gainCurrentSkills(
-        rewarded,
-        npc.skillOnKill * multiplier,
-      );
+      playerSkillGainCurrent(rewarded, npc.skillOnKill * multiplier);
 
       npc.allegianceMods.forEach(({ delta, allegiance }) => {
         playerReputationModify(rewarded, allegiance, delta);

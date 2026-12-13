@@ -10,7 +10,12 @@ import {
   traitLevelValue,
   itemReroll,
 } from '@lotr/content';
-import { worldGetMapAndState, commandRegistryGet } from '@lotr/core';
+import {
+  worldGetMapAndState,
+  commandRegistryGet,
+  spellCast,
+  spellRefGet,
+} from '@lotr/core';
 import type {
   ICharacter,
   IGroundItem,
@@ -83,7 +88,8 @@ export class TrapHelper extends BaseService {
         { x: target.x, y: target.y, map: target.map },
       );
     } else {
-      this.game.spellManager.castSpell(
+      spellCast(
+        this.game,
         trapEffect.name,
         caster,
         target,
@@ -113,7 +119,7 @@ export class TrapHelper extends BaseService {
     trapEffect.range = trapEffect.range ?? 0;
     trap.mods.trapEffect = trapEffect;
 
-    const spellRef = this.game.spellManager.getSpell(trapEffect.name);
+    const spellRef = spellRefGet(trapEffect.name);
     const calculatedValues = spellRef.getOverrideEffectInfo(
       placer,
       undefined,

@@ -26,6 +26,7 @@ import {
 import {
   transmissionSendResponseToAccount,
   worldGetMapAndState,
+  spellCast,
 } from '@lotr/core';
 import { calcTradeskillLevelForCharacter } from '@lotr/exp';
 import { canUseItem } from '@lotr/shared';
@@ -306,7 +307,7 @@ export class ItemHelper extends BaseService implements IItemHelper {
 
       // an item with uses (ring, scroll) will cast instead of apply directly
       if (useEffect.uses) {
-        this.game.spellManager.castSpell(useEffect.name, player, player, {
+        spellCast(this.game, useEffect.name, player, player, {
           duration: duration ?? 10,
           potency,
           extra: extraData,

@@ -1,3 +1,4 @@
+import { spellCast } from '@lotr/core';
 import { sample } from 'lodash';
 
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
@@ -19,12 +20,12 @@ export class MagicMissile extends Spell {
 
       const bounceTo = sample(nearby);
       if (bounceTo) {
-        this.game.spellManager.castSpell('MagicMissile', caster, bounceTo);
+        spellCast(this.game, 'MagicMissile', caster, bounceTo);
       }
     }
 
     if (caster && target && rollTraitValue(caster, 'DispellingMissiles')) {
-      this.game.spellManager.castSpell('Dispel', caster, target);
+      spellCast(this.game, 'Dispel', caster, target);
     }
   }
 }

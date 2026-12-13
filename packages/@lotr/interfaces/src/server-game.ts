@@ -532,42 +532,15 @@ export interface ICharacterHelper extends IGameService {
 export interface IPlayerHelper extends IGameService {
   reformatPlayerBeforeSave(player: any): void;
   tick(player: any, type: 'fast' | 'slow', tick: number): void;
-  flagSkill(player: IPlayer, skill: any): void;
   canGainExpOnMap(player: IPlayer): boolean;
   expMultiplierForMap(player: IPlayer): number;
   gainTradeskill(player: IPlayer, tradeskill: any, amount: number): void;
-  gainCurrentSkills(player: IPlayer, skillGained: number): void;
   doSuccor(player: IPlayer, succorInfo: any): void;
 }
 
 export interface IGroundManager extends IGameService {}
 
-export interface ISpellManager extends IGameService {
-  getSpell(key: string): any;
-  getPotency(
-    caster: ICharacter | undefined,
-    target: ICharacter | undefined,
-    spellData: ISpellData,
-  ): number;
-  resetCooldown(character: ICharacter, spellName: string): void;
-  castSpell(
-    spell: string,
-    caster: ICharacter | undefined,
-    target?: ICharacter | undefined,
-    override?: Partial<IItemEffect>,
-    callbacks?: any,
-    originalArgs?: Partial<IMacroCommandArgs>,
-    targetsPosition?: { x: number; y: number; map: string },
-  ): void;
-
-  castSpellVFX(
-    spell: string,
-    caster: ICharacter | undefined,
-    x: number,
-    y: number,
-    map: string,
-  ): void;
-}
+export interface ISpellManager extends IGameService {}
 
 export interface IPartyManager extends IGameService {
   tick(timer: any): void;

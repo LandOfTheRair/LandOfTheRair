@@ -1,3 +1,4 @@
+import { spellPotencyGet } from '@lotr/core';
 import { spellGet } from '@lotr/content';
 import { hasEffect } from '@lotr/effects';
 import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
@@ -28,7 +29,7 @@ export class RosebushAura extends Effect {
         effect: {
           duration: 10,
           extra: {
-            potency: this.game.spellManager.getPotency(char, char, spellData),
+            potency: spellPotencyGet(char, char, spellData),
           },
         },
       });

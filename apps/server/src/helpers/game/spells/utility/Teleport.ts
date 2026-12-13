@@ -4,6 +4,7 @@ import {
   worldGetMapAndState,
   teleport,
   teleportLocationsShow,
+  spellCooldownReset,
 } from '@lotr/core';
 import type { ICharacter, IPlayer, SpellCastArgs } from '@lotr/interfaces';
 import { SoundEffect } from '@lotr/interfaces';
@@ -27,7 +28,7 @@ export class Teleport extends Spell {
         message: 'Something distracts your focus.',
       });
 
-      this.game.spellManager.resetCooldown(caster, 'Teleport');
+      spellCooldownReset(caster, 'Teleport');
       return;
     }
 
@@ -36,7 +37,7 @@ export class Teleport extends Spell {
       mana(caster, 100);
       teleportLocationsShow(caster as IPlayer);
 
-      this.game.spellManager.resetCooldown(caster, 'Teleport');
+      spellCooldownReset(caster, 'Teleport');
       return;
     }
 
@@ -49,7 +50,7 @@ export class Teleport extends Spell {
         message: 'You do not know a location with that name!',
       });
 
-      this.game.spellManager.resetCooldown(caster, 'Teleport');
+      spellCooldownReset(caster, 'Teleport');
       return;
     }
 

@@ -7,7 +7,6 @@ import {
   hasLearned,
   hasLearnedFromItem,
   isDead,
-  isPlayer,
   achievementsCheckAll,
   characterTick,
 } from '@lotr/characters';
@@ -20,7 +19,7 @@ import {
   teleport,
   teleportToRespawnPoint,
   movementDance,
-  playerSkillTryGain,
+  playerSkillFlag,
 } from '@lotr/core';
 import { hasEffect } from '@lotr/effects';
 import { calcTradeskillLevelForCharacter } from '@lotr/exp';
@@ -29,7 +28,6 @@ import type {
   IPlayer,
   ISuccorInfo,
   Tradeskill,
-  Skill,
 } from '@lotr/interfaces';
 import { Stat } from '@lotr/interfaces';
 import { consoleLog, logCrashContextEntry } from '@lotr/logger';
@@ -78,7 +76,7 @@ export class PlayerHelper extends BaseService {
       if (player.skillTicks > 0) {
         player.skillTicks--;
         if (player.skillTicks <= 0 && player.flaggedSkills.length > 0) {
-          this.game.playerHelper.flagSkill(player, []);
+          playerSkillFlag(player, []);
         }
       }
     }
@@ -187,17 +185,6 @@ export class PlayerHelper extends BaseService {
     }
   }
 
-  // flag a certain skill for a player
-  public flagSkill(player: IPlayer, skill: Skill | Skill[]): void {
-    if (!isPlayer(player)) return;
-
-    player.flaggedSkills = Array.isArray(skill) ? skill : [skill];
-
-    if (skill.length !== 0) {
-      player.skillTicks = settingGameGet('character', 'skillActiveTicks') ?? 30;
-    }
-  }
-
   // whether or not the player can get xp on the current map
   public canGainExpOnMap(player: IPlayer): boolean {
     const map = worldGetMapAndState(player.map)?.map;
@@ -239,53 +226,6 @@ export class PlayerHelper extends BaseService {
 
     if (oldSkillValue !== newSkillValue && newSkillValue % 5 === 0) {
       achievementsCheckAll(player as Player);
-    }
-  }
-
-  // gain all currently flagged skills
-  public gainCurrentSkills(player: IPlayer, skillGained: number): void {
-    if (!player.flaggedSkills || !player.flaggedSkills.length) return;
-
-    const [primary, secondary, tertiary, quaternary] = player.flaggedSkills;
-
-    if (quaternary) {
-      const skillgain = settingGameGet('skillgain', 'four') ?? [];
-      playerSkillTryGain(player, primary, skillGained * (skillgain[0] ?? 0.45));
-      playerSkillTryGain(
-        player,
-        secondary,
-        skillGained * (skillgain[1] ?? 0.25),
-      );
-      playerSkillTryGain(
-        player,
-        tertiary,
-        skillGained * (skillgain[2] ?? 0.15),
-      );
-      playerSkillTryGain(
-        player,
-        quaternary,
-        skillGained * (skillgain[3] ?? 0.15),
-      );
-    } else if (tertiary) {
-      const skillgain = settingGameGet('skillgain', 'three') ?? [];
-      playerSkillTryGain(player, primary, skillGained * (skillgain[0] ?? 0.55));
-      playerSkillTryGain(
-        player,
-        secondary,
-        skillGained * (skillgain[1] ?? 0.25),
-      );
-      playerSkillTryGain(player, tertiary, skillGained * (skillgain[2] ?? 0.2));
-    } else if (secondary) {
-      const skillgain = settingGameGet('skillgain', 'two') ?? [];
-      playerSkillTryGain(player, primary, skillGained * (skillgain[0] ?? 0.75));
-      playerSkillTryGain(
-        player,
-        secondary,
-        skillGained * (skillgain[1] ?? 0.25),
-      );
-    } else {
-      const skillgain = settingGameGet('skillgain', 'one') ?? [];
-      playerSkillTryGain(player, primary, skillGained * (skillgain[0] ?? 1));
     }
   }
 
