@@ -8,6 +8,7 @@ import { Effect } from '../../../../../models';
 import { messageSendLogToRadius, messageSendVFXToRadius } from '@lotr/messages';
 import { targetGetPossibleAOE } from '@lotr/visibility';
 import { effectAdd } from '@lotr/effects-engine';
+import { worldVFXTilesGet } from '@lotr/core';
 
 export class Heathaze extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -58,7 +59,7 @@ export class Heathaze extends Effect {
   private sendVFX(char: ICharacter, effect: IStatusEffect) {
     messageSendVFXToRadius(char, 7, {
       vfx: VisualEffect.HeatMistFull,
-      vfxTiles: this.game.messageHelper.getVFXTilesForTile(char, 1),
+      vfxTiles: worldVFXTilesGet(char, 1),
       vfxTimeout: 1500,
     });
   }

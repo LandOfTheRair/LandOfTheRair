@@ -16,6 +16,7 @@ import {
   worldMapsActiveGet,
   worldMapsActiveHashGet,
   worldMapsInitAll,
+  partyTick,
 } from '@lotr/core';
 import type { IServerGame } from '@lotr/interfaces';
 import { consoleError, consoleLog, consoleWarn } from '@lotr/logger';
@@ -26,7 +27,6 @@ import { GameEvent } from '../../interfaces';
 import type { BaseService } from '../../models/BaseService';
 import { EmailHelper, SubscriptionHelper } from '../account';
 import { MigrationHelper, MovementHelper, NPCHelper } from '../character';
-import { PartyManager } from '../character/PartyManager';
 import {
   ContentLoader,
   EffectManager,
@@ -36,7 +36,7 @@ import {
 } from '../data';
 import { ModKitManager } from '../data/ModKitManager';
 import { TestHelper } from '../data/TestHelper';
-import { CommandHandler, MessageHelper, PlayerManager } from '../game';
+import { CommandHandler, PlayerManager } from '../game';
 import { DynamicEventHelper } from '../game/tools';
 import { GuildManager } from '../guild';
 import { CharacterRoller, DiscordHelper, LobbyManager } from '../lobby';
@@ -114,9 +114,7 @@ export class Game implements IServerGame {
     public npcHelper: NPCHelper,
     public groundManager: GroundManager,
     public spellManager: SpellManager,
-    public partyManager: PartyManager,
 
-    public messageHelper: MessageHelper,
     public dynamicEventHelper: DynamicEventHelper,
     public commandHandler: CommandHandler,
 
@@ -189,8 +187,6 @@ export class Game implements IServerGame {
         'characterRoller',
         'movementHelper',
         'npcHelper',
-        'partyManager',
-        'messageHelper',
         'testHelper',
       ],
     };
@@ -356,7 +352,7 @@ export class Game implements IServerGame {
       if (this.ticksElapsed % 10 === 0) {
         section('slowTick', () => this.playerManager.slowTick(timer, trueTick));
         section('groundTick', () => groundTick(timer, worldMapsActiveGet()));
-        section('partyTick', () => this.partyManager.tick(timer));
+        section('partyTick', () => partyTick(timer));
       }
 
       // spawner tick - manage/generate spawners

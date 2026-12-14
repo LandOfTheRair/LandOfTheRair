@@ -3,6 +3,7 @@ import {
   worldPartyGet,
   worldPlayerGet,
   worldPartyIsInParty,
+  partyJoin,
 } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { cleanPartyName } from '@lotr/shared';
@@ -30,7 +31,7 @@ export class PartyJoin extends MacroCommand {
       return this.sendMessage(player, 'You do not see the leader!');
     }
 
-    this.game.partyManager.joinParty(player, party.name);
+    partyJoin(player, party.name);
 
     this.sendMessage(player, `Welcome to the "${party.name}" party.`);
   }

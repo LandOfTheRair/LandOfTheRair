@@ -4,6 +4,7 @@ import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { characterRecalculateEverything } from '@lotr/equipment';
+import { argsMergeObjectGet } from '@lotr/shared';
 
 export class GMModItem extends MacroCommand {
   override aliases = ['@moditem', '@itemmod', '@mi'];
@@ -25,9 +26,7 @@ export class GMModItem extends MacroCommand {
       return;
     }
 
-    const formattedArgs = this.game.messageHelper.getMergeObjectFromArgs(
-      args.stringArgs,
-    );
+    const formattedArgs = argsMergeObjectGet(args.stringArgs);
     merge(rightHand.mods, formattedArgs);
 
     characterRecalculateEverything(player);

@@ -1,3 +1,4 @@
+import { set } from 'lodash';
 import { CensorSensor } from 'censor-sensor';
 
 const censorSensor = new CensorSensor();
@@ -32,4 +33,32 @@ export function cleanNumber(
   if (opts.abs) num = Math.abs(num);
 
   return num;
+}
+
+export function argsMergeObjectGet(args: string): any {
+  const matches = args.match(/(?:[^\s"']+|['"][^'"]*["'])+/g) || [];
+
+  const mergeObj = matches.reduce((obj, prop) => {
+    const propData = prop.split('=');
+    const key = propData[0]!;
+    let val: string | number | boolean = propData[1]!;
+
+    if (!val) return obj;
+
+    val = val.trim();
+
+    if (!isNaN(+val)) {
+      val = +val;
+    } else if (val.startsWith('"')) {
+      val = val.substring(1, val.length - 1);
+    }
+
+    if (val === 'false') val = false;
+    if (val === 'true') val = true;
+
+    set(obj, key.trim(), val);
+    return obj;
+  }, {});
+
+  return mergeObj;
 }

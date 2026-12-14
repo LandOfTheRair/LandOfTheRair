@@ -9,7 +9,7 @@ import { Effect } from '../../../../../models';
 import { messageSendLogToRadius, messageSendVFXToRadius } from '@lotr/messages';
 import { targetGetPossibleAOE } from '@lotr/visibility';
 import { effectRemove } from '@lotr/effects-engine';
-import { combatMagicalAttack } from '@lotr/core';
+import { combatMagicalAttack, worldVFXTilesGet } from '@lotr/core';
 
 export class FrostfireMist extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -58,7 +58,7 @@ export class FrostfireMist extends Effect {
 
     messageSendVFXToRadius(center, 7, {
       vfx: VisualEffect.GrayMistFull,
-      vfxTiles: this.game.messageHelper.getVFXTilesForTile(center, 2),
+      vfxTiles: worldVFXTilesGet(center, 2),
       vfxTimeout: 6000,
     });
   }

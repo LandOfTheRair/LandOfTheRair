@@ -2,6 +2,7 @@ import { isNumber, merge } from 'lodash';
 
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { argsMergeObjectGet } from '@lotr/shared';
 
 export class GMModGround extends MacroCommand {
   override aliases = ['@modground', '@modg', '@mg'];
@@ -34,7 +35,7 @@ export class GMModGround extends MacroCommand {
       return;
     }
 
-    const formattedArgs = this.game.messageHelper.getMergeObjectFromArgs(mods);
+    const formattedArgs = argsMergeObjectGet(mods);
     merge(examineTarget, formattedArgs);
     state?.triggerGroundUpdateInRadius(player.x, player.y);
 

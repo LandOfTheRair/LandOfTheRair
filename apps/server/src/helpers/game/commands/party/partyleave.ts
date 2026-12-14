@@ -1,4 +1,4 @@
-import { MacroCommand, worldPartyIsInParty } from '@lotr/core';
+import { MacroCommand, worldPartyIsInParty, partyLeave } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 
 export class PartyLeave extends MacroCommand {
@@ -11,7 +11,7 @@ export class PartyLeave extends MacroCommand {
       return this.sendMessage(player, 'You are not in a party!');
     }
 
-    this.game.partyManager.leaveParty(player);
+    partyLeave(player);
     this.sendMessage(player, "You've left the party.");
   }
 }

@@ -4,6 +4,7 @@ import type {
   IPlayer,
   IWorldMap,
 } from '@lotr/interfaces';
+import { distanceFrom } from '@lotr/shared';
 import { InstancedWorldMap, WorldMap, worldMapIsDungeon } from './worldmap';
 
 class WorldState {
@@ -215,4 +216,25 @@ export function worldMapExpCanGain(player: IPlayer): boolean {
   if (!map) return false;
 
   return player.exp < map.maxLevelExp;
+}
+
+export function worldVFXTilesGet(
+  center: { x: number; y: number; map: string },
+  radius: number,
+) {
+  const tiles: { x: number; y: number }[] = [];
+
+  for (let x = center.x - radius; x <= center.x + radius; x++) {
+    for (let y = center.y - radius; y <= center.y + radius; y++) {
+      const numStepsTo = worldNumStepsTo(center, {
+        x,
+        y,
+      });
+      const distanceTo = distanceFrom(center, { x, y });
+
+      if (numStepsTo === distanceTo) tiles.push({ x, y });
+    }
+  }
+
+  return tiles;
 }

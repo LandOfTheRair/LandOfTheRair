@@ -1,25 +1,19 @@
 import { IAccount } from './account';
 import { IAI } from './ai';
-import { FestivalStat, Rollable, Stat } from './building-blocks';
+import { Rollable } from './building-blocks';
 import { ICharacter } from './character';
 import { IDynamicEvent, IDynamicEventMeta } from './dynamicevent';
 import { IGround, IGroundItem } from './ground';
-import { GuildRole, IGuild, IGuildMember } from './guild';
-import { IItemDefinition, IItemRequirements, ISimpleItem } from './item';
+import { IItemDefinition, ISimpleItem } from './item';
 import { ItemClass } from './itemtypes';
-import { IMacroCommandArgs } from './macro';
 import { IMapData, IMapProperties, ObjectType } from './map';
-import { MessageInfo, MessageType, MessageVFX } from './messages';
 import { INPC, INPCDefinition, INPCScript } from './npc';
-import { IParty, IPartyMember } from './party';
 import { IPlayer } from './player';
 import { IPosition } from './position';
 import { IQuest } from './quest';
 import { IRecipe } from './recipe';
 import { IRNGDungeonMetaConfig } from './rngdungeon';
 import { ISerializableSpawner, ISpawnerData } from './spawner';
-import { ISpellData } from './spell';
-import { IStatusEffect } from './status-effect';
 import { IWebsocketCommandHandler } from './websocket';
 
 // Extended position interface for movement operations
@@ -449,26 +443,7 @@ export interface IGroundManager extends IGameService {}
 
 export interface ISpellManager extends IGameService {}
 
-export interface IPartyManager extends IGameService {
-  tick(timer: any): void;
-  removeParty(party: IParty): void;
-  removePartyMember(member: IPartyMember): void;
-  joinParty(joiner: IPlayer, partyName: string): void;
-  leaveParty(leaver: IPlayer, sendMessage?: boolean): void;
-  kickPartyMember(kicked: IPlayer): void;
-  breakParty(leader: IPlayer): void;
-  partyMessage(party: IParty, message: string): void;
-}
-
 // Communication and management interfaces
-export interface IMessageHelper extends IGameService {
-  getVFXTilesForTile(
-    center: { x: number; y: number; map: string },
-    radius: number,
-  ): { x: number; y: number }[];
-  getMergeObjectFromArgs(args: string): any;
-}
-
 export interface IDynamicEventHelper extends IGameService {
   tick(timer: any): void;
   stopEvent(event: IDynamicEvent): void;
@@ -556,10 +531,8 @@ export interface IServerGame {
   npcHelper: INPCHelper;
   groundManager: IGroundManager;
   spellManager: ISpellManager;
-  partyManager: IPartyManager;
 
   // Communication and management
-  messageHelper: IMessageHelper;
   dynamicEventHelper: IDynamicEventHelper;
   commandHandler: ICommandHandler;
   playerManager: IPlayerManager;

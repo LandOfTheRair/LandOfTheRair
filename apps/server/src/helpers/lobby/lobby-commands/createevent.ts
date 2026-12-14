@@ -4,6 +4,7 @@ import type { ILobbyCommand } from '../../../interfaces';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';
+import { argsMergeObjectGet } from '@lotr/shared';
 
 export class CreateEventCommand implements ILobbyCommand {
   name = '/createevent';
@@ -15,7 +16,7 @@ export class CreateEventCommand implements ILobbyCommand {
 
     if (!rest) return false;
 
-    const formattedArgs = game.messageHelper.getMergeObjectFromArgs(rest);
+    const formattedArgs = argsMergeObjectGet(rest);
 
     if (!formattedArgs.name) return false;
     if (!formattedArgs.duration) return false;

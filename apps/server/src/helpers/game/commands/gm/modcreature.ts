@@ -4,6 +4,7 @@ import { MacroCommand } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
 import { characterRecalculateEverything } from '@lotr/equipment';
+import { argsMergeObjectGet } from '@lotr/shared';
 
 export class GMModCreature extends MacroCommand {
   override aliases = ['@modcreature', '@modc'];
@@ -17,9 +18,7 @@ export class GMModCreature extends MacroCommand {
     const target = targetGetFirstPossibleInViewRange(player, creature);
     if (!target) return this.youDontSeeThatPerson(player, creature);
 
-    const formattedArgs = this.game.messageHelper.getMergeObjectFromArgs(
-      drill.join(' '),
-    );
+    const formattedArgs = argsMergeObjectGet(drill.join(' '));
     merge(target, formattedArgs);
 
     characterRecalculateEverything(target);

@@ -3,6 +3,7 @@ import type { ICharacter } from '@lotr/interfaces';
 import { SoundEffect, VisualEffect } from '@lotr/interfaces';
 import { Spell } from '../../../../models/world/Spell';
 import { messageSendLogToRadius } from '@lotr/messages';
+import { worldVFXTilesGet } from '@lotr/core';
 
 export class IceMist extends Spell {
   override showAoEVFX(
@@ -19,7 +20,7 @@ export class IceMist extends Spell {
       message: 'You see a dense fog form.',
       sfx: SoundEffect.SpellAOEFrost,
       vfx: VisualEffect.IceMist,
-      vfxTiles: this.game.messageHelper.getVFXTilesForTile(center, radius),
+      vfxTiles: worldVFXTilesGet(center, radius),
       vfxTimeout: 2000,
     });
   }

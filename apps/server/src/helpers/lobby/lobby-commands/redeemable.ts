@@ -5,6 +5,7 @@ import type { ILobbyCommand } from '../../../interfaces';
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
 import type { IServerGame } from '@lotr/interfaces';
 import { messageGetSystemObject } from '@lotr/messages';
+import { argsMergeObjectGet } from '@lotr/shared';
 
 export class CreateRedeemable implements ILobbyCommand {
   name = '/redeemable';
@@ -14,7 +15,7 @@ export class CreateRedeemable implements ILobbyCommand {
     const redeemish = message.split('/redeemable ')[1]?.trim();
     if (!redeemish) return false;
 
-    const redeemableArgs = game.messageHelper.getMergeObjectFromArgs(redeemish);
+    const redeemableArgs = argsMergeObjectGet(redeemish);
 
     if (redeemableArgs.item) {
       if (!itemExists(redeemableArgs.item)) {

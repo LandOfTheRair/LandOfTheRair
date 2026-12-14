@@ -9,6 +9,7 @@ import { Effect } from '../../../../../models';
 import { messageSendLogToRadius, messageSendVFXToRadius } from '@lotr/messages';
 import { targetGetPossibleAOE } from '@lotr/visibility';
 import { effectAdd, effectRemove } from '@lotr/effects-engine';
+import { worldVFXTilesGet } from '@lotr/core';
 
 export class Chillfog extends Effect {
   public override create(char: ICharacter, effect: IStatusEffect) {
@@ -75,7 +76,7 @@ export class Chillfog extends Effect {
 
     messageSendVFXToRadius(center, 7, {
       vfx: VisualEffect.BlueMistFull,
-      vfxTiles: this.game.messageHelper.getVFXTilesForTile(center, 2),
+      vfxTiles: worldVFXTilesGet(center, 2),
       vfxTimeout: 6000,
     });
   }

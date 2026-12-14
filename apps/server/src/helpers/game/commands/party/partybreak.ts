@@ -2,6 +2,7 @@ import {
   MacroCommand,
   worldPartyIsInParty,
   worldPartyIsLeader,
+  partyBreak,
 } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 
@@ -18,7 +19,7 @@ export class PartyBreak extends MacroCommand {
       return this.sendMessage(player, 'You are not the party leader!');
     }
 
-    this.game.partyManager.breakParty(player);
+    partyBreak(player);
 
     this.sendMessage(player, 'Broke up the party.');
   }

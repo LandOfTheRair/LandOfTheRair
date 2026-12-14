@@ -1,4 +1,4 @@
-import { MacroCommand, worldPartyNameOf } from '@lotr/core';
+import { MacroCommand, worldPartyNameOf, partyMessageSend } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { cleanMessage, truncateMessage } from '@lotr/shared';
 import { worldPartyGet } from '@lotr/core';
@@ -21,7 +21,7 @@ export class PartySay extends MacroCommand {
       return;
     }
 
-    this.game.partyManager.partyMessage(
+    partyMessageSend(
       party,
       `[Party] **${player.name}**: ${truncateMessage(cleanMessage(args.stringArgs))}`,
     );

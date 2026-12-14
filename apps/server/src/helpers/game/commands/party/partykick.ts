@@ -3,6 +3,7 @@ import {
   worldPartyIsInParty,
   worldPartyIsInSameParty,
   worldPartyIsLeader,
+  partyKick,
 } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { worldPlayerGet } from '@lotr/core';
@@ -32,7 +33,7 @@ export class PartyKick extends MacroCommand {
       return this.sendMessage(player, 'That person is not in your party!');
     }
 
-    this.game.partyManager.kickPartyMember(kickedPlayer);
+    partyKick(kickedPlayer);
 
     this.sendMessage(player, `Kicked ${kickedPlayer.name} from your party.`);
   }

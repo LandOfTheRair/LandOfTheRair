@@ -14,6 +14,7 @@ import {
   worldMapDoorCheckOnLogin,
   worldMapJoin,
   worldMapLeave,
+  partyLeave,
 } from '@lotr/core';
 import {
   lobbyAddUser,
@@ -82,7 +83,7 @@ export class LobbyManager extends BaseService {
       );
     }
 
-    this.game.partyManager.leaveParty(player);
+    partyLeave(player);
     worldMapLeave(this.game, player as Player, true);
     this.game.playerManager.savePlayer(player);
     this.game.playerManager.removePlayerFromGame(player);
