@@ -14,6 +14,7 @@ import {
   worldPlayerStateSet,
   worldPlayerStateRemove,
   playerStatusReset,
+  playerTick,
 } from '@lotr/core';
 import type { ICharacter } from '@lotr/interfaces';
 import { GameAction } from '@lotr/interfaces';
@@ -108,7 +109,7 @@ export class PlayerManager extends BaseService {
     }
 
     // tick the rest of the player aspects
-    this.game.playerHelper.tick(player, type, tick);
+    playerTick(this.game, player, type, tick);
   }
 
   // patches go out after everyone has acted, so every viewer diffs the same unchanging world in one scope

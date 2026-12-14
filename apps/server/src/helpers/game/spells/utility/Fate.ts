@@ -17,6 +17,7 @@ import { rollInOneHundred, rngLootChooseWithoutReplacement } from '@lotr/rng';
 import { Spell } from '../../../../models/world/Spell';
 import { effectAdd } from '@lotr/effects-engine';
 import { characterRecalculateEverything } from '@lotr/equipment';
+import { worldMapExpCanGain } from '@lotr/core';
 
 export class Fate extends Spell {
   override cast(
@@ -94,10 +95,7 @@ export class Fate extends Spell {
     }
 
     if (xp) {
-      if (
-        xp > 0 &&
-        (!this.game.playerHelper.canGainExpOnMap(player) || player.gainingAXP)
-      ) {
+      if (xp > 0 && (!worldMapExpCanGain(player) || player.gainingAXP)) {
         message = "You feel like you could have learned something, but didn't.";
       } else {
         let xpChange = 0;

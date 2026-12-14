@@ -24,6 +24,7 @@ import {
 } from '@lotr/interfaces';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 import { equipmentSlotSet } from '@lotr/equipment';
+import { playerTradeskillGain } from '@lotr/characters';
 
 export class Tear extends MacroCommand {
   override aliases = ['tear'];
@@ -142,7 +143,7 @@ export class Tear extends MacroCommand {
           Tradeskill.Weavefabricating,
         );
         if (skill < 10) {
-          this.game.playerHelper.gainTradeskill(
+          playerTradeskillGain(
             player,
             Tradeskill.Weavefabricating,
             string.mods.ounces,
@@ -189,11 +190,7 @@ export class Tear extends MacroCommand {
         Tradeskill.Weavefabricating,
       );
       if (skill < 10) {
-        this.game.playerHelper.gainTradeskill(
-          player,
-          Tradeskill.Weavefabricating,
-          oz,
-        );
+        playerTradeskillGain(player, Tradeskill.Weavefabricating, oz);
       }
 
       this.sendMessage(

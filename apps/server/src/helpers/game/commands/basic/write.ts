@@ -1,5 +1,5 @@
 import { itemPropertyGet } from '@lotr/content';
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, itemUseInSlot } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 
@@ -31,7 +31,7 @@ export class Write extends MacroCommand {
       right.mods.desc = `${rightDesc} with "${args.stringArgs}" written in ink`;
     }
 
-    this.game.itemHelper.useItemInSlot(player, ItemSlot.LeftHand, false);
+    itemUseInSlot(this.game, player, ItemSlot.LeftHand, false);
 
     this.sendMessage(player, 'You have inscribed your message successfully!');
   }

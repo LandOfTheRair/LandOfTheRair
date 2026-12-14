@@ -16,6 +16,7 @@ import {
 } from '@lotr/interfaces';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 import { equipmentSlotSet } from '@lotr/equipment';
+import { playerTradeskillGain } from '@lotr/characters';
 
 export class Disenchant extends MacroCommand {
   override aliases = ['disenchant'];
@@ -101,7 +102,7 @@ export class Disenchant extends MacroCommand {
           Tradeskill.Spellforging,
         );
         if (skill < 10) {
-          this.game.playerHelper.gainTradeskill(
+          playerTradeskillGain(
             player,
             Tradeskill.Spellforging,
             enosDust.mods.ounces,
@@ -141,11 +142,7 @@ export class Disenchant extends MacroCommand {
         Tradeskill.Spellforging,
       );
       if (skill < 10) {
-        this.game.playerHelper.gainTradeskill(
-          player,
-          Tradeskill.Spellforging,
-          quality,
-        );
+        playerTradeskillGain(player, Tradeskill.Spellforging, quality);
       }
 
       this.sendMessage(

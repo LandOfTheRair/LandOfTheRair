@@ -1,3 +1,4 @@
+import type { IPlayer } from '@lotr/interfaces';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('./worldmap', () => {
@@ -11,6 +12,7 @@ vi.mock('./worldmap', () => {
 
 import {
   worldMapAdd,
+  worldMapExpCanGain,
   worldMapInstanceAdd,
   worldNumStepsTo,
 } from './worldstate';
@@ -41,5 +43,20 @@ describe('worldNumStepsTo', () => {
     expect(worldNumStepsTo({ x: 0, y: 0, map: 'none' }, { x: 1, y: 1 })).toBe(
       0,
     );
+  });
+});
+
+describe('worldMapExpCanGain', () => {
+  const gainer = (map: string, exp: number) =>
+    ({ map, exp }) as unknown as IPlayer;
+
+  it('allows exp only below the map cap', () => {
+    worldMapAdd('capped', { maxLevelExp: 100 });
+    expect(worldMapExpCanGain(gainer('capped', 99))).toBe(true);
+    expect(worldMapExpCanGain(gainer('capped', 100))).toBe(false);
+  });
+
+  it('refuses on a missing map', () => {
+    expect(worldMapExpCanGain(gainer('nowhere', 0))).toBe(false);
   });
 });

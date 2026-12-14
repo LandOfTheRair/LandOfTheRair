@@ -1,5 +1,5 @@
 import { itemPropertiesGet, traitLevelValue } from '@lotr/content';
-import { SkillCommand } from '@lotr/core';
+import { SkillCommand, itemUseInSlot } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { effectAdd } from '@lotr/effects-engine';
@@ -28,7 +28,7 @@ export class Apply extends SkillCommand {
       );
     }
 
-    this.game.itemHelper.useItemInSlot(player, ItemSlot.LeftHand, false);
+    itemUseInSlot(this.game, player, ItemSlot.LeftHand, false);
 
     const duration = 1800 + traitLevelValue(player, 'EnhancedApplications');
     effectAdd(player, '', 'Applied', {

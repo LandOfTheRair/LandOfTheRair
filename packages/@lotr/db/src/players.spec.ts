@@ -1,5 +1,5 @@
 import { ObjectId } from 'mongodb';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Account } from './models/orm/Account';
 import { AccountAchievements } from './models/orm/AccountAchievements';
 import { AccountBank } from './models/orm/AccountBank';
@@ -17,6 +17,7 @@ import {
   dbPlayerDelete,
   dbPlayerPopulate,
   dbPlayerSave,
+  dbPlayerSaveReformat,
   dbPlayersLoad,
   dbPlayersSave,
 } from './players';
@@ -372,5 +373,27 @@ describe('player db', () => {
     ]);
     expect(result).toEqual(playerStore.executes);
     expect(playerStore.executes).toHaveLength(10);
+  });
+});
+
+describe('dbPlayerSaveReformat', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('stores whole seconds left on timed effects only', () => {
+    vi.spyOn(Date, 'now').mockReturnValue(10_000);
+    const timed = { endsAt: 15_900 };
+    const permanent = { endsAt: -1 };
+    const player = {
+      effects: { buff: [timed, permanent], debuff: [], _hash: 'x' },
+    } as unknown as Player;
+
+    dbPlayerSaveReformat(player);
+
+    expect(timed).toEqual({ endsAt: 15_900, _ticksLeft: 5 });
+    expect(permanent).toEqual({ endsAt: -1 });
+  });
+
+  it('tolerates a player without effects', () => {
+    expect(() => dbPlayerSaveReformat({} as unknown as Player)).not.toThrow();
   });
 });

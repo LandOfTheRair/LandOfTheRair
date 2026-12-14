@@ -23,6 +23,7 @@ import {
 } from '@lotr/interfaces';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 import { equipmentSlotSet } from '@lotr/equipment';
+import { playerTradeskillGain } from '@lotr/characters';
 
 export class Shatter extends MacroCommand {
   override aliases = ['shatter'];
@@ -114,7 +115,7 @@ export class Shatter extends MacroCommand {
           Tradeskill.Gemcrafting,
         );
         if (skill < 10) {
-          this.game.playerHelper.gainTradeskill(
+          playerTradeskillGain(
             player,
             Tradeskill.Gemcrafting,
             gemDust.mods.ounces,
@@ -152,11 +153,7 @@ export class Shatter extends MacroCommand {
         Tradeskill.Gemcrafting,
       );
       if (skill < 10) {
-        this.game.playerHelper.gainTradeskill(
-          player,
-          Tradeskill.Gemcrafting,
-          oz,
-        );
+        playerTradeskillGain(player, Tradeskill.Gemcrafting, oz);
       }
 
       this.sendMessage(

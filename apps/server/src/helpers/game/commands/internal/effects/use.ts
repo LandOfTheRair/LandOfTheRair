@@ -1,6 +1,6 @@
 import { getEmptyHand } from '@lotr/characters';
 import { itemPropertyGet, itemReroll } from '@lotr/content';
-import { MacroCommand, worldGetMapAndState } from '@lotr/core';
+import { MacroCommand, worldGetMapAndState, itemUseInSlot } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer, ItemClass } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import {
@@ -20,7 +20,7 @@ export class UseCommand extends MacroCommand {
       if (!item) {
         return this.sendMessage(player, "You don't have an item in that slot.");
       }
-      this.game.itemHelper.useItemInSlot(player, itemSlot);
+      itemUseInSlot(this.game, player, itemSlot);
     };
 
     const [place, detail] = [args.arrayArgs[0] ?? '', args.arrayArgs[1] ?? ''];

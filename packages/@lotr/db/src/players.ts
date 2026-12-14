@@ -1,4 +1,5 @@
 import type { Account } from './models/orm/Account';
+import { isArray } from 'lodash';
 import { ObjectId } from 'mongodb';
 import {
   dbCollectionGet,
@@ -308,4 +309,16 @@ export async function dbPlayersSave(players: Player[]): Promise<any> {
     acctDailyOp.execute(),
     achievementsOp.execute(),
   ]);
+}
+
+export function dbPlayerSaveReformat(player: Player): void {
+  // persist remaining ticks so on load we don't lose effect times
+  Object.values(player.effects || {}).forEach((arr) => {
+    if (!isArray(arr)) return;
+
+    arr.forEach((eff) => {
+      if (eff.endsAt === -1) return;
+      eff._ticksLeft = Math.floor((eff.endsAt - Date.now()) / 1000);
+    });
+  });
 }

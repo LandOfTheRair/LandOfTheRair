@@ -9,6 +9,7 @@ import {
   PlayerLockers,
   PlayerStatistics,
   dbCollectionGet,
+  dbPlayerSaveReformat,
 } from '@lotr/db';
 import { Injectable } from 'injection-js';
 
@@ -107,7 +108,7 @@ export class CharacterDB extends BaseService {
 
   public async saveAllPlayers(players: Player[]): Promise<any> {
     players.forEach((player) => {
-      this.game.playerHelper.reformatPlayerBeforeSave(player);
+      dbPlayerSaveReformat(player);
       syncBaseStatistics(player);
     });
 
@@ -115,7 +116,7 @@ export class CharacterDB extends BaseService {
   }
 
   public async savePlayer(player: Player): Promise<void> {
-    this.game.playerHelper.reformatPlayerBeforeSave(player);
+    dbPlayerSaveReformat(player);
     syncBaseStatistics(player);
 
     await dbPlayerSave(player);

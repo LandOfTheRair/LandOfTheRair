@@ -3,16 +3,17 @@ import { dbWorldMapBonusXPGet } from '@lotr/db';
 
 import { truncate } from 'lodash';
 
-import { isPlayer } from '@lotr/characters';
+import { isDead, isPlayer } from '@lotr/characters';
 import { traitLevelValue } from '@lotr/content';
 import type {
   ICharacter,
   IDialogChatAction,
   IPlayer,
   IServerGame,
+  ISuccorInfo,
 } from '@lotr/interfaces';
 import { GameAction, GameServerResponse } from '@lotr/interfaces';
-import { logCrashContextEntry } from '@lotr/logger';
+import { consoleLog, logCrashContextEntry } from '@lotr/logger';
 import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
 import { effectAdd } from '@lotr/effects-engine';
 import {
@@ -297,4 +298,37 @@ export function teleportLocationsShow(player: IPlayer, spell = 'teleport') {
     GameServerResponse.DialogChat,
     formattedChat,
   );
+}
+
+// teleport the player to the succor location
+export function teleportSuccor(
+  game: IServerGame,
+  player: IPlayer,
+  succorInfo: ISuccorInfo,
+) {
+  if (isDead(player)) return;
+
+  const map = worldGetMapAndState(player.map)?.map;
+  if (!map) return;
+
+  if (!map.canSuccor(player)) {
+    messageSendSimple(player, 'The blob turns to ash in your hand!');
+    return;
+  }
+
+  if (!succorInfo.map || !succorInfo.x || !succorInfo.y) {
+    messageSendSimple(player, 'Your succor is not valid.');
+    consoleLog(
+      'PlayerHelper:DoSuccor',
+      `Bad Succor: ${JSON.stringify(succorInfo)}`,
+    );
+    return;
+  }
+
+  messageSendSimple(
+    player,
+    'You are whisked back to the place in your stored memories!',
+  );
+  teleport(game, player as Player, succorInfo);
+  transmissionMovementPatchSend(player as Player);
 }

@@ -1,5 +1,5 @@
 import { itemPropertyGet } from '@lotr/content';
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, itemUseInSlot } from '@lotr/core';
 import type { IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import { inventoryRemoveItemFromSack } from '@lotr/inventory';
@@ -15,7 +15,7 @@ export class DrinkCommand extends MacroCommand {
 
     // try to use from potion first
     if (player.items.equipment[ItemSlot.Potion]) {
-      this.game.itemHelper.useItemInSlot(player, ItemSlot.Potion);
+      itemUseInSlot(this.game, player, ItemSlot.Potion);
       return;
     }
 
@@ -26,7 +26,7 @@ export class DrinkCommand extends MacroCommand {
         'useEffect',
       );
       if (useEffect && allHealingEffects.includes(useEffect.name)) {
-        this.game.itemHelper.useItemInSlot(player, ItemSlot.RightHand);
+        itemUseInSlot(this.game, player, ItemSlot.RightHand);
         return;
       }
     }
@@ -38,7 +38,7 @@ export class DrinkCommand extends MacroCommand {
         'useEffect',
       );
       if (useEffect && allHealingEffects.includes(useEffect.name)) {
-        this.game.itemHelper.useItemInSlot(player, ItemSlot.LeftHand);
+        itemUseInSlot(this.game, player, ItemSlot.LeftHand);
         return;
       }
     }
@@ -59,6 +59,6 @@ export class DrinkCommand extends MacroCommand {
     const item = player.items.sack.items[firstHealIndex];
     inventoryRemoveItemFromSack(player, firstHealIndex);
     equipmentSlotSet(player, ItemSlot.Potion, item);
-    this.game.itemHelper.useItemInSlot(player, ItemSlot.Potion);
+    itemUseInSlot(this.game, player, ItemSlot.Potion);
   }
 }

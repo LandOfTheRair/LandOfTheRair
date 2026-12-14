@@ -1,12 +1,30 @@
-import { calcSkillLevelForCharacter } from '@lotr/exp';
-import type { ICharacter, IPlayer, Skill } from '@lotr/interfaces';
+import {
+  calcSkillLevelForCharacter,
+  calcTradeskillLevelForCharacter,
+} from '@lotr/exp';
+import type { ICharacter, IPlayer, Skill, Tradeskill } from '@lotr/interfaces';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getSkillLevel, playerSkillTrain } from './skills';
+import { achievementsCheckAll } from './achievements';
+import {
+  getSkillLevel,
+  playerSkillTrain,
+  playerTradeskillGain,
+} from './skills';
+import { isDead } from './status';
 import { getStat } from './stats';
 
 // Mock the dependencies
 vi.mock('@lotr/exp', () => ({
   calcSkillLevelForCharacter: vi.fn(),
+  calcTradeskillLevelForCharacter: vi.fn(),
+}));
+
+vi.mock('./achievements', () => ({
+  achievementsCheckAll: vi.fn(),
+}));
+
+vi.mock('./status', () => ({
+  isDead: vi.fn(),
 }));
 
 vi.mock('./stats', () => ({
@@ -164,5 +182,63 @@ describe('playerSkillTrain', () => {
     const player = makeTrainee({ Sword: NaN });
     playerSkillTrain(player, 'Sword' as Skill, 5);
     expect(player.paidSkills['Sword']).toBe(5);
+  });
+});
+
+describe('playerTradeskillGain', () => {
+  const makeCrafter = (tradeskills: Record<string, number> = {}) =>
+    ({ tradeskills }) as unknown as IPlayer;
+  const levels = (...values: number[]) =>
+    values.forEach((v) =>
+      vi.mocked(calcTradeskillLevelForCharacter).mockReturnValueOnce(v),
+    );
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(isDead).mockReturnValue(false);
+  });
+
+  it('adds gained skill under the lowercased name', () => {
+    const player = makeCrafter({ alchemy: 3 });
+    levels(1, 1);
+    playerTradeskillGain(player, 'Alchemy' as Tradeskill, 4);
+    expect(player.tradeskills).toEqual({ alchemy: 7 });
+    expect(calcTradeskillLevelForCharacter).toHaveBeenCalledWith(
+      player,
+      'Alchemy',
+    );
+    expect(achievementsCheckAll).not.toHaveBeenCalled();
+  });
+
+  it('starts from zero, never drops below zero and ignores bad numbers', () => {
+    const player = makeCrafter({ gemcrafting: 2 });
+    playerTradeskillGain(player, 'Weavefabricating' as Tradeskill, 3);
+    playerTradeskillGain(player, 'Gemcrafting' as Tradeskill, -5);
+    playerTradeskillGain(player, 'Alchemy' as Tradeskill, NaN);
+    expect(player.tradeskills).toEqual({
+      weavefabricating: 3,
+      gemcrafting: 0,
+      alchemy: 0,
+    });
+  });
+
+  it('checks achievements when a new level is a multiple of 5', () => {
+    const player = makeCrafter();
+    levels(4, 5);
+    playerTradeskillGain(player, 'Alchemy' as Tradeskill, 1);
+    expect(achievementsCheckAll).toHaveBeenCalledWith(player);
+    vi.mocked(achievementsCheckAll).mockClear();
+    levels(5, 6, 10, 10);
+    playerTradeskillGain(player, 'Alchemy' as Tradeskill, 1);
+    playerTradeskillGain(player, 'Alchemy' as Tradeskill, 1);
+    expect(achievementsCheckAll).not.toHaveBeenCalled();
+  });
+
+  it('does nothing for the dead or without a skill', () => {
+    const player = makeCrafter();
+    playerTradeskillGain(player, '' as Tradeskill, 1);
+    vi.mocked(isDead).mockReturnValue(true);
+    playerTradeskillGain(player, 'Alchemy' as Tradeskill, 1);
+    expect(player.tradeskills).toEqual({});
   });
 });

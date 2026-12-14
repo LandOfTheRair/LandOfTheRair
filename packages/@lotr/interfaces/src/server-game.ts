@@ -1,9 +1,8 @@
 import { IAccount } from './account';
 import { IAI } from './ai';
-import { FestivalStat, ItemSlot, Rollable, Stat } from './building-blocks';
+import { FestivalStat, Rollable, Stat } from './building-blocks';
 import { ICharacter } from './character';
 import { IDynamicEvent, IDynamicEventMeta } from './dynamicevent';
-import { IItemEffect } from './effect';
 import { IGround, IGroundItem } from './ground';
 import { GuildRole, IGuild, IGuildMember } from './guild';
 import { IItemDefinition, IItemRequirements, ISimpleItem } from './item';
@@ -442,32 +441,8 @@ export interface ICharacterRoller extends IGameService {
 // Combat and character helper interfaces
 export interface IMovementHelper extends IGameService {}
 
-export interface IItemHelper extends IGameService {
-  canUseItem(player: IPlayer, item: ISimpleItem): boolean;
-  useItemInSlot(player: IPlayer, source: ItemSlot, tryEffect?: boolean): void;
-  tryToBreakItem(player: ICharacter, item: ISimpleItem, source: ItemSlot): void;
-  tryToUseItem(player: IPlayer, item: ISimpleItem, source: ItemSlot): void;
-  useBook(player: IPlayer, book: ISimpleItem, source: ItemSlot): void;
-  useRNGBox(player: IPlayer, box: ISimpleItem, source: ItemSlot): void;
-}
-
 export interface INPCHelper extends IGameService {
   searchNPCs(search: string): string[];
-}
-
-export interface ICharacterHelper extends IGameService {
-  abuseItemsForLearnedSkillAndGetEffect(
-    character: ICharacter,
-    spell: string,
-  ): IItemEffect | undefined;
-}
-
-export interface IPlayerHelper extends IGameService {
-  reformatPlayerBeforeSave(player: any): void;
-  tick(player: any, type: 'fast' | 'slow', tick: number): void;
-  canGainExpOnMap(player: IPlayer): boolean;
-  gainTradeskill(player: IPlayer, tradeskill: any, amount: number): void;
-  doSuccor(player: IPlayer, succorInfo: any): void;
 }
 
 export interface IGroundManager extends IGameService {}
@@ -590,10 +565,7 @@ export interface IServerGame {
 
   // Combat and character helpers
   movementHelper: IMovementHelper;
-  itemHelper: IItemHelper;
   npcHelper: INPCHelper;
-  characterHelper: ICharacterHelper;
-  playerHelper: IPlayerHelper;
   groundManager: IGroundManager;
   spellManager: ISpellManager;
   partyManager: IPartyManager;

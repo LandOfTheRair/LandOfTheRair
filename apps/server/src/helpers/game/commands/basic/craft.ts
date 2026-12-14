@@ -1,6 +1,11 @@
 import { clamp } from 'lodash';
 
-import { addStatistic, hasLearned, playerExpGain } from '@lotr/characters';
+import {
+  addStatistic,
+  hasLearned,
+  playerExpGain,
+  playerTradeskillGain,
+} from '@lotr/characters';
 import {
   coreMaterialStorage,
   itemIsOwnedBy,
@@ -212,11 +217,7 @@ export class Craft extends MacroCommand {
 
     const pointChance = 25 * clamp(recipe.maxSkillForGains - skill, 0, 4);
     if (rollInOneHundred(pointChance)) {
-      this.game.playerHelper.gainTradeskill(
-        player,
-        recipe.recipeType,
-        recipe.skillGained,
-      );
+      playerTradeskillGain(player, recipe.recipeType, recipe.skillGained);
     }
 
     playerExpGain(player, recipe.xpGained);

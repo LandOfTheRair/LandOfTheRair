@@ -47,5 +47,7 @@ export * from './trap';
 export * from './npccreate';
 export * from './death';
 export * from './dialogaction';
+export * from './itemuse';
+export * from './playertick';
 export * from './combat';
 export * from './damagephysical';

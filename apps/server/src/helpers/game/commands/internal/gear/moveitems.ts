@@ -17,6 +17,7 @@ import {
   MacroCommand,
   worldGetMapAndState,
   worldItemDropLocationGet,
+  itemUseInSlot,
 } from '@lotr/core';
 import { getCurrency, hasCurrency, loseCurrency } from '@lotr/currency';
 import type {
@@ -190,7 +191,7 @@ export class MoveItems extends MacroCommand {
       }
 
       equipmentSlotSet(player, itemSlot, srcItem);
-      this.game.itemHelper.useItemInSlot(player, itemSlot);
+      itemUseInSlot(this.game, player, itemSlot);
       return retVal;
     }
 

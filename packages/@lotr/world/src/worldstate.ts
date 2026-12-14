@@ -208,3 +208,11 @@ export function worldItemDropLocationGet(
 
   return { state, x, y };
 }
+
+// whether or not the player can get xp on the current map
+export function worldMapExpCanGain(player: IPlayer): boolean {
+  const map = worldGetMapAndState(player.map)?.map;
+  if (!map) return false;
+
+  return player.exp < map.maxLevelExp;
+}

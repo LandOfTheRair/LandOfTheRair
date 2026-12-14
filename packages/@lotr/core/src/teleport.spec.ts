@@ -9,6 +9,7 @@ import {
   teleportLocationMemorize,
   teleportLocationsMax,
   teleportLocationsShow,
+  teleportSuccor,
   teleportToRespawnPoint,
 } from './teleport';
 
@@ -19,6 +20,7 @@ const t = vi.hoisted(() => ({
   inParty: false,
   bonusXP: false,
   trait: 0,
+  dead: false,
 }));
 
 const makeState = (name: string) => ({
@@ -47,6 +49,7 @@ vi.mock('./playerfov', () => ({
   playerFOVCalculate: (p: any) => t.log.push(`fov:${p.name}`),
 }));
 vi.mock('@lotr/characters', () => ({
+  isDead: () => t.dead,
   isPlayer: (c: any) => !!c.username,
 }));
 vi.mock('@lotr/content', () => ({
@@ -60,6 +63,7 @@ vi.mock('@lotr/effects-engine', () => ({
     t.log.push(`effect:${name}`),
 }));
 vi.mock('@lotr/logger', () => ({
+  consoleLog: (tag: string, msg: string) => t.log.push(`console:${tag}:${msg}`),
   logCrashContextEntry: () => {},
 }));
 vi.mock('@lotr/messages', () => ({
@@ -131,6 +135,7 @@ beforeEach(() => {
     inParty: false,
     bonusXP: false,
     trait: 0,
+    dead: false,
   });
 });
 
@@ -376,5 +381,52 @@ describe('teleport locations', () => {
       },
     });
     expect((t.log[3] as any).data.options[3].action).toBe('cast teleport a');
+  });
+});
+
+describe('teleportSuccor', () => {
+  const succor = { map: 'Home', x: 3, y: 4 };
+
+  it('whisks the player to the stored location', () => {
+    const player = makePlayer();
+    t.maps.Town.canSuccor = () => true;
+    teleportSuccor(game, player, succor);
+    expect(t.log[0]).toBe(
+      'simple:You are whisked back to the place in your stored memories!',
+    );
+    expect(t.log.at(-1)).toBe('patch:false');
+    expect([player.map, player.x, player.y]).toEqual(['Home', 3, 4]);
+  });
+
+  it('does nothing for the dead or on a missing map', () => {
+    t.dead = true;
+    teleportSuccor(game, makePlayer(), succor);
+    t.dead = false;
+    teleportSuccor(game, makePlayer({ map: 'Nowhere' }), succor);
+    expect(t.log).toEqual([]);
+  });
+
+  it('turns to ash where succor is blocked', () => {
+    t.maps.Town.canSuccor = () => false;
+    const player = makePlayer();
+    teleportSuccor(game, player, succor);
+    expect(t.log).toEqual(['simple:The blob turns to ash in your hand!']);
+    expect(player.map).toBe('Town');
+  });
+
+  it('refuses a succor missing any coordinate', () => {
+    t.maps.Town.canSuccor = () => true;
+    for (const bad of [
+      { ...succor, map: '' },
+      { ...succor, x: 0 },
+      { ...succor, y: 0 },
+    ]) {
+      t.log = [];
+      teleportSuccor(game, makePlayer(), bad);
+      expect(t.log).toEqual([
+        'simple:Your succor is not valid.',
+        `console:PlayerHelper:DoSuccor:Bad Succor: ${JSON.stringify(bad)}`,
+      ]);
+    }
   });
 });

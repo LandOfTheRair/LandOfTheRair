@@ -1,5 +1,5 @@
 import { itemPropertiesGet } from '@lotr/content';
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, itemBookUse } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer, ItemSlot } from '@lotr/interfaces';
 import { ItemClass } from '@lotr/interfaces';
 
@@ -26,6 +26,6 @@ export class PrevPage extends MacroCommand {
     if (currentPage < 0) currentPage = (bookPages ?? []).length - 1;
 
     book.mods.bookCurrentPage = currentPage;
-    this.game.itemHelper.useBook(player, book, args.stringArgs as ItemSlot);
+    itemBookUse(player, book, args.stringArgs as ItemSlot);
   }
 }

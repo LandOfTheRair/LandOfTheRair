@@ -26,12 +26,9 @@ import { GameEvent } from '../../interfaces';
 import type { BaseService } from '../../models/BaseService';
 import { EmailHelper, SubscriptionHelper } from '../account';
 import {
-  CharacterHelper,
-  ItemHelper,
   MigrationHelper,
   MovementHelper,
   NPCHelper,
-  PlayerHelper,
   StealHelper,
   TraitHelper,
 } from '../character';
@@ -120,10 +117,7 @@ export class Game implements IServerGame {
     public characterRoller: CharacterRoller,
 
     public movementHelper: MovementHelper,
-    public itemHelper: ItemHelper,
     public npcHelper: NPCHelper,
-    public characterHelper: CharacterHelper,
-    public playerHelper: PlayerHelper,
     public groundManager: GroundManager,
     public spellManager: SpellManager,
     public partyManager: PartyManager,
@@ -190,7 +184,6 @@ export class Game implements IServerGame {
       // these have init functions that do something, but nothing awaitable
       [GameEvent.InitNormal]: [
         'effectManager',
-        'playerHelper',
         'spellManager',
         'commandHandler',
         'playerManager',
@@ -203,8 +196,6 @@ export class Game implements IServerGame {
         'migrationHelper',
         'characterRoller',
         'movementHelper',
-        'characterHelper',
-        'itemHelper',
         'npcHelper',
         'partyManager',
         'messageHelper',
