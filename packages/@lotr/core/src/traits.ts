@@ -1,6 +1,9 @@
+import { cloneDeep } from 'lodash';
+import { traitRunesLearnedOnly } from '@lotr/characters';
 import { traitGet, traitLevel, traitTreeGet } from '@lotr/content';
 import { effectRemoveSimilar } from '@lotr/effects-engine';
 import { characterRecalculateEverything } from '@lotr/equipment';
+import { messageSendLogToPlayer } from '@lotr/messages';
 import type { BaseClass, IPlayer, ITraitTreeTrait } from '@lotr/interfaces';
 
 export function traitsReset(player: IPlayer): void {
@@ -70,4 +73,54 @@ export function traitLearn(
     // last, recalculate stats because lots of traits affect stats
     characterRecalculateEverything(player);
   }
+}
+
+// build management
+export function traitBuildSave(player: IPlayer, buildSlot: number): void {
+  player.traits.savedBuilds[buildSlot] = {
+    name: `Build ${buildSlot + 1}`,
+    traits: cloneDeep(player.traits.traitsLearned),
+    runes: cloneDeep(player.runes),
+  };
+
+  messageSendLogToPlayer(player, {
+    message: `Saved ${player.traits.savedBuilds[buildSlot].name}!`,
+  });
+}
+
+export function traitBuildHas(player: IPlayer, buildSlot: number): boolean {
+  return !!player.traits.savedBuilds[buildSlot];
+}
+
+export function traitBuildLoad(player: IPlayer, buildSlot: number): void {
+  if (!traitBuildHas(player, buildSlot)) return;
+
+  traitsReset(player);
+
+  const loadBuild = player.traits.savedBuilds[buildSlot]!;
+  messageSendLogToPlayer(player, {
+    message: `Loading ${loadBuild.name}...`,
+  });
+
+  Object.keys(loadBuild.traits).forEach((trait) => {
+    for (let i = 0; i < loadBuild.traits[trait]!; i++) {
+      traitLearn(player, trait, false);
+    }
+  });
+
+  if (loadBuild.runes) {
+    player.runes = traitRunesLearnedOnly(player, loadBuild.runes);
+  }
+
+  characterRecalculateEverything(player);
+}
+
+export function traitBuildRename(
+  player: IPlayer,
+  buildSlot: number,
+  name: string,
+): void {
+  if (!traitBuildHas(player, buildSlot)) return;
+
+  player.traits.savedBuilds[buildSlot]!.name = name;
 }

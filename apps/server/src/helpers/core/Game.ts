@@ -25,13 +25,7 @@ import type { IWebsocketCommandHandler } from '../../interfaces';
 import { GameEvent } from '../../interfaces';
 import type { BaseService } from '../../models/BaseService';
 import { EmailHelper, SubscriptionHelper } from '../account';
-import {
-  MigrationHelper,
-  MovementHelper,
-  NPCHelper,
-  StealHelper,
-  TraitHelper,
-} from '../character';
+import { MigrationHelper, MovementHelper, NPCHelper } from '../character';
 import { PartyManager } from '../character/PartyManager';
 import {
   ContentLoader,
@@ -124,8 +118,6 @@ export class Game implements IServerGame {
 
     public messageHelper: MessageHelper,
     public dynamicEventHelper: DynamicEventHelper,
-    public traitHelper: TraitHelper,
-    public stealHelper: StealHelper,
     public commandHandler: CommandHandler,
 
     public playerManager: PlayerManager,
@@ -199,8 +191,6 @@ export class Game implements IServerGame {
         'npcHelper',
         'partyManager',
         'messageHelper',
-        'traitHelper',
-        'stealHelper',
         'testHelper',
       ],
     };

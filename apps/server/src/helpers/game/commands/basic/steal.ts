@@ -1,6 +1,6 @@
 import { hasEmptyHand } from '@lotr/characters';
 import { itemPropertyGet, traitLevel } from '@lotr/content';
-import { SkillCommand, movementMoveTowards } from '@lotr/core';
+import { SkillCommand, movementMoveTowards, stealTry } from '@lotr/core';
 import { getCurrency } from '@lotr/currency';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
@@ -55,6 +55,6 @@ export class Steal extends SkillCommand {
   }
 
   override use(char: ICharacter, target: ICharacter): void {
-    this.game.stealHelper.trySteal(char, target);
+    stealTry(char, target);
   }
 }

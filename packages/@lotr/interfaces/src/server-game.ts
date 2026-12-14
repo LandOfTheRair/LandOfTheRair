@@ -477,18 +477,6 @@ export interface IDynamicEventHelper extends IGameService {
   getEventRef(ref: string): IDynamicEventMeta | undefined;
 }
 
-export interface ITraitHelper extends IGameService {
-  unlearnTrait(player: IPlayer, trait: string): void;
-  saveBuild(player: IPlayer, buildSlot: number): void;
-  hasBuild(player: IPlayer, buildSlot: number): boolean;
-  loadBuild(player: IPlayer, buildSlot: number): void;
-  renameBuild(player: IPlayer, buildSlot: number, name: string): void;
-}
-
-export interface IStealHelper extends IGameService {
-  trySteal(char: ICharacter, target: ICharacter): Promise<void>;
-}
-
 export interface ICommandHandler extends IGameService {
   doCommand(player: IPlayer, data: any, callbacks: any): Promise<void>;
 }
@@ -573,8 +561,6 @@ export interface IServerGame {
   // Communication and management
   messageHelper: IMessageHelper;
   dynamicEventHelper: IDynamicEventHelper;
-  traitHelper: ITraitHelper;
-  stealHelper: IStealHelper;
   commandHandler: ICommandHandler;
   playerManager: IPlayerManager;
   worldManager: IWorldManager;

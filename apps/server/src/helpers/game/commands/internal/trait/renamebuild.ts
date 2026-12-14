@@ -1,4 +1,4 @@
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, traitBuildHas, traitBuildRename } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { premiumBuildSlots } from '@lotr/premium';
 import { cleanMessage, cleanNumber } from '@lotr/shared';
@@ -22,7 +22,7 @@ export class RenameBuild extends MacroCommand {
       return this.sendMessage(player, 'You cannot do that while in combat.');
     }
 
-    if (!this.game.traitHelper.hasBuild(player, slot)) {
+    if (!traitBuildHas(player, slot)) {
       return this.sendMessage(player, 'That build slot is empty.');
     }
 
@@ -37,7 +37,7 @@ export class RenameBuild extends MacroCommand {
       );
     }
 
-    this.game.traitHelper.renameBuild(player, slot, name);
+    traitBuildRename(player, slot, name);
 
     this.sendMessage(player, `Renamed build slot ${slot + 1} to "${name}".`);
   }

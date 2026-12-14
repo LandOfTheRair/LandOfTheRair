@@ -4,6 +4,7 @@ import {
   SpellCommand,
   movementMoveTowards,
   combatPhysicalAttack,
+  stealTry,
 } from '@lotr/core';
 import { getCurrency } from '@lotr/currency';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
@@ -78,7 +79,7 @@ export class Mug extends SpellCommand {
   }
 
   override use(char: ICharacter, target: ICharacter): void {
-    this.game.stealHelper.trySteal(char, target);
+    stealTry(char, target);
 
     const res = combatPhysicalAttack(this.game, char, target, {
       isMug: true,
@@ -86,7 +87,7 @@ export class Mug extends SpellCommand {
     });
 
     if (res.hit) {
-      this.game.stealHelper.trySteal(char, target);
+      stealTry(char, target);
     }
   }
 }

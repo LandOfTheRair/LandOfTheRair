@@ -1,4 +1,4 @@
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, traitBuildSave } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { premiumBuildSlots } from '@lotr/premium';
 import { cleanNumber } from '@lotr/shared';
@@ -20,6 +20,6 @@ export class SaveBuild extends MacroCommand {
       return this.sendMessage(player, 'You cannot do that while in combat.');
     }
 
-    this.game.traitHelper.saveBuild(player, slot);
+    traitBuildSave(player, slot);
   }
 }

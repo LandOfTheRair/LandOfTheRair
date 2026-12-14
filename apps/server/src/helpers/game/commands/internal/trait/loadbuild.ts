@@ -1,4 +1,4 @@
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, traitBuildHas, traitBuildLoad } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { premiumBuildSlots } from '@lotr/premium';
 import { cleanNumber } from '@lotr/shared';
@@ -20,10 +20,10 @@ export class LoadBuild extends MacroCommand {
       return this.sendMessage(player, 'You cannot do that while in combat.');
     }
 
-    if (!this.game.traitHelper.hasBuild(player, slot)) {
+    if (!traitBuildHas(player, slot)) {
       return this.sendMessage(player, 'That build slot is empty.');
     }
 
-    this.game.traitHelper.loadBuild(player, slot);
+    traitBuildLoad(player, slot);
   }
 }

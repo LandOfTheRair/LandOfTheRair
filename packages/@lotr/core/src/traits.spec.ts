@@ -26,11 +26,23 @@ vi.mock('@lotr/effects-engine', () => ({
     cancelPerms: boolean,
   ) => state.log.push(`similar:${query}:${except}:${cancelPerms}`),
 }));
+vi.mock('@lotr/characters', () => ({
+  traitRunesLearnedOnly: (_: IPlayer, runes: string[]) =>
+    runes.filter((r) => r !== 'unknown'),
+}));
+vi.mock('@lotr/messages', () => ({
+  messageSendLogToPlayer: (_: IPlayer, msg: { message: string }) =>
+    state.log.push(`msg:${msg.message}`),
+}));
 vi.mock('@lotr/equipment', () => ({
   characterRecalculateEverything: () => state.log.push('recalc'),
 }));
 
 import {
+  traitBuildHas,
+  traitBuildLoad,
+  traitBuildRename,
+  traitBuildSave,
   traitCanLearn,
   traitInTreeGet,
   traitLearn,
@@ -164,5 +176,78 @@ describe('traitLearn', () => {
     traitLearn(p, 'Strong');
     expect(p.traits.tp).toBe(1);
     expect(p.traits.traitsLearned).toEqual({});
+  });
+});
+
+describe('trait builds', () => {
+  const makeBuilder = (savedBuilds: Record<number, unknown> = {}) =>
+    ({
+      name: 'Bob',
+      baseClass: 'Mage',
+      level: 10,
+      runes: ['r1'],
+      traits: {
+        tp: 0,
+        ap: 0,
+        traitsLearned: { Strong: 1 },
+        savedBuilds,
+      },
+    }) as unknown as IPlayer;
+
+  it('saves copies of the current traits and runes', () => {
+    const p = makeBuilder();
+    traitBuildSave(p, 2);
+    const saved = p.traits.savedBuilds[2]!;
+    expect(saved).toEqual({
+      name: 'Build 3',
+      traits: { Strong: 1 },
+      runes: ['r1'],
+    });
+    expect(saved.traits).not.toBe(p.traits.traitsLearned);
+    expect(saved.runes).not.toBe(p.runes);
+    expect(state.log).toEqual(['msg:Saved Build 3!']);
+  });
+
+  it('knows which slots hold a build', () => {
+    const p = makeBuilder({ 1: { name: 'B', traits: {} } });
+    expect(traitBuildHas(p, 1)).toBe(true);
+    expect(traitBuildHas(p, 0)).toBe(false);
+  });
+
+  it('resets, then relearns each saved level without recalculating', () => {
+    const p = makeBuilder({
+      0: {
+        name: 'Mine',
+        traits: { Strong: 2, Old: 1 },
+        runes: ['a', 'unknown'],
+      },
+    });
+    traitBuildLoad(p, 0);
+    expect(p.traits.traitsLearned).toEqual({ Strong: 2 });
+    expect(p.runes).toEqual(['a']);
+    expect(state.log).toEqual([
+      'get:Strong:RT:Bob',
+      'similar:Stance::true',
+      'recalc',
+      'msg:Loading Mine...',
+      'get:Strong:LT:Bob',
+      'get:Strong:LT:Bob',
+      'recalc',
+    ]);
+  });
+
+  it('keeps runes when the build has none and skips empty slots', () => {
+    const p = makeBuilder({ 0: { name: 'Bare', traits: {} } });
+    traitBuildLoad(p, 1);
+    expect(state.log).toEqual([]);
+    traitBuildLoad(p, 0);
+    expect(p.runes).toEqual(['r1']);
+  });
+
+  it('renames only existing builds', () => {
+    const p = makeBuilder({ 0: { name: 'Old', traits: {} } });
+    traitBuildRename(p, 0, 'New');
+    traitBuildRename(p, 1, 'Ghost');
+    expect(p.traits.savedBuilds).toEqual({ 0: { name: 'New', traits: {} } });
   });
 });
