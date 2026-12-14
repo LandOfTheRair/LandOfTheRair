@@ -1,4 +1,4 @@
-import { Rollable } from './building-blocks';
+import type { Rollable } from './building-blocks';
 
 export interface ISerializableSpawner {
   x: number;

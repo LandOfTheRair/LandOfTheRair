@@ -1,5 +1,5 @@
-import { VisualEffect } from './combat';
-import { SoundEffect } from './sfx';
+import type { VisualEffect } from './combat';
+import type { SoundEffect } from './sfx';
 
 export enum MessageType {
   Banner = 'banner',
@@ -45,15 +45,15 @@ export interface LogInfo {
   weapon: string;
 }
 
-export type MessageVFX = {
+export interface MessageVFX {
   vfx: VisualEffect;
   vfxTimeout: number;
   vfxTiles: { x: number; y: number }[];
-};
+}
 
-export type MessageSFX = {
+export interface MessageSFX {
   sfx: SoundEffect;
-};
+}
 
 export type MessageInfo = {
   message: string;

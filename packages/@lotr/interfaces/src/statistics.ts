@@ -1,4 +1,4 @@
-import { BaseClass } from './building-blocks';
+import type { BaseClass } from './building-blocks';
 
 export enum TrackedStatistic {
   Kills = 'kills',

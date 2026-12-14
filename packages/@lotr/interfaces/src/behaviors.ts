@@ -1,8 +1,7 @@
-/* eslint-disable @typescript-eslint/indent */
 /* eslint-disable @typescript-eslint/no-empty-interface */
 
-import { BaseClass, Currency } from './building-blocks';
-import { INPC } from './npc';
+import type { BaseClass, Currency } from './building-blocks';
+import type { INPC } from './npc';
 
 export interface IAIBehavior {
   init(game: any, npc: INPC, parser: any, behavior: IBehavior): void;

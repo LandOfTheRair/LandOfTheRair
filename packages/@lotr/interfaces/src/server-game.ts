@@ -1,20 +1,20 @@
-import { IAccount } from './account';
-import { IAI } from './ai';
-import { Rollable } from './building-blocks';
-import { ICharacter } from './character';
-import { IDynamicEvent, IDynamicEventMeta } from './dynamicevent';
-import { IGround, IGroundItem } from './ground';
-import { IItemDefinition, ISimpleItem } from './item';
-import { ItemClass } from './itemtypes';
-import { IMapData, IMapProperties, ObjectType } from './map';
-import { INPC, INPCDefinition, INPCScript } from './npc';
-import { IPlayer } from './player';
-import { IPosition } from './position';
-import { IQuest } from './quest';
-import { IRecipe } from './recipe';
-import { IRNGDungeonMetaConfig } from './rngdungeon';
-import { ISerializableSpawner, ISpawnerData } from './spawner';
-import { IWebsocketCommandHandler } from './websocket';
+import type { IAccount } from './account';
+import type { IAI } from './ai';
+import type { Rollable } from './building-blocks';
+import type { ICharacter } from './character';
+import type { IDynamicEvent, IDynamicEventMeta } from './dynamicevent';
+import type { IGround, IGroundItem } from './ground';
+import type { IItemDefinition, ISimpleItem } from './item';
+import type { ItemClass } from './itemtypes';
+import type { IMapData, IMapProperties, ObjectType } from './map';
+import type { INPC, INPCDefinition, INPCScript } from './npc';
+import type { IPlayer } from './player';
+import type { IPosition } from './position';
+import type { IQuest } from './quest';
+import type { IRecipe } from './recipe';
+import type { IRNGDungeonMetaConfig } from './rngdungeon';
+import type { ISerializableSpawner, ISpawnerData } from './spawner';
+import type { IWebsocketCommandHandler } from './websocket';
 
 // Extended position interface for movement operations
 export interface IMapPosition extends IPosition {

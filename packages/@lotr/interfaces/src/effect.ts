@@ -1,5 +1,5 @@
-import { DamageClass, StatBlock } from './building-blocks';
-import { IStatusEffect } from './status-effect';
+import type { DamageClass, StatBlock } from './building-blocks';
+import type { IStatusEffect } from './status-effect';
 
 export enum BuffType {
   // buffs. positive effects. generally unique.

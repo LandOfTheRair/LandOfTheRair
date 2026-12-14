@@ -1,5 +1,5 @@
-import { Currency, Holiday, ItemSlot } from './building-blocks';
-import { IItem } from './item';
+import type { Currency, Holiday, ItemSlot } from './building-blocks';
+import type { IItem } from './item';
 
 export enum DialogActionType {
   Chat = 'chat',

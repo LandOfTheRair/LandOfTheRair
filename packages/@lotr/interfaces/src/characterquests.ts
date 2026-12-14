@@ -1,5 +1,4 @@
-import { Stat } from './building-blocks';
-
+import type { Stat } from './building-blocks';
 
 export interface ICharacterQuests {
   activeQuestProgress: Record<string, any>;

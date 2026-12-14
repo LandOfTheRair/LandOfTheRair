@@ -1,5 +1,5 @@
-import { ISimpleItem } from './item';
-import { ItemClass } from './itemtypes';
+import type { ISimpleItem } from './item';
+import type { ItemClass } from './itemtypes';
 
 export interface IGroundItem {
   item: ISimpleItem;
@@ -7,4 +7,7 @@ export interface IGroundItem {
   expiresAt: number;
 }
 
-export type IGround = Record<number, Record<number, Record<ItemClass, IGroundItem[]>>>;
+export type IGround = Record<
+  number,
+  Record<number, Record<ItemClass, IGroundItem[]>>
+>;

@@ -1,25 +1,25 @@
-import { IAccountBank } from './accountbank';
-import { SubscriptionTier } from './accountpremium';
-import { IAccountAchievements } from './achievements';
-import {
+import type { IAccountBank } from './accountbank';
+import type { SubscriptionTier } from './accountpremium';
+import type { IAccountAchievements } from './achievements';
+import type {
   DamageClass,
   Skill,
   SkillBlock,
   TradeskillBlock,
 } from './building-blocks';
-import { ICharacter } from './character';
-import { ICharacterItems } from './characteritems';
-import {
+import type { ICharacter } from './character';
+import type { ICharacterItems } from './characteritems';
+import type {
   ICharacterLockers,
   ICharacterPouch,
   IMaterialStorage,
 } from './characterlockers';
-import { ICharacterQuests } from './characterquests';
-import { ICharacterTraits } from './charactertraits';
-import { IGround } from './ground';
-import { IMacroCommandArgs } from './macro';
-import { INPC } from './npc';
-import { ICharacterStatistics, ISessionStatistics } from './statistics';
+import type { ICharacterQuests } from './characterquests';
+import type { ICharacterTraits } from './charactertraits';
+import type { IGround } from './ground';
+import type { IMacroCommandArgs } from './macro';
+import type { INPC } from './npc';
+import type { ICharacterStatistics, ISessionStatistics } from './statistics';
 
 export type BGM = 'town' | 'dungeon' | 'wilderness';
 

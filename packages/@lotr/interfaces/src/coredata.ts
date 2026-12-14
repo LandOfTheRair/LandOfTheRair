@@ -1,5 +1,5 @@
-import { ISilverPerk } from './accountpremium';
-import {
+import type { ISilverPerk } from './accountpremium';
+import type {
   Allegiance,
   BaseClass,
   Currency,
@@ -7,7 +7,7 @@ import {
   Skill,
   Stat,
 } from './building-blocks';
-import { DynamicEventRarity } from './dynamicevent';
+import type { DynamicEventRarity } from './dynamicevent';
 
 export interface IWeaponTier {
   damage: number[];

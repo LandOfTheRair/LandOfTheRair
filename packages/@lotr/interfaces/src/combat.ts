@@ -1,7 +1,7 @@
-import { DamageClass, ItemSlot } from './building-blocks';
-import { ISimpleItem } from './item';
-import { SoundEffect } from './sfx';
-import { ISpellData } from './spell';
+import type { DamageClass, ItemSlot } from './building-blocks';
+import type { ISimpleItem } from './item';
+import type { SoundEffect } from './sfx';
+import type { ISpellData } from './spell';
 
 export enum CombatEffect {
   BlockMiss = 'block-miss',

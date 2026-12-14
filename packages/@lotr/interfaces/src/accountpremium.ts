@@ -1,4 +1,4 @@
-import { Stat } from './building-blocks';
+import type { Stat } from './building-blocks';
 
 export enum SilverPurchase {
   MorePotions = 'MorePotions',
@@ -11,7 +11,7 @@ export enum SilverPurchase {
   CosmeticInversify = 'CosmeticInversify',
   CosmeticAncientify = 'CosmeticAncientify',
   CosmeticEtherPulse = 'CosmeticEtherPulse',
-  CosmeticGhostEther = 'CosmeticGhostEther'
+  CosmeticGhostEther = 'CosmeticGhostEther',
 }
 
 export enum SubscriptionTier {
@@ -19,7 +19,7 @@ export enum SubscriptionTier {
   Trial = 1,
   Basic = 5,
   Tester = 2,
-  GM = 10
+  GM = 10,
 }
 
 export interface ISilverPerk {

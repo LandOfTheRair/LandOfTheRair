@@ -1,5 +1,5 @@
-import { IAIBehavior, IBehavior } from './behaviors';
-import {
+import type { IAIBehavior, IBehavior } from './behaviors';
+import type {
   Alignment,
   Allegiance,
   BaseClass,
@@ -13,10 +13,10 @@ import {
   Stat,
   StatBlock,
 } from './building-blocks';
-import { BoundedNumber, ICharacter } from './character';
-import { ICharacterItems } from './characteritems';
-import { IDialogTree } from './dialog';
-import { IStatusEffectInfo } from './status-effect';
+import type { BoundedNumber, ICharacter } from './character';
+import type { ICharacterItems } from './characteritems';
+import type { IDialogTree } from './dialog';
+import type { IStatusEffectInfo } from './status-effect';
 
 export enum NPCTriggerType {
   Spawn = 'spawn',

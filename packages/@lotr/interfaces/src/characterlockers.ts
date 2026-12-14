@@ -1,7 +1,7 @@
-import { IItemContainer } from './character';
+import type { IItemContainer } from './character';
 
 export interface ICharacterLockers {
-  lockers: Record<string, IItemContainer>;    // name -> items
+  lockers: Record<string, IItemContainer>; // name -> items
 }
 
 export interface IMaterialStorage {

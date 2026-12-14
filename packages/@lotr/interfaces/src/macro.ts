@@ -1,6 +1,6 @@
-import { ICharacter } from './character';
-import { IItemEffect } from './effect';
-import { IPlayer } from './player';
+import type { ICharacter } from './character';
+import type { IItemEffect } from './effect';
+import type { IPlayer } from './player';
 
 export interface IMacroCommandArgs {
   stringArgs: string;

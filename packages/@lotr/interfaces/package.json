@@ -4,9 +4,12 @@
   "private": true,
   "scripts": {
     "setup": "",
-    "lint": "",
+    "lint": "eslint -c .eslintrc.json --ext .ts src",
     "build": "tsc",
     "start:dev": "tsc --watch"
+  },
+  "dependencies": {
+    "@lotr/eslint-config": "*"
   },
   "devDependencies": {
     "typescript": "^5.9.2"

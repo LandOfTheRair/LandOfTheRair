@@ -1,12 +1,17 @@
-import {
+import type {
   Allegiance,
   BaseClass,
   MonsterClass,
   Rollable,
   Stat,
 } from './building-blocks';
-import { IItemDefinition } from './item';
-import { ArmorClass, DamageType, ItemClass, WeaponClass } from './itemtypes';
+import type { IItemDefinition } from './item';
+import type {
+  ArmorClass,
+  DamageType,
+  ItemClass,
+  WeaponClass,
+} from './itemtypes';
 
 export enum RNGItemType {
   Armor = 'Armor',

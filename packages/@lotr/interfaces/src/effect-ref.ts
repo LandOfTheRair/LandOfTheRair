@@ -1,6 +1,6 @@
-import { DamageArgs } from './combat';
-import { ICharacter } from './character';
-import { IStatusEffect } from './status-effect';
+import type { DamageArgs } from './combat';
+import type { ICharacter } from './character';
+import type { IStatusEffect } from './status-effect';
 
 export interface IEffectRef {
   formatEffectName(char: ICharacter, effect: IStatusEffect): string;

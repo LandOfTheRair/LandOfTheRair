@@ -1,10 +1,10 @@
-import { Currency, Holiday } from './building-blocks';
-import { IItemContainer } from './character';
-import { IGuild } from './guild';
-import { ISimpleItem } from './item';
-import { INPC } from './npc';
-import { IParty, IPartyMember } from './party';
-import { IPlayer } from './player';
+import type { Currency, Holiday } from './building-blocks';
+import type { IItemContainer } from './character';
+import type { IGuild } from './guild';
+import type { ISimpleItem } from './item';
+import type { INPC } from './npc';
+import type { IParty, IPartyMember } from './party';
+import type { IPlayer } from './player';
 
 export interface IGame {
   inGame: boolean;

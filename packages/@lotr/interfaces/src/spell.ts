@@ -1,4 +1,4 @@
-import { DamageClass } from './building-blocks';
+import type { DamageClass } from './building-blocks';
 
 export interface ISpellData {
   spellName: string; // the name of the spell

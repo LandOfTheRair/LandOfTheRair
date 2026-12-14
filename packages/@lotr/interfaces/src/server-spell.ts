@@ -1,9 +1,9 @@
-import { ICharacter } from './character';
-import { IItemEffect } from './effect';
-import { IMacroCommandArgs } from './macro';
-import { ISpellData } from './spell';
-import { IStatusEffectData } from './status-effect';
-import { DeepPartial } from './typescript';
+import type { ICharacter } from './character';
+import type { IItemEffect } from './effect';
+import type { IMacroCommandArgs } from './macro';
+import type { ISpellData } from './spell';
+import type { IStatusEffectData } from './status-effect';
+import type { DeepPartial } from './typescript';
 
 export interface BaseSpell {
   getDuration(

@@ -1,4 +1,4 @@
-import { ICharacter } from './character';
+import type { ICharacter } from './character';
 
 export interface IAI {
   tick(): void;

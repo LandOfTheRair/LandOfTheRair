@@ -1,7 +1,7 @@
-import { Stat } from './building-blocks';
-import { IItemEffect } from './effect';
-import { DamageType } from './itemtypes';
-import { SoundEffect } from './sfx';
+import type { Stat } from './building-blocks';
+import type { IItemEffect } from './effect';
+import type { DamageType } from './itemtypes';
+import type { SoundEffect } from './sfx';
 
 export interface IStatusEffectInfo {
   potency: number; // the potency of the effect (used to overwrite if necessary)

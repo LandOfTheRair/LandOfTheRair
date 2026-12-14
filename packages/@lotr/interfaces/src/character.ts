@@ -1,4 +1,4 @@
-import {
+import type {
   Alignment,
   Allegiance,
   BaseClass,
@@ -8,12 +8,12 @@ import {
   SkillBlock,
   StatBlock,
 } from './building-blocks';
-import { ICharacterItems } from './characteritems';
-import { Direction } from './direction';
-import { IEffectContainer } from './effect';
-import { ISimpleItem } from './item';
-import { INPC } from './npc';
-import { IPlayer } from './player';
+import type { ICharacterItems } from './characteritems';
+import type { Direction } from './direction';
+import type { IEffectContainer } from './effect';
+import type { ISimpleItem } from './item';
+import type { INPC } from './npc';
+import type { IPlayer } from './player';
 
 export interface IItemContainer {
   items: ISimpleItem[];

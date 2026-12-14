@@ -1,4 +1,4 @@
-import { BaseClass, Tradeskill } from './building-blocks';
+import type { BaseClass, Tradeskill } from './building-blocks';
 
 export interface IRecipe {
   recipeType: Tradeskill;

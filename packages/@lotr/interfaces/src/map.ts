@@ -1,4 +1,4 @@
-import { ICharacter } from './character';
+import type { ICharacter } from './character';
 
 // tiles that show as clear and forcibly overwrite FOV when on a dense tile
 export enum TilesWithNoFOVUpdate {

@@ -1,6 +1,4 @@
-/* eslint-disable @typescript-eslint/indent */
-
-import {
+import type {
   Alignment,
   BaseClass,
   CurrencyType,
@@ -12,8 +10,8 @@ import {
   Stat,
   StatBlock,
 } from './building-blocks';
-import { IItemEffect } from './effect';
-import { ItemClassType } from './itemtypes';
+import type { IItemEffect } from './effect';
+import type { ItemClassType } from './itemtypes';
 
 export enum ItemQuality {
   POOR = 1,

@@ -1,5 +1,10 @@
-import { IItem, IItemDefinition, IItemRequirements, ISimpleItem } from './item';
-import { ItemClassType } from './itemtypes';
+import type {
+  IItem,
+  IItemDefinition,
+  IItemRequirements,
+  ISimpleItem,
+} from './item';
+import type { ItemClassType } from './itemtypes';
 
 export interface IMarketItemInfo {
   sprite: number;

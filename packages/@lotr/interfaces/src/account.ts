@@ -1,4 +1,4 @@
-import { IAccountPremium } from './accountpremium';
+import type { IAccountPremium } from './accountpremium';
 
 export interface IAccount {
   username: string;

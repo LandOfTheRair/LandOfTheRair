@@ -1,4 +1,4 @@
-import { Stat } from './building-blocks';
+import type { Stat } from './building-blocks';
 
 export enum DynamicEventRarity {
   Common = 'common',

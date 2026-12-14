@@ -1,4 +1,4 @@
-import { BaseClass, Skill, Tradeskill } from './building-blocks';
+import type { BaseClass, Skill, Tradeskill } from './building-blocks';
 
 export interface IEarnedAchievement {
   earnedAt: number;
