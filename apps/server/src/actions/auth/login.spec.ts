@@ -11,6 +11,10 @@ import {
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LoginAction } from './login';
 
+vi.mock('@lotr/core', () => ({
+  dynamicEventsForPlayerGet: vi.fn(() => []),
+}));
+
 vi.mock('@lotr/db', () => ({
   dbAccountGetForLogin: vi.fn(),
   dbAccountIPRegister: vi.fn(),
@@ -50,9 +54,6 @@ const createMockGame = () => ({
   },
   contentManager: {
     charSelectData: { races: [], classes: [] },
-  },
-  dynamicEventHelper: {
-    getEventsForPlayer: vi.fn(),
   },
 });
 
@@ -244,7 +245,6 @@ describe('LoginAction', () => {
       mockGame.accountDB.simpleAccount.mockReturnValue(mockSimpleAccount);
       mockGame.lobbyManager.hasJoinedGame.mockReturnValue(false);
       mockGame.holidayHelper.currentHoliday.mockReturnValue('Halloween');
-      mockGame.dynamicEventHelper.getEventsForPlayer.mockReturnValue([]);
       vi.mocked(dbPrepareForTransmission).mockReturnValue(mockRealAccount);
 
       return { data, mockAccount, mockRealAccount, mockSimpleAccount };
@@ -496,7 +496,6 @@ describe('LoginAction', () => {
       mockGame.accountDB.simpleAccount.mockReturnValue(mockSimpleAccount);
       mockGame.lobbyManager.hasJoinedGame.mockReturnValue(false);
       mockGame.holidayHelper.currentHoliday.mockReturnValue('Halloween');
-      mockGame.dynamicEventHelper.getEventsForPlayer.mockReturnValue([]);
       vi.mocked(dbPrepareForTransmission).mockReturnValue(mockRealAccount);
 
       return { data, mockAccount, mockRealAccount, mockSimpleAccount };

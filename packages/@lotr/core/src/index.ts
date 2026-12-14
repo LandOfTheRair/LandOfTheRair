@@ -38,6 +38,7 @@ export * from './npcdeath';
 export * from './npcbuffs';
 export * from './playerlevel';
 export * from './dynamicevents';
+export * from './dynamiceventtick';
 export * from './playerstatus';
 export * from './worldmaps';
 export * from './teleport';

@@ -1,4 +1,7 @@
+import { eventGet } from '@lotr/content';
 import {
+  dynamicEventRefStart,
+  dynamicEventStop,
   MacroCommand,
   worldEventIsActive,
   worldEventGetActive,
@@ -18,9 +21,7 @@ export class GMStartEvent extends MacroCommand {
 
     const [eventName, map] = args.stringArgs.split('=');
 
-    const eventRef = structuredClone(
-      this.game.dynamicEventHelper.getEventRef(eventName),
-    );
+    const eventRef = structuredClone(eventGet(eventName));
     if (!eventRef) {
       return this.sendMessage(player, 'That event does not exist.');
     }
@@ -31,10 +32,10 @@ export class GMStartEvent extends MacroCommand {
       const event = worldEventGetActive(eventRef.name);
       if (!event) return;
 
-      this.game.dynamicEventHelper.stopEvent(event);
+      dynamicEventStop(this.game, event);
       return;
     }
 
-    this.game.dynamicEventHelper.startDynamicEvent(eventRef);
+    dynamicEventRefStart(this.game, eventRef);
   }
 }

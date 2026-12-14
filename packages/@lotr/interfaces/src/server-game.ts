@@ -2,7 +2,6 @@ import type { IAccount } from './account';
 import type { IAI } from './ai';
 import type { Rollable } from './building-blocks';
 import type { ICharacter } from './character';
-import type { IDynamicEvent, IDynamicEventMeta } from './dynamicevent';
 import type { IGround, IGroundItem } from './ground';
 import type { IItemDefinition, ISimpleItem } from './item';
 import type { ItemClass } from './itemtypes';
@@ -444,14 +443,6 @@ export interface IGroundManager extends IGameService {}
 export interface ISpellManager extends IGameService {}
 
 // Communication and management interfaces
-export interface IDynamicEventHelper extends IGameService {
-  tick(timer: any): void;
-  stopEvent(event: IDynamicEvent): void;
-  getEventsForPlayer(): IDynamicEvent[];
-  startDynamicEvent(event: IDynamicEventMeta): void;
-  getEventRef(ref: string): IDynamicEventMeta | undefined;
-}
-
 export interface ICommandHandler extends IGameService {
   doCommand(player: IPlayer, data: any, callbacks: any): Promise<void>;
 }
@@ -533,7 +524,6 @@ export interface IServerGame {
   spellManager: ISpellManager;
 
   // Communication and management
-  dynamicEventHelper: IDynamicEventHelper;
   commandHandler: ICommandHandler;
   playerManager: IPlayerManager;
   worldManager: IWorldManager;

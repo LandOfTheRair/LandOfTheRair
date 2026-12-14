@@ -17,6 +17,8 @@ import {
   worldMapsActiveHashGet,
   worldMapsInitAll,
   partyTick,
+  dynamicEventTick,
+  dynamicEventsLoad,
 } from '@lotr/core';
 import type { IServerGame } from '@lotr/interfaces';
 import { consoleError, consoleLog, consoleWarn } from '@lotr/logger';
@@ -37,7 +39,6 @@ import {
 import { ModKitManager } from '../data/ModKitManager';
 import { TestHelper } from '../data/TestHelper';
 import { CommandHandler, PlayerManager } from '../game';
-import { DynamicEventHelper } from '../game/tools';
 import { GuildManager } from '../guild';
 import { CharacterRoller, DiscordHelper, LobbyManager } from '../lobby';
 import { RNGDungeonGenerator, RNGDungeonManager } from '../rng';
@@ -115,7 +116,6 @@ export class Game implements IServerGame {
     public groundManager: GroundManager,
     public spellManager: SpellManager,
 
-    public dynamicEventHelper: DynamicEventHelper,
     public commandHandler: CommandHandler,
 
     public playerManager: PlayerManager,
@@ -165,7 +165,6 @@ export class Game implements IServerGame {
         'lobbyManager',
         'subscriptionHelper',
         'groundManager',
-        'dynamicEventHelper',
         'worldManager',
         'discordHelper',
         'guildManager',
@@ -229,9 +228,12 @@ export class Game implements IServerGame {
     });
 
     this.gameEvents.once(GameEvent.InitModerate, async () => {
-      const allPromises = (
-        servicesByPriority[GameEvent.InitModerate] ?? []
-      ).map((service) => initService('Moderate', service));
+      const allPromises = [
+        ...(servicesByPriority[GameEvent.InitModerate] ?? []).map((service) =>
+          initService('Moderate', service),
+        ),
+        dynamicEventsLoad(),
+      ];
 
       await Promise.all(allPromises);
 
@@ -376,7 +378,7 @@ export class Game implements IServerGame {
           corpseTick(timer, worldMapsActiveHashGet()),
         );
         section('darknessTick', () => darknessCheckAll());
-        section('dynamicEventTick', () => this.dynamicEventHelper.tick(timer));
+        section('dynamicEventTick', () => dynamicEventTick(this, timer));
         section('rngDungeonTick', () => this.rngDungeonManager.tick(timer));
       }
 

@@ -13,6 +13,7 @@ import {
 import * as meta from '../../../content/_output/meta.json';
 
 import { coreCharSelect, currentHoliday } from '@lotr/content';
+import { dynamicEventsForPlayerGet } from '@lotr/core';
 import { isString } from 'lodash';
 import { consoleError, consoleLog } from '@lotr/logger';
 import { ServerAction } from '../../models/ServerAction';
@@ -131,7 +132,7 @@ export class LoginAction extends ServerAction {
 
       emit({
         action: GameAction.EventSetList,
-        events: game.dynamicEventHelper.getEventsForPlayer(),
+        events: dynamicEventsForPlayerGet(),
       });
 
       // if they manage to log in with a temporary password, change their password to their temporary one so it can be reset
