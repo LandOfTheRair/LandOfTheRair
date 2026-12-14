@@ -19,6 +19,7 @@ import {
   partyTick,
   dynamicEventTick,
   dynamicEventsLoad,
+  playerSaveAll,
 } from '@lotr/core';
 import type { IServerGame } from '@lotr/interfaces';
 import { consoleError, consoleLog, consoleWarn } from '@lotr/logger';
@@ -300,11 +301,7 @@ export class Game implements IServerGame {
   // signals only reach the main thread, which asks this worker to save before exiting
   public async saveBeforeShutdown(): Promise<void> {
     consoleLog('Game:Exit', 'Beginning save of players and ground...');
-    await Promise.all([
-      this.playerManager.saveAllPlayers(),
-      groundAllSave(),
-      dbWorldStoppedSave(),
-    ]);
+    await Promise.all([playerSaveAll(), groundAllSave(), dbWorldStoppedSave()]);
     consoleLog('Game:Exit', 'Finished save of players and ground.');
   }
 

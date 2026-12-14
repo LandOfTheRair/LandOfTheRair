@@ -1,5 +1,9 @@
 import { corpsesSearch } from '@lotr/ground';
-import { worldGetMapAndState, interactionChestOpen } from '@lotr/core';
+import {
+  worldGetMapAndState,
+  interactionChestOpen,
+  commandDo,
+} from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemClass, ObjectType } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
@@ -39,7 +43,7 @@ export class SearchCommand extends LookCommand {
       mapData.state.getItemsFromGround(player.x, player.y, ItemClass.Coin) ||
       [];
     if (gold.length > 0) {
-      this.game.commandHandler.doCommand(
+      commandDo(
         player as Player,
         { command: '~GtS', args: 'Coin' },
         args.callbacks,

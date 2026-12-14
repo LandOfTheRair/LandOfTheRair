@@ -1,6 +1,6 @@
 import { capitalize } from 'lodash';
 
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, commandDo } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
 
@@ -16,7 +16,7 @@ export class Sheathe extends MacroCommand {
       return this.sendMessage(char, 'Invalid hand for sheathing from.');
     }
 
-    this.game.commandHandler.doCommand(
+    commandDo(
       char as Player,
       { command: `~${capitalize(hand).substring(0, 1)}tB` },
       args.callbacks,

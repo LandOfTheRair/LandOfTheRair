@@ -1,5 +1,5 @@
 import { itemPropertiesGet } from '@lotr/content';
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, commandDo } from '@lotr/core';
 import type {
   ICharacter,
   IMacroCommandArgs,
@@ -40,13 +40,13 @@ export class Take extends MacroCommand {
 
     if (container === 'ground') {
       if (!rightHand) {
-        this.game.commandHandler.doCommand(
+        commandDo(
           char as Player,
           { command: `!GtR`, args: `${itemTypeOrName}` },
           args.callbacks,
         );
       } else if (!leftHand) {
-        this.game.commandHandler.doCommand(
+        commandDo(
           char as Player,
           { command: `!GtL`, args: `${itemTypeOrName}` },
           args.callbacks,

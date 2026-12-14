@@ -1,5 +1,5 @@
 import { itemPropertiesGet } from '@lotr/content';
-import { MacroCommand } from '@lotr/core';
+import { MacroCommand, commandDo } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
@@ -37,13 +37,13 @@ export class Wield extends MacroCommand {
     }
 
     if (!char.items.equipment[ItemSlot.RightHand]) {
-      this.game.commandHandler.doCommand(
+      commandDo(
         char as Player,
         { command: '~BtR', args: `${slot}` },
         args.callbacks,
       );
     } else {
-      this.game.commandHandler.doCommand(
+      commandDo(
         char as Player,
         { command: '~BtL', args: `${slot}` },
         args.callbacks,

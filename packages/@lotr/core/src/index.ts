@@ -39,6 +39,8 @@ export * from './npcbuffs';
 export * from './playerlevel';
 export * from './dynamicevents';
 export * from './dynamiceventtick';
+export * from './commanddo';
+export * from './playersave';
 export * from './silverpurchase';
 export * from './playerstatus';
 export * from './worldmaps';

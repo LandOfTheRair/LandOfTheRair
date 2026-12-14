@@ -344,7 +344,6 @@ export interface IAccountDB extends IGameService {
 
 export interface ICharacterDB extends IGameService {
   createCharacter(account: IAccount, options: any): Promise<IPlayer>;
-  saveAllPlayers(players: IPlayer[]): Promise<any>;
   savePlayer(player: IPlayer): Promise<void>;
 }
 
@@ -419,16 +418,13 @@ export interface IGroundManager extends IGameService {}
 export interface ISpellManager extends IGameService {}
 
 // Communication and management interfaces
-export interface ICommandHandler extends IGameService {
-  doCommand(player: IPlayer, data: any, callbacks: any): Promise<void>;
-}
+export interface ICommandHandler extends IGameService {}
 
 export interface IPlayerManager extends IGameService {
   addPlayerToGame(player: IPlayer): Promise<void>;
   removePlayerFromGame(player: IPlayer): Promise<void>;
   updatePlayerData(player: IPlayer): void;
   savePlayer(player: IPlayer): void;
-  saveAllPlayers(): void;
   fastTick(timer: any, trueTick: number): void;
   slowTick(timer: any, trueTick: number): void;
 }

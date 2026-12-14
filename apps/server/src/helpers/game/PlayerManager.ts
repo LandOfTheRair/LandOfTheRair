@@ -11,6 +11,7 @@ import {
   worldPlayerAdd,
   worldPlayerRemove,
   worldPlayersAll,
+  playerSaveAll,
   worldPlayerStateSet,
   worldPlayerStateRemove,
   playerStatusReset,
@@ -137,14 +138,6 @@ export class PlayerManager extends BaseService {
     return this.game.characterDB.savePlayer(player);
   }
 
-  // save all players
-  public async saveAllPlayers(): Promise<void> {
-    const players = worldPlayersAll() as Player[];
-    if (players.length === 0) return;
-
-    await this.game.characterDB.saveAllPlayers(players);
-  }
-
   // do a fast tick (200ms by default)
   public fastTick(timer, tick: number) {
     this.tick(timer, 'fast', tick);
@@ -156,7 +149,7 @@ export class PlayerManager extends BaseService {
 
     this.currentSlowTick++;
     if (this.currentSlowTick % this.saveTicks === 0) {
-      tickProfiler.time('slowTick.saveAllPlayers', () => this.saveAllPlayers());
+      tickProfiler.time('slowTick.saveAllPlayers', () => playerSaveAll());
     }
   }
 }

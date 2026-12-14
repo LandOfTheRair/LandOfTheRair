@@ -3,7 +3,6 @@ import {
   dbPlayerDelete,
   dbPlayerPopulate,
   dbPlayerSave,
-  dbPlayersSave,
   ObjectId,
   Player,
   PlayerLockers,
@@ -104,15 +103,6 @@ export class CharacterDB extends BaseService {
     await this.savePlayer(player);
 
     return player;
-  }
-
-  public async saveAllPlayers(players: Player[]): Promise<any> {
-    players.forEach((player) => {
-      dbPlayerSaveReformat(player);
-      syncBaseStatistics(player);
-    });
-
-    return dbPlayersSave(players);
   }
 
   public async savePlayer(player: Player): Promise<void> {

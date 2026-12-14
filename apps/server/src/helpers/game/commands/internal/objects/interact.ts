@@ -1,4 +1,4 @@
-import { MacroCommand, worldGetMapAndState } from '@lotr/core';
+import { MacroCommand, worldGetMapAndState, commandDo } from '@lotr/core';
 import type { IMacroCommandArgs, IMapState } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
 
@@ -34,11 +34,7 @@ export class Interact extends MacroCommand {
       return;
     }
 
-    this.game.commandHandler.doCommand(
-      player,
-      { command, args: sendArgs },
-      args.callbacks,
-    );
+    commandDo(player, { command, args: sendArgs }, args.callbacks);
   }
 
   private doDoor(door, state: IMapState) {

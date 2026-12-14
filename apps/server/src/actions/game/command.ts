@@ -2,7 +2,7 @@ import type { IServerGame } from '@lotr/interfaces';
 import { GameServerEvent } from '@lotr/interfaces';
 
 import { ServerAction } from '../../models';
-import { worldPlayerGet } from '@lotr/core';
+import { worldPlayerGet, commandDo } from '@lotr/core';
 
 export class CommandAction extends ServerAction {
   override type = GameServerEvent.DoCommand;
@@ -14,7 +14,7 @@ export class CommandAction extends ServerAction {
     const player = worldPlayerGet(data.account.username);
     if (!player) return { message: 'Player ref is not available.' };
 
-    game.commandHandler.doCommand(player, data, callbacks);
+    commandDo(player, data, callbacks);
 
     return {};
   }

@@ -3,6 +3,7 @@ import {
   worldGetMapAndState,
   worldMapNamesGet,
   teleport,
+  playerSaveAll,
 } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { isUndefined } from 'lodash';
@@ -57,6 +58,6 @@ export class GMTeleportTo extends MacroCommand {
       map: target.map,
     });
 
-    this.game.playerManager.saveAllPlayers();
+    playerSaveAll();
   }
 }
