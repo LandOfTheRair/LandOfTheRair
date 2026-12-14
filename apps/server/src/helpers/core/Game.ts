@@ -27,7 +27,7 @@ import { EventEmitter, once } from 'events';
 import type { IWebsocketCommandHandler } from '../../interfaces';
 import { GameEvent } from '../../interfaces';
 import type { BaseService } from '../../models/BaseService';
-import { EmailHelper, SubscriptionHelper } from '../account';
+import { EmailHelper } from '../account';
 import { MigrationHelper, MovementHelper, NPCHelper } from '../character';
 import {
   ContentLoader,
@@ -108,7 +108,6 @@ export class Game implements IServerGame {
     public migrationHelper: MigrationHelper,
     public effectManager: EffectManager,
     public lobbyManager: LobbyManager,
-    public subscriptionHelper: SubscriptionHelper,
     public characterRoller: CharacterRoller,
 
     public movementHelper: MovementHelper,
@@ -163,7 +162,6 @@ export class Game implements IServerGame {
       [GameEvent.InitModerate]: [
         'emailHelper',
         'lobbyManager',
-        'subscriptionHelper',
         'groundManager',
         'worldManager',
         'discordHelper',

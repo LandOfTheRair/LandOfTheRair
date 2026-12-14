@@ -394,30 +394,6 @@ export interface ILobbyManager extends IGameService {
   isConnectedGm(username: string): boolean;
 }
 
-export interface ISubscriptionHelper extends IGameService {
-  checkAccountForExpiration(account: IAccount): Promise<void>;
-  buyWithIRLMoney(
-    account: IAccount,
-    months: number,
-    cost: number,
-  ): Promise<void>;
-  getSilverItem(purchaseKey: string): any | undefined;
-  canBuySilverItem(account: IAccount, purchaseKey: any): boolean;
-  buySilverItem(account: IAccount, purchaseKey: any): void;
-  updateSilverPurchaseTotal(
-    account: IAccount,
-    purchase: any,
-    delta?: number,
-  ): Promise<void>;
-  subscribe(account: IAccount, months: number): Promise<void>;
-  unsubscribe(account: IAccount): Promise<void>;
-  startTrial(
-    account: IAccount,
-    expirationDays?: number,
-    tier?: any,
-  ): Promise<void>;
-}
-
 export interface ICharacterRoller extends IGameService {
   rollCharacter(options: {
     allegiance: string;
@@ -514,7 +490,6 @@ export interface IServerGame {
   migrationHelper: IMigrationHelper;
   effectManager: IEffectManager;
   lobbyManager: ILobbyManager;
-  subscriptionHelper: ISubscriptionHelper;
   characterRoller: ICharacterRoller;
 
   // Combat and character helpers

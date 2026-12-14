@@ -6,6 +6,7 @@ import type { ILobbyCommand } from '../../../interfaces';
 import type { IServerGame } from '@lotr/interfaces';
 import { lobbyGetAccount } from '@lotr/lobby';
 import { messageGetSystemObject } from '@lotr/messages';
+import { premiumTrialStart } from '@lotr/premium';
 
 export class SubscribeCommand implements ILobbyCommand {
   name = '/subscribe';
@@ -19,7 +20,7 @@ export class SubscribeCommand implements ILobbyCommand {
     const account = lobbyGetAccount(rest);
     if (!account) return false;
 
-    game.subscriptionHelper.startTrial(account, +days, SubscriptionTier.Trial);
+    premiumTrialStart(account, +days, SubscriptionTier.Trial);
 
     emit(
       messageGetSystemObject(

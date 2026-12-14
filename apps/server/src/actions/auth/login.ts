@@ -14,6 +14,7 @@ import * as meta from '../../../content/_output/meta.json';
 
 import { coreCharSelect, currentHoliday } from '@lotr/content';
 import { dynamicEventsForPlayerGet } from '@lotr/core';
+import { premiumExpirationCheck } from '@lotr/premium';
 import { isString } from 'lodash';
 import { consoleError, consoleLog } from '@lotr/logger';
 import { ServerAction } from '../../models/ServerAction';
@@ -90,7 +91,7 @@ export class LoginAction extends ServerAction {
 
       register(data.username);
 
-      game.subscriptionHelper.checkAccountForExpiration(realAccount);
+      premiumExpirationCheck(realAccount);
 
       game.lobbyManager.joinLobby(realAccount);
 

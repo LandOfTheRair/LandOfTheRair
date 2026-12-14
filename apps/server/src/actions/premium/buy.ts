@@ -2,6 +2,7 @@ import type { IServerGame } from '@lotr/interfaces';
 import { GameServerEvent } from '@lotr/interfaces';
 
 import { consoleLog } from '@lotr/logger';
+import { stripePurchase } from '../../helpers/account/stripe';
 import { ServerAction } from '../../models';
 
 export class BuyPremiumAction extends ServerAction {
@@ -15,11 +16,7 @@ export class BuyPremiumAction extends ServerAction {
     );
 
     try {
-      await game.subscriptionHelper.buyWithIRLMoney(
-        data.account,
-        data.token,
-        data.item,
-      );
+      await stripePurchase(data.account, data.token, data.item);
     } catch (e) {
       return { message: (e as Error).message, wasSuccess: false };
     }

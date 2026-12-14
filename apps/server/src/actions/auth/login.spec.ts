@@ -8,11 +8,16 @@ import {
   dbAccountIPRegister,
   dbPrepareForTransmission,
 } from '@lotr/db';
+import { premiumExpirationCheck } from '@lotr/premium';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LoginAction } from './login';
 
 vi.mock('@lotr/core', () => ({
   dynamicEventsForPlayerGet: vi.fn(() => []),
+}));
+
+vi.mock('@lotr/premium', () => ({
+  premiumExpirationCheck: vi.fn(),
 }));
 
 vi.mock('@lotr/db', () => ({
@@ -41,9 +46,6 @@ const createMockGame = () => ({
     leaveGame: vi.fn(),
     joinLobby: vi.fn(),
     simpleOnlineAccounts: [],
-  },
-  subscriptionHelper: {
-    checkAccountForExpiration: vi.fn(),
   },
   logger: {
     error: vi.fn(),
@@ -263,9 +265,7 @@ describe('LoginAction', () => {
       expect(result).toEqual({});
       expect(dbAccountIPRegister).toHaveBeenCalledWith('testuser', '127.0.0.1');
       expect(mockCallbacks.register).toHaveBeenCalledWith('testuser');
-      expect(
-        mockGame.subscriptionHelper.checkAccountForExpiration,
-      ).toHaveBeenCalledWith(mockRealAccount);
+      expect(premiumExpirationCheck).toHaveBeenCalledWith(mockRealAccount);
       expect(mockGame.lobbyManager.joinLobby).toHaveBeenCalledWith(
         mockRealAccount,
       );

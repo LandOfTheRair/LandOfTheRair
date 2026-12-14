@@ -1,7 +1,9 @@
 import type { IServerGame } from '@lotr/interfaces';
 import { GameServerEvent } from '@lotr/interfaces';
 
+import { premiumSilverItemBuy } from '@lotr/core';
 import { consoleLog } from '@lotr/logger';
+import { premiumSilverItemCanBuy } from '@lotr/premium';
 import { ServerAction } from '../../models';
 
 export class BuyPremiumWithSilverAction extends ServerAction {
@@ -17,7 +19,7 @@ export class BuyPremiumWithSilverAction extends ServerAction {
       };
     }
 
-    if (!game.subscriptionHelper.canBuySilverItem(data.account, data.item)) {
+    if (!premiumSilverItemCanBuy(data.account, data.item)) {
       return { wasSuccess: false, message: 'You cannot buy that perk.' };
     }
 
@@ -26,7 +28,7 @@ export class BuyPremiumWithSilverAction extends ServerAction {
       `${data.username} buying ${data.item}.`,
     );
 
-    game.subscriptionHelper.buySilverItem(data.account, data.item);
+    premiumSilverItemBuy(data.account, data.item);
 
     return {};
   }
