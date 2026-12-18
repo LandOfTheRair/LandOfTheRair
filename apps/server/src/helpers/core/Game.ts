@@ -22,11 +22,10 @@ import {
   dynamicEventsLoad,
   playerSaveAll,
 } from '@lotr/core';
-import type { IServerGame } from '@lotr/interfaces';
+import type { IServerGame, IWebsocketCommandHandler } from '@lotr/interfaces';
 import { consoleError, consoleLog, consoleWarn } from '@lotr/logger';
 import { darknessCheckAll } from '@lotr/visibility';
 import { EventEmitter, once } from 'events';
-import type { IWebsocketCommandHandler } from '../../interfaces';
 import { GameEvent } from '../../interfaces';
 import type { BaseService } from '../../models/BaseService';
 import { EmailHelper } from '../account';

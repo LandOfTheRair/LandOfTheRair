@@ -1,10 +1,9 @@
-import type { IServerAction } from '@lotr/interfaces';
+import type { IServerAction, IWebsocketCommandHandler } from '@lotr/interfaces';
 import { GameServerEvent, GameServerResponse } from '@lotr/interfaces';
 import { lobbyGetAccount } from '@lotr/lobby';
 import { consoleError, consoleLog, redactSecrets } from '@lotr/logger';
 import { ReflectiveInjector, resolveDependencies } from 'injection-js';
 import * as Actions from '../../actions';
-import type { IWebsocketCommandHandler } from '../../interfaces';
 import { Game } from './Game';
 
 export class WebsocketCommandHandler implements IWebsocketCommandHandler {
