@@ -39,12 +39,12 @@ class TestSpellCommand extends SpellCommand {
   calls: unknown[][] = [];
 
   protected override castSpellAt(
-    caster?: ICharacter,
+    char?: ICharacter,
     target?: ICharacter,
     args?: Partial<IMacroCommandArgs>,
     ...rest: unknown[]
   ): boolean {
-    this.calls.push([caster, target, { ...args }, ...rest]);
+    this.calls.push([char, target, { ...args }, ...rest]);
     return true;
   }
 
