@@ -839,7 +839,7 @@ describe('quests', () => {
     n.complete = ['Q'];
     n.log = [];
     expect(check({ questCompleteActions: [say('a'), say('b')] })).toEqual({
-      messages: ['Q>You\'ve completed the quest "Q".'],
+      messages: ['Q>You\'ve completed the quest "Q".', 'a', 'b'],
       shouldContinue: false,
     });
     expect(n.log.filter((x: any) => x[0] === 'complete')).toEqual([
@@ -847,7 +847,7 @@ describe('quests', () => {
     ]);
     expect(check({ questCompleteActions: [say('a'), stop, say('b')] })).toEqual(
       {
-        messages: ['a'],
+        messages: ['Q>You\'ve completed the quest "Q".', 'a'],
         shouldContinue: false,
       },
     );

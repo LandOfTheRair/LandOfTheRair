@@ -50,16 +50,9 @@ export function dialogActionCheckQuestHandle(
     );
     questComplete(player, quest);
 
-    const { messages, shouldContinue } = dialogActionsRun(
-      questCompleteActions,
-      npc,
-      player,
-    );
+    const { messages } = dialogActionsRun(questCompleteActions, npc, player);
 
-    return {
-      messages: shouldContinue ? [compMsg] : messages,
-      shouldContinue: false,
-    };
+    return { messages: [compMsg, ...messages], shouldContinue: false };
   }
 
   // should continue is false if we have the quest and it's incomplete
