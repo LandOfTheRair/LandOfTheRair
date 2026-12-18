@@ -9,10 +9,14 @@ vi.mock('@lotr/core', async (importOriginal) => ({
   worldGetMapAndState: () => ({ state: { allSpawners: t.spawners } }),
 }));
 
-const makeSpawner = (npcIds: unknown[]) => ({
+const makeSpawner = (
+  npcIds: unknown[],
+  npcDefs: unknown[] = [],
+  allNPCS: unknown[] = [],
+) => ({
   allPossibleNPCSpawnsById: npcIds,
-  allPossibleNPCSpawns: [],
-  allNPCS: [],
+  allPossibleNPCSpawns: npcDefs,
+  allNPCS,
   forceSpawnNPC: vi.fn(),
 });
 
@@ -59,4 +63,43 @@ describe('GMRespawnNPC by id', () => {
       'Could not find any NPCs to respawn.',
     );
   });
+});
+
+describe('GMRespawnNPC by name', () => {
+  it.each([['Guard Bob'], [['Guard Bob', 'Guard Rob']]])(
+    'respawns a dead NPC named %j',
+    (name) => {
+      const npcDef = { name, x: 3, y: 4 };
+      const spawner = makeSpawner(
+        [],
+        [npcDef],
+        [{ name: 'Guard Bob', hp: { current: 0 } }],
+      );
+      t.spawners = [spawner];
+      respawn('bob');
+      expect(spawner.forceSpawnNPC).toHaveBeenCalledExactlyOnceWith({ npcDef });
+      expect(sendMessage).toHaveBeenCalledWith(
+        expect.anything(),
+        'Force-respawning NPC at 3,4.',
+      );
+    },
+  );
+
+  it.each([['Guard Bob'], [['Guard Rob', 'Guard Bob']]])(
+    'leaves a living NPC named %j alone',
+    (name) => {
+      const spawner = makeSpawner(
+        [],
+        [{ name, x: 3, y: 4 }],
+        [{ name: 'Guard Bob', hp: { current: 10 } }],
+      );
+      t.spawners = [spawner];
+      respawn('bob');
+      expect(spawner.forceSpawnNPC).not.toHaveBeenCalled();
+      expect(sendMessage).toHaveBeenCalledWith(
+        expect.anything(),
+        "Could not respawn NPC at 3,4 - it isn't dead.",
+      );
+    },
+  );
 });
