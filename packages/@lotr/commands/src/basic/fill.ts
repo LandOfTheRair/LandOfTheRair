@@ -1,11 +1,6 @@
 import { itemIsOwnedBy, itemPropertiesGet } from '@lotr/content';
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
-import type {
-  IItemEffect,
-  IMacroCommandArgs,
-  IPlayer,
-  ISimpleItem,
-} from '@lotr/interfaces';
+import type { IMacroCommandArgs, IPlayer, ISimpleItem } from '@lotr/interfaces';
 import { ItemClass, ObjectType, SwimLevel } from '@lotr/interfaces';
 
 export class Fill extends MacroCommand {
@@ -88,7 +83,8 @@ export class Fill extends MacroCommand {
     item.mods.value = 1;
     item.mods.useEffect = {
       name: effect,
-    } as IItemEffect;
+      potency: 0,
+    };
 
     item.mods.desc = desc;
 
