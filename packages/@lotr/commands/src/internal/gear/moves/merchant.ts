@@ -133,7 +133,6 @@ export function merchantBuyInto(
   for (let i = 0; i < buyable; i++) {
     const createdItem = merchantItemCreate(offer);
 
-    // a purchase cut short does not count as the daily one
     if (
       !hasCurrency(player, cost, currency) ||
       !container.canAdd(player, createdItem)
@@ -143,7 +142,6 @@ export function merchantBuyInto(
 
     loseCurrency(player, cost, currency);
     container.add(player, createdItem);
+    if (isDaily) dailyItemBuy(player, item);
   }
-
-  if (isDaily) dailyItemBuy(player, item);
 }

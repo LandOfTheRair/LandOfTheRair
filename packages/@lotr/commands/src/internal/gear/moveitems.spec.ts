@@ -805,15 +805,15 @@ describe('merchants', () => {
     },
   );
 
-  it('counts a daily item that was never placed', () => {
+  it('does not count a daily item that was never placed', () => {
     move('MtS', 'npc:d:0', '0');
+    move('MtS', 'npc:d:0');
     expect(contents.S!()).toEqual([]);
-    expect(player.dailyItems['daily-cap']).toBeGreaterThan(0);
+    expect(player.dailyItems).toEqual({});
 
-    player = playerMake();
     player.accountLockers.pouch.items = fill(2);
     expect(move('MtD', 'npc:d:0', '1')).toEqual([]);
-    expect(player.dailyItems['daily-cap']).toBeGreaterThan(0);
+    expect(player.dailyItems).toEqual({});
     expect(gold()).toBe(1000);
   });
 });
