@@ -1,0 +1,45 @@
+{
+  "name": "@lotr/ai",
+  "main": "dist/index.js",
+  "private": true,
+  "scripts": {
+    "setup": "",
+    "build": "tsc",
+    "start:dev": "tsc-watch --onSuccess \"npm run restartserver\"",
+    "lint": "eslint -c .eslintrc.json --ext .ts src",
+    "restartserver": "cd ../../../apps/server && npm run forcereboot"
+  },
+  "devDependencies": {
+    "@lotr/eslint-config": "*",
+    "tsc-watch": "^7.2.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@lotr/characters": "*",
+    "@lotr/content": "*",
+    "@lotr/core": "*",
+    "@lotr/currency": "*",
+    "@lotr/db": "*",
+    "@lotr/discord": "*",
+    "@lotr/effects": "*",
+    "@lotr/effects-engine": "*",
+    "@lotr/equipment": "*",
+    "@lotr/exp": "*",
+    "@lotr/ground": "*",
+    "@lotr/guilds": "*",
+    "@lotr/interfaces": "*",
+    "@lotr/inventory": "*",
+    "@lotr/lobby": "*",
+    "@lotr/logger": "*",
+    "@lotr/messages": "*",
+    "@lotr/premium": "*",
+    "@lotr/quests": "*",
+    "@lotr/rng": "*",
+    "@lotr/shared": "*",
+    "@lotr/transmission": "*",
+    "@lotr/visibility": "*",
+    "@lotr/world": "*",
+    "lodash": "4.17.21",
+    "muud": "^1.0.5"
+  }
+}

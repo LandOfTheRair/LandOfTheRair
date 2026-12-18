@@ -13,6 +13,7 @@ import {
   Stat,
 } from '@lotr/interfaces';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { npcBehaviorAdd } from './airegistry';
 import {
   npcCreateFromDefinition,
   npcCreateFromId,
@@ -121,17 +122,19 @@ vi.mock('./movement', () => ({
   movementFaceTowards: (npc: INPC, target: { uuid: string }) =>
     n.log.push(`face:${target.uuid}`),
 }));
-vi.mock('./ai/ai-commands', () => ({
+vi.mock('./trickortreat', () => ({
   trickOrTreat: () => n.log.push('trickortreat'),
 }));
-vi.mock('./ai/behaviors', async (orig) => ({
-  ...(await orig<object>()),
-  CrierBehavior: class {
+npcBehaviorAdd(
+  BehaviorType.Crier,
+  class {
     init(...args: unknown[]) {
       n.log.push({ init: args });
     }
+
+    tick() {}
   },
-}));
+);
 
 vi.mock('./dialogaction', () => ({
   dialogActionHandle: (action: string, npc: INPC, player: { uuid: string }) => {

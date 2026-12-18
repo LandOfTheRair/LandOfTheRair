@@ -15,7 +15,7 @@ import { isHoliday, itemCreate } from '@lotr/content';
 import { rollInOneHundred } from '@lotr/rng';
 import { equipmentSlotSet } from '@lotr/equipment';
 import { playerExpLose } from '@lotr/characters';
-import { combatOnesidedDamageDeal } from '../../combat';
+import { combatOnesidedDamageDeal } from './combat';
 
 export const trickOrTreat = (
   game: IServerGame,

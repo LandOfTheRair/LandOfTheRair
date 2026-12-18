@@ -12,7 +12,7 @@ import {
   itemCreateGold,
   itemReroll,
 } from '@lotr/content';
-import type { VendorBehavior } from '@lotr/core';
+import type { VendorBehavior } from '@lotr/ai';
 import {
   MacroCommand,
   worldGetMapAndState,

@@ -7,7 +7,7 @@ import {
   messageSendSimple,
   messageSendToMap,
 } from '@lotr/messages';
-import { combatMagicalAttack } from '../combat';
+import { combatMagicalAttack } from '@lotr/core';
 
 export class CrazedSedgwickAIBehavior extends DefaultAIBehavior {
   private trigger75 = false;

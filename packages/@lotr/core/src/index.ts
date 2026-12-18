@@ -1,7 +1,5 @@
-export * from './ai';
 export * from './agro';
-export * from './ai/ai-commands';
-export * from './ai/behaviors';
+export * from './airegistry';
 export * from './command';
 export * from './commandregistry';
 export * from './interaction';
@@ -50,6 +48,7 @@ export * from './movement';
 export * from './trap';
 export * from './npccreate';
 export * from './death';
+export * from './dialog';
 export * from './dialogaction';
 export * from './itemuse';
 export * from './party';

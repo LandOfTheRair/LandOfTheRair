@@ -3,6 +3,7 @@
 import { Injectable } from 'injection-js';
 import { LoggerTimer } from 'logger-timer';
 
+import { aiRegisterAll } from '@lotr/ai';
 import { settingIsAIActive } from '@lotr/content';
 import {
   tickProfiler,
@@ -136,6 +137,7 @@ export class Game implements IServerGame {
     consoleLog('Game:Init', 'Initializing game...');
 
     wsSetHandler(wsCmdHandler);
+    aiRegisterAll();
 
     const servicesByPriority: Partial<Record<GameEvent, (keyof Game)[]>> = {
       // these must come first, they are too widely-utilized

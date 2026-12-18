@@ -28,7 +28,6 @@ import {
   Alignment,
   Allegiance,
   BaseClass,
-  BehaviorType,
   Currency,
   Hostility,
   ItemSlot,
@@ -38,47 +37,8 @@ import {
   Stat,
 } from '@lotr/interfaces';
 
-import { trickOrTreat } from './ai/ai-commands';
-import {
-  AlchemistBehavior,
-  AXPSwapperBehavior,
-  BankerBehavior,
-  BinderBehavior,
-  BufferBehavior,
-  ChristmasSantaBehavior,
-  CosmeticBehavior,
-  CrierBehavior,
-  CulinarianBehavior,
-  EncrusterBehavior,
-  EventPlannerBehavior,
-  ExitWarperBehavior,
-  FurUpgraderBehavior,
-  GuildClerkBehavior,
-  GuildmasterBehavior,
-  HallOfHeroesBehavior,
-  HalloweenCandyBehavior,
-  HPDocBehavior,
-  IdentifierBehavior,
-  ItemModderBehavior,
-  MagicianBehavior,
-  MPDocBehavior,
-  PeddlerBehavior,
-  ResetterBehavior,
-  RNGArtificerBehavior,
-  SmithBehavior,
-  SpoilerLoggerBehavior,
-  SteelroseBehavior,
-  SuccorerBehavior,
-  TannerBehavior,
-  ThanksgivingFoodBehavior,
-  ThanksgivingGunsBehavior,
-  ThanksgivingTurkeyBehavior,
-  TrainerBehavior,
-  TreasureClaimerBehavior,
-  TrinketManagerBehavior,
-  UpgraderBehavior,
-  VendorBehavior,
-} from './ai/behaviors';
+import { trickOrTreat } from './trickortreat';
+import { npcBehaviorGet } from './airegistry';
 import { movementFaceTowards } from './movement';
 
 import {
@@ -309,51 +269,10 @@ function npcBehaviorsAssign(
 
   const behaviors: IAIBehavior[] = [];
 
-  const behaviorTypes: Record<BehaviorType, any> = {
-    [BehaviorType.Crier]: CrierBehavior,
-    [BehaviorType.Trainer]: TrainerBehavior,
-    [BehaviorType.Vendor]: VendorBehavior,
-    [BehaviorType.Peddler]: PeddlerBehavior,
-    [BehaviorType.Identifier]: IdentifierBehavior,
-    [BehaviorType.Tanner]: TannerBehavior,
-    [BehaviorType.Culinarian]: CulinarianBehavior,
-    [BehaviorType.Alchemist]: AlchemistBehavior,
-    [BehaviorType.Banker]: BankerBehavior,
-    [BehaviorType.Encruster]: EncrusterBehavior,
-    [BehaviorType.Smith]: SmithBehavior,
-    [BehaviorType.Magician]: MagicianBehavior,
-    [BehaviorType.Steelrose]: SteelroseBehavior,
-    [BehaviorType.Succorer]: SuccorerBehavior,
-    [BehaviorType.Upgrader]: UpgraderBehavior,
-    [BehaviorType.HallOfHeroes]: HallOfHeroesBehavior,
-    [BehaviorType.HPDoc]: HPDocBehavior,
-    [BehaviorType.MPDoc]: MPDocBehavior,
-    [BehaviorType.Binder]: BinderBehavior,
-    [BehaviorType.ItemModder]: ItemModderBehavior,
-    [BehaviorType.Cosmetic]: CosmeticBehavior,
-    [BehaviorType.Buffer]: BufferBehavior,
-    [BehaviorType.Resetter]: ResetterBehavior,
-    [BehaviorType.AXPSwapper]: AXPSwapperBehavior,
-    [BehaviorType.FurUpgrader]: FurUpgraderBehavior,
-    [BehaviorType.GuildClerk]: GuildClerkBehavior,
-    [BehaviorType.Guildmaster]: GuildmasterBehavior,
-    [BehaviorType.ExitWarper]: ExitWarperBehavior,
-    [BehaviorType.SpoilerLogger]: SpoilerLoggerBehavior,
-    [BehaviorType.RNGArtificer]: RNGArtificerBehavior,
-    [BehaviorType.TreasureClaimer]: TreasureClaimerBehavior,
-    [BehaviorType.EventPlanner]: EventPlannerBehavior,
-    [BehaviorType.TrinketManager]: TrinketManagerBehavior,
-    [BehaviorType.HalloweenCandy]: HalloweenCandyBehavior,
-    [BehaviorType.ThanksgivingFood]: ThanksgivingFoodBehavior,
-    [BehaviorType.ThanksgivingGuns]: ThanksgivingGunsBehavior,
-    [BehaviorType.ThanksgivingTurkey]: ThanksgivingTurkeyBehavior,
-    [BehaviorType.ChristmasSanta]: ChristmasSantaBehavior,
-  };
-
   npcDef.behaviors.forEach((behavior) => {
     behavior = cloneDeep(behavior);
 
-    const initBehavior = behaviorTypes[behavior.type];
+    const initBehavior = npcBehaviorGet(behavior.type);
     if (!initBehavior) {
       throw new Error(`Could not find npc behavior type ${behavior.type}`);
     }

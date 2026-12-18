@@ -1,4 +1,4 @@
-import { movementMoveTowards } from '../movement';
+import { movementMoveTowards } from '@lotr/core';
 import { random, sample } from 'lodash';
 
 import type { IPlayer } from '@lotr/interfaces';

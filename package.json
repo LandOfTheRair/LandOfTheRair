@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "build": "turbo run build",
-    "start:dev": "turbo run start:dev --filter=client --filter=server --filter=@lotr/characters --filter=@lotr/interfaces --filter=@lotr/shared --filter=@lotr/content --filter=@lotr/commands",
+    "start:dev": "turbo run start:dev --filter=client --filter=server --filter=@lotr/characters --filter=@lotr/interfaces --filter=@lotr/shared --filter=@lotr/content --filter=@lotr/commands --filter=@lotr/ai",
     "start:dev:all": "turbo run start:dev",
     "lint": "turbo run lint --affected",
     "test": "vitest --run",

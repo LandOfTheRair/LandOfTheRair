@@ -4,7 +4,7 @@ import {
   movementMoveTowards,
   movementPathfind,
   movementStepsTake,
-} from '../movement';
+} from '@lotr/core';
 import { groundItemAdd, groundItemsAtPositionGet } from '@lotr/ground';
 import {
   clamp,
@@ -40,7 +40,7 @@ import {
   Stat,
 } from '@lotr/interfaces';
 
-import type { SkillCommand } from '../command';
+import type { SkillCommand } from '@lotr/core';
 
 import {
   canAct,
@@ -72,8 +72,8 @@ import { wsSendToSocket } from '@lotr/transmission';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 import { messageSendLogToRadius } from '@lotr/messages';
 import { equipmentSlotSet } from '@lotr/equipment';
-import { agroAdd } from '../agro';
-import { commandRegistryGet } from '../commandregistry';
+import { agroAdd } from '@lotr/core';
+import { commandRegistryGet } from '@lotr/core';
 
 export class DefaultAIBehavior implements IAI {
   private path!: Array<{ x: number; y: number }>;

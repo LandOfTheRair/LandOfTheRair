@@ -22,7 +22,7 @@ import { isHoliday, npcGet } from '@lotr/content';
 import { consoleError } from '@lotr/logger';
 import { rollInOneHundred, rngLootChooseWithReplacement } from '@lotr/rng';
 import { visibilityCalculateFOV } from '@lotr/visibility';
-import { AllAIBehaviors } from './ai';
+import { aiBehaviorGet } from './airegistry';
 import { npcAddAttribute, npcMakeElite } from './npcbuffs';
 import { npcCreateFromDefinition } from './npccreate';
 import { effectsTick, effectAdd } from '@lotr/effects-engine';
@@ -510,7 +510,7 @@ export class Spawner implements ISpawner {
     npc.y = foundCoordinates.y;
     npc.map = this.mapRef.name;
 
-    let ai: keyof typeof AllAIBehaviors = 'default';
+    let ai = 'default';
     if (this.npcAISettings.length > 0) {
       let aiSettings: any = this.npcAISettings;
       if (!isArray(aiSettings)) aiSettings = [aiSettings];
@@ -518,15 +518,16 @@ export class Spawner implements ISpawner {
     }
 
     if (chosenNPCDef.forceAI) {
-      ai = chosenNPCDef.forceAI as keyof typeof AllAIBehaviors;
+      ai = chosenNPCDef.forceAI;
     }
 
-    if (!AllAIBehaviors[ai]) {
+    const AIBehavior = aiBehaviorGet(ai);
+    if (!AIBehavior) {
       consoleError('Spawner', new Error(`AI setting ${ai} does not exist.`));
       return null;
     }
 
-    const aiInst = new AllAIBehaviors[ai](
+    const aiInst = new AIBehavior(
       this.game,
       this.mapRef,
       this.mapState,

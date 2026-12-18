@@ -11,7 +11,7 @@ import {
 } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
-import { dynamicEventFestivalStart } from '../../dynamicevents';
+import { dynamicEventFestivalStart } from '@lotr/core';
 
 export class EventPlannerBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {

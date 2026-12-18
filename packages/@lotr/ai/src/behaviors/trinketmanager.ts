@@ -23,7 +23,7 @@ import {
   trinketExpMax,
   trinketGoldCost,
 } from '@lotr/shared';
-import { dialogSendNPCMessageToPlayer } from '../../dialog';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 import { equipmentSlotSet } from '@lotr/equipment';
 
 export class TrinketManagerBehavior implements IAIBehavior {

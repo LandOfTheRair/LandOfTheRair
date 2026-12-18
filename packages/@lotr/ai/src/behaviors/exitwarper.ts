@@ -1,5 +1,5 @@
 import type { Player } from '@lotr/db';
-import { teleport } from '../../teleport';
+import { teleport } from '@lotr/core';
 import { sample } from 'lodash';
 import type { Parser } from 'muud';
 

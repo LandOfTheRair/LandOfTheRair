@@ -1,5 +1,5 @@
-import { playerRestore } from '../../playerrestore';
-import { teleport } from '../../teleport';
+import { playerRestore } from '@lotr/core';
+import { teleport } from '@lotr/core';
 import { groundItemsGet } from '@lotr/ground';
 import {
   assessPercentToNextSkill,
@@ -40,9 +40,9 @@ import {
   playerAncientLevelUpTry,
 } from '@lotr/characters';
 import { equipmentSlotSet } from '@lotr/equipment';
-import { traitsReset } from '../../traits';
-import { playerClassBecome, playerLevelUpTry } from '../../playerlevel';
-import { commandRegistryGet } from '../../commandregistry';
+import { traitsReset } from '@lotr/core';
+import { playerClassBecome, playerLevelUpTry } from '@lotr/core';
+import { commandRegistryGet } from '@lotr/core';
 
 function cantTrainReason(
   player: IPlayer,

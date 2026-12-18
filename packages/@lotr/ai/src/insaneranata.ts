@@ -11,7 +11,7 @@ import {
   messageSendToMap,
 } from '@lotr/messages';
 import { effectAdd, effectRemoveByName } from '@lotr/effects-engine';
-import { agroAdd } from '../agro';
+import { agroAdd } from '@lotr/core';
 
 export class InsaneRanataAIBehavior extends DefaultAIBehavior {
   private spawnTicks: boolean[] = [];

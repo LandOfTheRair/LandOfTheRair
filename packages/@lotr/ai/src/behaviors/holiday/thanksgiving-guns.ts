@@ -19,7 +19,7 @@ import { messageSendLogToPlayer, messageSendPrivate } from '@lotr/messages';
 import { worldPlayerGet } from '@lotr/world';
 import { itemCreate } from '@lotr/content';
 import { equipmentSlotSet } from '@lotr/equipment';
-import { npcDieFake } from '../../../npcdeath';
+import { npcDieFake } from '@lotr/core';
 
 export class ThanksgivingGunsBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
