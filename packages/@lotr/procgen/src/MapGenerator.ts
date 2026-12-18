@@ -13,24 +13,34 @@ import type {
   Rollable,
 } from '@lotr/interfaces';
 import { MapGenTile, MapLayer, MapTilesetLayer } from '@lotr/interfaces';
-import * as fs from 'fs-extra';
-import type { Room } from 'rot-js/dist/rot';
-import { Map, RNG } from 'rot-js/dist/rot';
+import { Map, RNG } from 'rot-js';
+import type { Room } from 'rot-js/lib/map/features';
+import type { CreateCallback } from 'rot-js/lib/map/map';
 
-import {
-  RNGDungeonItemGenerator,
-  RNGDungeonNPCGenerator,
-  RNGDungeonSpawnerGenerator,
-  RNGDungeonTilemapGenerator,
-} from '@lotr/procgen';
+import { RNGDungeonItemGenerator } from './ItemGenerator';
+import { RNGDungeonNPCGenerator } from './NPCGenerator';
+import { RNGDungeonSpawnerGenerator } from './SpawnerGenerator';
+import { RNGDungeonTilemapGenerator } from './TilemapGenerator';
 
-export class MapGenerator {
-  private itemGenerator: RNGDungeonItemGenerator;
-  private npcGenerator: RNGDungeonNPCGenerator;
-  private tilemapGenerator: RNGDungeonTilemapGenerator;
-  private spawnerGenerator: RNGDungeonSpawnerGenerator;
+// config picks the algorithm by name and only calls the methods that algorithm has
+interface RotMapGenerator {
+  randomize(probability: number): void;
+  create(callback?: CreateCallback | null): void;
+  getRooms(): Room[];
+  connect(callback: CreateCallback): void;
+}
+type RotMapConstructors = Record<
+  IRNGDungeonMapGenConfig['algo'],
+  new (...args: unknown[]) => RotMapGenerator
+>;
 
-  private readonly rng: RNG;
+export class RNGDungeonMapGenerator {
+  private itemGenerator!: RNGDungeonItemGenerator;
+  private npcGenerator!: RNGDungeonNPCGenerator;
+  private tilemapGenerator!: RNGDungeonTilemapGenerator;
+  private spawnerGenerator!: RNGDungeonSpawnerGenerator;
+
+  private readonly rng: typeof RNG;
 
   private readonly genHeight = 100;
   private readonly genWidth = 100;
@@ -43,9 +53,9 @@ export class MapGenerator {
     { xStart: 60, xEnd: 95, yStart: 60, yEnd: 95 }, // bottom right
   ];
 
-  private mapConfig: IRNGDungeonMapGenConfig;
+  private mapConfig!: IRNGDungeonMapGenConfig;
   private mapRooms: Room[] = [];
-  private mapTheme: {
+  private mapTheme!: {
     floor: IRNGDungeonConfigFloor;
     wall: IRNGDungeonConfigWall;
   };
@@ -115,7 +125,8 @@ export class MapGenerator {
   // search and see if there's a tiled object that exists at an x/y on a layer
   private hasTiledObject(layer: MapLayer, x: number, y: number): boolean {
     return this.tiledJSON.layers[layer].objects.find(
-      (obj) => obj.x === x * 64 && obj.y === (y + 1) * 64,
+      (obj: { x: number; y: number }) =>
+        obj.x === x * 64 && obj.y === (y + 1) * 64,
     );
   }
 
@@ -126,16 +137,6 @@ export class MapGenerator {
       .map(() =>
         Array(this.genWidth + this.gutter * 2).fill(MapGenTile.DefaultWall),
       );
-  }
-
-  // get a tile from an array based on x/y
-  private getTileAtXY(array: number[], x: number, y: number) {
-    return this.tilemapGenerator.getTileAtXY(array, x, y);
-  }
-
-  // turn an index into x/y
-  private getTileXYFromIndex(idx: number): { x: number; y: number } {
-    return this.tilemapGenerator.getTileXYFromIndex(idx);
   }
 
   // get the status of every tile in the map so far
@@ -226,39 +227,39 @@ export class MapGenerator {
       const { x, y } = tile;
 
       const hasW =
-        this.getTileAtXY(
+        this.tilemapGenerator.getTileAtXY(
           this.tiledJSON.layers[MapLayer.Walls].data,
           x - 1,
           y,
         ) !== 0;
       const hasE =
-        this.getTileAtXY(
+        this.tilemapGenerator.getTileAtXY(
           this.tiledJSON.layers[MapLayer.Walls].data,
           x + 1,
           y,
         ) !== 0;
       const hasN =
-        this.getTileAtXY(
+        this.tilemapGenerator.getTileAtXY(
           this.tiledJSON.layers[MapLayer.Walls].data,
           x,
           y - 1,
         ) !== 0;
 
       const hasNE =
-        this.getTileAtXY(
+        this.tilemapGenerator.getTileAtXY(
           this.tiledJSON.layers[MapLayer.Walls].data,
           x + 1,
           y - 1,
         ) !== 0;
       const hasNW =
-        this.getTileAtXY(
+        this.tilemapGenerator.getTileAtXY(
           this.tiledJSON.layers[MapLayer.Walls].data,
           x - 1,
           y - 1,
         ) !== 0;
 
       const noS =
-        this.getTileAtXY(
+        this.tilemapGenerator.getTileAtXY(
           this.tiledJSON.layers[MapLayer.Walls].data,
           x,
           y + 1,
@@ -315,27 +316,34 @@ export class MapGenerator {
     });
   }
 
-  // add the only stairs out of the dungeon
-  private addStairs(possibleSpaces: IGeneratorMapNode[]): void {
-    this.tilemapGenerator.addStairs(possibleSpaces);
-  }
-
   // add a door to the map at x,y
   private addDoor(x: number, y: number): void {
     if (this.hasTiledObject(MapLayer.OpaqueDecor, x, y)) return;
     if (this.hasTiledObject(MapLayer.Interactables, x, y)) return;
 
     const isHorizontalDoor =
-      this.getTileAtXY(this.tiledJSON.layers[MapLayer.Walls].data, x - 1, y) !==
-        0 &&
-      this.getTileAtXY(this.tiledJSON.layers[MapLayer.Walls].data, x + 1, y) !==
-        0;
+      this.tilemapGenerator.getTileAtXY(
+        this.tiledJSON.layers[MapLayer.Walls].data,
+        x - 1,
+        y,
+      ) !== 0 &&
+      this.tilemapGenerator.getTileAtXY(
+        this.tiledJSON.layers[MapLayer.Walls].data,
+        x + 1,
+        y,
+      ) !== 0;
 
     const isVerticalDoor =
-      this.getTileAtXY(this.tiledJSON.layers[MapLayer.Walls].data, x, y - 1) !==
-        0 &&
-      this.getTileAtXY(this.tiledJSON.layers[MapLayer.Walls].data, x, y + 1) !==
-        0;
+      this.tilemapGenerator.getTileAtXY(
+        this.tiledJSON.layers[MapLayer.Walls].data,
+        x,
+        y - 1,
+      ) !== 0 &&
+      this.tilemapGenerator.getTileAtXY(
+        this.tiledJSON.layers[MapLayer.Walls].data,
+        x,
+        y + 1,
+      ) !== 0;
 
     // if it doesn't have both sides, it's not door-able
     if (!isHorizontalDoor && !isVerticalDoor) return;
@@ -381,11 +389,11 @@ export class MapGenerator {
   // place a foliage layer if possible & applicable
   private placeFoliage(): void {
     const treeSets = this.mapTheme.floor.trees;
-    const treeChoices = this.rng.getItem(treeSets);
+    const treeChoices = this.rng.getItem(treeSets!)!;
 
     this.tiledJSON.layers[MapLayer.Foliage].data = this.tiledJSON.layers[
       MapLayer.Foliage
-    ].data.map((d, idx) => {
+    ].data.map((d: number, idx: number) => {
       if (
         this.tiledJSON.layers[MapLayer.Walls].data[idx] ||
         this.tiledJSON.layers[MapLayer.Fluids].data[idx]
@@ -400,15 +408,17 @@ export class MapGenerator {
 
   // attempt to place fluids; sometimes it fails, so this is called a few times when needed
   private placeFluids(): void {
-    const fluidConfig = this.rng.getItem(this.config.configs.fluidGen);
+    const fluidConfig = this.rng.getItem(this.config.configs.fluidGen)!;
     const firstGid = this.getFirstGid(MapTilesetLayer.Terrain);
     const fluidSets = this.mapTheme.floor.fluids;
-    const fluidChoice = this.rng.getItem(fluidSets);
+    const fluidChoice = this.rng.getItem(fluidSets!)!;
 
     // pick a config
 
     // generate a map
-    const mapGenerator = new Map[fluidConfig.algo](...fluidConfig.algoArgs);
+    const mapGenerator = new (Map as unknown as RotMapConstructors)[
+      fluidConfig.algo
+    ](...fluidConfig.algoArgs);
 
     // some maps require randomize to be set
     if (fluidConfig.randomize) {
@@ -431,9 +441,10 @@ export class MapGenerator {
         firstGid + fluidChoice.spriteStart;
     });
 
-    this.tiledJSON.layers[MapLayer.Fluids].data = this.autotileWater(
-      this.tiledJSON.layers[MapLayer.Fluids].data,
-    );
+    this.tiledJSON.layers[MapLayer.Fluids].data =
+      this.tilemapGenerator.autotileWater(
+        this.tiledJSON.layers[MapLayer.Fluids].data,
+      );
   }
 
   // place random decorative objects
@@ -451,7 +462,7 @@ export class MapGenerator {
 
       if (this.rng.getItem([false, ...Array(chances).fill(true)])) continue;
 
-      const { x, y } = this.getTileXYFromIndex(i);
+      const { x, y } = this.tilemapGenerator.getTileXYFromIndex(i);
 
       if (this.hasTiledObject(MapLayer.Decor, x, y)) continue;
       if (this.hasTiledObject(MapLayer.DenseDecor, x, y)) continue;
@@ -477,13 +488,13 @@ export class MapGenerator {
     if (this.mapTheme.floor.decor.length === 0) return;
     if (this.rng.getItem([true, ...Array(9).fill(false)])) return;
 
-    const roomTypeChoice = this.rng.getItem(this.config.configs.roomDecor);
+    const roomTypeChoice = this.rng.getItem(this.config.configs.roomDecor)!;
 
     // if custom floors are allowed, swap the tiles
     if (roomTypeChoice.allowCustomFloor) {
       const firstTileGid = this.getFirstGid(MapTilesetLayer.Terrain);
 
-      const floor = this.rng.getItem(roomTypeChoice.customFloors);
+      const floor = this.rng.getItem(roomTypeChoice.customFloors)!;
 
       const push = floor.flipLR ? 1 : 0;
 
@@ -496,7 +507,7 @@ export class MapGenerator {
           this.tiledJSON.layers[MapLayer.Terrain].data[i] =
             firstTileGid +
             floor.spriteStart +
-            this.rng.getItem([47, 47, 47, 48]) -
+            this.rng.getItem([47, 47, 47, 48])! -
             1;
         }
       }
@@ -607,13 +618,13 @@ export class MapGenerator {
     }
 
     roomTypeChoice.decors.forEach(({ quantity, decor }) => {
-      const realQty = this.rng.getItem(quantity);
+      const realQty = this.rng.getItem(quantity)!;
 
       for (let i = 0; i < realQty; i++) {
         if (coords.length === 0) break;
 
         const randomIdx = this.rng.getUniform() * coords.length;
-        const coordObj = coords.splice(randomIdx, 1)[0];
+        const coordObj = coords.splice(randomIdx, 1)[0]!;
 
         const { x, y } = coordObj;
 
@@ -631,20 +642,6 @@ export class MapGenerator {
     });
   }
 
-  // auto-tile the water (twice as many tiles as walls)
-  private autotileWater(water: number[]): number[] {
-    return this.tilemapGenerator.autotileWater(water);
-  }
-
-  // auto-tile the walls array, based on empty walls / doors
-  private autotileWalls(
-    walls: number[],
-    doors: number[],
-    allowEmptyWalls = false,
-  ): number[] {
-    return this.tilemapGenerator.autotileWalls(walls, doors, allowEmptyWalls);
-  }
-
   // get a filtered version of the base map array with only specific tiles visible
   private mapArrayFiltered(
     mapArray: MapGenTile[][],
@@ -658,11 +655,6 @@ export class MapGenerator {
     });
 
     return res;
-  }
-
-  // add an object to prevent succorporting in the map globally
-  private setSuccorport(): void {
-    this.tilemapGenerator.setSuccorport();
   }
 
   // set map meta properties for exit/entry rules
@@ -680,16 +672,6 @@ export class MapGenerator {
     this.tiledJSON.properties.maxSkill = this.mapMeta.mapProps.maxSkill;
   }
 
-  // place green npcs on the map
-  private addNPCs(possibleSpaces: IGeneratorMapNode[]): void {
-    return this.tilemapGenerator.addNPCs(possibleSpaces);
-  }
-
-  // place natural resources on the map
-  private addNaturalResources(possibleSpaces: IGeneratorMapNode[]): void {
-    this.tilemapGenerator.addNaturalResources(possibleSpaces);
-  }
-
   // populate the entire map
   private populateMap(baseMap: MapGenTile[][]): void {
     // rip out tile data
@@ -703,7 +685,7 @@ export class MapGenerator {
       () =>
         firstTileGid +
         this.mapTheme.floor.spriteStart +
-        this.rng.getItem([47, 47, 47, 48]) -
+        this.rng.getItem([47, 47, 47, 48])! -
         1,
     );
 
@@ -717,11 +699,12 @@ export class MapGenerator {
     const walls = allWalls.map((val) =>
       val === 0 ? 0 : firstWallGid + this.mapTheme.wall.spriteStart,
     );
-    this.tiledJSON.layers[MapLayer.Walls].data = this.autotileWalls(
-      walls,
-      doors,
-      this.mapTheme.wall.allowEmptyWalls,
-    );
+    this.tiledJSON.layers[MapLayer.Walls].data =
+      this.tilemapGenerator.autotileWalls(
+        walls,
+        doors,
+        this.mapTheme.wall.allowEmptyWalls,
+      );
 
     // check if we can add fluids, and fail only 1/5 of the time
     if (
@@ -773,14 +756,19 @@ export class MapGenerator {
     const floorSpaces = possibleSpacesForPlacements.slice();
     this.addPortalEntries(floorSpaces);
     this.addPortalExits(possibleSpacesForPlacements.slice());
-    this.addStairs(floorSpaces);
-    this.addNPCs(floorSpaces);
-    this.addNaturalResources(floorSpaces);
+    this.tilemapGenerator.addStairs(floorSpaces);
+    this.tilemapGenerator.addNPCs(floorSpaces);
+    this.tilemapGenerator.addNaturalResources(floorSpaces);
 
-    this.items = this.getItems();
-    this.mapDroptable = this.getMapDroptable();
-    this.creatures = this.getCreatures();
-    this.spawnersAndLegendaries = this.getSpawners(this.creatures);
+    this.items = this.itemGenerator.getItems();
+    this.mapDroptable = this.itemGenerator.getMapDroptable(
+      this.items,
+      this.mapMeta.droptableProps.alwaysDrop,
+    );
+    this.creatures = this.npcGenerator.getCreatures();
+    this.spawnersAndLegendaries = this.spawnerGenerator.getSpawners(
+      this.creatures,
+    );
 
     this.placeSpawnersRandomly(
       possibleSpacesForPlacements.slice(),
@@ -788,23 +776,7 @@ export class MapGenerator {
     );
 
     this.setMapProperties();
-    this.setSuccorport();
-  }
-
-  // write the map file - not strictly necessary as we can do it all in memory, but helps for debugging
-  private writeMapFile(): void {
-    fs.ensureDirSync('content/maps/generated');
-    fs.writeJSON(
-      `content/maps/generated/${this.mapMeta.name}.json`,
-      this.tiledJSON,
-    );
-  }
-
-  // get a list of spawners for the creatures created
-  private getSpawners(
-    creatures: INPCDefinition[][],
-  ): Array<{ legendary?: INPCDefinition; spawners: ISpawnerData[] }> {
-    return this.spawnerGenerator.getSpawners(creatures);
+    this.tilemapGenerator.setSuccorport();
   }
 
   // place spawners randomly on the map, but somewhat grouped by type in different quadrants
@@ -817,7 +789,7 @@ export class MapGenerator {
 
     let allValidSpaces = validSpaces.slice();
 
-    const filterValidSpaceNearTile = (spawnerTile) => {
+    const filterValidSpaceNearTile = (spawnerTile: IGeneratorMapNode) => {
       allValidSpaces = allValidSpaces.filter(
         (space) =>
           space.x < spawnerTile.x - 3 ||
@@ -831,16 +803,16 @@ export class MapGenerator {
       const quadrant = this.rng.getItem(
         quadrants.filter((q) => !takenQuadrants.includes(q)),
       );
-      takenQuadrants.push(quadrant);
+      takenQuadrants.push(quadrant!);
 
       const quadrant2 = this.rng.getItem(
         quadrants.filter((q) => !takenQuadrants.includes(q)),
       );
-      takenQuadrants.push(quadrant2);
+      takenQuadrants.push(quadrant2!);
 
       let hasPlacedLegendary = false;
       takenQuadrants.forEach((quad) => {
-        const quadData = this.quadrants[quad];
+        const quadData = this.quadrants[quad]!;
 
         const validSpacesInQuadrant = () =>
           allValidSpaces.filter(
@@ -903,24 +875,6 @@ export class MapGenerator {
     });
   }
 
-  // get NPC definitions for this map
-  private getCreatures(): INPCDefinition[][] {
-    return this.npcGenerator.getCreatures();
-  }
-
-  // get the droptable for this map
-  private getMapDroptable(): Rollable[] {
-    return this.itemGenerator.getMapDroptable(
-      this.items,
-      this.mapMeta.droptableProps.alwaysDrop,
-    );
-  }
-
-  // get all item definitions for this map
-  private getItems(): IItemDefinition[] {
-    return this.itemGenerator.getItems();
-  }
-
   // create all of the various generators used for the map so this doesn't have to be a ~1600 line file
   private createGenerators() {
     this.itemGenerator = new RNGDungeonItemGenerator(
@@ -969,27 +923,27 @@ export class MapGenerator {
     const baseMap = this.generateEmptyMapBase();
 
     // get the rng past the first value by doing a basic shuffle; otherwise it seems to always pick the first one
-    const config = this.rng.getItem(this.config.configs.mapGen);
+    const config = this.rng.getItem(this.config.configs.mapGen)!;
 
     this.mapConfig = config;
 
     // pick a theme
-    const theme = this.rng.getItem(Object.keys(this.config.configs.themes));
-    const themeData = this.config.configs.themes[theme];
+    const theme = this.rng.getItem(Object.keys(this.config.configs.themes))!;
+    const themeData = this.config.configs.themes[theme]!;
 
     this.mapTheme = themeData;
 
     // create and run the map generator
-    const mapGenerator = new Map[this.mapConfig.algo](
-      ...this.mapConfig.algoArgs,
-    );
+    const mapGenerator = new (Map as unknown as RotMapConstructors)[
+      this.mapConfig.algo
+    ](...this.mapConfig.algoArgs);
 
     if (this.mapConfig.randomize) {
       mapGenerator.randomize(this.mapConfig.randomize);
     }
 
     const updateNode = (x: number, y: number, value: MapGenTile) => {
-      baseMap[y + this.gutter][x + this.gutter] = value;
+      baseMap[y + this.gutter]![x + this.gutter] = value;
     };
 
     for (let i = 0; i < (this.mapConfig.iterations ?? 1); i++) {
@@ -1014,7 +968,6 @@ export class MapGenerator {
 
     this.createGenerators();
     this.populateMap(baseMap);
-    this.writeMapFile();
 
     return {
       mapJSON: this.tiledJSON,

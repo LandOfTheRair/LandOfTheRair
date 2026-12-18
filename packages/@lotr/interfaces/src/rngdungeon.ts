@@ -45,11 +45,11 @@ export interface IRNGDungeonConfigFluid {
 export interface IRNGDungeonConfigFloor {
   spriteStart: number;
   allowFluids?: boolean;
-  fluids?: number[];
+  fluids?: IRNGDungeonConfigFluid[];
   decor: number[];
   flipLR?: boolean;
   allowTrees?: boolean;
-  trees?: number[];
+  trees?: number[][];
   placeOre?: boolean;
   placeTwigs?: boolean;
 }

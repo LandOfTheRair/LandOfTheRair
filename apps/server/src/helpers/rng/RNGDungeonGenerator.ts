@@ -6,6 +6,8 @@ import type {
   ISpawnerData,
   Rollable,
 } from '@lotr/interfaces';
+import { RNGDungeonMapGenerator } from '@lotr/procgen';
+import fs from 'fs-extra';
 import { Injectable } from 'injection-js';
 
 import {
@@ -26,7 +28,6 @@ import {
 import { worldGetMapAndState, worldMapCreateOrReplace } from '@lotr/core';
 import { consoleError, consoleLog } from '@lotr/logger';
 import { BaseService } from '../../models/BaseService';
-import { MapGenerator } from './helpers/MapGenerator';
 
 @Injectable()
 export class RNGDungeonGenerator extends BaseService {
@@ -67,7 +68,7 @@ export class RNGDungeonGenerator extends BaseService {
           (f.requirements?.level ?? 0) >= map.itemProps.minTraitScrollLevel &&
           (f.requirements?.level ?? 0) <= map.itemProps.maxTraitScrollLevel,
       );
-    const generator = new MapGenerator(
+    const generator = new RNGDungeonMapGenerator(
       map,
       defaultDungeon.map.tiledJSON,
       seed,
@@ -79,6 +80,10 @@ export class RNGDungeonGenerator extends BaseService {
 
     const { mapJSON, creatures, spawners, items, mapDroptable } =
       generator.generateBaseMap();
+
+    // debug copy of the generated map
+    fs.ensureDirSync('content/maps/generated');
+    fs.writeJSON(`content/maps/generated/${map.name}.json`, mapJSON);
 
     const spoilerLog = generator.finalSpoilerLog;
     rngDungeonSpoilerLogSet(map.name, spoilerLog);
