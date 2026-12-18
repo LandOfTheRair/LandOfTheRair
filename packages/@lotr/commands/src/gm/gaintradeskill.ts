@@ -15,8 +15,9 @@ export class GMGainTradeskill extends MacroCommand {
       return;
     }
 
-    const skill = Tradeskill[args.stringArgs.split(' ')[0]];
-    const value = Math.round(+args.stringArgs.split(' ')[1]);
+    const skill =
+      Tradeskill[args.stringArgs.split(' ')[0] as keyof typeof Tradeskill];
+    const value = Math.round(+args.stringArgs.split(' ')[1]!);
 
     if (!skill) {
       return this.sendMessage(player, 'That is not a valid tradeskill name.');

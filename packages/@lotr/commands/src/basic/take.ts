@@ -31,7 +31,7 @@ export class Take extends MacroCommand {
     let query = args.stringArgs;
     if (query.includes(' from')) query = query.split(' from').join('');
 
-    let [itemTypeOrName, container] = query.split(' ');
+    let [itemTypeOrName, container] = query.split(' ') as [string, string?];
 
     itemTypeOrName = itemTypeOrName.split(' ').join('');
     container = (container || 'sack').toLowerCase();
@@ -65,7 +65,7 @@ export class Take extends MacroCommand {
       const containerItems: ISimpleItem[] =
         container === 'pouch'
           ? ((char as IPlayer).accountLockers?.pouch.items ?? [])
-          : char.items[container].items;
+          : char.items[container as 'sack' | 'belt'].items;
       let takeItemSlot = -1;
 
       for (let i = containerItems.length; i >= 0; i--) {

@@ -9,7 +9,7 @@ export class RenameBuild extends MacroCommand {
   override canBeFast = true;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const [baseSlot, ...nameWords] = args.arrayArgs;
+    const [baseSlot, ...nameWords] = args.arrayArgs as [string, ...string[]];
     const slot = cleanNumber(+baseSlot, 0);
     const maxSlots = premiumBuildSlots(player);
     const name = cleanMessage(nameWords.join(' ').trim());

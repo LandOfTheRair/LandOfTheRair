@@ -1,7 +1,7 @@
 import { get, isNumber } from 'lodash';
 
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
-import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import type { IMacroCommandArgs, IPlayer, ItemClass } from '@lotr/interfaces';
 import { GameServerResponse } from '@lotr/interfaces';
 
 export class GMExamineGround extends MacroCommand {
@@ -11,7 +11,11 @@ export class GMExamineGround extends MacroCommand {
   override canBeFast = false;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const [itemClass, arraySlot, drill] = args.arrayArgs;
+    const [itemClass, arraySlot, drill] = args.arrayArgs as [
+      ItemClass,
+      string,
+      string?,
+    ];
 
     const ground = worldGetMapAndState(player.map).state?.getEntireGround(
       player.x,
@@ -22,7 +26,7 @@ export class GMExamineGround extends MacroCommand {
       return;
     }
 
-    let examineTarget = ground;
+    let examineTarget: unknown = ground;
 
     if (itemClass) {
       examineTarget = ground[itemClass];

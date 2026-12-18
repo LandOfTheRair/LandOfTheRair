@@ -1,6 +1,6 @@
 import { itemIsOwnedBy, itemPropertiesGet } from '@lotr/content';
 import { MacroCommand } from '@lotr/core';
-import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import type { IMacroCommandArgs, IPlayer, ISimpleItem } from '@lotr/interfaces';
 import { ItemClass } from '@lotr/interfaces';
 
 export class Empty extends MacroCommand {
@@ -20,7 +20,9 @@ export class Empty extends MacroCommand {
       );
     }
 
-    const item = player.items.equipment[args.stringArgs + 'Hand'];
+    const item = (
+      player.items.equipment as Record<string, ISimpleItem | undefined>
+    )[args.stringArgs + 'Hand'];
     if (!item) {
       return this.sendMessage(player, 'You do not have anything in that hand!');
     }
@@ -43,7 +45,7 @@ export class Empty extends MacroCommand {
 
     item.mods.ounces = 0;
     item.mods.value = 1;
-    item.mods.useEffect = null;
+    item.mods.useEffect = null as unknown as undefined;
     item.mods.extendedDesc = '';
 
     this.sendMessage(

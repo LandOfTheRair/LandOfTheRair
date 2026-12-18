@@ -13,7 +13,7 @@ export class GMSearchItems extends MacroCommand {
     let itemName = '';
     let limit = 5;
 
-    const [gotLimit, gotItem] = args.arrayArgs;
+    const [gotLimit, gotItem] = args.arrayArgs as [string, string?];
 
     if (!gotItem) {
       itemName = gotLimit;

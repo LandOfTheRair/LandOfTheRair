@@ -43,13 +43,13 @@ export class DepositAllCommand extends MacroCommand {
         }
 
         materialsDeposited += takeOz;
-        depositedByName[item.name] += takeOz;
+        depositedByName[item.name]! += takeOz;
       } else {
         inventoryAddMaterial(player, materialRef, 1);
         removeItemUUIDs.push(item.uuid);
 
         materialsDeposited += 1;
-        depositedByName[item.name] += 1;
+        depositedByName[item.name]! += 1;
       }
     });
 

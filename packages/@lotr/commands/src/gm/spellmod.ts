@@ -32,7 +32,7 @@ export class GMSpellMod extends MacroCommand {
       Object.keys(allOverrides).forEach((spell) => {
         this.sendMessage(
           player,
-          `* ${spell}: ${allOverrides[spell]} (${allOverrides[spell] * 100}%)`,
+          `* ${spell}: ${allOverrides[spell]} (${allOverrides[spell]! * 100}%)`,
         );
       });
       return;

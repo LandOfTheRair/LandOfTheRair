@@ -4,6 +4,7 @@ import {
   GameServerResponse,
   type IMacroCommandArgs,
   type IPlayer,
+  type ItemSlot,
 } from '@lotr/interfaces';
 import { conditionString } from '@lotr/shared';
 import { targetGetFirstPossibleInViewRange } from '@lotr/visibility';
@@ -22,7 +23,7 @@ export class LookAt extends MacroCommand {
     }
 
     const itemDescs = Object.keys(target.items.equipment).map((slot) => {
-      const item = target.items.equipment[slot];
+      const item = target.items.equipment[slot as ItemSlot];
       const sprite = itemPropertyGet(item, 'sprite');
       if (!item || sprite === -1) return;
 

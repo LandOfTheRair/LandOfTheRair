@@ -10,7 +10,7 @@ export class TradeCommand extends MacroCommand {
   override aliases = ['dotrade'];
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const [hand, targetName] = args.arrayArgs;
+    const [hand, targetName] = args.arrayArgs as [string, string];
 
     if (hand !== 'right' && hand !== 'left') {
       return this.sendMessage(player, 'Invalid hand.');

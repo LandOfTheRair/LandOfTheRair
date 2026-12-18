@@ -52,12 +52,15 @@ export class LookCommand extends MacroCommand {
       .sort()
       .map((itemType) => {
         if (itemType === ItemClass.Coin && items[ItemClass.Coin][0]) {
-          const coinItem = items[ItemClass.Coin][0].item;
+          const coinItem = items[ItemClass.Coin][0]!.item;
           return `${coinItem.mods.value} ${coinItem.name.toLowerCase()}${(coinItem.mods.value ?? 0) > 1 ? 's' : ''}`;
         }
 
         // make sure we have items to check
-        const len = items[itemType].reduce((prev, cur) => prev + cur.count, 0);
+        const len = items[itemType as ItemClass].reduce(
+          (prev, cur) => prev + cur.count,
+          0,
+        );
         if (len === 0) return '';
 
         // check if we should add an s to the end of the item

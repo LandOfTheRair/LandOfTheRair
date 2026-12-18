@@ -18,7 +18,7 @@ export class Door extends MacroCommand {
     if (dir) {
       offset = directionToOffset(dir);
     } else {
-      [offset.x, offset.y] = args.arrayArgs.map((z) => +z);
+      [offset.x, offset.y] = args.arrayArgs.map((z) => +z) as [number, number];
     }
 
     const door = worldGetMapAndState(player.map).map?.getInteractableAt(

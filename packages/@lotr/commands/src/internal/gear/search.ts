@@ -50,7 +50,7 @@ export class SearchCommand extends LookCommand {
       );
       this.sendChatMessage(
         player,
-        `You looted ${(gold[0].item.mods.value ?? 0).toLocaleString()} gold.`,
+        `You looted ${(gold[0]!.item.mods.value ?? 0).toLocaleString()} gold.`,
       );
     }
   }

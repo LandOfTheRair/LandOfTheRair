@@ -8,7 +8,7 @@ export class Interact extends MacroCommand {
   override canBeInstant = true;
 
   override execute(player: Player, args: IMacroCommandArgs) {
-    const [x, y] = args.arrayArgs.map((v) => +v);
+    const [x, y] = args.arrayArgs.map((v) => +v) as [number, number];
     if (Math.abs(x) > 1 || Math.abs(y) > 1) return;
 
     const mapData = worldGetMapAndState(player.map);
@@ -20,14 +20,18 @@ export class Interact extends MacroCommand {
     );
     if (!interactable) return;
 
-    let cmdInfo = {};
+    let cmdInfo: {
+      command?: string;
+      shouldContinue?: boolean;
+      errorMessage?: string;
+    } = {};
     switch (interactable.type) {
       case 'Door':
         cmdInfo = this.doDoor(interactable, mapData.state);
         break;
     }
 
-    const { command, shouldContinue, errorMessage }: any = cmdInfo;
+    const { command, shouldContinue, errorMessage } = cmdInfo;
     const sendArgs = `${x} ${y}`;
     if (!command || !shouldContinue) {
       if (errorMessage) this.sendMessage(player, errorMessage);
@@ -37,7 +41,7 @@ export class Interact extends MacroCommand {
     commandDo(player, { command, args: sendArgs }, args.callbacks);
   }
 
-  private doDoor(door, state: IMapState) {
+  private doDoor(door: { id: number }, state: IMapState) {
     const isOpen = state.isDoorOpen(door.id);
     return { command: 'open', shouldContinue: !isOpen };
   }

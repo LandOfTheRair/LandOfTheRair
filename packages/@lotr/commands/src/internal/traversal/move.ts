@@ -7,7 +7,7 @@ export class Move extends MacroCommand {
   override canBeInstant = true;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const [x, y] = args.arrayArgs.map((v) => +v);
+    const [x, y] = args.arrayArgs.map((v) => +v) as [number, number];
     movementPathfind(this.game, player, {
       xDiff: x,
       yDiff: y,

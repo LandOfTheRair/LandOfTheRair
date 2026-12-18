@@ -19,7 +19,7 @@ export class GMToggleMapBlock extends MacroCommand {
       return;
     }
 
-    const map = args.stringArgs.split(' ')[0];
+    const map = args.stringArgs.split(' ')[0]!;
     const mapData = worldGetMapAndState(map);
 
     if (!mapData.map || !mapData.state) {

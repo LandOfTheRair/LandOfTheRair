@@ -10,7 +10,7 @@ export class GMRemoveEffect extends MacroCommand {
   override canBeFast = false;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const [creature, effect] = args.arrayArgs;
+    const [creature, effect] = args.arrayArgs as [string, string];
 
     const target = targetGetFirstPossibleInViewRange(player, creature);
     if (!target) return this.youDontSeeThatPerson(player, creature);

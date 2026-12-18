@@ -14,8 +14,8 @@ export class GMGainSkill extends MacroCommand {
       return;
     }
 
-    const skill = Skill[args.stringArgs.split(' ')[0]];
-    const value = Math.round(+args.stringArgs.split(' ')[1]);
+    const skill = Skill[args.stringArgs.split(' ')[0] as keyof typeof Skill];
+    const value = Math.round(+args.stringArgs.split(' ')[1]!);
 
     if (!skill) {
       return this.sendMessage(player, 'That is not a valid skill name.');

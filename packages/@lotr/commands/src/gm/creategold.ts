@@ -12,7 +12,7 @@ export class GMCreateGold extends MacroCommand {
   override canBeFast = false;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const value = cleanNumber(args.arrayArgs[0], 0, {
+    const value = cleanNumber(args.arrayArgs[0]!, 0, {
       floor: true,
       abs: true,
     });

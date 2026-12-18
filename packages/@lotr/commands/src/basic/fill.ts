@@ -1,6 +1,11 @@
 import { itemIsOwnedBy, itemPropertiesGet } from '@lotr/content';
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
-import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import type {
+  IItemEffect,
+  IMacroCommandArgs,
+  IPlayer,
+  ISimpleItem,
+} from '@lotr/interfaces';
 import { ItemClass, ObjectType, SwimLevel } from '@lotr/interfaces';
 
 export class Fill extends MacroCommand {
@@ -20,7 +25,9 @@ export class Fill extends MacroCommand {
       );
     }
 
-    const item = player.items.equipment[args.stringArgs + 'Hand'];
+    const item = (
+      player.items.equipment as Record<string, ISimpleItem | undefined>
+    )[args.stringArgs + 'Hand'];
     if (!item) {
       return this.sendMessage(player, 'You do not have anything in that hand!');
     }
@@ -62,8 +69,8 @@ export class Fill extends MacroCommand {
       [SwimLevel.SpringWater]: 'filled with spring water',
     };
 
-    effect = effects[player.swimLevel];
-    desc = descs[player.swimLevel];
+    effect = effects[player.swimLevel as keyof typeof effects];
+    desc = descs[player.swimLevel as keyof typeof descs];
 
     if (fillable) {
       effect = fillable.properties.fillEffect;
@@ -81,7 +88,7 @@ export class Fill extends MacroCommand {
     item.mods.value = 1;
     item.mods.useEffect = {
       name: effect,
-    };
+    } as IItemEffect;
 
     item.mods.desc = desc;
 

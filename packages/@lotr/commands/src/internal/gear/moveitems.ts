@@ -106,8 +106,17 @@ const validDestinations = {
 };
 
 const allAliases = origins
-  .map((o) => validDestinations[o].map((sub) => `${o}t${sub}`))
+  .map((o) =>
+    validDestinations[o as keyof typeof validDestinations].map(
+      (sub) => `${o}t${sub}`,
+    ),
+  )
   .flat();
+
+type SlotFlags = Record<string, boolean>;
+
+// handlers are looked up by origin letter, e.g. handleG
+type MoveHandlers = Record<string, ((...a: unknown[]) => void) | undefined>;
 
 export class MoveItems extends MacroCommand {
   override aliases = allAliases;
@@ -115,13 +124,20 @@ export class MoveItems extends MacroCommand {
   override canBeInstant = true;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const [o, d] = args.calledAlias.split(' ')[0].split('t');
+    const [o, d] = args.calledAlias.split(' ')[0]!.split('t') as [
+      string,
+      string,
+    ];
 
-    if (!this[`handle${o}`]) {
+    if (!(this as unknown as MoveHandlers)[`handle${o}`]) {
       return this.sendMessage(player, 'Invalid item move origin.');
     }
 
-    this[`handle${o}`](player, d, ...args.arrayArgs);
+    (this as unknown as MoveHandlers)[`handle${o}`]!(
+      player,
+      d,
+      ...args.arrayArgs,
+    );
     this.doPostChecks(player, o, d);
   }
 
@@ -130,9 +146,9 @@ export class MoveItems extends MacroCommand {
     srcSlot: string,
     destSlot: string,
   ): void {
-    const updatePlayerSlots = { E: true, L: true, R: true };
-    const updateGroundSlots = { G: true };
-    const updateEquipmentSlots = { R: true, L: true, E: true };
+    const updatePlayerSlots: SlotFlags = { E: true, L: true, R: true };
+    const updateGroundSlots: SlotFlags = { G: true };
+    const updateEquipmentSlots: SlotFlags = { R: true, L: true, E: true };
 
     const state = worldGetMapAndState(player.map)?.state;
     if (!state) return;
@@ -260,7 +276,7 @@ export class MoveItems extends MacroCommand {
 
     // buying an item back
     if (src === 'O') {
-      const [npcUUID, itemSlot] = srcSlot.split(':');
+      const [npcUUID, itemSlot] = srcSlot.split(':') as [string, string];
 
       // make sure npc is nearby
       const npc = targetGetFirstPossibleInViewRange(player, npcUUID);
@@ -334,7 +350,7 @@ export class MoveItems extends MacroCommand {
       }
 
       if (src === 'K') {
-        const [k, item] = srcSlot.split(':');
+        const [k, item] = srcSlot.split(':') as [string, string];
         if (!inventoryCanAddMaterial(player, item)) {
           this.sendMessage(player, 'That item is not a material!');
           return false;
@@ -940,7 +956,7 @@ export class MoveItems extends MacroCommand {
   }
 
   // handle E as an origin
-  handleE(player: IPlayer, dest: string, origSlot: string, destSlot: string) {
+  handleE(player: IPlayer, dest: string, origSlot: ItemSlot, destSlot: string) {
     if (!validDestinations.E.includes(dest)) {
       return this.sendMessage(player, 'Invalid item move destination.');
     }
@@ -1507,7 +1523,14 @@ export class MoveItems extends MacroCommand {
     }
 
     if (
-      !this.doPrelimChecks(player, items[0].item, 'G', origSlot, dest, destSlot)
+      !this.doPrelimChecks(
+        player,
+        items[0]!.item,
+        'G',
+        origSlot,
+        dest,
+        destSlot,
+      )
     ) {
       return;
     }
@@ -1522,8 +1545,8 @@ export class MoveItems extends MacroCommand {
           return this.sendMessage(player, 'Your hands are full.');
         }
 
-        const removeUUID = items[0].item.uuid;
-        const functionalItem = itemReroll(items[0].item, false);
+        const removeUUID = items[0]!.item.uuid;
+        const functionalItem = itemReroll(items[0]!.item, false);
 
         if (rightHand && !leftHand) {
           equipmentSlotSet(player, ItemSlot.LeftHand, rightHand);
@@ -1552,8 +1575,8 @@ export class MoveItems extends MacroCommand {
           return this.sendMessage(player, 'Your hands are full.');
         }
 
-        const removeUUID = items[0].item.uuid;
-        const functionalItem = itemReroll(items[0].item, false);
+        const removeUUID = items[0]!.item.uuid;
+        const functionalItem = itemReroll(items[0]!.item, false);
 
         if (leftHand && !rightHand) {
           equipmentSlotSet(player, ItemSlot.RightHand, leftHand);
@@ -1575,7 +1598,7 @@ export class MoveItems extends MacroCommand {
 
       case 'E': {
         // GtE
-        const equipSlot = this.getEquipmentSlot(player, items[0].item);
+        const equipSlot = this.getEquipmentSlot(player, items[0]!.item);
         if (!equipSlot) {
           return this.sendMessage(player, "That item doesn't fit there.");
         }
@@ -1587,8 +1610,8 @@ export class MoveItems extends MacroCommand {
           );
         }
 
-        const removeUUID = items[0].item.uuid;
-        const functionalItem = itemReroll(items[0].item, false);
+        const removeUUID = items[0]!.item.uuid;
+        const functionalItem = itemReroll(items[0]!.item, false);
 
         equipmentSlotSet(player, equipSlot, functionalItem);
         state.removeItemFromGround(
@@ -1912,7 +1935,11 @@ export class MoveItems extends MacroCommand {
       return this.sendMessage(player, 'Invalid item move destination.');
     }
 
-    const [npcUUID, subtype, subslot] = origSlot.split(':');
+    const [npcUUID, subtype, subslot] = origSlot.split(':') as [
+      string,
+      string,
+      string,
+    ];
     const npc: INPC = targetGetFirstPossibleInViewRange(
       player,
       npcUUID,
@@ -2127,8 +2154,8 @@ export class MoveItems extends MacroCommand {
       return this.sendMessage(player, 'Invalid item move destination.');
     }
 
-    const itemSlot = +origSlot.split(':')[1];
-    const srcItem = player.items.buyback[itemSlot];
+    const itemSlot = +origSlot.split(':')[1]!;
+    const srcItem = player.items.buyback[itemSlot]!;
 
     if (!this.doPrelimChecks(player, srcItem, 'O', origSlot, dest, destSlot)) {
       return;
@@ -2239,8 +2266,12 @@ export class MoveItems extends MacroCommand {
     }
 
     const origLocker = inventoryGetLockerFromString(player, origSlot);
-    const [w, locker, origLockerSlot] = origSlot.split(':');
-    const srcItem = origLocker.items[+origLockerSlot];
+    const [w, locker, origLockerSlot] = origSlot.split(':') as [
+      string,
+      string,
+      string,
+    ];
+    const srcItem = origLocker.items[+origLockerSlot]!;
     if (!this.doPrelimChecks(player, srcItem, 'W', origSlot, dest, destSlot)) {
       return;
     }
@@ -2432,7 +2463,7 @@ export class MoveItems extends MacroCommand {
       return this.sendMessage(player, 'Invalid item move destination.');
     }
 
-    const [k, source] = origSlot.split(':');
+    const [k, source] = origSlot.split(':') as [string, string];
     if (!inventoryCanAddMaterial(player, source)) {
       return this.sendMessage(player, 'Invalid item move origin.');
     }
@@ -2449,7 +2480,7 @@ export class MoveItems extends MacroCommand {
       return this.sendMessage(player, 'You cannot take that many items!');
     }
 
-    const srcItem = itemCreate(items[0]);
+    const srcItem = itemCreate(items[0]!);
     if (withdrawInOunces) {
       srcItem.mods.ounces = totalToTake;
     }

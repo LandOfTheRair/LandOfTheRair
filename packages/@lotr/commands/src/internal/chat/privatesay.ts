@@ -13,11 +13,11 @@ export class PrivateSay extends MacroCommand {
     const aargs = args.stringArgs.split(',').map((x) => x.trim());
     if (aargs.length < 2) return;
 
-    const target = targetGetFirstPossibleInViewRange(player, aargs[0]);
+    const target = targetGetFirstPossibleInViewRange(player, aargs[0]!);
     if (!target) return this.youDontSeeThatPerson(player, args.stringArgs);
 
-    if ((target as any).dialogParser) {
-      dialogCommandHandle(player, target as INPC, aargs[1], args.callbacks);
+    if ((target as INPC & { dialogParser?: unknown }).dialogParser) {
+      dialogCommandHandle(player, target as INPC, aargs[1]!, args.callbacks);
       return;
     }
 

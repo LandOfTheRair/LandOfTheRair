@@ -14,8 +14,8 @@ export class GMResetDungeon extends MacroCommand {
       return;
     }
 
-    const map = args.stringArgs.split(' ')[0];
-    const seed = +args.stringArgs.split(' ')[1];
+    const map = args.stringArgs.split(' ')[0]!;
+    const seed = +args.stringArgs.split(' ')[1]!;
     const mapData = worldGetMapAndState(map);
 
     if (!mapData) {

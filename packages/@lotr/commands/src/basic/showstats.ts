@@ -1,6 +1,11 @@
 import { getStat } from '@lotr/characters';
 import { MacroCommand } from '@lotr/core';
-import type { IMacroCommandArgs, IPlayer, Stat } from '@lotr/interfaces';
+import type {
+  IMacroCommandArgs,
+  IPlayer,
+  Stat,
+  TrackedStatistic,
+} from '@lotr/interfaces';
 import { Allegiance, MessageType } from '@lotr/interfaces';
 import { messageSendLogToPlayer } from '@lotr/messages';
 
@@ -17,7 +22,7 @@ export class ShowStats extends MacroCommand {
       message = `${message}<br>Your leaderboard statistics are as follows:<br>`;
 
       Object.keys(player.statistics.statistics).forEach((key) => {
-        message = `${message}<br>${key.toUpperCase()} ${player.statistics.statistics[key].toLocaleString()}`;
+        message = `${message}<br>${key.toUpperCase()} ${player.statistics.statistics[key as TrackedStatistic]!.toLocaleString()}`;
       });
 
       messageSendLogToPlayer(player, { message, sfx: undefined }, [
@@ -39,7 +44,7 @@ export class ShowStats extends MacroCommand {
         const statVal = getStat(player, key as Stat);
         const showBase =
           player.stats[key as Stat] && player.stats[key as Stat] !== statVal;
-        message = `${message}<br>Your ${key.toUpperCase()} is ${statVal}${showBase ? ' (base: ' + player.stats[key] + ')' : ''}.`;
+        message = `${message}<br>Your ${key.toUpperCase()} is ${statVal}${showBase ? ' (base: ' + player.stats[key as Stat] + ')' : ''}.`;
       });
 
     messageSendLogToPlayer(player, { message, sfx: undefined }, [

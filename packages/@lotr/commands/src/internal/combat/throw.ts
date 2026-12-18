@@ -24,7 +24,7 @@ export class ThrowCommand extends SkillCommand {
   }
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const [hand, char] = args.arrayArgs;
+    const [hand, char] = args.arrayArgs as [string, string];
 
     const target = targetGetFirstPossibleInViewRange(player, char);
     if (!target) return this.youDontSeeThatPerson(player, args.stringArgs);

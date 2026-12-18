@@ -12,7 +12,7 @@ export class GMExamineCreature extends MacroCommand {
   override canBeFast = false;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const [creature, drill] = args.arrayArgs;
+    const [creature, drill] = args.arrayArgs as [string, string];
 
     const target = targetGetFirstPossibleInViewRange(player, creature);
     if (!target) return this.youDontSeeThatPerson(player, creature);

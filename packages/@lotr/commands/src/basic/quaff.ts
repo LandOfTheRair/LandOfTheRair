@@ -31,7 +31,7 @@ export class Quaff extends MacroCommand {
       [SwimLevel.SpringWater]: 'FillSpringWater',
     };
 
-    effect = effects[player.swimLevel];
+    effect = effects[player.swimLevel as keyof typeof effects];
 
     if (fillable) {
       effect = fillable.properties.fillEffect;

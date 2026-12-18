@@ -8,7 +8,7 @@ export class PrevPage extends MacroCommand {
   override canBeInstant = false;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const book = player.items.equipment[args.stringArgs];
+    const book = player.items.equipment[args.stringArgs as ItemSlot];
     if (!book) {
       return this.sendMessage(player, 'You do not have anything in that hand!');
     }

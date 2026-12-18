@@ -10,9 +10,6 @@
     "importHelpers": true,
     "sourceMap": true,
     "esModuleInterop": true,
-    "noImplicitAny": false,
-    "strictPropertyInitialization": false,
-    "noUncheckedIndexedAccess": false,
     "noImplicitOverride": true,
     "noImplicitReturns": true,
     "noFallthroughCasesInSwitch": true

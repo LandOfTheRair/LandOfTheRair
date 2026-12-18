@@ -18,7 +18,7 @@ export class GMTeleportTo extends MacroCommand {
   override canBeFast = false;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const [search, index] = args.arrayArgs;
+    const [search, index] = args.arrayArgs as [string, string?];
 
     const allPossibleTargets: ICharacter[] = [];
 

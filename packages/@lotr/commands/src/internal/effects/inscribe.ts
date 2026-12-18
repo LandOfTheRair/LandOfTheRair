@@ -15,7 +15,7 @@ export class InscribeCommand extends MacroCommand {
       return;
     }
 
-    const [slot, ...scroll] = args.arrayArgs;
+    const [slot, ...scroll] = args.arrayArgs as [string, ...string[]];
 
     const slotNum = cleanNumber(+slot, -1);
     const scrollName = scroll.join(' ');
@@ -43,7 +43,7 @@ export class InscribeCommand extends MacroCommand {
 
     player.runes[slotNum] = scrollName;
     for (let i = 0; i < player.runes.length; i++) {
-      player.runes[i] = player.runes[i] ?? null;
+      player.runes[i] = player.runes[i] ?? (null as unknown as string);
     }
 
     characterRecalculateEverything(player);

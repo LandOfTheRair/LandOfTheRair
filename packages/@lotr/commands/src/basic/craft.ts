@@ -104,7 +104,7 @@ export class Craft extends MacroCommand {
 
     // check for ounces
     if (ozIngredients) {
-      const ouncesFound = {};
+      const ouncesFound: Record<string, number> = {};
 
       let enoughOz = true;
       ozIngredients.forEach((ing) => {
@@ -115,21 +115,21 @@ export class Craft extends MacroCommand {
           if (!canUseItemForRecipe(checkItem)) return;
 
           if (checkItem.name.includes(ing.filter)) {
-            ouncesFound[ing.filter] += checkItem.mods.ounces ?? 0;
+            ouncesFound[ing.filter]! += checkItem.mods.ounces ?? 0;
           }
         });
 
         // last, check material storage for materials
         Object.keys(materialStorageSlots).forEach((slot) => {
-          const slotData = materialStorageSlots[slot];
+          const slotData = materialStorageSlots[slot]!;
           if (!slotData.items.some((x) => x.includes(ing.filter))) return;
 
           const totalOz = (player.accountLockers.materials || {})[slot] ?? 0;
-          ouncesFound[ing.filter] += totalOz;
+          ouncesFound[ing.filter]! += totalOz;
         });
 
         // if we don't have enough, bail
-        if (ouncesFound[ing.filter] < ing.ounces) {
+        if (ouncesFound[ing.filter]! < ing.ounces) {
           enoughOz = false;
         }
       });
@@ -186,7 +186,7 @@ export class Craft extends MacroCommand {
         // check material storage last
         if (!foundInSack) {
           Object.keys(materialStorageSlots).forEach((slot) => {
-            const slotData = materialStorageSlots[slot];
+            const slotData = materialStorageSlots[slot]!;
             if (!slotData.items.some((x) => x === ing)) return;
 
             const totalContained =
@@ -228,7 +228,7 @@ export class Craft extends MacroCommand {
 
     // take ounces
     if (ozIngredients) {
-      const ouncesTaken = {};
+      const ouncesTaken: Record<string, number> = {};
       const removeItems: string[] = [];
 
       ozIngredients.forEach((ing) => {
@@ -247,7 +247,7 @@ export class Craft extends MacroCommand {
 
             checkItem.mods.ounces = itemOz - lostOz;
 
-            ouncesTaken[ing.filter] += lostOz;
+            ouncesTaken[ing.filter]! += lostOz;
             if (itemOz - lostOz <= 0) {
               removeItems.push(checkItem.uuid);
             }
@@ -256,7 +256,7 @@ export class Craft extends MacroCommand {
 
         // then take the rest from material storage
         Object.keys(materialStorageSlots).forEach((slot) => {
-          const slotData = materialStorageSlots[slot];
+          const slotData = materialStorageSlots[slot]!;
           if (!slotData.items.some((x) => x.includes(ing.filter))) return;
 
           const ozRemaining = ing.ounces - (ouncesTaken[ing.filter] ?? 0);
@@ -267,7 +267,7 @@ export class Craft extends MacroCommand {
 
           inventoryRemoveMaterial(player, slot, lostOz);
 
-          ouncesTaken[ing.filter] += lostOz;
+          ouncesTaken[ing.filter]! += lostOz;
         });
       });
 

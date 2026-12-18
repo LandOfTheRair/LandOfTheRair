@@ -25,7 +25,7 @@ export class Place extends MacroCommand {
     if (query.includes(' in')) query = query.split(' in').join('');
     if (query.includes(' on')) query = query.split(' on').join('');
 
-    let [itemTypeOrName, container] = query.split(' ');
+    let [itemTypeOrName, container] = query.split(' ') as [string, string?];
 
     itemTypeOrName = itemTypeOrName.toLowerCase().split(' ').join('');
     container = (container || 'sack').toLowerCase();

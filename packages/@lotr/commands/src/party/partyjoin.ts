@@ -22,7 +22,7 @@ export class PartyJoin extends MacroCommand {
     const party = worldPartyGet(cleanPartyName(args.stringArgs));
     if (!party) return this.sendMessage(player, 'That party does not exist!');
 
-    const leaderPlayer = worldPlayerGet(party.members[0]);
+    const leaderPlayer = worldPlayerGet(party.members[0]!);
     if (!leaderPlayer) {
       return this.sendMessage(player, 'Somehow, that person is not in game!');
     }

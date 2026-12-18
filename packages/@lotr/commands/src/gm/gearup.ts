@@ -13,7 +13,7 @@ export class GMGearUp extends MacroCommand {
   override canBeFast = false;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    const [stat, level] = args.arrayArgs;
+    const [stat, level] = args.arrayArgs as [Stat, string];
 
     const cleanLevel = cleanNumber(level, 1, {
       floor: true,
@@ -48,7 +48,7 @@ export class GMGearUp extends MacroCommand {
         (i) => EquipHash[i.itemClass] === itemSlot,
       );
       const validItemsForSlot = sortBy(slotItems, [
-        (i) => -i.stats?.[stat],
+        (i) => -(i.stats?.[stat] as number),
         (i) => i.requirements?.level ?? 0,
       ]);
 

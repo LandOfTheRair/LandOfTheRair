@@ -19,7 +19,7 @@ export class GMStartEvent extends MacroCommand {
       return this.sendMessage(player, 'You need to specify an event.');
     }
 
-    const [eventName, map] = args.stringArgs.split('=');
+    const [eventName, map] = args.stringArgs.split('=') as [string, string?];
 
     const eventRef = structuredClone(eventGet(eventName));
     if (!eventRef) {
