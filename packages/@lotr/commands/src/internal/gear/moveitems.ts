@@ -2155,7 +2155,11 @@ export class MoveItems extends MacroCommand {
     }
 
     const itemSlot = +origSlot.split(':')[1]!;
-    const srcItem = player.items.buyback[itemSlot]!;
+    const srcItem = player.items.buyback[itemSlot];
+
+    if (!srcItem) {
+      return this.sendMessage(player, "You don't have an item there!");
+    }
 
     if (!this.doPrelimChecks(player, srcItem, 'O', origSlot, dest, destSlot)) {
       return;
@@ -2271,7 +2275,11 @@ export class MoveItems extends MacroCommand {
       string,
       string,
     ];
-    const srcItem = origLocker.items[+origLockerSlot]!;
+    const srcItem = origLocker.items[+origLockerSlot];
+
+    if (!srcItem) {
+      return this.sendMessage(player, "You don't have an item there!");
+    }
     if (!this.doPrelimChecks(player, srcItem, 'W', origSlot, dest, destSlot)) {
       return;
     }
