@@ -121,7 +121,7 @@ export interface ITrap {
 
 export interface IUsable {
   // the effect that happens when the item is used
-  useEffect?: IItemEffect;
+  useEffect?: IItemEffect | null;
 }
 
 export interface IBook {

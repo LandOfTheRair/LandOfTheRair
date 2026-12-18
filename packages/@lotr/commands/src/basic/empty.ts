@@ -45,7 +45,7 @@ export class Empty extends MacroCommand {
 
     item.mods.ounces = 0;
     item.mods.value = 1;
-    item.mods.useEffect = null as unknown as undefined;
+    item.mods.useEffect = null;
     item.mods.extendedDesc = '';
 
     this.sendMessage(
