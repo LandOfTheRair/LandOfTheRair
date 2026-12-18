@@ -7,9 +7,9 @@ import type {
 } from '@lotr/interfaces';
 import { Direction } from '@lotr/interfaces';
 import { worldMapStateGetForCharacter } from '@lotr/world';
-import { dialogActionHandle } from '../dialogaction';
 import { npcDie } from '../npcdeath';
 import type { IActionResult } from './result';
+import { dialogActionsRun } from './run';
 
 // CHECK for nearby npcs and drop items
 export function dialogActionCheckNPCHandle(
@@ -18,8 +18,6 @@ export function dialogActionCheckNPCHandle(
   player: IPlayer,
 ): IActionResult {
   const { npcs, item, checkPassActions, checkFailActions } = action;
-
-  const retMessages: string[] = [];
 
   let npcCount = 0;
   const npcsInView =
@@ -46,20 +44,9 @@ export function dialogActionCheckNPCHandle(
     worldMapStateGetForCharacter(npc)?.addItemsToGround(npc.x, npc.y, items);
   }
 
-  const actions = (didSucceed ? checkPassActions : checkFailActions) ?? [];
-
-  for (const subAction of actions) {
-    const { messages, shouldContinue } = dialogActionHandle(
-      subAction,
-      npc,
-      player,
-    );
-    retMessages.push(...messages);
-
-    if (!shouldContinue) {
-      return { messages: retMessages, shouldContinue: false };
-    }
-  }
-
-  return { messages: retMessages, shouldContinue: true };
+  return dialogActionsRun(
+    didSucceed ? checkPassActions : checkFailActions,
+    npc,
+    player,
+  );
 }

@@ -4,8 +4,8 @@ import type {
   INPC,
   IPlayer,
 } from '@lotr/interfaces';
-import { dialogActionHandle } from '../dialogaction';
 import type { IActionResult } from './result';
+import { dialogActionsRun } from './run';
 
 // CHECK the current holiday
 export function dialogActionCheckHolidayHandle(
@@ -15,24 +15,11 @@ export function dialogActionCheckHolidayHandle(
 ): IActionResult {
   const { holiday, checkPassActions, checkFailActions } = action;
 
-  const retMessages: string[] = [];
-
   const didSucceed = isHoliday(holiday);
 
-  const actions = (didSucceed ? checkPassActions : checkFailActions) || [];
-
-  for (const subAction of actions) {
-    const { messages, shouldContinue } = dialogActionHandle(
-      subAction,
-      npc,
-      player,
-    );
-    retMessages.push(...messages);
-
-    if (!shouldContinue) {
-      return { messages: retMessages, shouldContinue: false };
-    }
-  }
-
-  return { messages: retMessages, shouldContinue: true };
+  return dialogActionsRun(
+    didSucceed ? checkPassActions : checkFailActions,
+    npc,
+    player,
+  );
 }

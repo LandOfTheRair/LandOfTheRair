@@ -7,8 +7,8 @@ import type {
   ItemSlot,
 } from '@lotr/interfaces';
 import { get, template } from 'lodash';
-import { dialogActionHandle } from '../dialogaction';
 import type { IActionResult } from './result';
+import { dialogActionsRun } from './run';
 
 // CHECK the item(s) the player is holding
 export function dialogActionCheckItemHandle(
@@ -75,20 +75,11 @@ export function dialogActionCheckItemHandle(
     }
   }
 
-  const actions = (didSucceed ? checkPassActions : checkFailActions) ?? [];
+  const { messages, shouldContinue } = dialogActionsRun(
+    didSucceed ? checkPassActions : checkFailActions,
+    npc,
+    player,
+  );
 
-  for (const subAction of actions) {
-    const { messages, shouldContinue } = dialogActionHandle(
-      subAction,
-      npc,
-      player,
-    );
-    retMessages.push(...messages);
-
-    if (!shouldContinue) {
-      return { messages: retMessages, shouldContinue: false };
-    }
-  }
-
-  return { messages: retMessages, shouldContinue: true };
+  return { messages: [...retMessages, ...messages], shouldContinue };
 }

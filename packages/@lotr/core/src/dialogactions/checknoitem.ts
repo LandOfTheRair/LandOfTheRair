@@ -1,6 +1,6 @@
 import type { IDialogCheckNoItemAction, INPC, IPlayer } from '@lotr/interfaces';
-import { dialogActionHandle } from '../dialogaction';
 import type { IActionResult } from './result';
+import { dialogActionsRun } from './run';
 
 // CHECK for no item in player hand
 export function dialogActionCheckNoItemHandle(
@@ -9,8 +9,6 @@ export function dialogActionCheckNoItemHandle(
   player: IPlayer,
 ): IActionResult {
   const { slot, fromHands, checkPassActions, checkFailActions } = action;
-
-  const retMessages: string[] = [];
 
   let didSucceed = false;
 
@@ -26,20 +24,9 @@ export function dialogActionCheckNoItemHandle(
     });
   }
 
-  const actions = (didSucceed ? checkPassActions : checkFailActions) ?? [];
-
-  for (const subAction of actions) {
-    const { messages, shouldContinue } = dialogActionHandle(
-      subAction,
-      npc,
-      player,
-    );
-    retMessages.push(...messages);
-
-    if (!shouldContinue) {
-      return { messages: retMessages, shouldContinue: false };
-    }
-  }
-
-  return { messages: retMessages, shouldContinue: true };
+  return dialogActionsRun(
+    didSucceed ? checkPassActions : checkFailActions,
+    npc,
+    player,
+  );
 }

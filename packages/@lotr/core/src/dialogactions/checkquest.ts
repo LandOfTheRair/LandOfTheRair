@@ -8,8 +8,8 @@ import {
   questMessageFormat,
 } from '@lotr/quests';
 import { distanceFrom } from '@lotr/shared';
-import { dialogActionHandle } from '../dialogaction';
 import type { IActionResult } from './result';
+import { dialogActionsRun } from './run';
 
 // CHECK if the player has a quest complete (and complete it if they do)
 export function dialogActionCheckQuestHandle(
@@ -50,22 +50,16 @@ export function dialogActionCheckQuestHandle(
     );
     questComplete(player, quest);
 
-    const retMessages: string[] = [];
-    const actions = questCompleteActions ?? [];
-    for (const subAction of actions) {
-      const { messages, shouldContinue } = dialogActionHandle(
-        subAction,
-        npc,
-        player,
-      );
-      retMessages.push(...messages);
+    const { messages, shouldContinue } = dialogActionsRun(
+      questCompleteActions,
+      npc,
+      player,
+    );
 
-      if (!shouldContinue) {
-        return { messages: retMessages, shouldContinue: false };
-      }
-    }
-
-    return { messages: [compMsg], shouldContinue: false };
+    return {
+      messages: shouldContinue ? [compMsg] : messages,
+      shouldContinue: false,
+    };
   }
 
   // should continue is false if we have the quest and it's incomplete
