@@ -1,5 +1,6 @@
 import { MacroCommand, worldGetMapAndState } from '@lotr/core';
-import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
+import { isString } from 'lodash';
+import type { IMacroCommandArgs, IPlayer, Rollable } from '@lotr/interfaces';
 
 export class GMRespawnNPC extends MacroCommand {
   override aliases = ['@respawn'];
@@ -22,9 +23,11 @@ export class GMRespawnNPC extends MacroCommand {
 
     const spawners = mapState.allSpawners;
     spawners.forEach((s) => {
-      const npcsById = s.allPossibleNPCSpawnsById.filter((f: any) =>
-        f.result?.toLowerCase().includes(respawnish.toLowerCase()),
-      );
+      const npcIds: (Rollable | string)[] = s.allPossibleNPCSpawnsById;
+      const npcsById = npcIds.filter((f) => {
+        const npcId: string | undefined = isString(f) ? f : f.result;
+        return npcId?.toLowerCase().includes(respawnish.toLowerCase());
+      });
 
       const npcs = s.allPossibleNPCSpawns.filter((f: any) =>
         f.name?.toLowerCase().includes(respawnish.toLowerCase()),

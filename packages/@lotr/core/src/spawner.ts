@@ -8,7 +8,13 @@ import type {
   IWorldMap,
 } from '@lotr/interfaces';
 
-import type { Holiday, IAI, INPC, INPCDefinition } from '@lotr/interfaces';
+import type {
+  Holiday,
+  IAI,
+  INPC,
+  INPCDefinition,
+  Rollable,
+} from '@lotr/interfaces';
 import { FestivalStat, Hostility } from '@lotr/interfaces';
 
 import { characterStatTotalsCalculate, isDead } from '@lotr/characters';
@@ -192,7 +198,7 @@ export class Spawner implements ISpawner {
     return this.npcDefs;
   }
 
-  public get allPossibleNPCSpawnsById(): string[] {
+  public get allPossibleNPCSpawnsById(): Rollable[] | string[] {
     return this.npcIds;
   }
 
