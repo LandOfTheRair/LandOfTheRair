@@ -5,7 +5,7 @@ import { spellGetAll } from '@lotr/content';
 import { SpellCommand, commandRegistryAdd } from '@lotr/core';
 import { consoleDebug } from '@lotr/logger';
 import { BaseService } from '../../models/BaseService';
-import * as Commands from './commands';
+import * as Commands from '@lotr/commands';
 
 @Injectable()
 export class CommandHandler extends BaseService {
