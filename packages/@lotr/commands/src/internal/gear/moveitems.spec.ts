@@ -723,12 +723,14 @@ describe('ground pickup', () => {
     expect(ground()).toEqual([]);
   });
 
-  it('skips the stack after one that was fully deposited', () => {
+  it('deposits every stack of a class', () => {
+    drop(item('Petal'));
     drop(item('Petal'));
     drop(item('Weed'));
-    move('GtK', 'Flower');
-    expect(contents.K!()).toEqual(['Petals:1']);
-    expect(ground()).toEqual(['Weedx1']);
+    drop(item('Petal'));
+    expect(move('GtK', 'Flower')).toEqual([]);
+    expect(contents.K!()).toEqual(['Petals:3', 'Weeds:1']);
+    expect(ground()).toEqual([]);
   });
 
   it('refuses a pile that is not a material', () => {

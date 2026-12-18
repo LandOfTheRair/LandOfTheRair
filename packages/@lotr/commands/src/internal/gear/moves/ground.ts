@@ -138,6 +138,6 @@ function groundStackDeposit(
 }
 
 export function groundDeposit(ctx: IMoveContext, pile: IGroundPile): void {
-  // removing a finished stack shortens this array, so the stack after it is skipped
-  pile.stacks.forEach((stack) => groundStackDeposit(ctx, pile, stack));
+  // a copy, since removing a stack splices the live array
+  [...pile.stacks].forEach((stack) => groundStackDeposit(ctx, pile, stack));
 }
