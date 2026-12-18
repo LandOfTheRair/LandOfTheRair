@@ -1,4 +1,4 @@
-import { spellCast, spellCastVFX } from './spellcast';
+import { spellCast, spellCastVFX, spellRefGet } from './spellcast';
 import { isNumber, uniq } from 'lodash';
 
 import type {
@@ -56,6 +56,17 @@ import {
   targetGetFirstPossibleInViewRange,
   targetGetPossibleAOE,
 } from '@lotr/visibility';
+
+export function spellAoECenterGet(
+  caster: ICharacter | undefined,
+  primaryTarget: { x: number; y: number; map: string } | null,
+): { x: number; y: number; map: string } | undefined {
+  const x = primaryTarget?.x ?? caster?.x ?? 0;
+  const y = primaryTarget?.y ?? caster?.y ?? 0;
+  const map = primaryTarget?.map ?? caster?.map ?? '';
+
+  return x > 0 && y > 0 && map ? { x, y, map } : undefined;
+}
 
 export abstract class MacroCommand implements IMacroCommand {
   abstract aliases: string[]; // the aliases representing this command
@@ -395,15 +406,18 @@ export class SpellCommand extends SkillCommand {
       }
     }
 
-    // visually cast the spell (if applicable)
-    if ((caster || primaryTarget) && spellData.spellMeta.aoe) {
-      const x = primaryTarget?.x ?? caster?.x ?? 0;
-      const y = primaryTarget?.y ?? caster?.y ?? 0;
-      const map = primaryTarget?.map ?? caster?.map ?? '';
+    const aoeCenter = spellData.spellMeta.aoe
+      ? spellAoECenterGet(caster, primaryTarget)
+      : undefined;
 
-      if (x > 0 && y > 0 && map) {
-        spellCastVFX(this.spellRef, caster, x, y, map);
-      }
+    if (aoeCenter) {
+      spellCastVFX(
+        this.spellRef,
+        caster,
+        aoeCenter.x,
+        aoeCenter.y,
+        aoeCenter.map,
+      );
     }
 
     // send a message to the caster if they're not the target
@@ -464,6 +478,10 @@ export class SpellCommand extends SkillCommand {
     });
 
     if (didHit.some((hit) => !hit)) return false;
+
+    if (aoeCenter && spellRefGet(this.spellRef)?.castsAtGround) {
+      return this.castSpellAt(caster, undefined, args, aoeCenter);
+    }
 
     return true;
   }

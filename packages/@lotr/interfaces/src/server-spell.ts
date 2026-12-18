@@ -6,6 +6,8 @@ import type { IStatusEffectData } from './status-effect';
 import type { DeepPartial } from './typescript';
 
 export interface BaseSpell {
+  // aoe casts also cast once with no target at the aoe center
+  castsAtGround?: boolean;
   getDuration(
     caster: ICharacter | undefined,
     target: ICharacter | undefined,

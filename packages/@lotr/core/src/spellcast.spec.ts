@@ -411,6 +411,25 @@ describe('spellCast', () => {
     ]);
   });
 
+  it('casts at a position with no caster or target', () => {
+    spellCast(game, 'Bolt', undefined, undefined, {}, undefined, undefined, {
+      x: 1,
+      y: 2,
+      map: 'Town',
+    });
+    expect(s.log).toEqual([
+      'roll:100',
+      castOf({
+        cast: undefined,
+        t: undefined,
+        potency: 1,
+        x: 1,
+        y: 2,
+        map: 'Town',
+      }),
+    ]);
+  });
+
   it('only casts a plain spell', () => {
     spellCast(game, 'Bolt', char('me'), char('you'));
     expect(s.log).toEqual([

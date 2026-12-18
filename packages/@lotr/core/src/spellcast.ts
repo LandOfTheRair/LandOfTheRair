@@ -288,7 +288,7 @@ export function spellCast(
   originalArgs?: Partial<IMacroCommandArgs>,
   targetsPosition?: { x: number; y: number; map: string },
 ): void {
-  if (!caster && !target) return;
+  if (!caster && !target && !targetsPosition) return;
 
   if (target && isDead(target)) return;
 

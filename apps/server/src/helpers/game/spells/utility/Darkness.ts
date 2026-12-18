@@ -5,6 +5,8 @@ import { darknessCreate } from '@lotr/visibility';
 import { Spell } from '../../../../models/world/Spell';
 
 export class Darkness extends Spell {
+  castsAtGround = true;
+
   override cast(
     caster: ICharacter | undefined,
     target: ICharacter | undefined,
