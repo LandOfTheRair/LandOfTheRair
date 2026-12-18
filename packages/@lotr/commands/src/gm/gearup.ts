@@ -48,7 +48,7 @@ export class GMGearUp extends MacroCommand {
         (i) => EquipHash[i.itemClass] === itemSlot,
       );
       const validItemsForSlot = sortBy(slotItems, [
-        (i) => -(i.stats?.[stat] as number),
+        (i) => -(i.stats?.[stat] ?? 0),
         (i) => i.requirements?.level ?? 0,
       ]);
 
