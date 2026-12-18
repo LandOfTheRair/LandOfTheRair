@@ -8,6 +8,7 @@ import {
   isPlayer,
   mana,
   takeDamage,
+  rollTraitValue,
 } from '@lotr/characters';
 import {
   itemPropertyGet,
@@ -47,7 +48,7 @@ import {
   messageSendLogToPlayer,
   messageSendLogToRadius,
 } from '@lotr/messages';
-import { rollInOneHundred, rollTraitValue } from '@lotr/rng';
+import { rollInOneHundred } from '@lotr/rng';
 import { transmissionResponseSendPlayer } from '@lotr/transmission';
 import { targetGetPossibleAOE } from '@lotr/visibility';
 import { worldGetMapAndState } from '@lotr/world';

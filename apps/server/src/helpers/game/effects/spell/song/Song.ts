@@ -1,8 +1,7 @@
-import { manaDamage } from '@lotr/characters';
+import { manaDamage, rollTraitValue } from '@lotr/characters';
 import { traitLevel } from '@lotr/content';
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
-import { rollTraitValue } from '@lotr/rng';
 import { Effect } from '../../../../../models';
 import {
   effectAdd,

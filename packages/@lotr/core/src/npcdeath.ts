@@ -1,4 +1,4 @@
-import { achievementEarn, isPlayer } from '@lotr/characters';
+import { achievementEarn, isPlayer, oneToLUK } from '@lotr/characters';
 import {
   achievementGetRelatedNPC,
   itemCreateGold,
@@ -7,7 +7,6 @@ import {
 import { effectsClearForDeath } from '@lotr/effects-engine';
 import type { ICharacter, INPC, IPlayer, ISimpleItem } from '@lotr/interfaces';
 import { Currency, Direction } from '@lotr/interfaces';
-import { oneToLUK } from '@lotr/rng';
 import { worldEventTrackNPCKill, worldGetMapAndState } from '@lotr/world';
 import { lootNPCGet } from './loot';
 

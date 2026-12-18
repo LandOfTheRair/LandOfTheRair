@@ -53,6 +53,7 @@ vi.mock('@lotr/characters', () => ({
   isDead: (c: ICharacter) => c.hp.current <= 0,
   isPlayer: (c: ICharacter) => !!(c as IPlayer).username,
   mana: (c: ICharacter, v: number) => n.log.push(`mana:${c.uuid}:${v}`),
+  rollTraitValue: (c: any, trait: string) => !!c.traits?.[trait],
   takeDamage: (c: ICharacter, v: number) => {
     c.hp.current -= v;
     n.log.push(`take:${c.uuid}:${v}`);
@@ -96,7 +97,6 @@ vi.mock('@lotr/rng', () => ({
     n.log.push(`roll:${x}`);
     return n.rolls.shift() ?? false;
   },
-  rollTraitValue: (c: any, trait: string) => !!c.traits?.[trait],
 }));
 vi.mock('@lotr/transmission', () => ({
   transmissionResponseSendPlayer: (...args: unknown[]) =>

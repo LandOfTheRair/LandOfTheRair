@@ -1,9 +1,8 @@
 import { spellCast } from '@lotr/core';
-import { getSkillLevel, mana } from '@lotr/characters';
+import { getSkillLevel, mana, rollTraitValue } from '@lotr/characters';
 import { itemPropertyGet } from '@lotr/content';
 import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass, ItemSlot, Skill, Stat } from '@lotr/interfaces';
-import { rollTraitValue } from '@lotr/rng';
 import { distanceFrom } from '@lotr/shared';
 import { Effect } from '../../../../../models';
 import { messageSendLogToRadius } from '@lotr/messages';

@@ -3,7 +3,7 @@ import { random } from 'lodash';
 import { traitLevelValue } from '@lotr/content';
 import type { DamageArgs, ICharacter, IStatusEffect } from '@lotr/interfaces';
 import { DamageClass } from '@lotr/interfaces';
-import { rollTraitValue } from '@lotr/rng';
+import { rollTraitValue } from '@lotr/characters';
 import { Effect } from '../../../../../models';
 import { effectAdd, effectRemove } from '@lotr/effects-engine';
 

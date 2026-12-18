@@ -3,11 +3,11 @@ import { get, random } from 'lodash';
 import { isHoliday, settingGameGet, itemCreate } from '@lotr/content';
 import type { INPC, ISimpleItem, Rollable } from '@lotr/interfaces';
 import { Allegiance, ItemSlot } from '@lotr/interfaces';
+import { rollTraitValue } from '@lotr/characters';
 import {
   rngLootChooseWithReplacement,
   rngLootChooseWithoutReplacement,
   rngLootTryEachItem,
-  rollTraitValue,
 } from '@lotr/rng';
 import {
   worldEventIsActive,

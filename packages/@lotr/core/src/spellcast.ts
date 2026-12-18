@@ -9,6 +9,7 @@ import {
   isDead,
   isPlayer,
   targetCheckForHostility,
+  oneToStat,
 } from '@lotr/characters';
 import {
   itemPropertiesGet,
@@ -40,7 +41,7 @@ import {
   Stat,
 } from '@lotr/interfaces';
 import { consoleError } from '@lotr/logger';
-import { diceRoll, oneToStat, rollInOneHundred } from '@lotr/rng';
+import { diceRoll, rollInOneHundred } from '@lotr/rng';
 import { messageSendLogToPlayer, messageSendSimple } from '@lotr/messages';
 import { effectAdd } from '@lotr/effects-engine';
 import { agroAdd } from './agro';

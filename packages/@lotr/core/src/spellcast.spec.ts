@@ -65,6 +65,8 @@ vi.mock('@lotr/characters', () => ({
   isDead: (c: ICharacter) => s.dead.has(c.name),
   isPlayer: (c: ICharacter) => s.players.has(c.name),
   targetCheckForHostility: () => s.hostile,
+  oneToStat: (c: ICharacter, stat: Stat) =>
+    s.oneToStat[`${c.name}:${stat}`] ?? 0,
 }));
 vi.mock('@lotr/content', () => ({
   effectGet: () => ({ effect: { extra: {} }, tooltip: { icon: 'paw' } }),
@@ -104,8 +106,6 @@ vi.mock('@lotr/messages', () => ({
 }));
 vi.mock('@lotr/rng', () => ({
   diceRoll: (n: number, sides: number) => n * sides + s.diceOffset,
-  oneToStat: (c: ICharacter, stat: Stat) =>
-    s.oneToStat[`${c.name}:${stat}`] ?? 0,
   rollInOneHundred: (n: number) => {
     s.log.push(`roll:${n}`);
     return s.rolls.shift() ?? true;

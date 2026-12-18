@@ -19,6 +19,7 @@ const log =
 
 vi.mock('@lotr/characters', () => ({
   isPlayer: (char: ICharacter) => state.players.has(char.uuid),
+  oneToLUK: (char: ICharacter) => state.luck[char.uuid] ?? 0,
   achievementEarn: (...args: unknown[]) =>
     state.calls.push(['achievement', ...args]),
 }));
@@ -30,9 +31,6 @@ vi.mock('@lotr/content', () => ({
 vi.mock('@lotr/effects-engine', () => ({
   effectsClearForDeath: (...args: unknown[]) =>
     state.calls.push(['clear', ...args]),
-}));
-vi.mock('@lotr/rng', () => ({
-  oneToLUK: (char: ICharacter) => state.luck[char.uuid] ?? 0,
 }));
 vi.mock('@lotr/world', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),

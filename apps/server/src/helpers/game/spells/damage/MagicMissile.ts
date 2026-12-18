@@ -2,7 +2,7 @@ import { spellCast } from '@lotr/core';
 import { sample } from 'lodash';
 
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
-import { rollTraitValue } from '@lotr/rng';
+import { rollTraitValue } from '@lotr/characters';
 import { Spell } from '../../../../models/world/Spell';
 import { targetGetPossibleAOE } from '@lotr/visibility';
 

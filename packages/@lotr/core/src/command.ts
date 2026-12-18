@@ -31,6 +31,7 @@ import {
   playerActionQueueClear,
   takeDamage,
   targetCheckForHostility,
+  rollTraitValue,
 } from '@lotr/characters';
 import {
   effectGet,
@@ -43,7 +44,7 @@ import {
 } from '@lotr/content';
 import { getEffect, hasEffect } from '@lotr/effects';
 import { consoleWarn } from '@lotr/logger';
-import { rollInOneHundred, rollTraitValue } from '@lotr/rng';
+import { rollInOneHundred } from '@lotr/rng';
 import { worldGetMapAndState } from '@lotr/world';
 import {
   messageSendLogToPlayer,

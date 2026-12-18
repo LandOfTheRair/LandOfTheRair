@@ -9,7 +9,7 @@ import type {
   PhysicalAttackArgs,
 } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
-import { rollTraitValue } from '@lotr/rng';
+import { rollTraitValue } from '@lotr/characters';
 import { distanceFrom } from '@lotr/shared';
 import {
   targetGetFirstPossibleInViewRange,

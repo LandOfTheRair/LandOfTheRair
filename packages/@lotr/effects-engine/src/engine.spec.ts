@@ -18,6 +18,7 @@ vi.mock('@lotr/content', () => ({
 }));
 vi.mock('@lotr/characters', () => ({
   characterStatTotalsCalculate: () => state.log.push('recalc'),
+  rollTraitValue: () => state.cursewarden,
 }));
 vi.mock('@lotr/messages', () => ({
   messageSendLogToPlayer: (
@@ -25,7 +26,6 @@ vi.mock('@lotr/messages', () => ({
     { message, sfx }: { message: string; sfx?: string },
   ) => state.messages.push(sfx ? { to, message, sfx } : { to, message }),
 }));
-vi.mock('@lotr/rng', () => ({ rollTraitValue: () => state.cursewarden }));
 vi.mock('@lotr/logger', () => ({
   consoleError: (tag: string, err: Error) =>
     state.errors.push(`${tag}: ${err.message}`),

@@ -51,18 +51,18 @@ vi.mock('@lotr/rng', () => ({
     n.oneInX.push(x);
     return n.oneInXResult;
   },
-  oneToLUK: (c: any) => c.luk ?? 10,
   rollInOneHundred: (x: number) => {
     n.rolled.push(x);
     return n.rolls.shift() ?? false;
   },
-  rollTraitValue: (c: any, t: string) => !!c.rollTraits?.[t],
   uniformRoll: (a: number, b: number) => {
     n.uni.push([a, b]);
     return a + b;
   },
 }));
 vi.mock('@lotr/characters', () => ({
+  oneToLUK: (c: any) => c.luk ?? 10,
+  rollTraitValue: (c: any, t: string) => !!c.rollTraits?.[t],
   canGainSkillFromTarget: (d: any) => !d.noSkill,
   engageInCombat: (c: ICharacter) => n.log.push(`engage:${c.uuid}`),
   getSkillLevel: (c: any, s: string) => c.skillLevels[s] ?? 0,

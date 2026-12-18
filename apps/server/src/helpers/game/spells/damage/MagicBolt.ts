@@ -1,6 +1,6 @@
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
-import { rollTraitValue } from '@lotr/rng';
+import { rollTraitValue } from '@lotr/characters';
 import { Spell } from '../../../../models/world/Spell';
 import { effectAdd } from '@lotr/effects-engine';
 

@@ -1,7 +1,7 @@
 import { isArray, isString, merge } from 'lodash';
 import uuid from 'uuid/v4';
 
-import { characterStatTotalsCalculate } from '@lotr/characters';
+import { characterStatTotalsCalculate, rollTraitValue } from '@lotr/characters';
 import { effectGet } from '@lotr/content';
 import { formatEffectMessage, getEffect, hasEffect } from '@lotr/effects';
 import type {
@@ -15,7 +15,6 @@ import type {
 import { Allegiance } from '@lotr/interfaces';
 import { consoleError } from '@lotr/logger';
 import { messageSendLogToPlayer } from '@lotr/messages';
-import { rollTraitValue } from '@lotr/rng';
 import { effectRefGet } from './registry';
 
 type EffectListType = keyof Omit<IEffectContainer, '_hash'>;

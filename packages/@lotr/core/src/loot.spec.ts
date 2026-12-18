@@ -22,6 +22,8 @@ vi.mock('@lotr/rng', () => ({
     state.names(table).map((x) => `with:${x}`),
   rngLootChooseWithoutReplacement: (table: Rollable[]) =>
     state.names(table).map((x) => `without:${x}`),
+}));
+vi.mock('@lotr/characters', () => ({
   rollTraitValue: () => state.deathGrip,
 }));
 vi.mock('@lotr/world', async (importOriginal) => ({

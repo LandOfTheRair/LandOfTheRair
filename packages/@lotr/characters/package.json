@@ -21,6 +21,7 @@
     "@lotr/exp": "*",
     "@lotr/interfaces": "*",
     "@lotr/premium": "*",
+    "@lotr/rng": "*",
     "@lotr/shared": "*",
     "@lotr/transmission": "*",
     "@lotr/world": "*",

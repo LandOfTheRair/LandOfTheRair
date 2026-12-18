@@ -40,6 +40,8 @@ import {
   isUtilizingMartialWeapon,
   mana,
   manaDamage,
+  oneToLUK,
+  rollTraitValue,
 } from '@lotr/characters';
 import {
   coreStatDamageMultipliers,
@@ -64,13 +66,7 @@ import {
 } from '@lotr/content';
 import { getEffect, hasEffect } from '@lotr/effects';
 import { calcSkillLevelForCharacter } from '@lotr/exp';
-import {
-  oneInX,
-  oneToLUK,
-  rollInOneHundred,
-  rollTraitValue,
-  uniformRoll,
-} from '@lotr/rng';
+import { oneInX, rollInOneHundred, uniformRoll } from '@lotr/rng';
 import { distanceFrom } from '@lotr/shared';
 import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
 import { effectAdd, effectRemove } from '@lotr/effects-engine';

@@ -15,6 +15,7 @@ export * from './player.axp';
 export * from './player.exp';
 export * from './player.statbuys';
 export * from './regen';
+export * from './rolls';
 export * from './skills';
 export * from './spells';
 export * from './statistics';
