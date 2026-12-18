@@ -1,4 +1,8 @@
-import type { ICharacter, IServerGame } from '@lotr/interfaces';
+import type {
+  ICharacter,
+  IMacroCommandArgs,
+  IServerGame,
+} from '@lotr/interfaces';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { SpellCommand, spellAoECenterGet } from './command';
 
@@ -34,8 +38,13 @@ class TestSpellCommand extends SpellCommand {
   override spellRef = 'Darkness';
   calls: unknown[][] = [];
 
-  protected override castSpellAt(...args: unknown[]): boolean {
-    this.calls.push(args);
+  protected override castSpellAt(
+    caster?: ICharacter,
+    target?: ICharacter,
+    args?: Partial<IMacroCommandArgs>,
+    ...rest: unknown[]
+  ): boolean {
+    this.calls.push([caster, target, { ...args }, ...rest]);
     return true;
   }
 
@@ -99,6 +108,16 @@ describe('SpellCommand.castSpell', () => {
 
     cmd.run(caster);
     expect(cmd.calls.map((c) => c[1])).toEqual([other, undefined]);
+  });
+
+  it('does not charge mana again for the ground cast after a target', () => {
+    s.castsAtGround = true;
+    s.targets = [{ name: 'other', x: 5, y: 6, map: 'Town' } as ICharacter];
+
+    cmd.run(caster);
+    expect(
+      cmd.calls.map((c) => (c[2] as IMacroCommandArgs).targetNumber),
+    ).toEqual([0, 1]);
   });
 
   it('does not cast at the ground for other aoe spells', () => {

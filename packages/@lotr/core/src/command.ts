@@ -480,6 +480,9 @@ export class SpellCommand extends SkillCommand {
     if (didHit.some((hit) => !hit)) return false;
 
     if (aoeCenter && spellRefGet(this.spellRef)?.castsAtGround) {
+      // the first target already paid the mana cost
+      if (targets.length > 0) args.targetNumber = targets.length;
+
       return this.castSpellAt(caster, undefined, args, aoeCenter);
     }
 
