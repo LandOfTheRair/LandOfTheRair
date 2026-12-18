@@ -328,7 +328,7 @@ export class Spawner implements ISpawner {
         this.replaceNPCDefs[npc.uuid]
       ) {
         if (!this.replaceNPCTicks[npc.uuid]) {
-          this.propagateRemoveNPC(npc);
+          this.mapState.removeNPC(npc);
         }
 
         let replaceNPCTicks = this.replaceNPCTicks[npc.uuid] ?? 0;
@@ -573,15 +573,11 @@ export class Spawner implements ISpawner {
     }
   }
 
-  private propagateRemoveNPC(npc: INPC): void {
-    this.mapState.removeNPC(npc);
-  }
-
   private removeNPC(npc: INPC): void {
     this.npcs = this.npcs.filter((c) => c.uuid !== npc.uuid);
     delete this.npcAI[npc.uuid];
     this.sleepingNPCs.delete(npc.uuid);
-    this.propagateRemoveNPC(npc);
+    this.mapState.removeNPC(npc);
 
     delete this.replaceNPCTicks[npc.uuid];
     delete this.replaceNPCDefs[npc.uuid];

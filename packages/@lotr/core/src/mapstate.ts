@@ -679,11 +679,6 @@ export class MapState implements IMapState {
   // trigger a full update for a particular player
   public triggerFullUpdateForPlayer(player: IPlayer) {
     transmissionPlayerStateMarkDirty(player);
-    this.onlyUpdatePlayer(player);
-  }
-
-  // update only player related stuff
-  private onlyUpdatePlayer(player: IPlayer) {
     transmissionPlayerPatchMarkDirty(player);
   }
 

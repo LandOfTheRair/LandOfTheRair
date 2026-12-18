@@ -4,7 +4,6 @@ import type {
   INPCDefinition,
   IRNGDungeonMetaConfig,
   ISpawnerData,
-  Rollable,
 } from '@lotr/interfaces';
 import { RNGDungeonMapGenerator } from '@lotr/procgen';
 import fs from 'fs-extra';
@@ -88,7 +87,7 @@ export class RNGDungeonGenerator extends BaseService {
     const spoilerLog = generator.finalSpoilerLog;
     rngDungeonSpoilerLogSet(map.name, spoilerLog);
 
-    this.updateMapDroptable(map.name, mapDroptable);
+    droptableCustomMapAdd(map.name, mapDroptable);
     this.updateItems(map.name, items);
     this.updateCreatures(map.name, creatures.flat());
     this.updateSpawners(map.name, spawners.flat());
@@ -109,10 +108,6 @@ export class RNGDungeonGenerator extends BaseService {
     }
 
     worldMapCreateOrReplace(this.game, mapName, mapJSON);
-  }
-
-  private updateMapDroptable(mapName: string, droptable: Rollable[]) {
-    droptableCustomMapAdd(mapName, droptable);
   }
 
   private updateItems(mapName: string, items: IItemDefinition[]) {

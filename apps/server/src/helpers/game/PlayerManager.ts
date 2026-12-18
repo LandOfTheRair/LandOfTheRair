@@ -48,7 +48,7 @@ export class PlayerManager extends BaseService {
     transmissionStartWatching(player, state);
 
     playerStatusReset(player);
-    this.updatePlayerData(player);
+    characterRecalculateEverything(player);
   }
 
   // remove a player from the game
@@ -67,11 +67,6 @@ export class PlayerManager extends BaseService {
       delete char.takingOver.takenOverBy;
       delete char.takingOver;
     }
-  }
-
-  // recalculate stats and do other sync related data
-  public updatePlayerData(player: Player) {
-    characterRecalculateEverything(player);
   }
 
   private tick(timer, type: 'slow' | 'fast', tick: number) {
@@ -131,11 +126,6 @@ export class PlayerManager extends BaseService {
     } catch (e) {
       consoleError('PlayerManager:Patch', e as Error, playerLogTag(player));
     }
-  }
-
-  // save a single player
-  public savePlayer(player: Player): Promise<void> {
-    return this.game.characterDB.savePlayer(player);
   }
 
   // do a fast tick (200ms by default)

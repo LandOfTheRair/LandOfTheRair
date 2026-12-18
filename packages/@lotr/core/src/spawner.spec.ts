@@ -147,7 +147,7 @@ describe('Spawner effect sleep', () => {
     addNPC(spawner, npc);
     spawner.steadyTick();
 
-    internals(spawner).propagateRemoveNPC = () => {};
+    world.mapState.removeNPC = () => {};
     internals(spawner).removeNPC(npc);
 
     expect(internals(spawner).sleepingNPCs.size).toBe(0);

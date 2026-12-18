@@ -85,7 +85,7 @@ export class LobbyManager extends BaseService {
 
     partyLeave(player);
     worldMapLeave(this.game, player as Player, true);
-    this.game.playerManager.savePlayer(player);
+    this.game.characterDB.savePlayer(player);
     this.game.playerManager.removePlayerFromGame(player);
     corpsesHeldDrop(player);
 

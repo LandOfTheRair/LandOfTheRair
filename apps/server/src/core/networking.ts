@@ -292,13 +292,9 @@ export class WebsocketWorker {
     });
   }
 
-  private transformData(data) {
-    return JSON.stringify(data);
-  }
-
   // emit message directly to socket
   private sendToSocket(socket, data) {
-    const sendMessage = this.transformData(data);
+    const sendMessage = JSON.stringify(data);
     socket.send(sendMessage, { compress: true });
   }
 
@@ -306,7 +302,7 @@ export class WebsocketWorker {
   private broadcast(data) {
     if (!this.wsServer) return;
 
-    const sendMessage = this.transformData(data);
+    const sendMessage = JSON.stringify(data);
     this.wsServer.clients.forEach((socket) => {
       if (
         socket === (this.wsServer as any) ||

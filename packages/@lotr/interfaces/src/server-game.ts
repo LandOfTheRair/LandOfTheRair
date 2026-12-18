@@ -423,8 +423,6 @@ export interface ICommandHandler extends IGameService {}
 export interface IPlayerManager extends IGameService {
   addPlayerToGame(player: IPlayer): Promise<void>;
   removePlayerFromGame(player: IPlayer): Promise<void>;
-  updatePlayerData(player: IPlayer): void;
-  savePlayer(player: IPlayer): void;
   fastTick(timer: any, trueTick: number): void;
   slowTick(timer: any, trueTick: number): void;
 }
