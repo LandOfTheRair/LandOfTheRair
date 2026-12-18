@@ -154,7 +154,7 @@ export class Player extends BaseEntity implements IPlayer {
 
   @Property() respawnPoint: { x: number; y: number; map: string };
 
-  @Property() runes: string[];
+  @Property() runes: (string | null)[];
   @Property() learnedRunes: string[];
 
   @Property() tradeskills: TradeskillBlock;

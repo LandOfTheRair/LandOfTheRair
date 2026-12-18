@@ -10,6 +10,6 @@ export class PlayerTraits extends BaseEntity implements ICharacterTraits {
   @Property() traitsLearned: Record<string, number> = {};
   @Property() savedBuilds: Record<
     number,
-    { name: string; traits: Record<string, number>; runes: string[] }
+    { name: string; traits: Record<string, number>; runes: (string | null)[] }
   > = {};
 }

@@ -6,7 +6,7 @@ describe('traitRunesLearnedOnly', () => {
   const player = { learnedRunes: ['Rune A', 'Rune B'] } as unknown as IPlayer;
 
   it('keeps learned runes in their slots', () => {
-    expect(traitRunesLearnedOnly(player, ['Rune A', null!, 'Rune B'])).toEqual([
+    expect(traitRunesLearnedOnly(player, ['Rune A', null, 'Rune B'])).toEqual([
       'Rune A',
       null,
       'Rune B',

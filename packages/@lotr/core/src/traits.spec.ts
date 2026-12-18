@@ -27,7 +27,7 @@ vi.mock('@lotr/effects-engine', () => ({
   ) => state.log.push(`similar:${query}:${except}:${cancelPerms}`),
 }));
 vi.mock('@lotr/characters', () => ({
-  traitRunesLearnedOnly: (_: IPlayer, runes: string[]) =>
+  traitRunesLearnedOnly: (_: IPlayer, runes: (string | null)[]) =>
     runes.filter((r) => r !== 'unknown'),
 }));
 vi.mock('@lotr/messages', () => ({

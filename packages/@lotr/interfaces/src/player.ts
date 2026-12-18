@@ -69,7 +69,7 @@ export interface IPlayer extends ICharacter {
 
   dailyItems: Record<string, number>;
 
-  runes: string[];
+  runes: (string | null)[];
   learnedRunes: string[];
 
   tradeskills: TradeskillBlock;

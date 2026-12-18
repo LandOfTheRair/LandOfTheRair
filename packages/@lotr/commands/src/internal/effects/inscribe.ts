@@ -43,7 +43,7 @@ export class InscribeCommand extends MacroCommand {
 
     player.runes[slotNum] = scrollName;
     for (let i = 0; i < player.runes.length; i++) {
-      player.runes[i] = player.runes[i] ?? (null as unknown as string);
+      player.runes[i] = player.runes[i] ?? null;
     }
 
     characterRecalculateEverything(player);

@@ -22,11 +22,11 @@ export function traitLevelAdd(
 // unlearned runes become empty slots so the rest keep their level-gated positions
 export function traitRunesLearnedOnly(
   player: IPlayer,
-  runes: string[],
-): string[] {
+  runes: (string | null)[],
+): (string | null)[] {
   return runes.map((rune) =>
     rune && player.learnedRunes.includes(rune) ? rune : null,
-  ) as string[];
+  );
 }
 
 export function traitGetAllLearned(player: IPlayer): Record<string, number> {
