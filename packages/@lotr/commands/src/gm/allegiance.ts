@@ -14,7 +14,9 @@ export class GMAllegiance extends MacroCommand {
       return;
     }
 
-    const allegiance = Allegiance[args.stringArgs as keyof typeof Allegiance];
+    const allegiance = Object.values(Allegiance).find(
+      (value) => value === args.stringArgs,
+    );
     if (!allegiance) {
       return this.sendMessage(player, 'That is not a valid allegiance.');
     }
