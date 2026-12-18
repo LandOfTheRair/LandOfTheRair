@@ -683,10 +683,10 @@ describe('ground pickup', () => {
     expect(ground()).toEqual([]);
   });
 
-  it('says nothing when the pouch is full', () => {
+  it('refuses a full pouch', () => {
     player.accountLockers.pouch.items = fill(2);
     drop(item('Cap'));
-    expect(move('GtD', 'Helm')).toEqual([]);
+    expect(move('GtD', 'Helm')).toEqual(['Your pouch is full.']);
     expect(ground()).toEqual(['Capx1']);
   });
 
@@ -702,13 +702,10 @@ describe('ground pickup', () => {
     drop(item('Petal'), 3);
     expect(move('GtK', 'Flower')).toEqual([]);
     expect(materials().Petals).toBe(20);
-    expect(move('GtK', 'Flower')).toEqual([]);
-    expect(ground()).toEqual(['Petalx1']);
-
-    materials().Petals = 21;
     expect(move('GtK', 'Flower')).toEqual([
       'You have no more space for that material!',
     ]);
+    expect(ground()).toEqual(['Petalx1']);
   });
 
   it('deposits ounces only when the whole stack fits', () => {
@@ -812,7 +809,7 @@ describe('merchants', () => {
     expect(player.dailyItems).toEqual({});
 
     player.accountLockers.pouch.items = fill(2);
-    expect(move('MtD', 'npc:d:0', '1')).toEqual([]);
+    expect(move('MtD', 'npc:d:0', '1')).toEqual(['Your pouch is full.']);
     expect(player.dailyItems).toEqual({});
     expect(gold()).toBe(1000);
   });

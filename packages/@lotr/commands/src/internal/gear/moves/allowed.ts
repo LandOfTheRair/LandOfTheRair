@@ -161,11 +161,11 @@ const pouchTakesItem: MoveRule = (ctx, item) => {
   if (dest !== 'D') return true;
   if (!premiumHasPouch(player)) return false;
 
-  // a full pouch is reported by each move itself
-  if (
-    inventoryPouchSpaceLeft(player) > 0 &&
-    !inventoryCanAddItemToPouch(player, item)
-  ) {
+  if (inventoryPouchSpaceLeft(player) <= 0) {
+    return refuse(ctx, 'Your pouch is full.');
+  }
+
+  if (!inventoryCanAddItemToPouch(player, item)) {
     return refuse(ctx, 'That item cannot fit in your pouch!');
   }
 

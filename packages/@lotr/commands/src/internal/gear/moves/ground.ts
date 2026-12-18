@@ -118,7 +118,9 @@ function groundStackDeposit(
   if (!material) return notify('That is not a material!');
 
   const spaceLeft = inventoryMaterialSpaceLeft(player, material);
-  if (spaceLeft < 0) return notify('You have no more space for that material!');
+  if (spaceLeft <= 0) {
+    return notify('You have no more space for that material!');
+  }
 
   if (!inventoryGetMaterialData(material).withdrawInOunces) {
     const deposited = Math.min(spaceLeft, count);
