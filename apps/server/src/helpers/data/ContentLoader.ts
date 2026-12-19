@@ -1,6 +1,7 @@
 import childProcess from 'child_process';
 import { promisify } from 'util';
 import fs from 'fs-extra';
+import path from 'path';
 import { Injectable } from 'injection-js';
 
 import dl from 'download-github-repo';
@@ -109,7 +110,14 @@ export class ContentLoader extends BaseService {
   }
 
   private readOutputJSON(file: string) {
-    return fs.readJsonSync(`content/_output/${file}.json`);
+    const onDisk = `content/_output/${file}.json`;
+
+    // the packaged server has no content folder next to it, only a bundled one
+    return fs.readJsonSync(
+      fs.existsSync(onDisk)
+        ? onDisk
+        : path.join(__dirname, '../../../..', onDisk),
+    );
   }
 
   private loadContentJSON(file: string) {

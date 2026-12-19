@@ -32,7 +32,12 @@ if (fs.existsSync('../../../Content')) {
   );
 
   dl('LandOfTheRair/Content', 'content', async () => {
-    childProcess.exec('cd content && npm install --unsafe-perm');
+    childProcess.exec('cd content && npm install --unsafe-perm', (err) => {
+      if (!err) return;
+
+      console.error('[Server] Content install failed:', err.message);
+      process.exit(1);
+    });
 
     dl('LandOfTheRair/Assets', 'content/__assets', async () => {
       dlMods();

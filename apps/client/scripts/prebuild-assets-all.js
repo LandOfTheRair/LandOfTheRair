@@ -98,7 +98,12 @@ if (fs.existsSync('../../../Content')) {
     dl('LandOfTheRair/Content', 'src/assets/content', () => {
       childProcess.exec(
         'cd src/assets/content && npm install --unsafe-perm',
-        () => {},
+        (err) => {
+          if (!err) return;
+
+          console.error('[Client] Content install failed:', err.message);
+          process.exit(1);
+        },
       );
     });
   });
