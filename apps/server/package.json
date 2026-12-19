@@ -74,7 +74,7 @@
     "@types/lodash": "^4.14.168",
     "@types/node": "^20.19.17",
     "@types/ws": "^7.4.0",
-    "concurrently": "^9.2.1",
+    "concurrently": "^9.2.5",
     "nodemon": "^3.1.4",
     "prettier": "^3.3.3",
     "source-map-support": "^0.5.19",
