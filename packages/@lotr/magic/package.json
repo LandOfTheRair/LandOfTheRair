@@ -34,7 +34,7 @@
     "@lotr/rng": "*",
     "@lotr/shared": "*",
     "@lotr/visibility": "*",
-    "lodash": "4.17.21",
+    "lodash": "4.18.1",
     "tslib": "1.14.1"
   }
 }
