@@ -44,7 +44,7 @@
     "dotenv": "8.1.0",
     "download-github-repo": "0.1.4",
     "fast-json-patch": "^3.1.1",
-    "fastify": "^5.6.1",
+    "fastify": "^5.12.6",
     "fs-extra": "8.1.0",
     "injection-js": "^2.3.0",
     "lodash": "4.17.21",
