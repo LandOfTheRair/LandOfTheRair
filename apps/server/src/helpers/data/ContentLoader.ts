@@ -30,6 +30,7 @@ import {
   itemConditionSettingsLoad,
 } from '@lotr/core';
 import { consoleLog, consoleWarn } from '@lotr/logger';
+import { spellsRegisterAll } from '@lotr/magic';
 import { BaseService } from '../../models/BaseService';
 
 @Injectable()
@@ -70,8 +71,9 @@ export class ContentLoader extends BaseService {
 
   // these services copy content or settings into fields during their own init
   private reinitContentCaches() {
+    spellsRegisterAll(this.game);
+
     [
-      this.game.spellManager,
       this.game.commandHandler,
       this.game.movementHelper,
       this.game.playerManager,

@@ -7,7 +7,7 @@ import { settingGameGet } from './settings';
 let maxLevel = 50;
 let maxSkill = 30;
 let maxStats = 25;
-let potionStats = {};
+let potionStats: Record<string, number> = {};
 let maxExp = 0;
 let maxSkillExp = 0;
 

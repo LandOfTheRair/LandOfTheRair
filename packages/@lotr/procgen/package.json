@@ -18,6 +18,7 @@
     "@lotr/exp": "*",
     "@lotr/interfaces": "*",
     "@lotr/shared": "*",
+    "lodash": "4.17.21",
     "lootastic": "^1.1.2",
     "rot-js": "^2.2.1"
   }

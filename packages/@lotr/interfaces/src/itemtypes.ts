@@ -111,7 +111,7 @@ export const AmmoClasses = [ItemClass.Arrow, ItemClass.Wand];
 
 export const TrinketClasses = [ItemClass.Trinket];
 
-export const SharpWeaponClasses = {
+export const SharpWeaponClasses: Partial<Record<ItemClass, boolean>> = {
   [ItemClass.Axe]: true,
   [ItemClass.Blunderbuss]: true,
   [ItemClass.Broadsword]: true,

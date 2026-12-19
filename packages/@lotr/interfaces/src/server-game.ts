@@ -373,8 +373,6 @@ export interface IMigrationHelper extends IGameService {
   migrate(player: IPlayer, playerAccount: IAccount): void;
 }
 
-export interface IEffectManager extends IGameService {}
-
 export interface ILobbyManager extends IGameService {
   readonly simpleOnlineAccounts: any[];
   joinLobby(account: IAccount): void;
@@ -414,8 +412,6 @@ export interface INPCHelper extends IGameService {
 }
 
 export interface IGroundManager extends IGameService {}
-
-export interface ISpellManager extends IGameService {}
 
 // Communication and management interfaces
 export interface ICommandHandler extends IGameService {}
@@ -482,7 +478,6 @@ export interface IServerGame {
   // Helper services
   emailHelper: IEmailHelper;
   migrationHelper: IMigrationHelper;
-  effectManager: IEffectManager;
   lobbyManager: ILobbyManager;
   characterRoller: ICharacterRoller;
 
@@ -490,7 +485,6 @@ export interface IServerGame {
   movementHelper: IMovementHelper;
   npcHelper: INPCHelper;
   groundManager: IGroundManager;
-  spellManager: ISpellManager;
 
   // Communication and management
   commandHandler: ICommandHandler;

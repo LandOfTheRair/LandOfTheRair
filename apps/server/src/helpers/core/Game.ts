@@ -4,6 +4,7 @@ import { Injectable } from 'injection-js';
 import { LoggerTimer } from 'logger-timer';
 
 import { aiRegisterAll } from '@lotr/ai';
+import { effectsRegisterAll, spellsRegisterAll } from '@lotr/magic';
 import { settingIsAIActive } from '@lotr/content';
 import {
   tickProfiler,
@@ -30,13 +31,7 @@ import { GameEvent } from '../../interfaces';
 import type { BaseService } from '../../models/BaseService';
 import { EmailHelper } from '../account';
 import { MigrationHelper, MovementHelper, NPCHelper } from '../character';
-import {
-  ContentLoader,
-  EffectManager,
-  GroundManager,
-  SpellManager,
-  WorldManager,
-} from '../data';
+import { ContentLoader, GroundManager, WorldManager } from '../data';
 import { ModKitManager } from '../data/ModKitManager';
 import { TestHelper } from '../data/TestHelper';
 import { CommandHandler, PlayerManager } from '../game';
@@ -107,14 +102,12 @@ export class Game implements IServerGame {
     public emailHelper: EmailHelper,
 
     public migrationHelper: MigrationHelper,
-    public effectManager: EffectManager,
     public lobbyManager: LobbyManager,
     public characterRoller: CharacterRoller,
 
     public movementHelper: MovementHelper,
     public npcHelper: NPCHelper,
     public groundManager: GroundManager,
-    public spellManager: SpellManager,
 
     public commandHandler: CommandHandler,
 
@@ -172,8 +165,6 @@ export class Game implements IServerGame {
 
       // these have init functions that do something, but nothing awaitable
       [GameEvent.InitNormal]: [
-        'effectManager',
-        'spellManager',
         'commandHandler',
         'playerManager',
         'rngDungeonGenerator',
@@ -241,6 +232,9 @@ export class Game implements IServerGame {
     });
 
     this.gameEvents.once(GameEvent.InitNormal, async () => {
+      effectsRegisterAll(this);
+      spellsRegisterAll(this);
+
       const allPromises = (servicesByPriority[GameEvent.InitNormal] ?? []).map(
         (service) => initService('Normal', service),
       );

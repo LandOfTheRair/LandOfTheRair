@@ -36,6 +36,7 @@
     "@lotr/inventory": "*",
     "@lotr/lobby": "*",
     "@lotr/logger": "*",
+    "@lotr/magic": "*",
     "@lotr/messages": "*",
     "@lotr/premium": "*",
     "@lotr/procgen": "*",

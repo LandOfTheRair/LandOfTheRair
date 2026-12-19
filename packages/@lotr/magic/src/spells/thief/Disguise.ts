@@ -1,0 +1,16 @@
+import { getStat } from '@lotr/characters';
+import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
+import { Stat } from '@lotr/interfaces';
+import { Spell } from '../../spell';
+
+export class Disguise extends Spell {
+  override getDuration(caster: ICharacter | undefined) {
+    return caster ? getStat(caster, Stat.CHA) * 3 : 30;
+  }
+
+  override cast(
+    caster: ICharacter | undefined,
+    target: ICharacter | undefined,
+    spellCastArgs: SpellCastArgs,
+  ): void {}
+}

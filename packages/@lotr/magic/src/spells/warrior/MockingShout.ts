@@ -1,0 +1,34 @@
+import {
+  worldMapStateGetForCharacter,
+  agroAdd,
+  spellPotencyGet,
+} from '@lotr/core';
+import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
+import { Spell } from '../../spell';
+import { messageSendSimple } from '@lotr/messages';
+
+export class MockingShout extends Spell {
+  override cast(
+    caster: ICharacter | undefined,
+    target: ICharacter | undefined,
+    spellCastArgs: SpellCastArgs,
+  ): void {
+    if (!caster) return;
+
+    messageSendSimple(caster, 'You mock your foes!');
+
+    const state = worldMapStateGetForCharacter(caster);
+    if (!state) return;
+
+    state
+      .getAllHostilesWithoutVisibilityTo(caster, 4)
+      .forEach((foundTarget) => {
+        messageSendSimple(foundTarget, `${caster.name} is mocking you!`);
+        agroAdd(
+          caster,
+          foundTarget,
+          spellPotencyGet(caster, target, spellCastArgs.spellData),
+        );
+      });
+  }
+}

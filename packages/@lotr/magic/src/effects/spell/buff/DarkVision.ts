@@ -1,0 +1,21 @@
+import { isPlayer } from '@lotr/characters';
+import { playerFOVCalculate, worldPlayerMapStateRefresh } from '@lotr/core';
+import type { ICharacter, IStatusEffect } from '@lotr/interfaces';
+import type { Player } from '@lotr/db';
+import { Effect } from '../../../effect';
+
+export class DarkVision extends Effect {
+  public override apply(char: ICharacter, effect: IStatusEffect) {
+    if (isPlayer(char)) {
+      playerFOVCalculate(char as Player);
+      worldPlayerMapStateRefresh(char as Player);
+    }
+  }
+
+  public override unapply(char: ICharacter, effect: IStatusEffect) {
+    if (isPlayer(char)) {
+      playerFOVCalculate(char as Player);
+      worldPlayerMapStateRefresh(char as Player);
+    }
+  }
+}
