@@ -1,8 +1,8 @@
 import { traitLevelValue } from '@lotr/content';
+import { effectAdd } from '@lotr/effects-engine';
 import type { ICharacter, SpellCastArgs } from '@lotr/interfaces';
 import { rollInOneHundred } from '@lotr/rng';
 import { Spell } from '../../spell';
-import { effectAdd } from '@lotr/effects-engine';
 
 export class Cleave extends Spell {
   override cast(
@@ -11,6 +11,7 @@ export class Cleave extends Spell {
     spellCastArgs: SpellCastArgs,
   ): void {
     const cleavePotency = spellCastArgs.potency;
+    const bleedSeconds = 15;
 
     if (caster && target && rollInOneHundred(10)) {
       const bleedPercent = traitLevelValue(caster, 'DeepCuts');
@@ -18,9 +19,12 @@ export class Cleave extends Spell {
       if (bleedPercent > 0) {
         effectAdd(target, caster, 'Bleeding', {
           effect: {
-            duration: 15,
+            duration: bleedSeconds,
             extra: {
-              potency: Math.floor(cleavePotency * bleedPercent),
+              // the trait value is the total, and effects tick once a second
+              potency: Math.floor(
+                (cleavePotency * bleedPercent) / bleedSeconds,
+              ),
             },
           },
         });

@@ -22,7 +22,7 @@ const game = {} as IServerGame;
 const classFilesWithoutExport = (folder: string, exported: object) =>
   readdirSync(`${__dirname}/${folder}`, { recursive: true })
     .map((file) => basename(String(file)))
-    .filter((file) => file.endsWith('.ts') && file !== 'index.ts')
+    .filter((file) => /^(?!index\.)\w+\.ts$/.test(file))
     .map((file) => file.replace('.ts', ''))
     .filter((name) => !(name in exported));
 
@@ -42,11 +42,8 @@ beforeAll(() => {
 
 describe('effectsRegisterAll', () => {
   it('has an export for every effect file', () => {
-    // Song is a base class, and Bleeding has never been exported
-    expect(classFilesWithoutExport('effects', allEffects).sort()).toEqual([
-      'Bleeding',
-      'Song',
-    ]);
+    // Song is a base class
+    expect(classFilesWithoutExport('effects', allEffects)).toEqual(['Song']);
   });
 
   it('registers every effect under its own name', () => {
