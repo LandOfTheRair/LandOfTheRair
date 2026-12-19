@@ -41,6 +41,7 @@ export * from './commanddo';
 export * from './playersave';
 export * from './silverpurchase';
 export * from './playerstatus';
+export * from './rngdungeon';
 export * from './worldmaps';
 export * from './teleport';
 export * from './playerrestore';

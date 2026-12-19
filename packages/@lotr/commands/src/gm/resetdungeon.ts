@@ -1,5 +1,9 @@
 import { coreRNGDungeonConfig } from '@lotr/content';
-import { MacroCommand, worldGetMapAndState } from '@lotr/core';
+import {
+  MacroCommand,
+  rngDungeonGenerate,
+  worldGetMapAndState,
+} from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 
 export class GMResetDungeon extends MacroCommand {
@@ -15,7 +19,8 @@ export class GMResetDungeon extends MacroCommand {
     }
 
     const map = args.stringArgs.split(' ')[0]!;
-    const seed = +args.stringArgs.split(' ')[1]!;
+    const seedArg = parseFloat(args.stringArgs.split(/\s+/)[1]!);
+    const seed = isNaN(seedArg) ? undefined : seedArg;
     const mapData = worldGetMapAndState(map);
 
     if (!mapData) {
@@ -31,7 +36,10 @@ export class GMResetDungeon extends MacroCommand {
       return;
     }
 
-    this.sendMessage(player, `Resetting ${map} with seed "${seed}".`);
-    this.game.rngDungeonManager.generateDungeon(mapConfig, seed);
+    this.sendMessage(
+      player,
+      `Resetting ${map} with ${seed === undefined ? "today's seed" : `seed "${seed}"`}.`,
+    );
+    rngDungeonGenerate(this.game, mapConfig, seed);
   }
 }

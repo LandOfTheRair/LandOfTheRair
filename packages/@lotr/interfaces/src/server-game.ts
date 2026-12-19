@@ -11,7 +11,6 @@ import type { IPlayer } from './player';
 import type { IPosition } from './position';
 import type { IQuest } from './quest';
 import type { IRecipe } from './recipe';
-import type { IRNGDungeonMetaConfig } from './rngdungeon';
 import type { ISerializableSpawner, ISpawnerData } from './spawner';
 import type { IWebsocketCommandHandler } from './websocket';
 
@@ -427,16 +426,6 @@ export interface IWorldManager extends IGameService {}
 
 export interface IDiscordHelper extends IGameService {}
 
-export interface IRNGDungeonGenerator extends IGameService {
-  generateDungeon(map: IRNGDungeonMetaConfig, seed?: number): any;
-}
-
-export interface IRNGDungeonManager extends IGameService {
-  tick(timer: any): void;
-  generateDungeons(): void;
-  generateDungeon(map: any, seed?: number): void;
-}
-
 export interface IGuildManager extends IGameService {}
 
 export interface ITestHelper extends IGameService {
@@ -491,8 +480,6 @@ export interface IServerGame {
   playerManager: IPlayerManager;
   worldManager: IWorldManager;
   discordHelper: IDiscordHelper;
-  rngDungeonGenerator: IRNGDungeonGenerator;
-  rngDungeonManager: IRNGDungeonManager;
   guildManager: IGuildManager;
   testHelper: ITestHelper;
 

@@ -22,6 +22,8 @@ import {
   dynamicEventTick,
   dynamicEventsLoad,
   playerSaveAll,
+  rngDungeonsGenerate,
+  rngDungeonTick,
 } from '@lotr/core';
 import type { IServerGame, IWebsocketCommandHandler } from '@lotr/interfaces';
 import { consoleError, consoleLog, consoleWarn } from '@lotr/logger';
@@ -37,7 +39,6 @@ import { TestHelper } from '../data/TestHelper';
 import { CommandHandler, PlayerManager } from '../game';
 import { GuildManager } from '../guild';
 import { CharacterRoller, DiscordHelper, LobbyManager } from '../lobby';
-import { RNGDungeonGenerator, RNGDungeonManager } from '../rng';
 import {
   AccountDB,
   CharacterDB,
@@ -114,8 +115,6 @@ export class Game implements IServerGame {
     public playerManager: PlayerManager,
     public worldManager: WorldManager,
     public discordHelper: DiscordHelper,
-    public rngDungeonGenerator: RNGDungeonGenerator,
-    public rngDungeonManager: RNGDungeonManager,
 
     public guildManager: GuildManager,
 
@@ -164,12 +163,7 @@ export class Game implements IServerGame {
       ],
 
       // these have init functions that do something, but nothing awaitable
-      [GameEvent.InitNormal]: [
-        'commandHandler',
-        'playerManager',
-        'rngDungeonGenerator',
-        'rngDungeonManager',
-      ],
+      [GameEvent.InitNormal]: ['commandHandler', 'playerManager'],
 
       // these don't really have anything special, and can be initialized whenever, as their value is mostly at runtime
       [GameEvent.InitChill]: [
@@ -234,6 +228,10 @@ export class Game implements IServerGame {
     this.gameEvents.once(GameEvent.InitNormal, async () => {
       effectsRegisterAll(this);
       spellsRegisterAll(this);
+
+      this.addGameEventOnce(GameEvent.GameStarted, () =>
+        rngDungeonsGenerate(this),
+      );
 
       const allPromises = (servicesByPriority[GameEvent.InitNormal] ?? []).map(
         (service) => initService('Normal', service),
@@ -369,7 +367,7 @@ export class Game implements IServerGame {
         );
         section('darknessTick', () => darknessCheckAll());
         section('dynamicEventTick', () => dynamicEventTick(this, timer));
-        section('rngDungeonTick', () => this.rngDungeonManager.tick(timer));
+        section('rngDungeonTick', () => rngDungeonTick(this, timer));
       }
 
       timer.stopTimer(`gameloop-${now}`);

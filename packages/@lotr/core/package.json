@@ -35,6 +35,7 @@
     "@lotr/logger": "*",
     "@lotr/messages": "*",
     "@lotr/premium": "*",
+    "@lotr/procgen": "*",
     "@lotr/quests": "*",
     "@lotr/rng": "*",
     "@lotr/shared": "*",
