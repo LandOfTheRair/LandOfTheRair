@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { playerSaveAll } from './playersave';
+import type { Player } from '@lotr/db';
+import { playerSave, playerSaveAll } from './playersave';
 
 const t = vi.hoisted(() => ({
   log: [] as unknown[][],
@@ -13,6 +14,9 @@ vi.mock('@lotr/characters', () => ({
 vi.mock('@lotr/db', () => ({
   dbPlayerSaveReformat: (p: { name: string }) =>
     t.log.push(['reformat', p.name]),
+  dbPlayerSave: async (p: { name: string }) => {
+    t.log.push(['saveOne', p.name]);
+  },
   dbPlayersSave: async (ps: { name: string }[]) => {
     t.log.push(['save', ps.map((x) => x.name)]);
     return 'result';
@@ -21,6 +25,15 @@ vi.mock('@lotr/db', () => ({
 
 beforeEach(() => {
   t.log = [];
+});
+
+it('playerSave prepares the player, then saves it', async () => {
+  await playerSave({ name: 'a' } as Player);
+  expect(t.log).toEqual([
+    ['reformat', 'a'],
+    ['sync', 'a'],
+    ['saveOne', 'a'],
+  ]);
 });
 
 describe('playerSaveAll', () => {

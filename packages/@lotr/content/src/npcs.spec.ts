@@ -6,6 +6,7 @@ import {
   npcCustomClearMap,
   npcExists,
   npcGet,
+  npcSearch,
 } from './npcs';
 
 // Mock dependencies
@@ -264,6 +265,34 @@ describe('NPCs Functions', () => {
         'Content:NPC:nonexistent-npc',
         expect.any(Error),
       );
+    });
+  });
+
+  describe('npcSearch', () => {
+    const search = (text: string) => {
+      mockGetContentKey.mockReturnValue({
+        'Town Guard': {},
+        'guard dog': {},
+        Wolf: {},
+      });
+      return npcSearch(text);
+    };
+
+    it('should match anywhere in the id, ignoring case, in content order', () => {
+      expect(search('GUARD')).toEqual(['Town Guard', 'guard dog']);
+    });
+
+    it('should read the search as a regex', () => {
+      expect(search('^w.lf$')).toEqual(['Wolf']);
+    });
+
+    it('should return nothing when no id matches', () => {
+      expect(search('dragon')).toEqual([]);
+    });
+
+    it('should skip custom NPCs', () => {
+      npcCustomAdd('test-map', sampleNPC);
+      expect(search('test-guard')).toEqual([]);
     });
   });
 

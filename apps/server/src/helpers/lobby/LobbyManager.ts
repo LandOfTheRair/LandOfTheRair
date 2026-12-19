@@ -15,6 +15,8 @@ import {
   worldMapJoin,
   worldMapLeave,
   partyLeave,
+  playerMigrate,
+  playerSave,
 } from '@lotr/core';
 import {
   lobbyAddUser,
@@ -64,7 +66,7 @@ export class LobbyManager extends BaseService {
 
   public async joinGame(account: Account, player: Player): Promise<void> {
     await dbPlayerAccountInfoLoad(player, account);
-    this.game.migrationHelper.migrate(player, account);
+    playerMigrate(player, account);
     await dbPlayerDailyInfoLoad(player, account);
     worldMapDoorCheckOnLogin(player);
     this.game.playerManager.addPlayerToGame(player);
@@ -85,7 +87,7 @@ export class LobbyManager extends BaseService {
 
     partyLeave(player);
     worldMapLeave(this.game, player as Player, true);
-    this.game.characterDB.savePlayer(player);
+    playerSave(player as Player);
     this.game.playerManager.removePlayerFromGame(player);
     corpsesHeldDrop(player);
 

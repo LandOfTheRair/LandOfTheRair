@@ -40,6 +40,8 @@ export * from './dynamicevents';
 export * from './dynamiceventtick';
 export * from './commanddo';
 export * from './playersave';
+export * from './playercreate';
+export * from './playermigrate';
 export * from './silverpurchase';
 export * from './playerstatus';
 export * from './rngdungeon';

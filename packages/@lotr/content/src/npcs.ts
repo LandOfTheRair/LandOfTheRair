@@ -35,6 +35,13 @@ export function npcGet(npcId: string): INPCDefinition | undefined {
   return ret;
 }
 
+// the base npc ids matching a search. the search is a regex, so callers escape it
+export function npcSearch(search: string): string[] {
+  return Object.keys(npcAllGet()).filter((x) =>
+    new RegExp(`.*${search}.*`, 'i').test(x),
+  );
+}
+
 export function npcExists(itemName: string): boolean {
   return !!npcAllGet()[itemName] || !!customNPCs[itemName];
 }

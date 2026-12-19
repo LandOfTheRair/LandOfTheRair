@@ -2,6 +2,7 @@ import type { IServerGame } from '@lotr/interfaces';
 import { GameAction, GameServerEvent } from '@lotr/interfaces';
 
 import { coreCharSelect } from '@lotr/content';
+import { playerCreate } from '@lotr/core';
 import { premiumMaxCharacters } from '@lotr/premium';
 import { ServerAction } from '../../models/ServerAction';
 
@@ -45,7 +46,7 @@ export class RollCharacterAction extends ServerAction {
 
     if (name.length < 2) return { message: 'Bad name.' };
 
-    const player = await game.characterDB.createCharacter(account, {
+    const player = await playerCreate(account, {
       slot,
       name,
       gender,

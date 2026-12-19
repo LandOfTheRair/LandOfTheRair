@@ -4,9 +4,7 @@ import { escapeRegExp } from 'lodash';
 
 import type { IDiscordCommand } from '../../../interfaces';
 
-// eslint-disable-next-line @typescript-eslint/consistent-type-imports
-import type { IServerGame } from '@lotr/interfaces';
-import { npcGet } from '@lotr/content';
+import { npcGet, npcSearch } from '@lotr/content';
 
 export class SearchNPCsCommand implements IDiscordCommand {
   command = new Discord.SlashCommandBuilder()
@@ -19,12 +17,12 @@ export class SearchNPCsCommand implements IDiscordCommand {
         .setRequired(true),
     );
 
-  do(interaction: Discord.CommandInteraction, game: IServerGame) {
+  do(interaction: Discord.CommandInteraction) {
     if (!interaction.member) return;
 
     const query = interaction.options.get('npcid')?.value as string;
 
-    const npcs = game.npcHelper.searchNPCs(escapeRegExp(query));
+    const npcs = npcSearch(escapeRegExp(query));
     const npc = npcs[0];
 
     if (!npc) return interaction.reply(`No NPC matches the query "${query}".`);

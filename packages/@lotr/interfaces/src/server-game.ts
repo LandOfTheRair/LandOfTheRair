@@ -341,10 +341,7 @@ export interface IAccountDB extends IGameService {
   changePassword(account: IAccount, newPassword: string): Promise<void>;
 }
 
-export interface ICharacterDB extends IGameService {
-  createCharacter(account: IAccount, options: any): Promise<IPlayer>;
-  savePlayer(player: IPlayer): Promise<void>;
-}
+export interface ICharacterDB extends IGameService {}
 
 export interface IWorldDB extends IGameService {}
 
@@ -368,10 +365,6 @@ export interface IEmailHelper extends IGameService {
   requestTemporaryPassword(emailOrUsername: string): Promise<void>;
 }
 
-export interface IMigrationHelper extends IGameService {
-  migrate(player: IPlayer, playerAccount: IAccount): void;
-}
-
 export interface ILobbyManager extends IGameService {
   readonly simpleOnlineAccounts: any[];
   joinLobby(account: IAccount): void;
@@ -390,15 +383,6 @@ export interface ILobbyManager extends IGameService {
   isConnectedGm(username: string): boolean;
 }
 
-// Combat and character helper interfaces
-export interface IMovementHelper extends IGameService {}
-
-export interface INPCHelper extends IGameService {
-  searchNPCs(search: string): string[];
-}
-
-export interface IGroundManager extends IGameService {}
-
 // Communication and management interfaces
 export interface ICommandHandler extends IGameService {}
 
@@ -412,8 +396,6 @@ export interface IPlayerManager extends IGameService {
 export interface IWorldManager extends IGameService {}
 
 export interface IDiscordHelper extends IGameService {}
-
-export interface IGuildManager extends IGameService {}
 
 export interface ITestHelper extends IGameService {
   readonly autoApplyUserData: Partial<ICharacter>;
@@ -453,20 +435,13 @@ export interface IServerGame {
 
   // Helper services
   emailHelper: IEmailHelper;
-  migrationHelper: IMigrationHelper;
   lobbyManager: ILobbyManager;
-
-  // Combat and character helpers
-  movementHelper: IMovementHelper;
-  npcHelper: INPCHelper;
-  groundManager: IGroundManager;
 
   // Communication and management
   commandHandler: ICommandHandler;
   playerManager: IPlayerManager;
   worldManager: IWorldManager;
   discordHelper: IDiscordHelper;
-  guildManager: IGuildManager;
   testHelper: ITestHelper;
 
   // Methods

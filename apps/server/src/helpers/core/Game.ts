@@ -24,6 +24,7 @@ import {
   playerSaveAll,
   rngDungeonsGenerate,
   rngDungeonTick,
+  movementSettingsLoad,
 } from '@lotr/core';
 import type { IServerGame, IWebsocketCommandHandler } from '@lotr/interfaces';
 import { consoleError, consoleLog, consoleWarn } from '@lotr/logger';
@@ -32,12 +33,10 @@ import { EventEmitter, once } from 'events';
 import { GameEvent } from '../../interfaces';
 import type { BaseService } from '../../models/BaseService';
 import { EmailHelper } from '../account';
-import { MigrationHelper, MovementHelper, NPCHelper } from '../character';
-import { ContentLoader, GroundManager, WorldManager } from '../data';
+import { ContentLoader, WorldManager } from '../data';
 import { ModKitManager } from '../data/ModKitManager';
 import { TestHelper } from '../data/TestHelper';
 import { CommandHandler, PlayerManager } from '../game';
-import { GuildManager } from '../guild';
 import { DiscordHelper, LobbyManager } from '../lobby';
 import {
   AccountDB,
@@ -60,7 +59,14 @@ import {
   dbConnect,
   dbLogEntryAdd,
 } from '@lotr/db';
-import { corpseTick, groundAllSave, groundTick } from '@lotr/ground';
+import {
+  corpseTick,
+  groundAllSave,
+  groundLoad,
+  groundSettingsLoad,
+  groundTick,
+} from '@lotr/ground';
+import { guildsAutoCreate, guildsLoad } from '@lotr/guilds';
 
 @Injectable()
 export class Game implements IServerGame {
@@ -102,20 +108,13 @@ export class Game implements IServerGame {
 
     public emailHelper: EmailHelper,
 
-    public migrationHelper: MigrationHelper,
     public lobbyManager: LobbyManager,
-
-    public movementHelper: MovementHelper,
-    public npcHelper: NPCHelper,
-    public groundManager: GroundManager,
 
     public commandHandler: CommandHandler,
 
     public playerManager: PlayerManager,
     public worldManager: WorldManager,
     public discordHelper: DiscordHelper,
-
-    public guildManager: GuildManager,
 
     public testHelper: TestHelper,
   ) {}
@@ -155,22 +154,15 @@ export class Game implements IServerGame {
       [GameEvent.InitModerate]: [
         'emailHelper',
         'lobbyManager',
-        'groundManager',
         'worldManager',
         'discordHelper',
-        'guildManager',
       ],
 
       // these have init functions that do something, but nothing awaitable
       [GameEvent.InitNormal]: ['commandHandler', 'playerManager'],
 
       // these don't really have anything special, and can be initialized whenever, as their value is mostly at runtime
-      [GameEvent.InitChill]: [
-        'migrationHelper',
-        'movementHelper',
-        'npcHelper',
-        'testHelper',
-      ],
+      [GameEvent.InitChill]: ['testHelper'],
     };
 
     const timer = new LoggerTimer({
@@ -212,9 +204,11 @@ export class Game implements IServerGame {
 
     this.gameEvents.once(GameEvent.InitModerate, async () => {
       const allPromises = [
+        groundLoad().then(groundSettingsLoad),
         ...(servicesByPriority[GameEvent.InitModerate] ?? []).map((service) =>
           initService('Moderate', service),
         ),
+        guildsLoad().then(guildsAutoCreate),
         dynamicEventsLoad(),
       ];
 
@@ -241,6 +235,8 @@ export class Game implements IServerGame {
     });
 
     this.gameEvents.once(GameEvent.InitChill, async () => {
+      movementSettingsLoad();
+
       const allPromises = (servicesByPriority[GameEvent.InitChill] ?? []).map(
         (service) => initService('Chill', service),
       );

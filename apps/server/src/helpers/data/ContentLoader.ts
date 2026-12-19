@@ -28,6 +28,7 @@ import {
   damagePhysicalSettingsLoad,
   deathSettingsLoad,
   itemConditionSettingsLoad,
+  movementSettingsLoad,
 } from '@lotr/core';
 import { consoleLog, consoleWarn } from '@lotr/logger';
 import { spellsRegisterAll } from '@lotr/magic';
@@ -72,12 +73,11 @@ export class ContentLoader extends BaseService {
   // these services copy content or settings into fields during their own init
   private reinitContentCaches() {
     spellsRegisterAll(this.game);
+    movementSettingsLoad();
 
-    [
-      this.game.commandHandler,
-      this.game.movementHelper,
-      this.game.playerManager,
-    ].forEach((service) => service.init());
+    [this.game.commandHandler, this.game.playerManager].forEach((service) =>
+      service.init(),
+    );
   }
 
   public init() {

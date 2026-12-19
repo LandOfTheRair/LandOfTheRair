@@ -5,6 +5,7 @@ import { Injectable } from 'injection-js';
 import { BaseService } from '../../models/BaseService';
 import type { Account } from '@lotr/db';
 import { dbAccountGMToggle } from '@lotr/db';
+import { playerCreate } from '@lotr/core';
 
 @Injectable()
 export class TestHelper extends BaseService {
@@ -62,7 +63,7 @@ export class TestHelper extends BaseService {
       `Created account ${username} with password ${password}.`,
     );
 
-    await this.game.characterDB.createCharacter(account, {
+    await playerCreate(account as Account, {
       slot: 0,
       name: 'Testmage',
       gender: 'female',
@@ -71,7 +72,7 @@ export class TestHelper extends BaseService {
       weapons: 'Staves',
     });
 
-    await this.game.characterDB.createCharacter(account, {
+    await playerCreate(account as Account, {
       slot: 1,
       name: 'Testthief',
       gender: 'female',
@@ -80,7 +81,7 @@ export class TestHelper extends BaseService {
       weapons: 'Daggers',
     });
 
-    await this.game.characterDB.createCharacter(account, {
+    await playerCreate(account as Account, {
       slot: 2,
       name: 'Testhealer',
       gender: 'female',
@@ -89,7 +90,7 @@ export class TestHelper extends BaseService {
       weapons: 'Maces',
     });
 
-    await this.game.characterDB.createCharacter(account, {
+    await playerCreate(account as Account, {
       slot: 3,
       name: 'Testwarrior',
       gender: 'female',
