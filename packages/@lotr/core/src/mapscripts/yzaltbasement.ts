@@ -1,15 +1,13 @@
 import { groundChestIsLooted } from '@lotr/ground';
-import type { IMapScript } from '@lotr/interfaces';
+import type { IMapScript, IServerGame, IWorldMap } from '@lotr/interfaces';
 
-import type { MapState, WorldMap } from '@lotr/core';
-import type { IServerGame } from '@lotr/interfaces';
 import { itemCreate } from '@lotr/content';
 import { rngLootChooseWithReplacement } from '@lotr/rng';
 
 export class YzaltBasementScript implements IMapScript {
   readonly name = 'Yzalt Basement';
 
-  setup(game: IServerGame, map: WorldMap, mapState: MapState) {
+  setup(game: IServerGame, map: IWorldMap) {
     if (!groundChestIsLooted(map.name, 'Chest 1')) {
       const possibleItems = [
         'Steffen Offensive Sash',

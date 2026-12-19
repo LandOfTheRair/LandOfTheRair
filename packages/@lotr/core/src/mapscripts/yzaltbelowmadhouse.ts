@@ -1,14 +1,12 @@
 import { groundChestIsLooted } from '@lotr/ground';
-import type { IMapScript } from '@lotr/interfaces';
+import type { IMapScript, IServerGame, IWorldMap } from '@lotr/interfaces';
 
-import type { MapState, WorldMap } from '@lotr/core';
-import type { IServerGame } from '@lotr/interfaces';
 import { itemCreate, itemCreateGold } from '@lotr/content';
 
 export class YzaltBelowMadhouseScript implements IMapScript {
   readonly name = 'Yzalt Below Madhouse';
 
-  setup(game: IServerGame, map: WorldMap, mapState: MapState) {
+  setup(game: IServerGame, map: IWorldMap) {
     if (!groundChestIsLooted(map.name, 'Chest 1')) {
       const gold = itemCreateGold(100000);
       const scale = itemCreate('Ether Scale');

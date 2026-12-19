@@ -1,15 +1,13 @@
-import { worldGetMapAndState } from '@lotr/core';
-import type { IMapScript } from '@lotr/interfaces';
+import type { ICharacter, IMapScript, IServerGame } from '@lotr/interfaces';
 import { darknessCreatePermanent } from '@lotr/visibility';
-
-import type { IServerGame } from '@lotr/interfaces';
 import { messageSendSimple } from '@lotr/messages';
+import { worldGetMapAndState } from '@lotr/world';
 
 export class DedlaenMazeScript implements IMapScript {
   readonly name = 'DedlaenMaze';
 
   setup(game: IServerGame) {
-    const darkTiles = [
+    const darkTiles: Array<[number, number]> = [
       [103, 184],
       [104, 184],
       [104, 183],
@@ -36,7 +34,11 @@ export class DedlaenMazeScript implements IMapScript {
 
   events() {}
 
-  handleEvent(game: IServerGame, event: string, { trigger }) {
+  handleEvent(
+    game: IServerGame,
+    event: string,
+    { trigger }: { trigger: ICharacter },
+  ) {
     if (event === 'on:swwalltile') {
       messageSendSimple(trigger, 'You hear a clicking noise.');
       this.toggleDoors(game, true);

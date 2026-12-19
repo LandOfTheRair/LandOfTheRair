@@ -5,6 +5,7 @@ export * from './commandregistry';
 export * from './interaction';
 export * from './itemcondition';
 export * from './locker';
+export * from './mapscripts';
 export * from './mapstate';
 export * from './playerfov';
 export * from './playerskill';

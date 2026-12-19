@@ -1,14 +1,15 @@
-import {
-  worldGetMapAndState,
-  npcDieFake,
-  commandRegistryGet,
-} from '@lotr/core';
-import type { ICharacter, IMapScript, INPC } from '@lotr/interfaces';
+import type {
+  ICharacter,
+  IMapScript,
+  INPC,
+  IServerGame,
+} from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
-
-import type { IServerGame } from '@lotr/interfaces';
 import { messageSendSimple } from '@lotr/messages';
 import { effectAdd } from '@lotr/effects-engine';
+import { worldGetMapAndState } from '@lotr/world';
+import { commandRegistryGet } from '../commandregistry';
+import { npcDieFake } from '../npcdeath';
 
 export class RisanMinesScript implements IMapScript {
   readonly name = 'RisanMines';
@@ -19,9 +20,13 @@ export class RisanMinesScript implements IMapScript {
 
   events() {}
 
-  handleEvent(game: IServerGame, event: string, { trigger }) {
+  handleEvent(
+    game: IServerGame,
+    event: string,
+    { trigger }: { trigger: ICharacter },
+  ) {
     if (event === 'on:crazedmist') {
-      if (this.ventCooldowns[trigger.x + ' ' + trigger.y] > Date.now()) return;
+      if (this.ventCooldowns[trigger.x + ' ' + trigger.y]! > Date.now()) return;
 
       this.ventCooldowns[trigger.x + ' ' + trigger.y] = Date.now() + 5000;
 

@@ -3,18 +3,15 @@ import { LoggerTimer } from 'logger-timer';
 import path from 'path';
 import fs from 'fs-extra';
 import readdir from 'recursive-readdir';
-import { worldMapScriptAdd, worldMapsLoad } from '@lotr/core';
+import { mapScriptsRegisterAll, worldMapsLoad } from '@lotr/core';
 import type { IWorldManager } from '@lotr/interfaces';
 import { BaseService } from '../../models/BaseService';
-import * as MapScripts from '../../models/world/mapscripts';
 
 @Injectable()
 export class WorldManager extends BaseService implements IWorldManager {
   public async init() {
     // load map scripts first
-    Object.keys(MapScripts).forEach((mapScript) => {
-      worldMapScriptAdd(new MapScripts[mapScript]());
-    });
+    mapScriptsRegisterAll();
 
     const timer = new LoggerTimer({
       isActive: !process.env.DISABLE_TIMERS,
