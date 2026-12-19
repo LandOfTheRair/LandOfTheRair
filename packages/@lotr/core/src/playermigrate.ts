@@ -51,7 +51,7 @@ function playerDefaultsFill(player: Player): void {
   player.effects.incoming ||= [];
   player.learnedRecipes ||= [];
   player.tradeskills ||= {};
-  player.stats.mp ||= 100;
+  player.stats.mp ??= 100;
   player.stats.mpregen ||= 1;
 }
 

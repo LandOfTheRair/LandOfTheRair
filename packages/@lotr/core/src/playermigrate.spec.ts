@@ -100,10 +100,15 @@ describe('old save formats', () => {
     expect(player.stats).toEqual({ mp: 70, mpregen: 1 });
   });
 
-  it('replaces zeroes with the defaults too', () => {
-    const player = migrate({ exp: 0, stats: { mp: 0, mpregen: 0 } });
+  it('keeps 0 max mp, but fills it in when missing', () => {
+    expect(migrate({ stats: { mp: 0 } }).stats.mp).toBe(0);
+    expect(migrate({ stats: {} }).stats.mp).toBe(100);
+  });
+
+  it('replaces other zeroes with the defaults too', () => {
+    const player = migrate({ exp: 0, stats: { mp: 70, mpregen: 0 } });
     expect(player.exp).toBe(1000);
-    expect(player.stats).toEqual({ mp: 100, mpregen: 1 });
+    expect(player.stats).toEqual({ mp: 70, mpregen: 1 });
   });
 
   it('adds missing effect lists and account storage', () => {
