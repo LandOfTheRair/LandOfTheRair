@@ -43,7 +43,7 @@
     "@lotr/transmission": "*",
     "@lotr/visibility": "*",
     "@lotr/world": "*",
-    "lodash": "4.17.21",
+    "lodash": "4.18.1",
     "tslib": "1.14.1"
   }
 }
