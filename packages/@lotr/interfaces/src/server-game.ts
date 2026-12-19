@@ -390,19 +390,6 @@ export interface ILobbyManager extends IGameService {
   isConnectedGm(username: string): boolean;
 }
 
-export interface ICharacterRoller extends IGameService {
-  rollCharacter(options: {
-    allegiance: string;
-    baseclass: string;
-    weapons: any;
-  }): {
-    skills: any;
-    stats: any;
-    gold: number;
-    items: any;
-  };
-}
-
 // Combat and character helper interfaces
 export interface IMovementHelper extends IGameService {}
 
@@ -468,7 +455,6 @@ export interface IServerGame {
   emailHelper: IEmailHelper;
   migrationHelper: IMigrationHelper;
   lobbyManager: ILobbyManager;
-  characterRoller: ICharacterRoller;
 
   // Combat and character helpers
   movementHelper: IMovementHelper;

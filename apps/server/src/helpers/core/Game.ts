@@ -38,7 +38,7 @@ import { ModKitManager } from '../data/ModKitManager';
 import { TestHelper } from '../data/TestHelper';
 import { CommandHandler, PlayerManager } from '../game';
 import { GuildManager } from '../guild';
-import { CharacterRoller, DiscordHelper, LobbyManager } from '../lobby';
+import { DiscordHelper, LobbyManager } from '../lobby';
 import {
   AccountDB,
   CharacterDB,
@@ -104,7 +104,6 @@ export class Game implements IServerGame {
 
     public migrationHelper: MigrationHelper,
     public lobbyManager: LobbyManager,
-    public characterRoller: CharacterRoller,
 
     public movementHelper: MovementHelper,
     public npcHelper: NPCHelper,
@@ -168,7 +167,6 @@ export class Game implements IServerGame {
       // these don't really have anything special, and can be initialized whenever, as their value is mostly at runtime
       [GameEvent.InitChill]: [
         'migrationHelper',
-        'characterRoller',
         'movementHelper',
         'npcHelper',
         'testHelper',

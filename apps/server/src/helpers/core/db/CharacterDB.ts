@@ -12,7 +12,11 @@ import {
 } from '@lotr/db';
 import { Injectable } from 'injection-js';
 
-import { healToFull, syncBaseStatistics } from '@lotr/characters';
+import {
+  characterRoll,
+  healToFull,
+  syncBaseStatistics,
+} from '@lotr/characters';
 import { settingGameGet, itemCreate } from '@lotr/content';
 import { playerClassBecome } from '@lotr/core';
 import { initializeCharacter } from '@lotr/initializers';
@@ -58,7 +62,7 @@ export class CharacterDB extends BaseService {
       account.players.splice(oldPlayerSlot, 1);
     }
 
-    const characterDetails = this.game.characterRoller.rollCharacter({
+    const characterDetails = characterRoll({
       allegiance,
       baseclass,
       weapons,
