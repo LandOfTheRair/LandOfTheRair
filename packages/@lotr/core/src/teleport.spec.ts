@@ -75,7 +75,7 @@ vi.mock('@lotr/transmission', () => ({
   transmissionMovementPatchSend: (_: unknown, blank?: boolean) =>
     t.log.push(`patch:${!!blank}`),
   transmissionDataSendPlayer: (_: unknown, action: GameAction, data: any) =>
-    t.log.push({ action, map: data.map }),
+    t.log.push({ action, ...data }),
   transmissionSendResponseToAccount: (
     username: string,
     type: GameServerResponse,
@@ -101,7 +101,7 @@ const makeMap = (name: string, over: Record<string, unknown> = {}) => ({
   height: 100,
   respawnPoint: { map: name, x: 50, y: 51 },
   properties: {},
-  mapData: `${name}-data`,
+  mapDataJSON: `${name}-data`,
   canMemorize: true,
   canTeleport: () => true,
   ...over,
@@ -215,7 +215,7 @@ describe('teleport', () => {
       'join:Home',
       'patch:true',
       'move@Home:10,11->30,31',
-      { action: GameAction.GameSetMap, map: 'Home-data' },
+      { action: GameAction.GameSetMap, rawJSON: { map: 'Home-data' } },
       { reset: 'Home:30,31', opts: { sendFOV: false } },
       'patch:false',
     ]);

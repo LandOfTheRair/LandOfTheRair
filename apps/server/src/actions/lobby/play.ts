@@ -116,7 +116,7 @@ export class PlayAction extends ServerAction {
 
     emit({
       action: GameAction.GameSetMap,
-      map: map!.mapData,
+      rawJSON: { map: map!.mapDataJSON },
     });
 
     broadcast({

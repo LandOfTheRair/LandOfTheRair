@@ -141,7 +141,7 @@ export function teleport(
 
     // then we send them the new map
     transmissionDataSendPlayer(player, GameAction.GameSetMap, {
-      map: mapData.map.mapData,
+      rawJSON: { map: mapData.map.mapDataJSON },
     });
 
     // then we update their status based on the new map, and send them the new movement patch with their real FOV

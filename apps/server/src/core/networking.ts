@@ -15,6 +15,7 @@ import {
 } from '@lotr/interfaces';
 import { dbConnect } from '@lotr/db';
 import { consoleError, consoleLog } from '@lotr/logger';
+import { rawJSONStringify } from '@lotr/shared';
 import * as WebSocket from 'ws';
 import * as HTTPRoutes from '../http';
 
@@ -294,7 +295,7 @@ export class WebsocketWorker {
 
   // emit message directly to socket
   private sendToSocket(socket, data) {
-    const sendMessage = JSON.stringify(data);
+    const sendMessage = rawJSONStringify(data);
     socket.send(sendMessage, { compress: true });
   }
 

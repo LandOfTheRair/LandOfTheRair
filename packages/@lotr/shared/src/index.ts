@@ -5,6 +5,7 @@ export * from './items';
 export * from './market';
 export * from './party';
 export * from './position';
+export * from './rawjson';
 export * from './sprite';
 export * from './statdescs';
 export * from './sub';

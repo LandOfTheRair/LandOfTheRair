@@ -27,6 +27,7 @@ export class WorldMap implements IWorldMap {
   private planner: any;
   private fov!: Mrpas;
   private formattedJson: any;
+  private formattedText!: string;
 
   private firstCutExpValue!: number;
   private secondCutExpValue!: number;
@@ -56,6 +57,12 @@ export class WorldMap implements IWorldMap {
         [MapLayer.NPCs + 1]: this.layerHashes[MapLayer.NPCs],
       },
     };
+  }
+
+  // tiles never change after loading, but doors and chests in the layer data do
+  public get mapDataJSON(): string {
+    const layerData = JSON.stringify(this.mapData.layerData);
+    return `{"tiledJSON":${this.formattedText},"layerData":${layerData}}`;
   }
 
   public get properties(): IMapProperties {
@@ -225,6 +232,8 @@ export class WorldMap implements IWorldMap {
         mapWallTiles[i] = TilesWithNoFOVUpdate.Empty;
       }
     }
+
+    this.formattedText = JSON.stringify(this.formattedJson);
   }
 
   private setMaxes() {

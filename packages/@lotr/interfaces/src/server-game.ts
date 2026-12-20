@@ -202,6 +202,7 @@ export interface IWorldMap {
   readonly width: number;
   readonly height: number;
   readonly mapData: IMapData;
+  readonly mapDataJSON: string;
   readonly properties: IMapProperties;
   readonly region: string;
   readonly holiday: string | undefined;
