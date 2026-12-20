@@ -424,9 +424,8 @@ export class MapState implements IMapState {
 
   // check if there are any players that care about x,y
   public isThereAnyKnowledgeForXY(x: number, y: number): boolean {
-    return (
-      Object.keys(get(this.playerKnowledgePositions, [x, y], {})).length !== 0
-    );
+    const knowledge = this.playerKnowledgePositions[x]?.[y];
+    return !!knowledge && Object.keys(knowledge).length > 0;
   }
 
   // format for rbush

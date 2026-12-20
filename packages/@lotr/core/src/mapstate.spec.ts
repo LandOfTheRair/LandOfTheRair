@@ -217,6 +217,17 @@ describe('MapState FOV sources', () => {
 });
 
 describe('MapState player knowledge', () => {
+  it('reports knowledge only where a player is still around', () => {
+    const mapState = makeMapState();
+    const state = mapState as any;
+    state.playerKnowledgePositions = { 5: { 5: { a: true }, 6: {} } };
+
+    expect(mapState.isThereAnyKnowledgeForXY(5, 5)).toBe(true);
+    expect(mapState.isThereAnyKnowledgeForXY(5, 6)).toBe(false);
+    expect(mapState.isThereAnyKnowledgeForXY(5, 7)).toBe(false);
+    expect(mapState.isThereAnyKnowledgeForXY(9, 9)).toBe(false);
+  });
+
   const tilesOf = (mapState: MapState, uuid: string) => {
     const tiles: string[] = [];
     for (let x = 0; x < 80; x++) {

@@ -385,9 +385,12 @@ export class Spawner implements ISpawner {
 
   // triggers every second, for clearing buffs. agro keeps player-applied effects ticking after they leave
   private buffTick(): void {
+    // most spawners are fully asleep, and adding every npc again each second is slow
+    const areAllAsleep = this.sleepingNPCs.size === this.npcs.length;
+
     this.npcs.forEach((npc) => {
       if (this.isNPCUnseen(npc) && isEmpty(npc.agro)) {
-        this.sleepingNPCs.add(npc.uuid);
+        if (!areAllAsleep) this.sleepingNPCs.add(npc.uuid);
         return;
       }
 

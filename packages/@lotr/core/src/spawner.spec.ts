@@ -141,6 +141,21 @@ describe('Spawner effect sleep', () => {
     expect(world.tickEffects).toHaveBeenCalledTimes(1);
   });
 
+  it('puts a new npc to sleep after the rest are already asleep', () => {
+    const spawner = makeSpawner({ maxCreatures: 0 });
+    const [first, second] = [makeNPC(1, 1), makeNPC(2, 2)];
+    addNPC(spawner, first);
+    tickMap([spawner], 2);
+
+    addNPC(spawner, second);
+    tickMap([spawner]);
+
+    expect([...internals(spawner).sleepingNPCs]).toEqual([
+      first.uuid,
+      second.uuid,
+    ]);
+  });
+
   it('forgets a sleeping npc when it is removed', () => {
     const spawner = makeSpawner({ maxCreatures: 0 });
     const npc = makeNPC(1, 1);
