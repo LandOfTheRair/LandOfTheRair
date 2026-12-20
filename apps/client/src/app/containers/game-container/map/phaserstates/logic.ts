@@ -83,6 +83,7 @@ export class MapScene extends Phaser.Scene {
   private fovSprites = {};
   private fluidSprites: { x: number; y: number; sprite: Sprite }[] = [];
   private fluidAnimations: Record<string, Sprite> = {};
+  private scenerySprites: Sprite[] = [];
   private visibleItemSprites = {};
   private visibleItemUUIDHash = {};
   private goldSprites = {};
@@ -713,6 +714,21 @@ export class MapScene extends Phaser.Scene {
     });
   }
 
+  // drawing every sprite on the map is slow, even when they are off screen
+  private hideOffscreenSprites() {
+    const centerX = this.convertPosition(this.player.x, true);
+    const centerY = this.convertPosition(this.player.y, true);
+
+    const hideIfOffscreen = (sprite: Sprite) => {
+      sprite.visible =
+        Math.abs(sprite.x - centerX) < 5 * 64 &&
+        Math.abs(sprite.y - centerY) < 5 * 64;
+    };
+
+    this.scenerySprites.forEach(hideIfOffscreen);
+    this.doors.forEach((door) => door.sprites.forEach(hideIfOffscreen));
+  }
+
   private loadObjectLayer(layer, layerGroup) {
     const isSubscribed = this.player.subscriptionTier > 0;
 
@@ -761,6 +777,8 @@ export class MapScene extends Phaser.Scene {
       if (obj.properties?.subscriberOnly) {
         sprite.visible = isSubscribed;
       }
+
+      if (sprite.visible) this.scenerySprites.push(sprite);
 
       // surprisingly interactables can be interacted with
       if (
@@ -858,6 +876,7 @@ export class MapScene extends Phaser.Scene {
       this.visibleItemUUIDHash = {};
       this.goldSprites = {};
       this.doors = [];
+      this.scenerySprites = [];
     }
     const player = this.game.observables.player.getValue();
     this.player = player;
@@ -1039,6 +1058,7 @@ export class MapScene extends Phaser.Scene {
     this.updateFluids();
     this.updateFOV();
     this.updateDoors();
+    this.hideOffscreenSprites();
   }
 
   private destroy() {
