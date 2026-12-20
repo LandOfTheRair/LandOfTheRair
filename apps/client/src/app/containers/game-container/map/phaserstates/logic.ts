@@ -15,7 +15,7 @@ import {
   Stat,
   TilesWithNoFOVUpdate,
 } from '@lotr/interfaces';
-import { cloneDeep, difference, get, setWith } from 'lodash';
+import { cloneDeep, difference, get, mapValues, setWith } from 'lodash';
 import * as Phaser from 'phaser';
 import { Subscription } from 'rxjs';
 
@@ -81,6 +81,8 @@ export class MapScene extends Phaser.Scene {
   private allNPCSprites = {};
   private allPlayerSprites = {};
   private fovSprites = {};
+  private fluidSprites: { x: number; y: number; sprite: Sprite }[] = [];
+  private fluidAnimations: Record<string, Sprite> = {};
   private visibleItemSprites = {};
   private visibleItemUUIDHash = {};
   private goldSprites = {};
@@ -660,29 +662,54 @@ export class MapScene extends Phaser.Scene {
     });
   }
 
-  private loadTerrainAnimations(layer) {
-    layer.data.forEach((tile, i) => {
-      if (!terrainAnimations[tile]) return;
+  // water is only drawn on the tiles in view, since a sprite per map tile is too slow on big maps
+  private createFluidSprites() {
+    this.fluidSprites = [];
 
-      if (
-        this.allMapData.tiledJSON.layers[this.getLayer(MapLayer.Walls)].data[i]
-      ) {
-        return;
+    for (let x = -4; x <= 4; x++) {
+      for (let y = -4; y <= 4; y++) {
+        const sprite = this.add.sprite(
+          this.convertPosition(x + 4, true),
+          this.convertPosition(y + 4, true),
+          'TerrainAnimations',
+        );
+        sprite.setScrollFactor(0);
+
+        this.fluidSprites.push({ x, y, sprite });
+        this.layers.fluids.add(sprite);
       }
+    }
 
-      const x = Math.floor(i % layer.width);
-      const y = Math.floor((i - x) / layer.width);
+    // one hidden sprite plays each animation, so water coming into view stays in step
+    this.fluidAnimations = mapValues(terrainAnimations, ({ frame }) =>
+      this.add
+        .sprite(0, 0, 'TerrainAnimations', frame)
+        .setVisible(false)
+        .play(`terrain-${frame}`),
+    );
+  }
 
-      const sprite = this.add.sprite(
-        this.convertPosition(x, true),
-        this.convertPosition(y, true),
-        'TerrainAnimations',
-        terrainAnimations[tile].frame,
+  private fluidAnimationAt(x: number, y: number): Sprite | undefined {
+    const { layers, width } = this.allMapData.tiledJSON;
+    if (x < 0 || x >= width) return undefined;
+
+    const tile = y * width + x;
+    if (layers[this.getLayer(MapLayer.Walls)].data[tile]) return undefined;
+
+    return this.fluidAnimations[
+      layers[this.getLayer(MapLayer.Fluids)].data[tile]
+    ];
+  }
+
+  private updateFluids() {
+    this.fluidSprites.forEach(({ x, y, sprite }) => {
+      const animation = this.fluidAnimationAt(
+        this.player.x + x,
+        this.player.y + y,
       );
 
-      sprite.play('terrain-' + terrainAnimations[tile].frame.toString());
-
-      this.layers.fluids.add(sprite);
+      sprite.setVisible(!!animation);
+      if (animation) sprite.setFrame(animation.frame.name);
     });
   }
 
@@ -880,10 +907,7 @@ export class MapScene extends Phaser.Scene {
 
     this.loadAnimations();
 
-    // load terrain animations before everything else
-    this.loadTerrainAnimations(
-      tiledJSON.layers[this.getLayer(MapLayer.Fluids)],
-    );
+    this.createFluidSprites();
 
     // decor, densedecor, opaquedecor, interactables
     this.loadObjectLayer(map.objects[0], this.layers.decor);
@@ -1012,6 +1036,7 @@ export class MapScene extends Phaser.Scene {
       this.convertPosition(this.player.x, true),
       this.convertPosition(this.player.y, true),
     );
+    this.updateFluids();
     this.updateFOV();
     this.updateDoors();
   }
