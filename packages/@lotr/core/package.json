@@ -44,7 +44,7 @@
     "@lotr/world": "*",
     "didyoumean2": "^7.0.4",
     "fantastical": "^2.0.1",
-    "lodash": "4.17.21",
+    "lodash": "4.18.1",
     "logger-timer": "^1.0.7",
     "muud": "^1.0.5",
     "rbush": "^3.0.1",
