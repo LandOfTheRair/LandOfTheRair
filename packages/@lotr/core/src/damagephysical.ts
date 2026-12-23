@@ -1201,7 +1201,8 @@ function damagePhysicalStunAttempt(
   }
 
   const defCon =
-    getStat(defender, Stat.CON) * traitLevelValue(defender, 'CombatFortitude');
+    getStat(defender, Stat.CON) *
+    (1 + traitLevelValue(defender, 'CombatFortitude'));
 
   const atkStr = getStat(attacker, Stat.STR);
 

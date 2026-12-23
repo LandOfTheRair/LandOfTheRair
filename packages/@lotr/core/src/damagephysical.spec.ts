@@ -1205,7 +1205,23 @@ describe('damagePhysicalAttack after the hit', () => {
       allTraits: { CombatFortitude: 2 },
     });
     attack(attackerMake({ allTraits: { StunningFist: 2 } }), d);
-    expect(n.oneInX).toEqual([216]);
+    expect(n.oneInX).toEqual([372]);
+  });
+
+  it('stuns less often with combat fortitude and more often with stunning fist', () => {
+    const target = (level: number) =>
+      charMake('d', {
+        totalStats: { [Stat.CON]: 4 },
+        allTraits: { CombatFortitude: level },
+      });
+    const fist = attackerMake({ allTraits: { StunningFist: 2 } });
+    fist.items.equipment[ItemSlot.RightHand] = undefined;
+
+    attack(attackerMake(), target(0));
+    attack(attackerMake(), target(1));
+    attack(fist, target(0));
+
+    expect(n.oneInX).toEqual([92, 216, 84]);
   });
 
   it('skips stuns on stunned targets', () => {
@@ -1223,7 +1239,7 @@ describe('damagePhysicalAttack after the hit', () => {
       allTraits: { CombatFortitude: 2 },
     });
     attack(attackerMake({ totalStats: { [Stat.STR]: 2 } }), d);
-    expect(n.oneInX).toEqual([216]);
+    expect(n.oneInX).toEqual([372]);
     expect(msgs('d')).toContain("You've been knocked flat!");
     expect(n.log).toContainEqual({
       effect: [
@@ -1245,12 +1261,12 @@ describe('damagePhysicalAttack after the hit', () => {
     });
     fist.items.equipment[ItemSlot.RightHand] = undefined;
     attack(fist, d);
-    expect(n.oneInX).toEqual([8]);
+    expect(n.oneInX).toEqual([12]);
     n.oneInX = [];
     n.settings['combat.cstunConMultiplier'] = 10;
     damagePhysicalSettingsLoad();
     attack(attackerMake(), d);
-    expect(n.oneInX).toEqual([128]);
+    expect(n.oneInX).toEqual([240]);
   });
 
   it('swaps with shadows when hidden is possible', () => {
