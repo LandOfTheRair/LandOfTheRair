@@ -9,4 +9,5 @@ export * from './rawjson';
 export * from './sprite';
 export * from './statdescs';
 export * from './sub';
+export * from './traits';
 export * from './userinput';

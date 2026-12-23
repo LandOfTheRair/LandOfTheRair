@@ -15,7 +15,7 @@ import { AccountState, GameState } from '../../../../stores';
 import { GameService } from '../../../services/game.service';
 import { UIService } from '../../../services/ui.service';
 
-import { isSubscribed } from '@lotr/shared';
+import { isSubscribed, traitDescriptionForLevel } from '@lotr/shared';
 import * as allTraitTrees from '../../../../assets/content/_output/trait-trees.json';
 import * as allTraits from '../../../../assets/content/_output/traits.json';
 import { ModalService } from '../../../services/modal.service';
@@ -84,7 +84,7 @@ export class TraitsComponent {
   }
 
   public formatTooltip(treeTrait: ITraitTreeTrait, trait: ITrait): string {
-    let base = trait.desc.split('$').join('');
+    let base = traitDescriptionForLevel(trait);
     if (treeTrait.requires) {
       base = `${base} Requires ${this.getTrait(treeTrait.requires).name}.`;
     }

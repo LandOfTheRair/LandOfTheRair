@@ -2,6 +2,7 @@ import { Component, effect, inject } from '@angular/core';
 import { select } from '@ngxs/store';
 
 import { IPlayer } from '@lotr/interfaces';
+import { traitDescriptionForLevel } from '@lotr/shared';
 import { GameState } from '../../../../stores';
 
 import { AssetService } from '../../../services/asset.service';
@@ -103,13 +104,11 @@ export class RuneCodexComponent {
   getTraitDesc(runescrollName: string): string {
     const item = this.assetService.getItem(runescrollName);
     if (!AllTraits[item?.trait?.name]) return '';
-    const level = item?.trait?.level ?? 0;
-    const value = level * (AllTraits[item.trait.name].valuePerTier ?? 0);
-    const finalDesc = AllTraits[item.trait.name].desc.replace(
-      /\$(\d+)\$/,
-      value.toString(),
+
+    return traitDescriptionForLevel(
+      AllTraits[item.trait.name],
+      item.trait.level,
     );
-    return finalDesc;
   }
 
   getTraitLevel(runescrollName: string): string {
