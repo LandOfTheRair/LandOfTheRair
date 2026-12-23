@@ -1249,7 +1249,7 @@ describe('damagePhysicalAttack after the hit', () => {
         {
           effect: {
             duration: 3,
-            extra: { disableMessages: true, disableRecently: true },
+            extra: { disableMessages: true },
           },
         },
       ],
