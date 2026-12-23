@@ -266,7 +266,7 @@ function damagePhysicalWeaponInfoDetermine(
 
   let attackerScaleStatValue = getStat(attacker, scaleStat);
   attackerScaleStatValue += Math.floor(
-    attackerScaleStatValue * traitLevelValue(attacker, 'StrongMind'),
+    getStat(attacker, Stat.INT) * traitLevelValue(attacker, 'StrongMind'),
   );
 
   const scaleStatValue =

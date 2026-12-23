@@ -480,9 +480,9 @@ describe('damagePhysicalAttack damage', () => {
     expect(attack(a, charMake('d')).damage).toBe(635);
   });
 
-  it('boosts the scaling stat with strong mind', () => {
+  it('adds int to the scaling stat with strong mind', () => {
     const a = attackerMake({
-      totalStats: { [Stat.STR]: 1 },
+      totalStats: { [Stat.STR]: 0, [Stat.INT]: 2 },
       allTraits: { StrongMind: 1 },
     });
     expect(attack(a, charMake('d')).damage).toBe(65);
