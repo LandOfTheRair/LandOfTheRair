@@ -12,8 +12,7 @@ vi.mock('@lotr/content', () => ({
     state.log.push(`get:${name}:${context}`);
     return state.traits[name];
   },
-  traitLevel: (player: IPlayer, name: string) =>
-    player.traits.traitsLearned[name] ?? 0,
+  traitLevel: (player: IPlayer, name: string) => player.allTraits[name] ?? 0,
   traitTreeGet: (baseClass: string) => ({
     allTreeTraits: baseClass === 'Mage' ? state.tree : {},
   }),
@@ -27,6 +26,9 @@ vi.mock('@lotr/effects-engine', () => ({
   ) => state.log.push(`similar:${query}:${except}:${cancelPerms}`),
 }));
 vi.mock('@lotr/characters', () => ({
+  traitLevelAdd: (player: IPlayer, trait: string, level: number) => {
+    player.allTraits[trait] = (player.allTraits[trait] ?? 0) + level;
+  },
   traitRunesLearnedOnly: (_: IPlayer, runes: (string | null)[]) =>
     runes.filter((r) => r !== 'unknown'),
 }));
@@ -35,7 +37,10 @@ vi.mock('@lotr/messages', () => ({
     state.log.push(`msg:${msg.message}`),
 }));
 vi.mock('@lotr/equipment', () => ({
-  characterRecalculateEverything: () => state.log.push('recalc'),
+  characterRecalculateEverything: (player: IPlayer) => {
+    state.log.push('recalc');
+    player.allTraits = { ...player.traits.traitsLearned };
+  },
 }));
 
 import {
@@ -54,6 +59,7 @@ const makePlayer = (level: number, learned: Record<string, number>) =>
     name: 'Bob',
     level,
     traits: { tp: 0, traitsLearned: { ...learned } },
+    allTraits: { ...learned },
   }) as unknown as IPlayer;
 
 beforeEach(() => {
@@ -101,6 +107,7 @@ const makeLearner = (
       ap: opts.ap ?? 0,
       traitsLearned: { ...learned },
     },
+    allTraits: { ...learned },
   }) as unknown as IPlayer;
 
 describe('traitInTreeGet', () => {
@@ -192,6 +199,7 @@ describe('trait builds', () => {
         traitsLearned: { Strong: 1 },
         savedBuilds,
       },
+      allTraits: { Strong: 1 },
     }) as unknown as IPlayer;
 
   it('saves copies of the current traits and runes', () => {
@@ -234,6 +242,28 @@ describe('trait builds', () => {
       'get:Strong:LT:Bob',
       'recalc',
     ]);
+  });
+
+  it('relearns a trait saved ahead of its prerequisite', () => {
+    state.traits['Deep'] = {};
+    state.traits['Deeper'] = {};
+    state.tree['Deeper'] = { maxLevel: 1, requiredLevel: 1, requires: 'Deep' };
+    const p = makeBuilder({
+      0: { name: 'Chain', traits: { Deeper: 1, Deep: 1, Strong: 2 } },
+    });
+    traitBuildLoad(p, 0);
+    expect(p.traits.traitsLearned).toEqual({ Strong: 2, Deep: 1, Deeper: 1 });
+    expect(p.traits.tp).toBe(7);
+  });
+
+  it('leaves ancient traits and ap alone', () => {
+    state.tree['Old'] = { maxLevel: 3, requiredLevel: 1, isAncient: true };
+    const p = makeBuilder({ 0: { name: 'Aged', traits: { Old: 2 } } });
+    p.traits.traitsLearned = { Old: 2 };
+    p.traits.ap = 4;
+    traitBuildLoad(p, 0);
+    expect(p.traits.traitsLearned).toEqual({ Old: 2 });
+    expect(p.traits.ap).toBe(4);
   });
 
   it('keeps runes when the build has none and skips empty slots', () => {

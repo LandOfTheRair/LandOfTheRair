@@ -1,5 +1,5 @@
-import { cloneDeep } from 'lodash';
-import { traitRunesLearnedOnly } from '@lotr/characters';
+import { cloneDeep, sortBy } from 'lodash';
+import { traitLevelAdd, traitRunesLearnedOnly } from '@lotr/characters';
 import { traitGet, traitLevel, traitTreeGet } from '@lotr/content';
 import { effectRemoveSimilar } from '@lotr/effects-engine';
 import { characterRecalculateEverything } from '@lotr/equipment';
@@ -68,11 +68,32 @@ export function traitLearn(
 
   player.traits.traitsLearned[trait] = player.traits.traitsLearned[trait] || 0;
   player.traits.traitsLearned[trait]++;
+  traitLevelAdd(player, trait, 1);
 
   if (doRecalculate) {
     // last, recalculate stats because lots of traits affect stats
     characterRecalculateEverything(player);
   }
+}
+
+// how many prerequisites sit above this trait in its tree
+function traitRequirementDepth(baseClass: BaseClass, trait: string): number {
+  const requires = traitInTreeGet(baseClass, trait)?.requires;
+  return requires ? 1 + traitRequirementDepth(baseClass, requires) : 0;
+}
+
+// ancient traits survive a reset, and prerequisites have to be learned first
+function traitBuildLearnOrder(
+  baseClass: BaseClass,
+  traits: Record<string, number>,
+): string[] {
+  const resetTraits = Object.keys(traits).filter(
+    (trait) => !traitInTreeGet(baseClass, trait)?.isAncient,
+  );
+
+  return sortBy(resetTraits, (trait) =>
+    traitRequirementDepth(baseClass, trait),
+  );
 }
 
 // build management
@@ -102,7 +123,7 @@ export function traitBuildLoad(player: IPlayer, buildSlot: number): void {
     message: `Loading ${loadBuild.name}...`,
   });
 
-  Object.keys(loadBuild.traits).forEach((trait) => {
+  traitBuildLearnOrder(player.baseClass, loadBuild.traits).forEach((trait) => {
     for (let i = 0; i < loadBuild.traits[trait]!; i++) {
       traitLearn(player, trait, false);
     }
