@@ -661,6 +661,23 @@ function damagePhysicalDefenderScopeGet(defender: ICharacter): DefenderScope {
   };
 }
 
+// only ever widens the dodge side of the roll
+function damagePhysicalMartialAgilityBoost(
+  defender: ICharacter,
+  defenderRoll: number,
+): number {
+  const boost = traitLevelValue(defender, 'MartialAgility');
+  if (boost <= 0 || defenderRoll <= 0) return 0;
+
+  const isUnarmed = !defender.items.equipment[ItemSlot.RightHand];
+  const canUseMartialWeapon =
+    traitHasLearned(defender, 'MartialWeapons') &&
+    isUtilizingMartialWeapon(defender);
+  if (!isUnarmed && !canUseMartialWeapon) return 0;
+
+  return Math.floor(defenderRoll * boost);
+}
+
 // try to dodge, return true if it worked
 function damagePhysicalDodgeTry(
   attacker: ICharacter,
@@ -692,20 +709,15 @@ function damagePhysicalDodgeTry(
     uniformRoll(attackerBlockLeftSide, attackerBlockRightSide) +
     attackerScope.accuracy;
 
-  let defenderDodgeRoll =
-    -uniformRoll(defenderDodgeLeftSide, defenderDodgeRightSide) +
-    defenderScope.dodgeBonus;
+  const defenderRoll = uniformRoll(
+    defenderDodgeLeftSide,
+    defenderDodgeRightSide,
+  );
 
-  const defenderDodgeBoost = traitLevelValue(defender, 'MartialAgility');
-
-  const defWeapon = defenderScope.blocker;
-  const canUseMartialWeapon =
-    traitHasLearned(defender, 'MartialWeapons') &&
-    isUtilizingMartialWeapon(defender);
-
-  if ((!defWeapon || canUseMartialWeapon) && defenderDodgeBoost > 0) {
-    defenderDodgeRoll *= 1 + defenderDodgeBoost;
-  }
+  const defenderDodgeRoll =
+    defenderScope.dodgeBonus -
+    defenderRoll -
+    damagePhysicalMartialAgilityBoost(defender, defenderRoll);
 
   let attackDistance = attackRange ? attackRange : 0;
   const distBetween = distanceFrom(attacker, defender);

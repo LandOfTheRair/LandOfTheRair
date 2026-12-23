@@ -887,7 +887,7 @@ describe('damagePhysicalAttack defense', () => {
         items: { equipment: {} },
       }),
     );
-    expect(n.rand[2]).toEqual([-11, 12]);
+    expect(n.rand[2]).toEqual([-32, 12]);
   });
 
   it('only uses martial agility without a weapon or with learned martial weapons', () => {
@@ -906,7 +906,37 @@ describe('damagePhysicalAttack defense', () => {
       attackerMake(),
       d({ allTraits: { MartialAgility: 1, MartialWeapons: 1 }, martial: true }),
     );
-    expect(n.rand[2]).toEqual([-22, 12]);
+    expect(n.rand[2]).toEqual([-32, 12]);
+  });
+
+  it('never lets martial agility shrink the dodge side', () => {
+    const d = (allTraits: object) =>
+      charMake('d', {
+        totalStats: { [Stat.Defense]: -5 },
+        allTraits,
+        items: { equipment: {} },
+      });
+    attack(attackerMake(), d({}));
+    const unboosted = n.rand[2];
+    n.rand = [];
+    n.uni = [];
+    attack(attackerMake(), d({ MartialAgility: 1 }));
+    expect(n.rand[2]).toEqual(unboosted);
+  });
+
+  it('widens the dodge side when the roll is smaller than the dodge bonus', () => {
+    const d = (allTraits: object) =>
+      charMake('d', {
+        totalStats: { [Stat.Defense]: 5 },
+        allTraits,
+        items: { equipment: {} },
+      });
+    attack(attackerMake(), d({}));
+    expect(n.rand[2]![0]).toBe(4);
+    n.rand = [];
+    n.uni = [];
+    attack(attackerMake(), d({ MartialAgility: 1 }));
+    expect(n.rand[2]![0]).toBe(-2);
   });
 
   it('targets agro holders and skips sfx on multi attacks', () => {
