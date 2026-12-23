@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: 'What to deploy'
+        description: "What to deploy"
         type: choice
         options:
           - all
@@ -13,7 +13,7 @@ on:
           - reboot
         default: all
       dry_run:
-        description: 'Build and test only (no reboot, Caprover or Netlify calls)'
+        description: "Build and test only (no reboot, Caprover or Cloudflare calls)"
         type: boolean
         default: false
 
@@ -36,11 +36,11 @@ jobs:
         if: env.HAS_SERVER == 'true' && env.LIVE == 'true'
         uses: fjogeleit/http-request-action@master
         with:
-          url: 'https://server.rair.land/reboot/start'
-          method: 'POST'
+          url: "https://server.rair.land/reboot/start"
+          method: "POST"
           data: '{ "secret": "${{ secrets.WEBHOOK_SECRET }}" }'
-          preventFailureOnNoResponse: 'true'
-          ignoreStatusCodes: '404,502'
+          preventFailureOnNoResponse: "true"
+          ignoreStatusCodes: "404,502"
 
       - uses: actions/checkout@v4
 
@@ -76,11 +76,11 @@ jobs:
         if: env.HAS_SERVER == 'true' && env.LIVE == 'true'
         uses: fjogeleit/http-request-action@master
         with:
-          url: 'https://server.rair.land/reboot/lockgame'
-          method: 'POST'
+          url: "https://server.rair.land/reboot/lockgame"
+          method: "POST"
           data: '{ "secret": "${{ secrets.WEBHOOK_SECRET }}" }'
-          preventFailureOnNoResponse: 'true'
-          ignoreStatusCodes: '404,502'
+          preventFailureOnNoResponse: "true"
+          ignoreStatusCodes: "404,502"
 
       - name: Wait 30 seconds
         if: env.HAS_SERVER == 'true' && env.LIVE == 'true'
@@ -90,20 +90,19 @@ jobs:
         if: env.HAS_SERVER == 'true' && env.LIVE == 'true'
         run: caprover deploy -h 'https://captain.server.rair.land' -p '${{ secrets.CAPROVER_PASSWORD }}' -b 'master' -a 'game'
 
-      - name: Deploy to Netlify
+      # Wrangler needs a newer Node than the rest of the build.
+      - name: Use Node.js 22
         if: env.HAS_CLIENT == 'true' && env.LIVE == 'true'
-        uses: nwtgck/actions-netlify@v1.1
+        uses: actions/setup-node@v4
         with:
-          publish-dir: './apps/client/dist/browser'
-          production-branch: master
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          deploy-message: 'Deploy from GitHub Actions'
-          enable-pull-request-comment: false
-          enable-commit-comment: true
-          overwrites-pull-request-comment: true
+          node-version: 22.x
+
+      - name: Deploy to Cloudflare Pages
+        if: env.HAS_CLIENT == 'true' && env.LIVE == 'true'
+        run: npx --yes wrangler@4 pages deploy apps/client/dist/browser --project-name=landoftherair-frontend
         env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Wait 30 seconds
         if: env.HAS_SERVER == 'true' && env.LIVE == 'true'
@@ -113,10 +112,10 @@ jobs:
         if: env.HAS_SERVER == 'true' && env.LIVE == 'true'
         uses: fjogeleit/http-request-action@master
         with:
-          url: 'https://server.rair.land/reboot/done'
-          method: 'POST'
+          url: "https://server.rair.land/reboot/done"
+          method: "POST"
           data: '{ "secret": "${{ secrets.WEBHOOK_SECRET }}" }'
-          preventFailureOnNoResponse: 'true'
+          preventFailureOnNoResponse: "true"
 
   reboot:
     name: Force Reboot
@@ -127,11 +126,11 @@ jobs:
       - name: Reboot Server
         uses: fjogeleit/http-request-action@master
         with:
-          url: 'https://server.rair.land/reboot/force'
-          method: 'POST'
+          url: "https://server.rair.land/reboot/force"
+          method: "POST"
           data: '{ "secret": "${{ secrets.WEBHOOK_SECRET }}" }'
-          preventFailureOnNoResponse: 'true'
-          ignoreStatusCodes: '404,502'
+          preventFailureOnNoResponse: "true"
+          ignoreStatusCodes: "404,502"
 
       - name: Wait 60 seconds
         run: sleep 60
@@ -139,7 +138,7 @@ jobs:
       - name: Reboot Done
         uses: fjogeleit/http-request-action@master
         with:
-          url: 'https://server.rair.land/reboot/done'
-          method: 'POST'
+          url: "https://server.rair.land/reboot/done"
+          method: "POST"
           data: '{ "secret": "${{ secrets.WEBHOOK_SECRET }}" }'
-          preventFailureOnNoResponse: 'true'
+          preventFailureOnNoResponse: "true"

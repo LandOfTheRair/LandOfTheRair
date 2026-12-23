@@ -13,7 +13,6 @@
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
     "setup:full": "npm run setup && turbo run setup",
     "start:server:content": "cd apps/server && npm run content:dev",
-    "build:netlify": "cd apps/client && npm run build:netlify",
     "changelog:generate": "conventional-changelog -p angular -i CHANGELOG.md -s -r 0",
     "changelog:generate:current": "conventional-changelog -p angular -o CHANGELOG-current.md -r 2",
     "changelog:commit": "git commit CHANGELOG.md CHANGELOG-current.md -m \"Update changelog\" || true",

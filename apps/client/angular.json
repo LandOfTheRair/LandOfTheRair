@@ -42,8 +42,7 @@
               "src/assets/macicons",
               "src/assets/spritesheets",
               "src/assets/content/_output",
-              "src/_headers",
-              "src/_redirects"
+              "src/_headers"
             ],
             "styles": ["src/styles/styles.scss"],
             "scripts": ["node_modules/phaser/dist/phaser.js"],
