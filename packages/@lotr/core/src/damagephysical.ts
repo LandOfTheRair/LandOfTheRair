@@ -52,6 +52,7 @@ import {
   isShield,
   isWeapon,
   itemCanGetBenefitsFrom,
+  itemCreate,
   itemIsBroken,
   itemIsOwnedAndUnbroken,
   itemPropertiesGet,
@@ -62,26 +63,25 @@ import {
   traitHasLearned,
   traitLevel,
   traitLevelValue,
-  itemCreate,
 } from '@lotr/content';
 import { getEffect, hasEffect } from '@lotr/effects';
-import { calcSkillLevelForCharacter } from '@lotr/exp';
-import { oneInX, rollInOneHundred, uniformRoll } from '@lotr/rng';
-import { distanceFrom } from '@lotr/shared';
-import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
 import { effectAdd, effectRemove } from '@lotr/effects-engine';
 import { equipmentSlotSet } from '@lotr/equipment';
-import { agroAdd } from './agro';
+import { calcSkillLevelForCharacter } from '@lotr/exp';
+import { messageSendLogToPlayer, messageSendLogToRadius } from '@lotr/messages';
+import { oneInX, rollInOneHundred, uniformRoll } from '@lotr/rng';
+import { distanceFrom } from '@lotr/shared';
 import { worldItemDropLocationGet } from '@lotr/world';
-import { movementFaceTowards } from './movement';
-import { itemConditionLose, itemConditionACModifierGet } from './itemcondition';
-import { playerSkillFlag, playerSkillGainCurrent } from './playerskill';
-import { spellCast } from './spellcast';
+import { agroAdd } from './agro';
 import {
   combatDamageDeal,
   combatDamageModify,
   combatEffectSend,
 } from './combat';
+import { itemConditionACModifierGet, itemConditionLose } from './itemcondition';
+import { movementFaceTowards } from './movement';
+import { playerSkillFlag, playerSkillGainCurrent } from './playerskill';
+import { spellCast } from './spellcast';
 
 interface WeaponAttackStats {
   damage: number[];
@@ -1217,7 +1217,7 @@ function damagePhysicalStunAttempt(
     effectAdd(defender, attacker, 'Stun', {
       effect: {
         duration: 3,
-        extra: { disableMessages: true, disableRecently: true },
+        extra: { disableMessages: true },
       },
     });
   }
