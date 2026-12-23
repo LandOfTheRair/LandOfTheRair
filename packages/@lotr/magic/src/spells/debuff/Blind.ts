@@ -9,7 +9,7 @@ export class Blind extends Spell {
     if (!caster) return 15;
     return (
       Math.floor(getStat(caster, Stat.WIS)) +
-      traitLevelValue(caster, 'DazingOutlook')
+      traitLevelValue(caster, 'BlindingLight')
     );
   }
 
