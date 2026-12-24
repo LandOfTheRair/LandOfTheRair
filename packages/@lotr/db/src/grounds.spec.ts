@@ -41,6 +41,7 @@ const makeTestGround = (map: string): Ground => {
   ground.map = map;
   ground.ground = { [map]: {} } as Ground['ground'];
   ground.spawners = [];
+  ground.treasureChests = {};
   return ground;
 };
 
@@ -69,11 +70,13 @@ describe('ground db', () => {
     expect(groundStore.execute).not.toHaveBeenCalled();
   });
 
-  it('upserts each ground by map with a save time', async () => {
+  it('upserts each ground by map with its chests, party and save time', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(1234);
     groundStore.execute.mockResolvedValue('done');
     const first = makeTestGround('Rylt');
     const second = makeTestGround('Yzalt');
+    second.partyName = 'party';
+    second.treasureChests = { 'Chest 1': true };
 
     expect(await dbGroundsSave([first, second])).toBe('done');
     expect(groundStore.ops).toEqual([
@@ -83,6 +86,7 @@ describe('ground db', () => {
           $set: {
             ground: first.ground,
             spawners: first.spawners,
+            treasureChests: {},
             savedAt: 1234,
           },
         },
@@ -93,6 +97,8 @@ describe('ground db', () => {
           $set: {
             ground: second.ground,
             spawners: second.spawners,
+            treasureChests: { 'Chest 1': true },
+            partyName: 'party',
             savedAt: 1234,
           },
         },

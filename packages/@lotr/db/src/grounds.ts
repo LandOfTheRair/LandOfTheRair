@@ -26,6 +26,8 @@ export async function dbGroundsSave(grounds: Ground[]): Promise<any> {
         $set: {
           ground: ground.ground,
           spawners: ground.spawners,
+          treasureChests: ground.treasureChests,
+          ...(ground.partyName ? { partyName: ground.partyName } : {}),
           savedAt: Date.now(),
         },
       });
