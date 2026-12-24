@@ -14,6 +14,7 @@ import * as meta from '../../../content/_output/meta.json';
 
 import { coreCharSelect, currentHoliday } from '@lotr/content';
 import { dynamicEventsForPlayerGet } from '@lotr/core';
+import { lobbyAccountWorkSettled } from '@lotr/lobby';
 import { premiumExpirationCheck } from '@lotr/premium';
 import { isString } from 'lodash';
 import { consoleError, consoleLog } from '@lotr/logger';
@@ -84,6 +85,9 @@ export class LoginAction extends ServerAction {
     }
 
     try {
+      // a leave or a create still writing would be missed by the load below
+      await lobbyAccountWorkSettled(data.username);
+
       const realAccount = await game.accountDB.getAccount(data.username);
       if (!realAccount) {
         return { message: 'Could not get real account from login.' };

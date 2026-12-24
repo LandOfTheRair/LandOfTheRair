@@ -20,6 +20,7 @@ import {
   playerSave,
 } from '@lotr/core';
 import {
+  lobbyAccountWorkTrack,
   lobbyAddUser,
   lobbyDiscordUserCount,
   lobbyDiscordUserCountSet,
@@ -93,8 +94,11 @@ export class LobbyManager extends BaseService {
 
     partyLeave(player);
     worldMapLeave(this.game, player as Player, true);
-    playerSave(player as Player).catch((e) =>
-      consoleError('Game:LeaveSave', e, `${username}/${player.name}`),
+    lobbyAccountWorkTrack(
+      username,
+      playerSave(player as Player).catch((e) =>
+        consoleError('Game:LeaveSave', e, `${username}/${player.name}`),
+      ),
     );
 
     consoleLog(
