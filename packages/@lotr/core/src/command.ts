@@ -467,8 +467,11 @@ export class SpellCommand extends SkillCommand {
     // you can only target someone once with a spell
     targets = uniq(targets);
 
+    // a target that is skipped must not be the one that pays for the cast
+    let castCount = 0;
+
     // hit each of the targets
-    const didHit = targets.map((target, idx) => {
+    const didHit = targets.map((target) => {
       if (!target) {
         return this.youDontSeeThatPerson(
           caster as IPlayer,
@@ -478,7 +481,7 @@ export class SpellCommand extends SkillCommand {
 
       if (!this.canCastSpell(caster, target)) return;
 
-      args.targetNumber = idx;
+      args.targetNumber = castCount++;
 
       return this.castSpellAt(caster, target, args);
     });
@@ -487,7 +490,7 @@ export class SpellCommand extends SkillCommand {
 
     if (aoeCenter && spellRefGet(this.spellRef)?.castsAtGround) {
       // the first target already paid the mana cost
-      if (targets.length > 0) args.targetNumber = targets.length;
+      if (castCount > 0) args.targetNumber = castCount;
 
       return this.castSpellAt(caster, undefined, args, aoeCenter);
     }

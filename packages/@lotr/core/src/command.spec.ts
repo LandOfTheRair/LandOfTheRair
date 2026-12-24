@@ -120,6 +120,16 @@ describe('SpellCommand.castSpell', () => {
     ).toEqual([0, 1]);
   });
 
+  it('charges the first target that is cast at', () => {
+    const other = { name: 'other', x: 5, y: 6, map: 'Town' } as ICharacter;
+    s.targets = [caster, other];
+
+    cmd.run(caster);
+    expect(
+      cmd.calls.map((c) => [c[1], (c[2] as IMacroCommandArgs).targetNumber]),
+    ).toEqual([[other, 0]]);
+  });
+
   it('does not cast at the ground for other aoe spells', () => {
     expect(cmd.run(caster)).toBe(true);
     expect(cmd.calls).toEqual([]);

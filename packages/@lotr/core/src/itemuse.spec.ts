@@ -18,6 +18,7 @@ import {
 
 const t = vi.hoisted(() => ({
   log: [] as unknown[],
+  coolingDown: [] as string[],
   defs: {} as Record<string, Record<string, any>>,
   map: undefined as Record<string, any> | undefined,
   benefits: true,
@@ -52,6 +53,7 @@ vi.mock('@lotr/world', () => ({
   worldGetMapAndState: () => ({ map: t.map }),
 }));
 vi.mock('./spellcast', () => ({
+  spellCanCast: (_: unknown, name: string) => !t.coolingDown.includes(name),
   spellCast: (_: unknown, name: string, c: any, tg: any, opts: unknown) =>
     t.log.push({ cast: name, same: c === tg, opts }),
 }));
@@ -608,6 +610,18 @@ describe('itemLearnedSkillAbuse', () => {
     expect(first.mods.useEffect?.uses).toBe(2);
     expect(second.mods).toEqual({});
     expect(player.items.equipment.potion!.mods).toEqual({});
+  });
+
+  it('keeps the use when the spell is cooling down', () => {
+    const player = makePlayer();
+    learn(player, 'heal', LearnedSpell.FromItem);
+    const effect: IItemEffect = { name: 'Heal', uses: 1, potency: 1 };
+    t.defs.Ring = { useEffect: effect };
+    const ring = equip(player, makeItem('Ring'));
+    t.coolingDown = ['Heal'];
+    expect(itemLearnedSkillAbuse(player, 'heal')).toBe(effect);
+    expect(ring.mods).toEqual({});
+    t.coolingDown = [];
   });
 
   it('returns nothing when no item matches', () => {

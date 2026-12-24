@@ -23,7 +23,7 @@ import {
 } from '@lotr/content';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { worldGetMapAndState } from '@lotr/world';
-import { spellCast } from './spellcast';
+import { spellCanCast, spellCast } from './spellcast';
 import { teleportSuccor } from './teleport';
 import { calcTradeskillLevelForCharacter } from '@lotr/exp';
 import { canUseItem } from '@lotr/shared';
@@ -388,7 +388,9 @@ export function itemLearnedSkillAbuse(
     foundEffect = useEffect;
   });
 
-  if (foundSlot && foundEffect && foundItem) {
+  // a cast that is about to be refused does not spend a use
+  const canCast = !!foundEffect && spellCanCast(character, foundEffect.name);
+  if (foundSlot && foundItem && canCast) {
     itemBreakTry(character, foundItem, foundSlot);
   }
 
