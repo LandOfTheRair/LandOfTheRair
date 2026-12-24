@@ -4,14 +4,16 @@ import type { IServerGame, IWorldMap } from '@lotr/interfaces';
 import { GameAction, GameServerEvent } from '@lotr/interfaces';
 
 import { worldGetMapAndState, worldPlayerMapStateRefresh } from '@lotr/core';
-import { lobbyBlockingGame, lobbyGetAccount } from '@lotr/lobby';
+import {
+  lobbyAccountIsBusy,
+  lobbyAccountRunExclusive,
+  lobbyBlockingGame,
+  lobbyGetAccount,
+} from '@lotr/lobby';
 import type { Player } from '@lotr/db';
 import { dbPrepareForTransmission } from '@lotr/db';
 import { ServerAction } from '../../models/ServerAction';
 import { messageGetSystemObject } from '@lotr/messages';
-
-// joining waits on the database, so a second request could pass the in-game check meanwhile
-const joiningUsernames = new Set<string>();
 
 export class PlayAction extends ServerAction {
   override type = GameServerEvent.PlayCharacter;
@@ -39,7 +41,7 @@ export class PlayAction extends ServerAction {
 
     if (
       game.lobbyManager.hasJoinedGame(data.username) ||
-      joiningUsernames.has(data.username)
+      lobbyAccountIsBusy(data.username)
     ) {
       return { message: 'Already in game.' };
     }
@@ -92,12 +94,9 @@ export class PlayAction extends ServerAction {
       player.y = respawnY;
     }
 
-    joiningUsernames.add(data.username);
-    try {
-      await game.lobbyManager.joinGame(data.account, player);
-    } finally {
-      joiningUsernames.delete(data.username);
-    }
+    await lobbyAccountRunExclusive(data.username, () =>
+      game.lobbyManager.joinGame(data.account, player),
+    );
 
     // a logout or newer login during the join already ran without seeing this player
     if (lobbyGetAccount(data.username) !== data.account) {

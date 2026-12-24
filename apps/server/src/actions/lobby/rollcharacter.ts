@@ -3,6 +3,7 @@ import { GameAction, GameServerEvent } from '@lotr/interfaces';
 
 import { coreCharSelect } from '@lotr/content';
 import { playerCreate } from '@lotr/core';
+import { lobbyAccountRunExclusive } from '@lotr/lobby';
 import { premiumMaxCharacters } from '@lotr/premium';
 import { ServerAction } from '../../models/ServerAction';
 
@@ -46,14 +47,20 @@ export class RollCharacterAction extends ServerAction {
 
     if (name.length < 2) return { message: 'Bad name.' };
 
-    const player = await playerCreate(account, {
-      slot,
-      name,
-      gender,
-      allegiance,
-      baseclass,
-      weapons,
-    });
+    const player = await lobbyAccountRunExclusive(data.username, () =>
+      playerCreate(account, {
+        slot,
+        name,
+        gender,
+        allegiance,
+        baseclass,
+        weapons,
+      }),
+    );
+
+    if (!player) {
+      return { message: 'A character is already being created or played.' };
+    }
 
     emit({
       action: GameAction.SetCharacterSlotInformation,
