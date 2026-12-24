@@ -7,6 +7,7 @@ import { aiRegisterAll } from '@lotr/ai';
 import { effectsRegisterAll, spellsRegisterAll } from '@lotr/magic';
 import { settingIsAIActive } from '@lotr/content';
 import {
+  tickNextAt,
   tickProfiler,
   tickProfilerFormat,
   worldMapStateGet,
@@ -75,6 +76,7 @@ import { guildsAutoCreate, guildsLoad } from '@lotr/guilds';
 @Injectable()
 export class Game implements IServerGame {
   private ticksElapsed = 1;
+  private nextTickAt = 0;
   private isReady = false;
 
   public get isGameReady() {
@@ -382,7 +384,8 @@ export class Game implements IServerGame {
     } finally {
       // always move on to the next tick; rerunning this one would make everything act twice
       this.ticksElapsed++;
-      setTimeout(() => this.loop(), 100);
+      this.nextTickAt = tickNextAt(this.nextTickAt, Date.now(), 100);
+      setTimeout(() => this.loop(), this.nextTickAt - Date.now());
     }
   }
 

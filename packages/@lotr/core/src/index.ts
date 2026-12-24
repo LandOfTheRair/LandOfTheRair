@@ -13,6 +13,7 @@ export * from './spawner';
 export * from './spellcast';
 export * from '@lotr/world';
 export * from './tickprofiler';
+export * from './tickschedule';
 export * from './traits';
 export {
   stateScopeRun,
