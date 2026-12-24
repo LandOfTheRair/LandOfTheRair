@@ -267,6 +267,9 @@ export class DefaultAIBehavior implements IAI {
   }
 
   private attemptUsePotion() {
+    // this runs after the damage, so the hit may already have killed
+    if (isDead(this.npc)) return;
+
     // 20% chance they'll use a potion
     if (rollInOneHundred(80)) return;
 
