@@ -54,6 +54,9 @@ export class CrazedSedgwickAIBehavior extends DefaultAIBehavior {
     const npc = this.npc;
     const hpPercent = (npc.hp.current / npc.hp.maximum) * 100;
 
+    // back at full health means the last fight is over, so the next one gets every blast
+    if (hpPercent >= 100) this.blastMarks = [];
+
     if (thresholdsCross(this.blastMarks, 25, hpPercent)) {
       setTimeout(() => this.blast(), 3000);
     }

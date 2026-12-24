@@ -28,6 +28,12 @@ export class InsaneRanataAIBehavior extends DefaultAIBehavior {
 
     const hpPercent = (npc.hp.current / npc.hp.maximum) * 100;
 
+    // back at full health means the last fight is over, so the next one gets every phase
+    if (hpPercent >= 100) {
+      this.spawnTicks = [];
+      this.agroTicks = [];
+    }
+
     if (thresholdsCross(this.spawnTicks, 5, hpPercent)) this.spawnInsanes();
     if (thresholdsCross(this.agroTicks, 10, hpPercent)) this.fixateOnRandom();
 
