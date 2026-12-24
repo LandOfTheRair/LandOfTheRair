@@ -40,10 +40,11 @@ export function characterStatTotalsCalculate(character: ICharacter): void {
   character.totalStats[Stat.Move] =
     character.totalStats[Stat.Move] ?? defaultMove;
 
+  const addedStats = new Set<Stat>();
   const addStat = (stat: Stat, bonus: number) => {
-    character.totalStats[stat] = character.totalStats[stat] || 0;
-    character.totalStats[stat]! += bonus ?? 0;
-    character.totalStats[stat] = Math.max(character.totalStats[stat]!, 0);
+    addedStats.add(stat);
+    character.totalStats[stat] =
+      (character.totalStats[stat] || 0) + (bonus ?? 0);
   };
 
   // add quest completion bonuses
@@ -102,6 +103,11 @@ export function characterStatTotalsCalculate(character: ICharacter): void {
       const bonus = levelupStats[stat as Stat] ?? 0;
       addStat(stat as Stat, Math.floor(bonus * levelup));
     });
+  });
+
+  // floored once everything is added, so a penalty on one item can't eat a bonus on the next
+  addedStats.forEach((stat) => {
+    character.totalStats[stat] = Math.max(character.totalStats[stat] ?? 0, 0);
   });
 
   // get trait/effect stats

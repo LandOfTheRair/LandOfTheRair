@@ -109,6 +109,22 @@ describe('characterStatTotalsCalculate', () => {
     expect(char.totalStats[Stat.WIS]).toBe(-2);
   });
 
+  it('totals gear the same way whatever order it is worn in', () => {
+    const total = (slots: ItemSlot[]) => {
+      const stats = [{ [Stat.STR]: -20 }, { [Stat.STR]: 15 }];
+      const equipment = Object.fromEntries(
+        slots.map((slot, i) => [slot, { stats: stats[i] }]),
+      );
+      const char = makeChar({ items: { equipment } });
+      characterStatTotalsCalculate(char);
+      return char.totalStats[Stat.STR];
+    };
+
+    expect(total([ItemSlot.Armor, ItemSlot.Head])).toBe(
+      total([ItemSlot.Head, ItemSlot.Armor]),
+    );
+  });
+
   it('only counts gear the character can use and that works in that slot', () => {
     const stats = { [Stat.CHA]: 1 };
     const char = makeChar({
