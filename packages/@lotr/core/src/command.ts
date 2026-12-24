@@ -1,4 +1,9 @@
-import { spellCast, spellCastVFX, spellRefGet } from './spellcast';
+import {
+  spellCanCast,
+  spellCast,
+  spellCastVFX,
+  spellRefGet,
+} from './spellcast';
 import { isNumber, uniq } from 'lodash';
 
 import type {
@@ -534,6 +539,13 @@ export class SpellCommand extends SkillCommand {
         );
       }
 
+      return false;
+    }
+
+    // checked before the channel and the mp cost, which a cast on cooldown would waste
+    const isCast = args?.overrideEffect?.chance === undefined;
+    if (caster && isCast && !spellCanCast(caster, this.spellRef)) {
+      messageSendSimple(caster, 'That spell is still cooling down!');
       return false;
     }
 
