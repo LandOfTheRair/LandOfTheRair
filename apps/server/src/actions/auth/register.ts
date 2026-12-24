@@ -3,6 +3,7 @@ import {
   dbWorldMotdGet,
   dbAccountExists,
   dbAccountExistsByEmail,
+  dbPrepareForTransmission,
 } from '@lotr/db';
 import type { IServerGame } from '@lotr/interfaces';
 import {
@@ -94,7 +95,10 @@ export class RegisterAction extends ServerAction {
 
       emit({
         type: GameServerResponse.Login,
-        account,
+        account: {
+          ...dbPrepareForTransmission(account),
+          players: account.players,
+        },
         motd: dbWorldMotdGet(),
         onlineUsers: game.lobbyManager.simpleOnlineAccounts,
       });

@@ -117,6 +117,8 @@ export class WebsocketWorker {
     // set up WS
     const wsServer = new WebSocket.Server({
       server: app.server,
+      // client messages are short text, and the ws default would buffer 100 MiB per message
+      maxPayload: 64 * 1024,
       // a small zlib window and buffer keep each socket's compression state near 0.25 MB
       perMessageDeflate: {
         serverMaxWindowBits: 12,
@@ -178,7 +180,7 @@ export class WebsocketWorker {
       });
 
       socket.on('error', (err) => {
-        const ignoredMessages: string[] = [];
+        const ignoredMessages = ['Max payload size exceeded'];
 
         if (ignoredMessages.includes(err.message)) return;
 
