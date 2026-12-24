@@ -28,7 +28,7 @@ import {
 } from '@lotr/content';
 import { gainCurrency, hasCurrency, loseCurrency } from '@lotr/currency';
 import { premiumMarketListingsMax } from '@lotr/premium';
-import { worldMapStateGetForCharacter } from '@lotr/world';
+import { worldMapStateGetForCharacter, worldPlayerGet } from '@lotr/world';
 import { equipmentSlotSet } from '@lotr/equipment';
 import {
   MarketListing,
@@ -43,6 +43,11 @@ import {
   dbSave,
 } from '@lotr/db';
 import { messageSendSimple } from '@lotr/messages';
+
+// a player who quit during a wait was already saved, so nothing done to them now would last
+function hasLeftGame(player: IPlayer): boolean {
+  return worldPlayerGet(player.username) !== player;
+}
 
 async function marketItemList(
   player: IPlayer,
@@ -121,6 +126,7 @@ export class SteelroseBehavior implements IAIBehavior {
         if (distanceFrom(player, npc) > 2) return 'Please come closer.';
 
         const listingRef = await dbMarketListingGet(listing);
+        if (hasLeftGame(player)) return 'You do not exist.';
         if (!listingRef) return 'That listing is no longer valid!';
 
         if (listingRef.listingInfo.seller === player.username) {
@@ -176,6 +182,7 @@ export class SteelroseBehavior implements IAIBehavior {
 
         // load this first, so the checks below see the hand as it is after the await
         const curListings = await dbMarketListingCount(player.username);
+        if (hasLeftGame(player)) return 'You do not exist.';
 
         if (distanceFrom(player, npc) > 2) return 'Please come closer.';
 
@@ -237,6 +244,7 @@ export class SteelroseBehavior implements IAIBehavior {
         if (distanceFrom(player, npc) > 2) return 'Please come closer.';
 
         const pickupRef = await dbMarketPickupGet(pickup);
+        if (hasLeftGame(player)) return 'You do not exist.';
         if (!pickupRef || pickupRef.username !== player.username) {
           return 'That pickup is no longer valid!';
         }
