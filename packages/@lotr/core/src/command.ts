@@ -557,6 +557,7 @@ export class SpellCommand extends SkillCommand {
         }
 
         const castTargets = target ? [target] : [];
+        const mpBefore = caster.mp.current;
 
         if (
           (spellData.spellMeta.aoe || target?.name) &&
@@ -565,6 +566,9 @@ export class SpellCommand extends SkillCommand {
         ) {
           return false;
         }
+
+        // a spell that refunds itself gives back what this cast took, which traits and items can lower
+        if (args) args.mpSpent = mpBefore - caster.mp.current;
       }
 
       // try to reflect the spell if possible

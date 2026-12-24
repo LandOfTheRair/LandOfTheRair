@@ -11,6 +11,7 @@ export interface IMacroCommandArgs {
   spell?: string;
   primaryTarget?: { x: number; y: number; map: string };
   targetNumber?: number;
+  mpSpent?: number;
   callbacks: {
     broadcast: (args: any) => void;
     emit: (args: any) => void;

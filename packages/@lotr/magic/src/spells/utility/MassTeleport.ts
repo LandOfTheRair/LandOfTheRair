@@ -36,7 +36,7 @@ export class MassTeleport extends Spell {
 
     const location = spellCastArgs.originalArgs?.stringArgs;
     if (!location) {
-      mana(caster, 100);
+      mana(caster, spellCastArgs.originalArgs?.mpSpent ?? 0);
       teleportLocationsShow(caster as IPlayer, 'massteleport');
       spellCooldownReset(caster, 'MassTeleport');
       return;
