@@ -86,7 +86,14 @@ describe('account db', () => {
   });
 
   it('adds IPs and sets temporary passwords with updates', async () => {
-    await dbAccountIPRegister('bob', '1.2.3.4');
+    const account = makeTestAccount();
+    account.username = 'bob';
+    account.ips = ['9.9.9.9'];
+    await dbAccountIPRegister(account, '1.2.3.4');
+    await dbAccountIPRegister(account, '1.2.3.4');
+    store.updateOne.mock.calls.pop();
+    expect(account.ips).toEqual(['9.9.9.9', '1.2.3.4']);
+
     await dbAccountTemporaryPasswordSet('b@b.b', 'temp');
 
     expect(store.updateOne.mock.calls).toEqual([

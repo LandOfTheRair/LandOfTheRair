@@ -11,6 +11,7 @@ import {
 export class Account extends BaseEntity implements IAccount {
   // server only props
   @Property(PROP_SERVER_ONLY()) password: string;
+  @Property(PROP_SERVER_ONLY()) ips: string[] = [];
 
   @Property(PROP_TEMPORARY()) players: IPlayer[];
   @Property(PROP_TEMPORARY()) inGame: boolean;

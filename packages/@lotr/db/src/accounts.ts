@@ -1,3 +1,4 @@
+import { union } from 'lodash';
 import { dbCollectionGet, dbFindSingle, dbSave } from './database';
 import { Account } from './models/orm/Account';
 import type { AccountPremium } from './models/orm/AccountPremium';
@@ -58,11 +59,14 @@ export async function dbAccountUsernameGetByEmail(
 
 // register an IP with an account
 export async function dbAccountIPRegister(
-  username: string,
+  account: Account,
   ip: string,
 ): Promise<any> {
+  // a later save writes the account's own list
+  account.ips = union(account.ips, [ip]);
+
   return dbCollectionGet(Account).updateOne(
-    { username },
+    { username: account.username },
     { $addToSet: { ips: ip } },
   );
 }

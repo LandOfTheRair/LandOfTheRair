@@ -1,3 +1,4 @@
+import type { Account } from '@lotr/db';
 import {
   dbWorldMotdGet,
   dbPrepareForTransmission,
@@ -93,7 +94,7 @@ export class LoginAction extends ServerAction {
         return { message: 'Could not get real account from login.' };
       }
 
-      dbAccountIPRegister(data.username, data.socketIp);
+      dbAccountIPRegister(realAccount as Account, data.socketIp);
 
       if (game.lobbyManager.hasJoinedGame(data.username)) {
         game.lobbyManager.leaveGame(data.username);

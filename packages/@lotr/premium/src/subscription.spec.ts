@@ -50,6 +50,13 @@ describe('premiumExpirationCheck', () => {
     expect(state.calls).toEqual([]);
   });
 
+  it('does not save an account with no subscription', async () => {
+    const account = makeAccount({ subscriptionEnds: 0 });
+    await premiumExpirationCheck(account);
+    await premiumExpirationCheck(makeAccount());
+    expect(state.calls).toEqual([]);
+  });
+
   it('clears and saves an ended subscription', async () => {
     const account = makeAccount({ subscriptionEnds: NOW, subscriptionTier: 1 });
     await premiumExpirationCheck(account);

@@ -28,6 +28,8 @@ export function getSubscriptionTier(account: IAccount): SubscriptionTier {
 }
 
 export async function premiumExpirationCheck(account: IAccount) {
+  const tier = account.premium.subscriptionTier ?? SubscriptionTier.None;
+  if (tier === SubscriptionTier.None) return;
   if (Date.now() < account.premium.subscriptionEnds) return;
 
   account.premium.subscriptionEnds = 0;
