@@ -514,6 +514,13 @@ describe('spellCast', () => {
     expect(s.log[2]).toEqual({ flag: [Skill.Thievery], who: 'me' });
   });
 
+  it('flags no skill for a class without a cast skill', () => {
+    s.players.add('me');
+    s.classSkill = {};
+    spellCast(game, 'Bolt', char('me'), char('you'));
+    expect(s.log.some((l) => !!(l as { flag?: unknown }).flag)).toBe(false);
+  });
+
   it('skips skill gain over the cap, without a cast skill or below full chance', () => {
     s.skillLevel = 6;
     s.spells.Bolt = spell({}, { maxSkillForGain: 5 });

@@ -325,7 +325,8 @@ export function spellCast(
       'castSkill',
     );
 
-    playerSkillFlag(caster as IPlayer, castSkill);
+    // classes without a cast skill keep the weapon skills their attack flagged
+    if (castSkill) playerSkillFlag(caster as IPlayer, castSkill);
   }
 
   // send messages to caster/target where applicable
