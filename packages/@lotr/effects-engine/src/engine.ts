@@ -503,10 +503,15 @@ export function effectRemoveManually(
 export function effectsTick(character: ICharacter): void {
   const now = Date.now();
 
-  Object.values(character.effects).forEach((effectContainer) => {
+  (Object.keys(character.effects) as EffectListType[]).forEach((type) => {
+    const effectContainer = character.effects[type];
     if (!isArray(effectContainer)) return;
 
     effectContainer.forEach((effect) => {
+      // a tick can kill the character, which clears effects this loop has not reached yet
+      const current = character.effects[type];
+      if (current !== effectContainer && !current.includes(effect)) return;
+
       effectTickSingle(character, effect);
       if (effect.endsAt > now || effect.endsAt === -1) return;
 

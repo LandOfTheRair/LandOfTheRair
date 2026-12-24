@@ -604,6 +604,38 @@ describe('effectsTick', () => {
     expect(me.effects.debuff.map((e) => e.effectName)).toEqual(['Mark']);
   });
 
+  it('leaves alone effects that a tick removed', () => {
+    state.data.Bleed = data('debuff', { meta: { effectRef: 'Bleed' } });
+    state.data.Burn = data('debuff', {
+      duration: 0,
+      meta: { effectRef: 'Burn' },
+    });
+    state.data.Song = data('incoming', { meta: { effectRef: 'Song' } });
+    const me = character();
+    effectRefRegister(
+      'Bleed',
+      ref('Bleed', {
+        tick: () => {
+          state.log.push('tick:Bleed');
+          effectsClearForDeath(me);
+        },
+      }),
+    );
+    effectRefRegister('Burn', ref('Burn'));
+    effectRefRegister('Song', ref('Song'));
+    effectAdd(me, '', 'Bleed');
+    effectAdd(me, '', 'Burn');
+    effectAdd(me, '', 'Song');
+    state.log = [];
+
+    effectsTick(me);
+    expect(state.log.filter((x) => String(x).startsWith('tick'))).toEqual([
+      'tick:Bleed',
+    ]);
+    expect(state.log.filter((x) => x === 'unapply:Burn')).toHaveLength(1);
+    expect(state.log).not.toContain('expire:Burn');
+  });
+
   it('ticks by the effect ref', () => {
     state.data.Burn = data('debuff', { meta: { effectRef: 'Burn' } });
     effectRefRegister('Burn', ref('Burn'));
