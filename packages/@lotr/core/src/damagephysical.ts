@@ -1254,6 +1254,9 @@ function damagePhysicalItemEffectTry(
   defender: ICharacter,
   effect: IItemEffect,
 ) {
+  // the hit that carries the effect may have just killed them
+  if (isDead(defender)) return;
+
   if (effectExists(effect.name)) {
     if (rollInOneHundred(effect.chance ?? 100)) {
       effectAdd(defender, attacker, effect.name, {

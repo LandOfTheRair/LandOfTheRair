@@ -21,6 +21,7 @@ import {
 type Item = ISimpleItem & Record<string, unknown>;
 
 const n = vi.hoisted(() => ({
+  onDeal: undefined as (() => void) | undefined,
   log: [] as unknown[],
   uni: [] as number[][],
   rand: [] as number[][],
@@ -203,8 +204,10 @@ vi.mock('./spellcast', () => ({
   ) => n.log.push({ cast: [spell, a?.uuid, d.uuid, opts] }),
 }));
 vi.mock('./combat', () => ({
-  combatDamageDeal: (_: unknown, a: ICharacter, d: ICharacter, args: any) =>
-    n.log.push({ deal: [a.uuid, d.uuid, args] }),
+  combatDamageDeal: (_: unknown, a: ICharacter, d: ICharacter, args: any) => {
+    n.log.push({ deal: [a.uuid, d.uuid, args] });
+    n.onDeal?.();
+  },
   combatDamageModify: (_: unknown, __: unknown, args: any) => args.damage,
   combatEffectSend: (a: ICharacter, uuid: string, eff: string) =>
     n.log.push(`cfx:${a.uuid}:${uuid}:${eff}`),
@@ -262,6 +265,7 @@ const has = (s: string) => n.log.includes(s);
 
 beforeEach(() => {
   Object.assign(n, {
+    onDeal: undefined,
     log: [],
     uni: [],
     rand: [],
@@ -1353,6 +1357,22 @@ describe('damagePhysicalAttack after the hit', () => {
       },
     ]);
     expect(n.rolled[3]).toBe(60);
+  });
+
+  it('adds no strike effect to a defender the hit killed', () => {
+    const a = attackerMake();
+    (a.items.equipment[ItemSlot.RightHand] as Item).strikeEffect = {
+      name: 'EffectBurn',
+      chance: 100,
+    };
+    const d = charMake('d');
+    n.rolls = [false, false, false, true];
+    n.onDeal = () => {
+      d.hp.current = 0;
+    };
+    attack(a, d);
+    expect(n.log.some((x: any) => x.deal)).toBe(true);
+    expect(n.log.some((x: any) => x.cast || x.effect)).toBe(false);
   });
 
   it('skips effects that fail their roll and ammo without a bow', () => {
