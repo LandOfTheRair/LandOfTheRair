@@ -2,6 +2,10 @@ import {
   dbPlayersLoad,
   ObjectId,
   Account,
+  AccountAchievements,
+  AccountBank,
+  AccountDaily,
+  AccountLockers,
   AccountPremium,
   dbCollectionGet,
   dbFindSingle,
@@ -22,6 +26,17 @@ export class AccountDB extends BaseService {
     const coll = dbCollectionGet(Account);
     coll.createIndex({ username: 1 }, { unique: true });
     coll.createIndex({ email: 1 }, { unique: true });
+
+    // every login and every autosave looks these up by account
+    [
+      AccountAchievements,
+      AccountBank,
+      AccountDaily,
+      AccountLockers,
+      AccountPremium,
+    ].forEach((entity) => {
+      dbCollectionGet(entity).createIndex({ _account: 1 });
+    });
   }
 
   // get a fully populated account object post-signin validation

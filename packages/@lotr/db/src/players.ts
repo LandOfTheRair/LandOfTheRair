@@ -94,9 +94,7 @@ export async function dbPlayersLoad(account: Account): Promise<Player[]> {
     _account: account._id,
   });
 
-  for (const player of players) {
-    await dbPlayerPopulate(player, account);
-  }
+  await Promise.all(players.map((player) => dbPlayerPopulate(player, account)));
 
   return players;
 }
