@@ -34,7 +34,7 @@ export class Mug extends SpellCommand {
     }
 
     return (
-      distanceFrom(char, target) > 0 &&
+      distanceFrom(char, target) === 0 &&
       (getCurrency(target) > 0 || target.items.sack.items.length > 0)
     );
   }
