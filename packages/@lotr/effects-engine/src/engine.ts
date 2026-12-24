@@ -401,22 +401,14 @@ export function effectAdd(
   }
 
   if (type !== 'useonly') {
-    // for now, we always overwrite when uniques and not worn
-    // but still only one cast per target per caster (so you can't stack 6 poison on the same target)
-    const priorEffect = character.effects[type].find(
+    // a permanent effect, such as one worn equipment grants, is never overwritten, whoever casts
+    const hasPermanent = character.effects[type].some(
       (e) =>
         e.effectName === effect.effectName &&
-        (effect.effectInfo.unique ? true : e.sourceUUID === effect.sourceUUID),
+        e.endsAt === -1 &&
+        !e.effectInfo.charges,
     );
-
-    // if the effect is permanent, we do _not_ overwrite, at all
-    if (
-      priorEffect &&
-      priorEffect.endsAt === -1 &&
-      !priorEffect.effectInfo.charges
-    ) {
-      return;
-    }
+    if (hasPermanent) return;
 
     character.effects[type] = character.effects[type].filter(
       (e) => e.effectName !== effect.effectName,

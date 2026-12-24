@@ -329,15 +329,26 @@ describe('effectAdd', () => {
     expect(me.effects.buff.map((e) => e.uuid)).toEqual(['uuid4']);
   });
 
-  it('keeps permanent effects from other sources unless unique', () => {
+  it('keeps a permanent effect when another source casts it', () => {
     state.data.Aura = data('buff', { duration: -1 });
     const me = character();
     effectAdd(me, { name: 'A', uuid: 'a' }, 'Aura');
     effectAdd(me, { name: 'B', uuid: 'b' }, 'Aura');
-    expect(me.effects.buff.map((e) => e.sourceUUID)).toEqual(['b']);
+    effectAdd(me, { name: 'B', uuid: 'b' }, 'Aura', {
+      effect: { duration: 10 },
+    });
+    expect(me.effects.buff.map((e) => e.sourceUUID)).toEqual(['a']);
+    expect(me.effects.buff[0]!.endsAt).toBe(-1);
 
     state.data.Aura = data('buff', { duration: -1, extra: { unique: true } });
     effectAdd(me, { name: 'C', uuid: 'c' }, 'Aura');
+    expect(me.effects.buff.map((e) => e.sourceUUID)).toEqual(['a']);
+  });
+
+  it('lets another source replace a timed effect', () => {
+    const me = character();
+    effectAdd(me, { name: 'A', uuid: 'a' }, 'Might');
+    effectAdd(me, { name: 'B', uuid: 'b' }, 'Might');
     expect(me.effects.buff.map((e) => e.sourceUUID)).toEqual(['b']);
   });
 
