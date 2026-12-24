@@ -11,6 +11,7 @@ import {
   difference,
   isString,
   maxBy,
+  pick,
   random,
   sample,
   shuffle,
@@ -258,10 +259,11 @@ export class DefaultAIBehavior implements IAI {
     const allAgro = Object.keys(this.npc.agro ?? {});
     const currentlyVisibleUUIDs = currentlyVisible.map((x) => x.uuid);
 
-    // the count is for ticks out of sight in a row
-    currentlyVisibleUUIDs.forEach((uuid) => delete this.ticksSinceSeen[uuid]);
-
     const unseenPastAgros = difference(allAgro, currentlyVisibleUUIDs);
+
+    // the count is for ticks out of sight in a row, and ends with the agro
+    this.ticksSinceSeen = pick(this.ticksSinceSeen, unseenPastAgros);
+
     unseenPastAgros.forEach((agro) => {
       this.ticksSinceSeen[agro] ??= 0;
       this.ticksSinceSeen[agro]++;
@@ -743,6 +745,7 @@ export class DefaultAIBehavior implements IAI {
 
     if (full) {
       this.npc.agro = {};
+      this.ticksSinceSeen = {};
       return;
     }
 
