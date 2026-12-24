@@ -445,9 +445,9 @@ export class Spawner implements ISpawner {
     if (!this.canBeActive) return null;
 
     const hasOwnId =
-      (this.npcIds && this.npcIds.length === 0) ||
-      (this.npcDefs && this.npcDefs.length === 0);
-    if (!hasOwnId && !opts.npcId && this.x === 0 && this.y === 0) {
+      (this.npcIds?.length ?? 0) > 0 || (this.npcDefs?.length ?? 0) > 0;
+    const isGivenNPC = !!opts.npcId || !!opts.npcDef;
+    if (!hasOwnId && !isGivenNPC && this.x === 0 && this.y === 0) {
       consoleError(
         'Spawner',
         new Error(

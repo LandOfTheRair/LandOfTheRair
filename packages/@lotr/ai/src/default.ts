@@ -463,10 +463,10 @@ export class DefaultAIBehavior implements IAI {
       const distFrom = distanceFrom(npc, startPos);
 
       // if we have no path AND no target and its out of the random walk radius, or we're past the leash radius, we leash
-      const noLeash = !this.path || npc.noLeash;
+      const canLeash = !this.path && !npc.noLeash;
 
       if (
-        noLeash &&
+        canLeash &&
         ((!this.currentTarget &&
           this.randomWalkRadius >= 0 &&
           distFrom > this.randomWalkRadius) ||
