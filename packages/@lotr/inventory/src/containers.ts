@@ -84,13 +84,10 @@ export function inventoryCanAddItemToBelt(
     'isBeltable',
     'itemClass',
   ]);
-  if (
+  const isBigBeltHalberd =
     itemClass === ItemClass.Halberd &&
-    traitHasLearned(player as IPlayer, 'BigBelt')
-  ) {
-    return true;
-  }
-  if (!isBeltable) return false;
+    traitHasLearned(player as IPlayer, 'BigBelt');
+  if (!isBeltable && !isBigBeltHalberd) return false;
 
   if (player.items.belt.items.length >= beltSize()) return false;
 

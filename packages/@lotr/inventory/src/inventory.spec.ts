@@ -122,6 +122,9 @@ describe('containers', () => {
     expect(inventoryCanAddItemToBelt(player, halberd)).toBe(false);
     world.bigBelt = true;
     expect(inventoryCanAddItemToBelt(player, halberd)).toBe(true);
+
+    player.items.belt.items = filled(5);
+    expect(inventoryCanAddItemToBelt(player, halberd)).toBe(false);
   });
 
   it('keeps account-reaching items out of the pouch and lockers', () => {
