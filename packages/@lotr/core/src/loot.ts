@@ -46,21 +46,21 @@ export function lootNPCGet(npc: INPC, bonus = 0): ISimpleItem[] {
   // get region drops
   if (!isNaturalResource && regionDroptables.drops?.length > 0) {
     rolledResults.push(
-      ...rngLootTryEachItem(lootDropTableFilter(regionDroptables.drops)),
+      ...rngLootTryEachItem(lootDropTableFilter(regionDroptables.drops), bonus),
     );
   }
 
   // get map drops
   if (!isNaturalResource && mapDroptables.drops?.length > 0) {
     rolledResults.push(
-      ...rngLootTryEachItem(lootDropTableFilter(mapDroptables.drops)),
+      ...rngLootTryEachItem(lootDropTableFilter(mapDroptables.drops), bonus),
     );
   }
 
   // get npc drops
   if ((npc.drops?.length ?? 0) > 0) {
     rolledResults.push(
-      ...rngLootTryEachItem(lootDropTableFilter(npc.drops ?? [])),
+      ...rngLootTryEachItem(lootDropTableFilter(npc.drops ?? []), bonus),
     );
 
     // non-dungeon resources get a harvest moon bonus of a double roll
@@ -70,7 +70,7 @@ export function lootNPCGet(npc: INPC, bonus = 0): ISimpleItem[] {
       !worldMapIsDungeon(npc.map)
     ) {
       rolledResults.push(
-        ...rngLootTryEachItem(lootDropTableFilter(npc.drops ?? [])),
+        ...rngLootTryEachItem(lootDropTableFilter(npc.drops ?? []), bonus),
       );
     }
   }
@@ -94,7 +94,7 @@ export function lootNPCGet(npc: INPC, bonus = 0): ISimpleItem[] {
     // roll the drops if we have any
     if (drops.length > 0) {
       rolledResults.push(
-        ...rngLootTryEachItem(lootDropTableFilter(drops as Rollable[])),
+        ...rngLootTryEachItem(lootDropTableFilter(drops as Rollable[]), bonus),
       );
     }
   }
@@ -108,8 +108,8 @@ export function lootNPCGet(npc: INPC, bonus = 0): ISimpleItem[] {
     while (numChoices > 0 && items.length > 0) {
       const filtered = lootDropTableFilter(items);
       const results = replace
-        ? rngLootChooseWithReplacement(filtered)
-        : rngLootChooseWithoutReplacement(filtered);
+        ? rngLootChooseWithReplacement(filtered, 1, bonus)
+        : rngLootChooseWithoutReplacement(filtered, 1, bonus);
 
       rolledResults.push(...results);
       numChoices--;

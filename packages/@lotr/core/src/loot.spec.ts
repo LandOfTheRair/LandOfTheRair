@@ -7,21 +7,30 @@ const state = vi.hoisted(() => ({
   events: new Set<string>(),
   holidays: new Set<string>(),
   deathGrip: false,
+  settings: {} as Record<string, number>,
+  bonuses: [] as number[],
   names: (table: Rollable[]) =>
     table.filter((x) => x.chance > 0).map((x) => x.result),
 }));
 
 vi.mock('@lotr/content', () => ({
   isHoliday: (holiday: string) => state.holidays.has(holiday),
-  settingGameGet: () => ({}),
+  settingGameGet: () => state.settings,
   itemCreate: (name: string) => ({ name }),
 }));
 vi.mock('@lotr/rng', () => ({
-  rngLootTryEachItem: (table: Rollable[]) => state.names(table),
-  rngLootChooseWithReplacement: (table: Rollable[]) =>
-    state.names(table).map((x) => `with:${x}`),
-  rngLootChooseWithoutReplacement: (table: Rollable[]) =>
-    state.names(table).map((x) => `without:${x}`),
+  rngLootTryEachItem: (table: Rollable[], bonus = 0) => {
+    state.bonuses.push(bonus);
+    return state.names(table);
+  },
+  rngLootChooseWithReplacement: (table: Rollable[], n = 1, bonus = 0) => {
+    state.bonuses.push(bonus);
+    return state.names(table).map((x) => `with:${x}`);
+  },
+  rngLootChooseWithoutReplacement: (table: Rollable[], n = 1, bonus = 0) => {
+    state.bonuses.push(bonus);
+    return state.names(table).map((x) => `without:${x}`);
+  },
 }));
 vi.mock('@lotr/characters', () => ({
   rollTraitValue: () => state.deathGrip,
@@ -65,6 +74,8 @@ beforeEach(() => {
   state.events = new Set();
   state.holidays = new Set();
   state.deathGrip = false;
+  state.settings = {};
+  state.bonuses = [];
   setMap('Town');
 });
 
@@ -92,6 +103,34 @@ describe('lootNPCGet', () => {
       'copied',
       'without:pool',
     ]);
+  });
+
+  it('gives every roll the luck bonus, scaled by the npc kind', () => {
+    setMap('Town', [drop('region')], [drop('map')]);
+    const npc = (name: string, replace: boolean) =>
+      makeNPC({
+        name,
+        drops: [drop('npc')],
+        copyDrops: [{ result: 'sack.items[0]', chance: 5 }],
+        dropPool: {
+          items: [drop('pool')],
+          choose: { min: 1, max: 1 },
+          replace,
+        },
+        items: { equipment: {}, sack: { items: [{ name: 'copied' }] } },
+      });
+    state.settings = { eliteLootMult: 3, normalLootMult: 1 };
+
+    lootNPCGet(npc('orc', false), 4);
+    expect(state.bonuses).toEqual([4, 4, 4, 4, 4]);
+
+    state.bonuses = [];
+    lootNPCGet(npc('elite orc', true), 4);
+    expect(state.bonuses).toEqual([12, 12, 12, 12, 12]);
+
+    state.bonuses = [];
+    lootNPCGet(npc('orc', true));
+    expect(state.bonuses).toEqual([0, 0, 0, 0, 0]);
   });
 
   it('skips region and map drops for natural resources', () => {
