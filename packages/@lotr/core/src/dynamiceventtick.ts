@@ -369,10 +369,8 @@ export function dynamicEventStop(
 
   const ref = eventGet(eventRef);
   const endMessage = event.eventData?.endMessage ?? ref?.endMessage;
-  if (ref && endMessage) {
-    messageSystemBroadcast(endMessage);
-    eventCooldowns[eventRef] = Date.now() + 1000 * (ref.cooldown ?? 0);
-  }
+  if (ref && endMessage) messageSystemBroadcast(endMessage);
+  if (ref) eventCooldowns[eventRef] = Date.now() + 1000 * (ref.cooldown ?? 0);
 
   dynamicEventSpecialEnd(event);
 
@@ -389,6 +387,8 @@ function dynamicEventsOtherCheck(game: IServerGame): void {
   Object.keys(events).forEach((eventName) => {
     const event = eventGet(eventName);
     if (!event) return;
+
+    if ((eventCooldowns[eventName] ?? 0) > Date.now()) return;
 
     // if it can't trigger, bail
     if (!oneInX(rarity[event.rarity] ?? 1000)) {

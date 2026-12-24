@@ -471,6 +471,38 @@ describe('dynamicEventTick', () => {
     ).toEqual(['Plain', 'Here']);
   });
 
+  it('does not roll an event that ended until its cooldown is over', () => {
+    t.metas = { Rested: makeMeta({ name: 'Rested', cooldown: 60 }) };
+    dynamicEventStop(game, {
+      name: 'Rested',
+      eventRef: 'Rested',
+    } as IDynamicEvent);
+    t.log = [];
+
+    vi.spyOn(Date, 'now').mockReturnValue(60_999);
+    dynamicEventTick(game, timer);
+    expect(ofType('oneInX')).toEqual([]);
+    expect(ofType('start')).toEqual([]);
+
+    vi.spyOn(Date, 'now').mockReturnValue(61_000);
+    dynamicEventTick(game, timer);
+    expect(
+      ofType('start').map((x) => (x as { start: IDynamicEvent }).start.name),
+    ).toEqual(['Rested']);
+  });
+
+  it('lets a gm start an event that is on cooldown', () => {
+    t.metas = { Forced: makeMeta({ name: 'Forced', cooldown: 60 }) };
+    dynamicEventStop(game, {
+      name: 'Forced',
+      eventRef: 'Forced',
+    } as IDynamicEvent);
+    t.log = [];
+
+    dynamicEventRefStart(game, t.metas.Forced!);
+    expect(ofType('start')).toHaveLength(1);
+  });
+
   it('starts nothing when the roll fails', () => {
     t.metas = { Plain: makeMeta({ name: 'Plain' }) };
     t.roll = false;
