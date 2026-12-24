@@ -6,6 +6,7 @@ import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import fastify from 'fastify';
 
+import { omitBy } from 'lodash';
 import uuid from 'uuid/v4';
 
 import {
@@ -290,13 +291,17 @@ export class WebsocketWorker {
       socketIp: '★System',
       username: '★System',
       ...data,
+      __internal: true,
     });
   }
 
   // the game trusts these fields, so they come last where client data can't override them
   private sendToGame(socket, data) {
+    // __ keys are worker control flags, which a client must never set
+    const clientData = omitBy(data, (_, key) => key.startsWith('__'));
+
     parentPort?.postMessage({
-      ...data,
+      ...clientData,
       target: 'gameloop',
       socketId: socket.uuid,
       socketIp: socket.ip,

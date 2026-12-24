@@ -46,7 +46,10 @@ if (isMainThread) {
     });
 
     createdWorker.on('message', (msg) => {
-      if (msg.type === GameServerEvent.ForceReboot) {
+      // only the networking worker's own routes can ask for a reboot
+      const isInternal = worker === 'networking' && msg.__internal === true;
+
+      if (isInternal && msg.type === GameServerEvent.ForceReboot) {
         consoleLog(
           'Master:ForceReboot',
           'Killing game... hopefully the server restarts!',
@@ -55,7 +58,7 @@ if (isMainThread) {
         return;
       }
 
-      if (msg.type === GameServerEvent.ForceRebootLocal) {
+      if (isInternal && msg.type === GameServerEvent.ForceRebootLocal) {
         consoleLog(
           'Master:ForceRebootLocal',
           'Killing game... hopefully the server restarts!',
