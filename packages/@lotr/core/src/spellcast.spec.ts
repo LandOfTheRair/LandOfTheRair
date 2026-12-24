@@ -17,6 +17,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   spellCast,
   spellCastVFX,
+  spellCanCast,
   spellCooldownReset,
   spellPotencyGet,
   spellRefAdd,
@@ -344,6 +345,16 @@ describe('spellPotencyGet', () => {
   it('never goes below 1', () => {
     s.stats = {};
     expect(spellPotencyGet(char('me'), undefined, spell())).toBe(1);
+  });
+});
+
+describe('spellCanCast', () => {
+  it('refuses a spell that is still cooling down', () => {
+    const until = Date.now() + 60_000;
+    const me = char('me', { spellCooldowns: { Bolt: until, Heal: 1 } });
+    expect(spellCanCast(me, 'Bolt')).toBe(false);
+    expect(spellCanCast(me, 'Heal')).toBe(true);
+    expect(spellCanCast(char('x'), 'Bolt')).toBe(true);
   });
 });
 

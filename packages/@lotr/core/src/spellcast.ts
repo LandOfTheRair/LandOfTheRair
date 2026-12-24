@@ -189,7 +189,10 @@ function spellSkillGain(caster: ICharacter, spellData: ISpellData): void {
   playerSkillGainCurrent(caster as Player, skillGained);
 }
 
-function spellCanCast(character: ICharacter, spellName: string): boolean {
+export function spellCanCast(
+  character: ICharacter,
+  spellName: string,
+): boolean {
   if ((character as IPlayer).allegiance === Allegiance.GM) return true;
   return Date.now() > (character.spellCooldowns?.[spellName] ?? 0);
 }

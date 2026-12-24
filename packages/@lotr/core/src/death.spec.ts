@@ -69,7 +69,6 @@ vi.mock('@lotr/rng', () => ({
 vi.mock('./agro', () => ({
   agroClear: (a: ICharacter, b: ICharacter) =>
     n.log.push(`agro:${a.uuid}:${b.uuid}`),
-  agroForgetCharacter: (c: ICharacter) => n.log.push(`forget:${c.uuid}`),
 }));
 vi.mock('./npcdeath', () => ({
   npcDie: (...args: unknown[]) => n.log.push({ npcDie: args }),
@@ -233,7 +232,6 @@ describe('deathDie', () => {
       'clear:rat',
       'agro:rat:me',
       'agro:me:rat',
-      'forget:rat',
       {
         npcDie: [
           npc,
@@ -254,10 +252,8 @@ describe('deathDie', () => {
     deathDie(game, ghost);
     expect(n.log).toEqual([
       'clear:rat',
-      'forget:rat',
       { npcDie: [tree, undefined, undefined] },
       'clear:rat',
-      'forget:rat',
       { npcDie: [ghost, undefined, undefined] },
     ]);
   });
