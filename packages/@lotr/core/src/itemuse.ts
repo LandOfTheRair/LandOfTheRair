@@ -169,12 +169,14 @@ export function itemBoxUse(
 
   const { containedItems } = itemPropertiesGet(box, ['containedItems']);
   if (!containedItems || containedItems.length === 0) {
+    equipmentSlotSet(player, source, undefined);
     messageSendSimple(player, 'The box was empty!');
     return;
   }
 
   const choice = rngLootChooseWithReplacement(containedItems, 1)[0];
   if (choice === 'none') {
+    equipmentSlotSet(player, source, undefined);
     messageSendSimple(player, 'The box was empty! Better luck next time!');
     return;
   }

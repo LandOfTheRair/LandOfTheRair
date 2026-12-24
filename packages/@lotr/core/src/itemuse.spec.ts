@@ -259,6 +259,7 @@ describe('itemUseTry', () => {
       { canUse: 'Book', def: true },
       'This book has no pages to read!',
       { canUse: 'Box', def: true },
+      { slot, item: null },
       'The box was empty!',
     ]);
   });
@@ -368,7 +369,9 @@ describe('itemBoxUse', () => {
     itemBoxUse(makePlayer(), makeItem('Box'), slot);
     expect(t.log).toEqual([
       "This box isn't yours to open!",
+      { slot, item: null },
       'The box was empty!',
+      { slot, item: null },
       'The box was empty!',
     ]);
   });
@@ -385,14 +388,14 @@ describe('itemBoxUse', () => {
     ]);
   });
 
-  it('can roll nothing', () => {
+  it('is used up when it rolls nothing', () => {
     t.loot = 'none';
     t.defs.Box = { containedItems: [{ result: 'none', chance: 1 }] };
     const player = makePlayer();
     const box = equip(player, makeItem('Box'));
     itemBoxUse(player, box, slot);
     expect(t.log.at(-1)).toBe('The box was empty! Better luck next time!');
-    expect(player.items.equipment[slot]).toBe(box);
+    expect(player.items.equipment[slot]).toBeUndefined();
   });
 });
 
