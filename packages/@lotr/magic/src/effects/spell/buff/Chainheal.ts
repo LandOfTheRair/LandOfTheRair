@@ -4,7 +4,7 @@ import {
   type ICharacter,
   type IStatusEffect,
 } from '@lotr/interfaces';
-import { sample, sortBy } from 'lodash';
+import { minBy } from 'lodash';
 import { Effect } from '../../../effect';
 import { targetGetPossibleFriendlyAOE } from '@lotr/visibility';
 import { effectAdd, effectRemove } from '@lotr/effects-engine';
@@ -30,12 +30,10 @@ export class Chainheal extends Effect {
       const ticksLeft = (effect.endsAt - Date.now()) / 1000;
       const newDuration = ticksLeft - ticksLeft / 5 - 150;
       if (newDuration > 0) {
-        const possibleTargets = sortBy(
+        const target = minBy(
           targetGetPossibleFriendlyAOE(char, char, 4).filter((t) => t !== char),
           (c) => c.hp.current / c.hp.maximum,
         );
-
-        const target = sample(possibleTargets);
         if (target) {
           effectAdd(target, caster ?? '', 'Chainheal', {
             effect: {
