@@ -394,12 +394,9 @@ export function npcCreateFromDefinition(
       .filter(Boolean);
   }
 
-  const rep: Record<Allegiance, number> = npcDef.allegianceReputation as Record<
-    Allegiance,
-    number
-  >;
-
-  baseChar.allegianceReputation = rep;
+  baseChar.allegianceReputation = {
+    ...(npcDef.allegianceReputation ?? {}),
+  } as Record<Allegiance, number>;
 
   baseChar.stats = { ...(npcDef.stats || {}) };
   baseChar.skills = { ...(npcDef.skills || {}) };

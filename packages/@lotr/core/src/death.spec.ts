@@ -425,6 +425,12 @@ describe('deathKill', () => {
     expect(n.log).toContain('exp:owner:10');
   });
 
+  it('gives no player rewards when the owner of a pet is an npc', () => {
+    const owner = npcMake({ uuid: 'owner' });
+    deathKill(npcMake({ uuid: 'pet', owner }), npcMake({ uuid: 'dead' }));
+    expect(n.log).toEqual(['agro:pet:dead', 'agro:dead:pet']);
+  });
+
   it('only clears agro when an npc cannot strip or eat', () => {
     const me = playerMake({ hp: { current: 0 } });
     deathKill(npcMake({ shouldStrip: true, stripX: 0, stripY: 3 }), me);

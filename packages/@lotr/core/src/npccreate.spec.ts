@@ -308,6 +308,16 @@ describe('npcCreateFromDefinition', () => {
     expect(npc.drops).not.toBe(drops);
   });
 
+  it('copies the reputation of a frozen definition', () => {
+    const allegianceReputation = Object.freeze({ Pirates: 5 });
+    const npc = create({ allegianceReputation });
+    npc.allegianceReputation.Enemy = -5;
+    expect(npc.allegianceReputation).toEqual({ Pirates: 5, Enemy: -5 });
+    expect(
+      create({ allegianceReputation: undefined }).allegianceReputation,
+    ).toEqual({});
+  });
+
   it('chooses sprites', () => {
     expect(create({ sprite: [1, 2] }).sprite).toBe(2);
     expect(create({ sprite: [] }).sprite).toBe(0);

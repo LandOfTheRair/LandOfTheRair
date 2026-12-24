@@ -415,13 +415,11 @@ function deathNpcKill(killer: INPC, dead: ICharacter): void {
 export function deathKill(killer: ICharacter, dead: ICharacter): void {
   if (!isDead(dead)) return;
 
-  if (isPlayer(killer)) {
-    deathPlayerKill(killer as IPlayer, dead);
+  const rewarded = (killer as INPC).owner ?? killer;
+
+  if (isPlayer(rewarded)) {
+    deathPlayerKill(rewarded as IPlayer, dead);
   } else {
-    if ((killer as INPC).owner) {
-      deathPlayerKill((killer as INPC).owner as IPlayer, dead);
-    } else {
-      deathNpcKill(killer as INPC, dead);
-    }
+    deathNpcKill(killer as INPC, dead);
   }
 }
