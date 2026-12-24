@@ -33,6 +33,15 @@ import { worldEventStatGet, worldEventIsActive } from '@lotr/world';
 const DORMANT_WAKE_RANGE = 18;
 const MAX_OWED_SPAWNS_PER_MAP_TICK = 3;
 
+// elites are guaranteed at the cap, and otherwise happen 1% of the time
+export function spawnerIsEliteDue(
+  eliteTick: number,
+  eliteTickCap: number,
+  roll: number,
+): boolean {
+  return eliteTick >= eliteTickCap || roll === 1;
+}
+
 export class Spawner implements ISpawner {
   public readonly id = uuid();
 
@@ -607,8 +616,13 @@ export class Spawner implements ISpawner {
 
     this.currentEliteTick += this.tickRate;
 
-    // elites can happen randomly 1% of the time, or are guaranteed upon cap
-    if (this.currentEliteTick < this.eliteTickCap || random(1, 100) !== 1) {
+    if (
+      !spawnerIsEliteDue(
+        this.currentEliteTick,
+        this.eliteTickCap,
+        random(1, 100),
+      )
+    ) {
       return;
     }
 

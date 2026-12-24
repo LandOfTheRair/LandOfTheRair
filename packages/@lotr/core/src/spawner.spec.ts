@@ -1,7 +1,7 @@
 import type { INPC } from '@lotr/interfaces';
 import { sortBy } from 'lodash';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Spawner } from './spawner';
+import { Spawner, spawnerIsEliteDue } from './spawner';
 
 type SpawnerOpts = ConstructorParameters<typeof Spawner>[3];
 
@@ -260,6 +260,22 @@ describe('Spawner deferred respawn', () => {
 
     expect(npcsOf(spawner)).toHaveLength(1);
     expect(internals(spawner).deferredSpawns).toBe(0);
+  });
+});
+
+describe('spawnerIsEliteDue', () => {
+  it('is due at the cap whatever the roll', () => {
+    expect(spawnerIsEliteDue(50, 50, 73)).toBe(true);
+    expect(spawnerIsEliteDue(51, 50, 100)).toBe(true);
+  });
+
+  it('is due on a roll of 1 before the cap', () => {
+    expect(spawnerIsEliteDue(1, 50, 1)).toBe(true);
+  });
+
+  it('is not due before the cap on any other roll', () => {
+    expect(spawnerIsEliteDue(49, 50, 2)).toBe(false);
+    expect(spawnerIsEliteDue(1, 50, 100)).toBe(false);
   });
 });
 
