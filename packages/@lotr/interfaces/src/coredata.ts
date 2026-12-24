@@ -309,6 +309,10 @@ export interface IGameSettings {
       maxListings: number;
     };
 
+    smith: {
+      baseCost: number;
+    };
+
     mpdoc: {
       levels: number[];
       normalizers: number[];

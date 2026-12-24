@@ -12,15 +12,26 @@ import { GameServerResponse, ItemSlot, LearnedSpell } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { forceSpellLearnStatus, hasLearned } from '@lotr/characters';
+import { settingGameGet } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { premiumSmithMaxRepair } from '@lotr/premium';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
+
+export function smithRepairCost(
+  baseCost: number,
+  costPerThousand: number,
+  missingCondition: number,
+): number {
+  return baseCost + Math.floor(costPerThousand * (missingCondition / 1000));
+}
 
 export class SmithBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser, behavior: ISmithBehavior) {
     let { costPerThousand, repairsUpToCondition } = behavior;
     costPerThousand ??= 10;
     repairsUpToCondition ??= 20000;
+
+    const baseCost = settingGameGet('npcscript', 'smith.baseCost') ?? 100;
 
     parser
       .addCommand('hello')
@@ -89,10 +100,11 @@ export class SmithBehavior implements IAIBehavior {
           return "That item is as good as it's gonna get 'round here!";
         }
 
-        const cpt = costPerThousand ?? 100;
-
-        const cost = Math.floor(cpt * (missingCondition / 1000));
-        if (cost < 0) return 'That item is not in need of repair!';
+        const cost = smithRepairCost(
+          baseCost,
+          costPerThousand ?? 100,
+          missingCondition,
+        );
 
         if (!hasCurrency(player, cost)) {
           return `You need ${cost.toLocaleString()} gold to repair that item!`;
@@ -119,7 +131,8 @@ export class SmithBehavior implements IAIBehavior {
         );
         const cpt = costPerThousand ?? 100;
 
-        let totalSpend = 0;
+        let needed = 0;
+        let repaired = 0;
 
         Object.values(player.items.equipment).forEach((item) => {
           if (!item) return;
@@ -128,18 +141,18 @@ export class SmithBehavior implements IAIBehavior {
             maxCondition - (item.mods.condition ?? 20000);
           if (missingCondition <= 0) return;
 
-          const cost = Math.floor(cpt * (missingCondition / 1000));
-          if (cost < 0) return;
+          needed++;
 
-          totalSpend += cost;
-
+          const cost = smithRepairCost(baseCost, cpt, missingCondition);
           if (!hasCurrency(player, cost)) return;
 
           loseCurrency(player, cost);
           item.mods.condition = maxCondition;
+          repaired++;
         });
 
-        if (totalSpend === 0) return "You aren't wearing anythin' I can fix.";
+        if (needed === 0) return "You aren't wearing anythin' I can fix.";
+        if (repaired === 0) return "You can't afford any of those repairs!";
 
         return 'Did what I could.';
       });
