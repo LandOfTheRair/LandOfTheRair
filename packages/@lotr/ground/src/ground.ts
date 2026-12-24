@@ -382,19 +382,6 @@ export function groundItemAdd(
   const expiresAt =
     Date.now() + 1000 * (item.mods.owner || forceSave ? 86400 : 10800);
 
-  const potentialGroundItem: IGroundItem = {
-    item,
-    count: 1,
-    expiresAt,
-  };
-
-  const cloneGroundItem = cloneDeep(potentialGroundItem);
-
-  // corpses get a lil special treatment
-  if (itemClass === ItemClass.Corpse) {
-    corpseAdd(mapName, cloneGroundItem.item, x, y);
-  }
-
   updateWith(
     groundByMap,
     [mapName, x, y, itemClass],
@@ -411,6 +398,19 @@ export function groundItemAdd(
     return true;
   });
 
+  // an item that joins a pile is only counted, so it needs no copy of its own
+  const groundItem: IGroundItem = matchingItem ?? {
+    item: cloneDeep(item),
+    count: 1,
+    expiresAt,
+  };
+
+  // corpses get a lil special treatment
+  if (itemClass === ItemClass.Corpse) {
+    const corpse = matchingItem ? cloneDeep(item) : groundItem.item;
+    corpseAdd(mapName, corpse, x, y);
+  }
+
   if (matchingItem) {
     // if we have a coin, we add to the value, instead of count
     if (itemClass === ItemClass.Coin) {
@@ -423,19 +423,18 @@ export function groundItemAdd(
     // reset expiresAt so a stack or coin pile doesn't just go poof, but never shorten a saved one
     matchingItem.expiresAt = Math.max(matchingItem.expiresAt, expiresAt);
   } else {
-    container.push(cloneGroundItem);
+    container.push(groundItem);
   }
 
   if (itemClass === ItemClass.Corpse) return;
   if (!item.mods.owner && !forceSave) return;
 
   // a saved item can merge into a stack that was never saved
-  const stack = matchingItem ?? cloneGroundItem;
   updateWith(
     saveableGround,
     [mapName, x, y, itemClass],
     (old: IGroundItem[] | undefined) =>
-      old?.includes(stack) ? old : [...(old ?? []), stack],
+      old?.includes(groundItem) ? old : [...(old ?? []), groundItem],
     Object,
   );
 }
