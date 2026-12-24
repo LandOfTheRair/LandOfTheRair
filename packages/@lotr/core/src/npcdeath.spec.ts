@@ -40,6 +40,9 @@ vi.mock('@lotr/world', async (importOriginal) => ({
   worldEventTrackNPCKill: (...args: unknown[]) =>
     state.calls.push(['track', ...args]),
 }));
+vi.mock('./agro', () => ({
+  agroForgetCharacter: (c: ICharacter) => state.calls.push(['forget', c.uuid]),
+}));
 vi.mock('./loot', () => ({
   lootNPCGet: (npc: INPC, bonus: number) => {
     state.calls.push(['loot', npc.uuid, bonus]);
@@ -94,6 +97,7 @@ describe('npcDie', () => {
     npcDie(npc, undefined, killer);
     expect(state.calls).toEqual([
       ['death', killer],
+      ['forget', 'npc'],
       ['track', 'Orc'],
       ['loot', 'npc', 3],
       ['groundMany', 3, 4, [{ name: 'rolled' }]],
@@ -199,6 +203,7 @@ describe('npcDieFake', () => {
     expect(state.calls).toEqual([
       ['clear', npc],
       ['death', undefined],
+      ['forget', 'npc'],
       ['track', 'Orc'],
     ]);
   });

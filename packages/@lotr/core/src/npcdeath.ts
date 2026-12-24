@@ -8,6 +8,7 @@ import { effectsClearForDeath } from '@lotr/effects-engine';
 import type { ICharacter, INPC, IPlayer, ISimpleItem } from '@lotr/interfaces';
 import { Currency, Direction } from '@lotr/interfaces';
 import { worldEventTrackNPCKill, worldGetMapAndState } from '@lotr/world';
+import { agroForgetCharacter } from './agro';
 import { lootNPCGet } from './loot';
 
 // dispatch ai death, calculate loot drops
@@ -17,10 +18,10 @@ export function npcDie(
   corpse?: ISimpleItem,
   killer?: ICharacter,
 ): void {
-  const ai = worldGetMapAndState(dead.map)
-    .state?.getNPCSpawner(dead.uuid)
-    ?.getNPCAI(dead.uuid);
-  ai?.death(killer);
+  const state = worldGetMapAndState(dead.map)?.state;
+  state?.getNPCSpawner(dead.uuid)?.getNPCAI(dead.uuid)?.death(killer);
+
+  agroForgetCharacter(dead, (uuid) => state?.getCharacterByUUID(uuid));
 
   worldEventTrackNPCKill(dead.npcId);
 
@@ -30,7 +31,6 @@ export function npcDie(
   }
 
   if (!dead.noItemDrop) {
-    const state = worldGetMapAndState(dead.map)?.state;
     if (!state) return;
 
     const allItems: ISimpleItem[] = [];
