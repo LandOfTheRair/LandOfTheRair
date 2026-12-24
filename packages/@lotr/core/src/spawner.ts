@@ -23,6 +23,7 @@ import { characterLocation, consoleError } from '@lotr/logger';
 import { rollInOneHundred, rngLootChooseWithReplacement } from '@lotr/rng';
 import { visibilityCalculateFOV } from '@lotr/visibility';
 import { aiBehaviorGet } from './airegistry';
+import { agroForgetCharacter } from './agro';
 import { npcAddAttribute, npcMakeElite } from './npcbuffs';
 import { npcCreateFromDefinition } from './npccreate';
 import { effectsTick, effectAdd } from '@lotr/effects-engine';
@@ -32,6 +33,9 @@ import { worldEventStatGet, worldEventIsActive } from '@lotr/world';
 // the knowledge radius is 8, the rest is lead so a walking player finds the area refilled
 const DORMANT_WAKE_RANGE = 18;
 const MAX_OWED_SPAWNS_PER_MAP_TICK = 3;
+
+// seconds an npc nobody can see keeps its agro, and so keeps its effects ticking
+const UNSEEN_AGRO_SECONDS = 60;
 
 // elites are guaranteed at the cap, and otherwise happen 1% of the time
 export function spawnerIsEliteDue(
@@ -95,6 +99,7 @@ export class Spawner implements ISpawner {
   private npcAI: Record<string, IAI> = {}; // the ai for each npc on this spawner
   private replaceNPCTicks: Record<string, number> = {}; // the number of ticks before we replace a dead (probably green) NPC
   private replaceNPCDefs: Record<string, INPCDefinition> = {};
+  private unseenAgroSeconds = new Map<string, number>();
   private sleepingNPCs = new Set<string>(); // npcs whose effects were skipped because nobody is near
   private deferredSpawns = 0; // spawns that came due while nobody was near
   private hasFilled = false; // whether the spawner has reached maxCreatures since startup
@@ -403,7 +408,10 @@ export class Spawner implements ISpawner {
     const areAllAsleep = this.sleepingNPCs.size === this.npcs.length;
 
     this.npcs.forEach((npc) => {
-      if (this.isNPCUnseen(npc) && isEmpty(npc.agro)) {
+      const isUnseen = this.isNPCUnseen(npc);
+      if (!isUnseen) this.unseenAgroSeconds.delete(npc.uuid);
+
+      if (isUnseen && (isEmpty(npc.agro) || this.isUnseenAgroDropped(npc))) {
         if (!areAllAsleep) this.sleepingNPCs.add(npc.uuid);
         return;
       }
@@ -411,6 +419,21 @@ export class Spawner implements ISpawner {
       this.sleepingNPCs.delete(npc.uuid);
       effectsTick(npc);
     });
+  }
+
+  private isUnseenAgroDropped(npc: INPC): boolean {
+    // a poison or disease left on it runs to its end first
+    if (npc.effects.debuff.some((effect) => effect.endsAt !== -1)) return false;
+
+    const seconds = (this.unseenAgroSeconds.get(npc.uuid) ?? 0) + 1;
+    if (seconds <= UNSEEN_AGRO_SECONDS) {
+      this.unseenAgroSeconds.set(npc.uuid, seconds);
+      return false;
+    }
+
+    this.unseenAgroSeconds.delete(npc.uuid);
+    agroForgetCharacter(npc, (id) => this.mapState.getCharacterByUUID(id));
+    return true;
   }
 
   private doInitialSpawn() {
@@ -596,6 +619,7 @@ export class Spawner implements ISpawner {
     this.npcs = this.npcs.filter((c) => c.uuid !== npc.uuid);
     delete this.npcAI[npc.uuid];
     this.sleepingNPCs.delete(npc.uuid);
+    this.unseenAgroSeconds.delete(npc.uuid);
     this.mapState.removeNPC(npc);
 
     delete this.replaceNPCTicks[npc.uuid];

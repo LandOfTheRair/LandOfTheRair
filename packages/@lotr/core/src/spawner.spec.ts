@@ -11,6 +11,7 @@ interface World {
   tickEffects: ReturnType<typeof vi.fn>;
   aiTick: ReturnType<typeof vi.fn>;
   mapState: { owedSpawnsThisTick: number } & Record<string, unknown>;
+  characters: Record<string, { agro: Record<string, number> }>;
 }
 
 let world: World;
@@ -26,7 +27,14 @@ vi.mock('@lotr/world', async (importOriginal) => ({
 }));
 
 function makeNPC(x = 0, y = 0, agro: Record<string, number> = {}): INPC {
-  return { uuid: `npc${npcCount++}`, x, y, agro, hp: { current: 10 } } as any;
+  return {
+    uuid: `npc${npcCount++}`,
+    x,
+    y,
+    agro,
+    hp: { current: 10 },
+    effects: { debuff: [] },
+  } as any;
 }
 
 function makeSpawner(opts: SpawnerOpts = {}): Spawner {
@@ -87,11 +95,13 @@ beforeEach(() => {
     players: 0,
     tickEffects: vi.fn(),
     aiTick: vi.fn(),
+    characters: {},
     mapState: {
       owedSpawnsThisTick: 0,
       isThereAnyKnowledgeForXY: (x: number, y: number) =>
         world.seen.has(`${x},${y}`),
       getAllPlayersInRange: () => Array(world.players).fill({}),
+      getCharacterByUUID: (uuid: string) => world.characters[uuid],
     },
   };
 });
@@ -111,6 +121,48 @@ describe('Spawner effect sleep', () => {
       seen,
       hunted,
     ]);
+  });
+
+  it('drops the agro of an npc nobody has seen for a minute', () => {
+    const spawner = makeSpawner({ maxCreatures: 0 });
+    const hunted = makeNPC(3, 3, { player: 5 });
+    world.characters.player = { agro: { [hunted.uuid]: 5, other: 1 } };
+    addNPC(spawner, hunted);
+
+    for (let i = 0; i < 60; i++) spawner.steadyTick();
+    expect(world.tickEffects).toHaveBeenCalledTimes(60);
+    expect(hunted.agro).toEqual({ player: 5 });
+
+    spawner.steadyTick();
+    spawner.steadyTick();
+    expect(world.tickEffects).toHaveBeenCalledTimes(60);
+    expect(hunted.agro).toEqual({});
+    expect(world.characters.player.agro).toEqual({ other: 1 });
+  });
+
+  it('keeps agro while a timed debuff is still running', () => {
+    const spawner = makeSpawner({ maxCreatures: 0 });
+    const hunted = makeNPC(3, 3, { player: 5 });
+    hunted.effects.debuff = [{ endsAt: 5 }] as any;
+    addNPC(spawner, hunted);
+
+    for (let i = 0; i < 70; i++) spawner.steadyTick();
+    expect(hunted.agro).toEqual({ player: 5 });
+    expect(world.tickEffects).toHaveBeenCalledTimes(70);
+  });
+
+  it('starts the count again once the npc is seen', () => {
+    const spawner = makeSpawner({ maxCreatures: 0 });
+    const hunted = makeNPC(3, 3, { player: 5 });
+    addNPC(spawner, hunted);
+
+    for (let i = 0; i < 40; i++) spawner.steadyTick();
+    world.seen.add('3,3');
+    spawner.steadyTick();
+    world.seen.delete('3,3');
+    for (let i = 0; i < 40; i++) spawner.steadyTick();
+
+    expect(hunted.agro).toEqual({ player: 5 });
   });
 
   it('ticks every npc of a spawner that ignores knowledge', () => {

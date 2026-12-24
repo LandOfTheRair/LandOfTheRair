@@ -27,7 +27,7 @@ vi.mock('@lotr/world', () => ({
   worldPartyMembersInRange: (player: IPlayer) => state.party[player.uuid] ?? [],
 }));
 
-import { agroAdd, agroClear } from './agro';
+import { agroAdd, agroClear, agroForgetCharacter } from './agro';
 
 const makeChar = (uuid: string, extra: object = {}) =>
   ({ uuid, agro: {}, ...extra }) as unknown as ICharacter;
@@ -210,5 +210,17 @@ describe('agroClear', () => {
     npc.agro = { o: 1, f: 1 };
     agroClear(npc, other);
     expect(npc.agro).toEqual({ f: 1 });
+  });
+});
+
+describe('agroForgetCharacter', () => {
+  it('removes the character from everyone it had agro with', () => {
+    const rat = makeChar('rat', { agro: { me: 5, gone: 2 } });
+    const me = makeChar('me', { agro: { rat: 5, bat: 1 } });
+
+    agroForgetCharacter(rat, (uuid) => (uuid === 'me' ? me : undefined));
+
+    expect(me.agro).toEqual({ bat: 1 });
+    expect(rat.agro).toEqual({});
   });
 });

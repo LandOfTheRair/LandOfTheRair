@@ -21,7 +21,7 @@ import {
   itemCreate,
   itemCreateGold,
 } from '@lotr/content';
-import { agroClear } from './agro';
+import { agroClear, agroForgetCharacter } from './agro';
 import { npcDie } from './npcdeath';
 import {
   playerSkillCanGainOnMap,
@@ -224,6 +224,11 @@ export function deathDie(
   if (killer) {
     agroClear(dead, killer);
     agroClear(killer, dead);
+  }
+
+  if (!isPlayer(dead)) {
+    const state = worldGetMapAndState(dead.map)?.state;
+    agroForgetCharacter(dead, (uuid) => state?.getCharacterByUUID(uuid));
   }
 
   const corpse = deathCorpseCreate(dead, killer);

@@ -535,6 +535,14 @@ describe('join and leave', () => {
     expect(w.log).toContain('charRemove:Bob');
   });
 
+  it('empties the player agro when leaving', () => {
+    const bob = makePlayer({ agro: { rat: 3 } });
+    m.worldMapJoin(game, bob);
+    bob.agro = { rat: 3 };
+    m.worldMapLeave(game, bob);
+    expect(bob.agro).toEqual({});
+  });
+
   it('removes familiars when leaving', () => {
     const bob = makePlayer();
     m.worldMapJoin(game, bob);

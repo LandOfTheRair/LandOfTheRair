@@ -309,6 +309,9 @@ function worldMapLeaveFrom(
     effectRemoveByName(player, 'FindFamiliar');
   }
 
+  // the ids are of creatures on the map being left
+  player.agro = {};
+
   worldPlayerMapRemove(player.username);
 
   mapPlayerCounts[oldMap] = mapPlayerCounts[oldMap] || 0;

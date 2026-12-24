@@ -80,3 +80,16 @@ export function agroClear(char: ICharacter, target: ICharacter) {
     });
   }
 }
+
+// a dead npc's id would otherwise stay in the agro of everyone it fought
+export function agroForgetCharacter(
+  char: ICharacter,
+  characterGet: (uuid: string) => ICharacter | undefined,
+): void {
+  Object.keys(char.agro).forEach((uuid) => {
+    const other = characterGet(uuid);
+    if (other) delete other.agro[char.uuid];
+  });
+
+  char.agro = {};
+}
