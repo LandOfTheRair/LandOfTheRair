@@ -1,7 +1,11 @@
 import type { IServerGame } from '@lotr/interfaces';
 import { GameServerEvent } from '@lotr/interfaces';
 
-import { lobbyGetOnlineUsernames, lobbyToggleBlockingGame } from '@lotr/lobby';
+import {
+  lobbyBlockingGame,
+  lobbyGetOnlineUsernames,
+  lobbyToggleBlockingGame,
+} from '@lotr/lobby';
 import { consoleError } from '@lotr/logger';
 import { ServerAction } from '../../models/ServerAction';
 
@@ -17,8 +21,8 @@ export class BlockGameAndKickAllAction extends ServerAction {
     }
 
     try {
-      // block game entry
-      lobbyToggleBlockingGame();
+      // a second call must not open the game back up
+      if (!lobbyBlockingGame()) lobbyToggleBlockingGame();
 
       // kick everyone
       lobbyGetOnlineUsernames().forEach((username) => {

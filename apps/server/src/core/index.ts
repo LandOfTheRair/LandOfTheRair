@@ -54,7 +54,8 @@ if (isMainThread) {
           'Master:ForceReboot',
           'Killing game... hopefully the server restarts!',
         );
-        kill();
+        // eslint-disable-next-line @typescript-eslint/no-use-before-define
+        saveAndExit('force reboot');
         return;
       }
 
