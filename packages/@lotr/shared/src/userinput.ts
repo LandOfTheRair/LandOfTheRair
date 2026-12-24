@@ -10,6 +10,14 @@ export function hasProfanity(check: string): boolean {
   return censorSensor.isProfane(check);
 }
 
+// a missing username used as an object key reads as one of these
+const MISSING_VALUE_NAMES = ['undefined', 'null'];
+
+// usernames key plain objects, where a name like constructor already resolves to something
+export function usernameIsReserved(username: string): boolean {
+  return username in Object.prototype || MISSING_VALUE_NAMES.includes(username);
+}
+
 export function truncateMessage(message: string): string {
   return message.substring(0, 200);
 }

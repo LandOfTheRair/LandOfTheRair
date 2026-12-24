@@ -16,7 +16,7 @@ import { ServerAction } from '../../models/ServerAction';
 
 import { coreCharSelect } from '@lotr/content';
 import { consoleError, consoleLog } from '@lotr/logger';
-import { hasProfanity } from '@lotr/shared';
+import { hasProfanity, usernameIsReserved } from '@lotr/shared';
 import { isString } from 'lodash';
 import * as meta from '../../../content/_output/meta.json';
 
@@ -62,7 +62,7 @@ export class RegisterAction extends ServerAction {
       return { message: 'Username must only have letters and numbers.' };
     }
 
-    if (hasProfanity(data.username)) {
+    if (hasProfanity(data.username) || usernameIsReserved(data.username)) {
       return { message: 'Pick a different username.' };
     }
 

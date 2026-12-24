@@ -8,6 +8,7 @@ import {
   redactSecrets,
 } from '@lotr/logger';
 import { ReflectiveInjector, resolveDependencies } from 'injection-js';
+import { isString } from 'lodash';
 import * as Actions from '../../actions';
 import { Game } from './Game';
 
@@ -82,7 +83,10 @@ export class WebsocketCommandHandler implements IWebsocketCommandHandler {
     const unregister = (username) => this.unregisterAccountSocket(username);
 
     if (action.requiresLoggedIn && !action.canBeUnattended) {
-      const account = lobbyGetAccount(data.username);
+      // a socket with no account would otherwise match a user named undefined or null
+      const account = isString(data.username)
+        ? lobbyGetAccount(data.username)
+        : undefined;
       if (!account) {
         const blacklistedActionsForLogging = [
           GameServerEvent.QuitGame,

@@ -2,9 +2,19 @@ import type { IServerGame } from '@lotr/interfaces';
 import { GameServerEvent } from '@lotr/interfaces';
 
 import { consoleError } from '@lotr/logger';
-import { cleanMessage } from '@lotr/shared';
+import {
+  attemptsPrune,
+  attemptTry,
+  cleanMessage,
+  type AttemptLog,
+} from '@lotr/shared';
 import { ServerAction } from '../../models/ServerAction';
 import { messageGetSystemObject, messageChatSend } from '@lotr/messages';
+
+const MAX_MESSAGES = 5;
+const WINDOW_MS = 5000;
+
+const recentMessages: AttemptLog = new Map();
 
 export class ChatAction extends ServerAction {
   override type = GameServerEvent.Chat;
@@ -18,6 +28,16 @@ export class ChatAction extends ServerAction {
         ),
       );
 
+      return {};
+    }
+
+    const now = Date.now();
+    attemptsPrune(recentMessages, now);
+
+    if (
+      !attemptTry(recentMessages, data.username, MAX_MESSAGES, WINDOW_MS, now)
+    ) {
+      emit(messageGetSystemObject('You are chatting too fast.'));
       return {};
     }
 

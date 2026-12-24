@@ -236,6 +236,8 @@ export class WebsocketWorker {
     }
 
     if (data.type === GameServerEvent.Logout) {
+      if (!socket.username) return;
+
       this.sendToGame(socket, {
         type: GameServerEvent.Logout,
         username: socket.username,

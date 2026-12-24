@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { argsMergeObjectGet } from './userinput';
+import { argsMergeObjectGet, usernameIsReserved } from './userinput';
 
 describe('argsMergeObjectGet', () => {
   it('parses numbers, booleans and words', () => {
@@ -29,5 +29,23 @@ describe('argsMergeObjectGet', () => {
   it('skips keys without values and splits only on the first equals', () => {
     expect(argsMergeObjectGet('a= b c=x=y   d=4')).toEqual({ c: 'x', d: 4 });
     expect(argsMergeObjectGet('')).toEqual({});
+  });
+});
+
+describe('usernameIsReserved', () => {
+  it('flags names every plain object already has', () => {
+    expect(usernameIsReserved('constructor')).toBe(true);
+    expect(usernameIsReserved('toString')).toBe(true);
+    expect(usernameIsReserved('hasOwnProperty')).toBe(true);
+  });
+
+  it('flags the names a missing username turns into as a key', () => {
+    expect(usernameIsReserved('undefined')).toBe(true);
+    expect(usernameIsReserved('null')).toBe(true);
+  });
+
+  it('allows ordinary names, including other casings', () => {
+    expect(usernameIsReserved('Bob')).toBe(false);
+    expect(usernameIsReserved('Constructor')).toBe(false);
   });
 });
