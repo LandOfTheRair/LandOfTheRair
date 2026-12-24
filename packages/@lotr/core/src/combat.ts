@@ -233,8 +233,14 @@ export function combatDamageDeal(
 ): void {
   if (isDead(defender)) return;
 
-  // npc on npc violence improvements
-  if (attacker && defender && !isPlayer(attacker) && !isPlayer(defender)) {
+  // npc on npc violence improvements, which heals (negative damage) are not part of
+  if (
+    attacker &&
+    defender &&
+    args.damage > 0 &&
+    !isPlayer(attacker) &&
+    !isPlayer(defender)
+  ) {
     const npcViolenceMultiplier =
       settingGameGet('combat', 'npcViolenceMultiplier') ?? 5;
     args.damage *= npcViolenceMultiplier;

@@ -606,6 +606,11 @@ describe('combatDamageDeal', () => {
     expect(n.log).toContain('take:f:20');
   });
 
+  it('does not multiply npc heals on npcs', () => {
+    deal(charMake('a'), charMake('d'), { damage: -10 });
+    expect(n.log).toContain('take:d:-10');
+  });
+
   it('does not multiply npc damage against players', () => {
     deal(charMake('a'), playerMake('p'));
     expect(n.log).toContain('take:p:10');
