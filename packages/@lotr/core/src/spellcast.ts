@@ -379,8 +379,8 @@ export function spellCast(
   const chance = override.chance || 100;
   if (!rollInOneHundred(chance)) return;
 
-  // gain skill for the spell cast, but only if you're actually casting it
-  if (caster && chance === 100) {
+  // a weapon strike always sets a chance, even a guaranteed one, and is not a cast
+  if (caster && override.chance === undefined) {
     if (!spellCanCast(caster, spell)) {
       messageSendSimple(caster, 'That spell is still cooling down!');
       return;

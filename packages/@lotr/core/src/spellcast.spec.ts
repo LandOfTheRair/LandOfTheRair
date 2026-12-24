@@ -538,6 +538,18 @@ describe('spellCast', () => {
     expect(s.log.some((l) => `${l}`.startsWith('gainCurrent'))).toBe(false);
   });
 
+  it('treats a guaranteed weapon strike as a strike', () => {
+    s.players.add('me');
+    s.spells.Bolt = spell({}, { maxSkillForGain: 5, cooldown: 30 });
+    const until = Date.now() + 5000;
+    const me = char('me', { spellCooldowns: { Bolt: until } });
+    spellCast(game, 'Bolt', me, char('you'), { chance: 100 });
+    expect(s.log.some((x) => String(x).startsWith('gainCurrent'))).toBe(false);
+    expect(s.log).not.toContain('me:That spell is still cooling down!');
+    expect(s.log.at(-1)).toMatchObject({ cast: 'me', t: 'you' });
+    expect(me.spellCooldowns.Bolt).toBe(until);
+  });
+
   it('stops when the chance roll fails', () => {
     s.rolls = [false];
     spellCast(game, 'Bolt', char('me'), char('you'));
