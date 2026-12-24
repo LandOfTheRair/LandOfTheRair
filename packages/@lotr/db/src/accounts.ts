@@ -36,7 +36,14 @@ export async function dbAccountGetForLogin(
 ): Promise<Account | null> {
   return dbCollectionGet(Account).findOne(
     { username },
-    { projection: { username: 1, password: 1, temporaryPassword: 1 } },
+    {
+      projection: {
+        username: 1,
+        password: 1,
+        temporaryPassword: 1,
+        isBanned: 1,
+      },
+    },
   );
 }
 

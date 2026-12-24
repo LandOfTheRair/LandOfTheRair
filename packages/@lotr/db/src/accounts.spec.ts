@@ -64,7 +64,14 @@ describe('account db', () => {
       [{ discordTag: 'bob#1' }, { projection: { username: 1 } }],
       [
         { username: 'bob' },
-        { projection: { username: 1, password: 1, temporaryPassword: 1 } },
+        {
+          projection: {
+            username: 1,
+            password: 1,
+            temporaryPassword: 1,
+            isBanned: 1,
+          },
+        },
       ],
     ]);
   });
