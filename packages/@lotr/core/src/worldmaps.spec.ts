@@ -518,6 +518,23 @@ describe('join and leave', () => {
     expect(w.log.filter((x) => x === 'charRemove:Bob')).toHaveLength(1);
   });
 
+  it('can leave again after a leave that threw', () => {
+    const bob = makePlayer();
+    m.worldMapJoin(game, bob);
+    const effects = w.effects;
+    w.effects = {
+      has: () => {
+        throw new Error('boom');
+      },
+    } as unknown as typeof w.effects;
+    expect(() => m.worldMapLeave(game, bob)).toThrow('boom');
+
+    w.effects = effects;
+    w.log = [];
+    m.worldMapLeave(game, bob);
+    expect(w.log).toContain('charRemove:Bob');
+  });
+
   it('removes familiars when leaving', () => {
     const bob = makePlayer();
     m.worldMapJoin(game, bob);

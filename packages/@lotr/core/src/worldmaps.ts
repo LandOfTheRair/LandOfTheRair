@@ -280,38 +280,11 @@ export function worldMapDoorCheckOnLogin(player: Player): void {
   }
 }
 
-export function worldMapLeave(
-  game: IServerGame,
+function worldMapLeaveFrom(
   player: Player,
-  kickToRespawnPointIfInDungeon = false,
-) {
-  if (isLeavingMap[player.username]) return;
-
-  const startMap = worldPlayerMapGet(player.username);
-  if (!startMap) return;
-
-  logCrashContextEntry(
-    player,
-    `${player.username}#${player.name}: leave map ${startMap}`,
-  );
-
-  // before any revive, so a dead tutorial player respawns at the default point
-  if (startMap === 'Tutorial') {
-    playerRespawnPointReset(player);
-  }
-
-  // dead people leaving get auto-respawned; a respawn on another map rejoins there, so we leave wherever they end up
-  if (isDead(player)) {
-    player.isBeingForciblyRespawned = true;
-    playerRestore(game, player);
-    player.isBeingForciblyRespawned = false;
-  }
-
-  const oldMap = worldPlayerMapGet(player.username);
-  if (!oldMap) return;
-
-  isLeavingMap[player.username] = true;
-
+  oldMap: string,
+  kickToRespawnPointIfInDungeon: boolean,
+): void {
   // knowledge is keyed by position, so leave before any kick below moves the player
   worldCharacterRemove(player);
   worldMapStateGet(oldMap)?.removePlayer(player);
@@ -362,8 +335,49 @@ export function worldMapLeave(
     'Map:Leave',
     `${player.name} (${player.username}) leaving map ${oldMap} (${mapPlayerCounts[oldMap]} players).`,
   );
+}
 
-  isLeavingMap[player.username] = false;
+export function worldMapLeave(
+  game: IServerGame,
+  player: Player,
+  kickToRespawnPointIfInDungeon = false,
+) {
+  if (isLeavingMap[player.username]) return;
+
+  const startMap = worldPlayerMapGet(player.username);
+  if (!startMap) return;
+
+  logCrashContextEntry(
+    player,
+    `${player.username}#${player.name}: leave map ${startMap}`,
+  );
+
+  // before any revive, so a dead tutorial player respawns at the default point
+  if (startMap === 'Tutorial') {
+    playerRespawnPointReset(player);
+  }
+
+  // dead people leaving get auto-respawned; a respawn on another map rejoins there, so we leave wherever they end up
+  if (isDead(player)) {
+    player.isBeingForciblyRespawned = true;
+    try {
+      playerRestore(game, player);
+    } finally {
+      player.isBeingForciblyRespawned = false;
+    }
+  }
+
+  const oldMap = worldPlayerMapGet(player.username);
+  if (!oldMap) return;
+
+  isLeavingMap[player.username] = true;
+
+  // a flag left set by a throw would keep the player from ever leaving a map again
+  try {
+    worldMapLeaveFrom(player, oldMap, kickToRespawnPointIfInDungeon);
+  } finally {
+    isLeavingMap[player.username] = false;
+  }
 }
 
 export function worldMapJoin(game: IServerGame, player: Player) {
