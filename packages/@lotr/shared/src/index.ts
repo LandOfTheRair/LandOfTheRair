@@ -2,6 +2,7 @@ export * from './attempts';
 export * from './direction';
 export * from './distance';
 export * from './hostility';
+export * from './ip';
 export * from './items';
 export * from './market';
 export * from './party';

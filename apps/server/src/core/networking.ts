@@ -16,7 +16,7 @@ import {
 } from '@lotr/interfaces';
 import { dbConnect } from '@lotr/db';
 import { consoleError, consoleLog } from '@lotr/logger';
-import { rawJSONStringify } from '@lotr/shared';
+import { clientIp, rawJSONStringify } from '@lotr/shared';
 import * as WebSocket from 'ws';
 import * as HTTPRoutes from '../http';
 import { workerFatal } from './logging';
@@ -83,9 +83,11 @@ export class WebsocketWorker {
     );
 
     if (process.env.NODE_ENV === 'production') {
-      app.register(rateLimit, {
-        max: 10,
+      // awaited so the limiter's route hook exists before the routes are added
+      await app.register(rateLimit, {
+        max: 60,
         timeWindow: 15 * 1000,
+        keyGenerator: (req) => clientIp(req.headers['x-forwarded-for'], req.ip),
       });
 
       app.register(cors, {
@@ -134,10 +136,10 @@ export class WebsocketWorker {
       socket.uuid = uuid();
       socket.isAlive = true;
 
-      const ip = req.headers['x-forwarded-for']
-        ? req.headers['x-forwarded-for'].split(/\s*,\s*/)[0]
-        : req.socket.remoteAddress;
-      socket.ip = ip;
+      socket.ip = clientIp(
+        req.headers['x-forwarded-for'],
+        req.socket.remoteAddress,
+      );
 
       this.sockets[socket.uuid] = socket;
 

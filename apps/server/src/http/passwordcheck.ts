@@ -1,10 +1,11 @@
 import bcrypt from 'bcrypt';
 import { isString } from 'lodash';
 import { dbFindUser } from '@lotr/db';
+import { authRateLimit } from './ratelimit';
 
 export class PasswordCheckRoute {
   static setup(fastify: any) {
-    fastify.post('/auth/password-check', async (req, res) => {
+    fastify.post('/auth/password-check', authRateLimit, async (req, res) => {
       if (!req.body) {
         return res
           .code(400)
