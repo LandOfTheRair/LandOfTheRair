@@ -146,7 +146,7 @@ export class ThanksgivingGunsBehavior implements IAIBehavior {
 
         if (isNumber(scores[player.uuid]) || isNumber(rounds[player.uuid])) {
           if (rounds[player.uuid]! > 10) {
-            const tokens = Math.max(10, scores[player.uuid]! * 10);
+            const tokens = Math.max(10, (scores[player.uuid] ?? 0) * 10);
             messageSendLogToPlayer(player, {
               message: `Planst hands you ${tokens} turkey coins!`,
             });
@@ -245,7 +245,7 @@ export class ThanksgivingGunsBehavior implements IAIBehavior {
           return 'You might want to hold a Blunderbuss Mark-I or Mark-II for this.';
         }
 
-        if (isNumber(scores[player.uuid])) {
+        if (isNumber(rounds[player.uuid])) {
           return 'You are already doing this event! Wait until it is over.';
         }
 
