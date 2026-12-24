@@ -119,3 +119,25 @@ export function positionInRange(
     }
   }
 }
+
+/**
+ * How many of the steps lead from start to end, for a walk that may have stopped early
+ *
+ * @returns the number of steps taken, or all of them when end is not on the walk
+ */
+export function positionStepsTaken(
+  start: IPosition,
+  steps: IPosition[],
+  end: IPosition,
+): number {
+  let { x, y } = start;
+
+  for (let taken = 0; taken < steps.length; taken++) {
+    if (x === end.x && y === end.y) return taken;
+
+    x += steps[taken]!.x;
+    y += steps[taken]!.y;
+  }
+
+  return steps.length;
+}

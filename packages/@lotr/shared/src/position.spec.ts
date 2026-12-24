@@ -9,3 +9,22 @@ describe('Position Functions', () => {
     expect(positions.length).toBe(25);
   });
 });
+
+describe('positionStepsTaken', () => {
+  const east = { x: 1, y: 0 };
+  const south = { x: 0, y: 1 };
+  const start = { x: 5, y: 5 };
+
+  it('counts the steps before the walk stopped', () => {
+    const steps = [east, east, south];
+    expect(PosFunc.positionStepsTaken(start, steps, { x: 5, y: 5 })).toBe(0);
+    expect(PosFunc.positionStepsTaken(start, steps, { x: 6, y: 5 })).toBe(1);
+    expect(PosFunc.positionStepsTaken(start, steps, { x: 7, y: 5 })).toBe(2);
+  });
+
+  it('counts every step for a finished walk or one that ended elsewhere', () => {
+    const steps = [east, south];
+    expect(PosFunc.positionStepsTaken(start, steps, { x: 6, y: 6 })).toBe(2);
+    expect(PosFunc.positionStepsTaken(start, steps, { x: 40, y: 2 })).toBe(2);
+  });
+});

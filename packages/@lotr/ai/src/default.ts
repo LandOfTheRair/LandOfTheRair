@@ -66,6 +66,7 @@ import {
   directionFromText,
   directionToOffset,
   distanceFrom,
+  positionStepsTaken,
 } from '@lotr/shared';
 import { visibilityCalculateFOV } from '@lotr/visibility';
 import { worldMapStateGetForCharacter } from '@lotr/world';
@@ -75,6 +76,9 @@ import { messageSendLogToRadius } from '@lotr/messages';
 import { equipmentSlotSet } from '@lotr/equipment';
 import { agroAdd } from '@lotr/core';
 import { commandRegistryGet } from '@lotr/core';
+
+// a route that stays blocked this long is given up on, so a bad path cannot freeze an npc
+const PATH_BLOCKED_TICKS_MAX = 5;
 
 export class DefaultAIBehavior implements IAI {
   private path!: Array<{ x: number; y: number }>;
@@ -93,6 +97,7 @@ export class DefaultAIBehavior implements IAI {
 
   private ticksSinceSeen: Record<string, number> = {};
   private chillTicks = 0;
+  private pathBlockedTicks = 0;
   private friendlySkills = { count: -1, hasAny: false };
 
   public get dialogParser() {
@@ -446,7 +451,16 @@ export class DefaultAIBehavior implements IAI {
           }
         }
 
-        movementStepsTake(this.game, npc, steps);
+        const start = { x: npc.x, y: npc.y };
+        const didFinish = movementStepsTake(this.game, npc, steps);
+        this.pathBlockedTicks = didFinish ? 0 : this.pathBlockedTicks + 1;
+
+        // blocked steps are tried again, or every later step would be off the route
+        if (!didFinish && this.pathBlockedTicks <= PATH_BLOCKED_TICKS_MAX) {
+          this.path.unshift(
+            ...steps.slice(positionStepsTaken(start, steps, npc)),
+          );
+        }
 
         if (this.path.length === 0) {
           this.pickNewPath();
