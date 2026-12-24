@@ -1,4 +1,4 @@
-import { itemPropertyGet } from '@lotr/content';
+import { itemCanGetBenefitsFrom, itemPropertyGet } from '@lotr/content';
 import { MacroCommand, itemUseInSlot } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
@@ -23,6 +23,10 @@ export class Write extends MacroCommand {
     }
     if (!left || !leftName.includes('Ink Vial')) {
       return this.sendMessage(player, 'You need an ink pot in your left hand!');
+    }
+    // using the vial is refused for the same reason, which would leave the writing free
+    if (!itemCanGetBenefitsFrom(player, left)) {
+      return this.sendMessage(player, 'You cannot use that ink!');
     }
 
     if (rightDesc === 'an empty scroll') {

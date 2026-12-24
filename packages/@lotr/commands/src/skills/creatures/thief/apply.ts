@@ -1,4 +1,8 @@
-import { itemPropertiesGet, traitLevelValue } from '@lotr/content';
+import {
+  itemCanGetBenefitsFrom,
+  itemPropertiesGet,
+  traitLevelValue,
+} from '@lotr/content';
 import { SkillCommand, itemUseInSlot } from '@lotr/core';
 import type { ICharacter, IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import { ItemSlot } from '@lotr/interfaces';
@@ -26,6 +30,11 @@ export class Apply extends SkillCommand {
         player,
         'That cannot be applied to your weapons!',
       );
+    }
+
+    // using the bottle is refused for the same reason, which would leave the effect free
+    if (!itemCanGetBenefitsFrom(player, leftHand)) {
+      return this.sendMessage(player, 'You cannot use that item!');
     }
 
     itemUseInSlot(this.game, player, ItemSlot.LeftHand, false);
