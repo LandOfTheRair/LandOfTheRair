@@ -102,12 +102,16 @@ describe('playerSkillGain', () => {
     expect(p.skills).toEqual({ sword: 3 });
   });
 
-  it('applies stat and event bonus percents, floored', () => {
+  it('applies stat and event bonus percents, also to small gains', () => {
     k.statBonus = 30;
     k.eventBonus = 25;
     const p = makePlayer();
     playerSkillGain(p, Skill.Sword, 10);
-    expect(p.skills['sword' as Skill]).toBe(15);
+    expect(p.skills['sword' as Skill]).toBe(15.5);
+
+    const q = makePlayer();
+    playerSkillGain(q, Skill.Sword, 1);
+    expect(q.skills['sword' as Skill]).toBe(1.55);
   });
 
   it('doubles skill while paid skill remains, then premium and cleaning', () => {

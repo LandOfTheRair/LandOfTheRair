@@ -38,7 +38,7 @@ export function playerSkillGain(
     getStat(player, Stat.SkillBonusPercent) +
     worldEventStatGet(Stat.SkillBonusPercent);
 
-  skillGained += Math.floor((skillGainBoostPercent / 100) * skillGained);
+  skillGained += (skillGainBoostPercent / 100) * skillGained;
 
   // paid skill is doubled as long as we have money in it
   const paidVal = player.paidSkills?.[skill] ?? 0;
