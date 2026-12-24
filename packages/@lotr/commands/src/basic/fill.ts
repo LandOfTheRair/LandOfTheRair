@@ -39,7 +39,7 @@ export class Fill extends MacroCommand {
       return this.sendMessage(player, 'That is not yours!');
     }
 
-    if ((ounces ?? 0) > 0) {
+    if ((ounces ?? 0) !== 0) {
       return this.sendMessage(player, 'That bottle is not empty!');
     }
 
