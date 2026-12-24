@@ -5,7 +5,7 @@ export function rollInY(
   myDesiredRollMax: number,
   myDesiredCap: number,
 ): boolean {
-  return random(0, myDesiredCap) < myDesiredRollMax;
+  return random(1, myDesiredCap) <= myDesiredRollMax;
 }
 
 // X in one hundred, eg, 1 in 100

@@ -25,22 +25,22 @@ describe('Dice Functions', () => {
   });
 
   describe('rollInY', () => {
-    it('should return true when random roll is less than desired max', () => {
-      vi.mocked(lodash.random).mockReturnValue(3);
-
-      const result = rollInY(5, 100);
-
-      expect(result).toBe(true);
-      expect(lodash.random).toHaveBeenCalledWith(0, 100);
-    });
-
-    it('should return false when random roll is equal to or greater than desired max', () => {
+    it('should return true when random roll is at or under desired max', () => {
       vi.mocked(lodash.random).mockReturnValue(5);
 
       const result = rollInY(5, 100);
 
+      expect(result).toBe(true);
+      expect(lodash.random).toHaveBeenCalledWith(1, 100);
+    });
+
+    it('should return false when random roll is over desired max', () => {
+      vi.mocked(lodash.random).mockReturnValue(6);
+
+      const result = rollInY(5, 100);
+
       expect(result).toBe(false);
-      expect(lodash.random).toHaveBeenCalledWith(0, 100);
+      expect(lodash.random).toHaveBeenCalledWith(1, 100);
     });
 
     it('should return false when random roll exceeds desired max', () => {
@@ -57,11 +57,11 @@ describe('Dice Functions', () => {
       const result = rollInY(5, 20);
 
       expect(result).toBe(true);
-      expect(lodash.random).toHaveBeenCalledWith(0, 20);
+      expect(lodash.random).toHaveBeenCalledWith(1, 20);
     });
 
     it('should work with zero desired max', () => {
-      vi.mocked(lodash.random).mockReturnValue(0);
+      vi.mocked(lodash.random).mockReturnValue(1);
 
       const result = rollInY(0, 100);
 
@@ -69,20 +69,21 @@ describe('Dice Functions', () => {
     });
 
     it('should work with very small numbers', () => {
-      vi.mocked(lodash.random).mockReturnValue(0);
+      vi.mocked(lodash.random).mockReturnValue(1);
 
       const result = rollInY(1, 2);
 
       expect(result).toBe(true);
-      expect(lodash.random).toHaveBeenCalledWith(0, 2);
+      expect(lodash.random).toHaveBeenCalledWith(1, 2);
     });
 
-    it('should handle edge case where desired max equals cap', () => {
+    it('should always pass when desired max equals cap', () => {
       vi.mocked(lodash.random).mockReturnValue(10);
 
       const result = rollInY(10, 10);
 
-      expect(result).toBe(false);
+      expect(result).toBe(true);
+      expect(lodash.random).toHaveBeenCalledWith(1, 10);
     });
   });
 
@@ -102,7 +103,7 @@ describe('Dice Functions', () => {
       const result = rollInOneHundred(5);
 
       expect(result).toBe(true);
-      expect(lodash.random).toHaveBeenCalledWith(0, 100);
+      expect(lodash.random).toHaveBeenCalledWith(1, 100);
     });
 
     it('should return false when roll fails', () => {
@@ -114,7 +115,7 @@ describe('Dice Functions', () => {
     });
 
     it('should work with value of 1', () => {
-      vi.mocked(lodash.random).mockReturnValue(0);
+      vi.mocked(lodash.random).mockReturnValue(1);
 
       const result = rollInOneHundred(1);
 
@@ -122,7 +123,7 @@ describe('Dice Functions', () => {
     });
 
     it('should work with value of 100', () => {
-      vi.mocked(lodash.random).mockReturnValue(50);
+      vi.mocked(lodash.random).mockReturnValue(100);
 
       const result = rollInOneHundred(100);
 
@@ -322,7 +323,7 @@ describe('Dice Functions', () => {
       const oneHundredResult = rollInOneHundred(25);
       const oneInXResult = oneInX(3);
 
-      expect(inYResult).toBe(true); // 2 < 5
+      expect(inYResult).toBe(true); // 2 <= 5
       expect(oneHundredResult).toBe(true); // Uses rollInY internally
       expect(oneInXResult).toBe(false); // 2 !== 1
     });
