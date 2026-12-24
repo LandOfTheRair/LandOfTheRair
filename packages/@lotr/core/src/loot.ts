@@ -104,15 +104,18 @@ export function lootNPCGet(npc: INPC, bonus = 0): ISimpleItem[] {
   // not everything is randomly dropped
   if (npc.dropPool) {
     const { items, choose, replace } = npc.dropPool;
-    let numChoices = random(choose.min, choose.max);
-    while (numChoices > 0 && items.length > 0) {
-      const filtered = lootDropTableFilter(items);
-      const results = replace
-        ? rngLootChooseWithReplacement(filtered, 1, bonus)
-        : rngLootChooseWithoutReplacement(filtered, 1, bonus);
+    const filtered = lootDropTableFilter(items);
+    const numChoices = random(choose.min, choose.max);
 
-      rolledResults.push(...results);
-      numChoices--;
+    // one table for every pick, so a pool without replacement can't pick the same entry twice
+    if (numChoices > 0 && replace) {
+      rolledResults.push(
+        ...rngLootChooseWithReplacement(filtered, numChoices, bonus),
+      );
+    } else if (numChoices > 0) {
+      rolledResults.push(
+        ...rngLootChooseWithoutReplacement(filtered, numChoices, bonus),
+      );
     }
   }
 

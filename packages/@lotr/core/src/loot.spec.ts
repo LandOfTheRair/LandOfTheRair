@@ -25,11 +25,15 @@ vi.mock('@lotr/rng', () => ({
   },
   rngLootChooseWithReplacement: (table: Rollable[], n = 1, bonus = 0) => {
     state.bonuses.push(bonus);
-    return state.names(table).map((x) => `with:${x}`);
+    const [first] = state.names(table);
+    return first ? Array.from({ length: n }, () => `with:${first}`) : [];
   },
   rngLootChooseWithoutReplacement: (table: Rollable[], n = 1, bonus = 0) => {
     state.bonuses.push(bonus);
-    return state.names(table).map((x) => `without:${x}`);
+    return state
+      .names(table)
+      .slice(0, n)
+      .map((x) => `without:${x}`);
   },
 }));
 vi.mock('@lotr/characters', () => ({
@@ -199,6 +203,7 @@ describe('lootNPCGet', () => {
     expect(lootNames(pool(true, 2, 2))).toEqual(['with:a', 'with:a']);
     expect(lootNames(pool(false, 1, 1))).toEqual(['without:a']);
     expect(lootNames(pool(true, 0, 0))).toEqual([]);
+    expect(lootNames(pool(false, 3, 3))).toEqual(['without:a']);
     const empty = makeNPC({
       dropPool: { items: [], choose: { min: 2, max: 2 }, replace: true },
     });
