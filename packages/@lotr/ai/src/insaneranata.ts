@@ -1,5 +1,6 @@
 import { hasEffect } from '@lotr/effects';
 import type { ICharacter, INPC } from '@lotr/interfaces';
+import { thresholdsCross } from '@lotr/shared';
 import { sample } from 'lodash';
 
 import { isDead } from '@lotr/characters';
@@ -25,25 +26,10 @@ export class InsaneRanataAIBehavior extends DefaultAIBehavior {
   override mechanicTick(): void {
     const npc = this.npc;
 
-    for (let i = 1; i < 20; i++) {
-      if (
-        npc.hp.current < npc.hp.maximum * ((i * 5) / 100) &&
-        !this.spawnTicks[i]
-      ) {
-        this.spawnTicks[i] = true;
-        this.spawnInsanes();
-      }
-    }
+    const hpPercent = (npc.hp.current / npc.hp.maximum) * 100;
 
-    for (let i = 1; i < 10; i++) {
-      if (
-        npc.hp.current < npc.hp.maximum * ((i * 10) / 100) &&
-        !this.agroTicks[i]
-      ) {
-        this.agroTicks[i] = true;
-        this.fixateOnRandom();
-      }
-    }
+    if (thresholdsCross(this.spawnTicks, 5, hpPercent)) this.spawnInsanes();
+    if (thresholdsCross(this.agroTicks, 10, hpPercent)) this.fixateOnRandom();
 
     if (hasEffect(npc, 'Invulnerable') && this.livingInsanes.length === 0) {
       effectRemoveByName(npc, 'Invulnerable');

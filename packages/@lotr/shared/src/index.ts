@@ -11,5 +11,6 @@ export * from './rawjson';
 export * from './sprite';
 export * from './statdescs';
 export * from './sub';
+export * from './thresholds';
 export * from './traits';
 export * from './userinput';

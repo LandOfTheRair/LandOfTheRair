@@ -1,6 +1,7 @@
 import { isDead } from '@lotr/characters';
 import { DamageClass } from '@lotr/interfaces';
 import { worldGetMapAndState, worldPlayersInMap } from '@lotr/world';
+import { thresholdsCross } from '@lotr/shared';
 import { DefaultAIBehavior } from './default';
 import {
   messageSendBannerToMap,
@@ -10,9 +11,7 @@ import {
 import { combatMagicalAttack } from '@lotr/core';
 
 export class CrazedSedgwickAIBehavior extends DefaultAIBehavior {
-  private trigger75 = false;
-  private trigger50 = false;
-  private trigger25 = false;
+  private blastMarks: boolean[] = [];
 
   private blast() {
     const npc = this.npc;
@@ -55,21 +54,7 @@ export class CrazedSedgwickAIBehavior extends DefaultAIBehavior {
     const npc = this.npc;
     const hpPercent = (npc.hp.current / npc.hp.maximum) * 100;
 
-    if (!this.trigger75 && hpPercent <= 75) {
-      this.trigger75 = true;
-
-      setTimeout(() => this.blast(), 3000);
-    }
-
-    if (!this.trigger50 && hpPercent <= 50) {
-      this.trigger50 = true;
-
-      setTimeout(() => this.blast(), 3000);
-    }
-
-    if (!this.trigger25 && hpPercent <= 25) {
-      this.trigger25 = true;
-
+    if (thresholdsCross(this.blastMarks, 25, hpPercent)) {
       setTimeout(() => this.blast(), 3000);
     }
   }
