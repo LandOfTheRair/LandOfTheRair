@@ -153,6 +153,12 @@ export function guildForPlayerGet(player: IPlayer): Guild | undefined {
   return guilds[player.guildId];
 }
 
+// the account may be playing a different character than the one in the guild
+function guildMemberOnlineGet(member: IGuildMember): IPlayer | undefined {
+  const onlinePlayer = worldPlayerGet(member.playerUsername);
+  return onlinePlayer?.uuid === member.playerId ? onlinePlayer : undefined;
+}
+
 // update a specific players guild info
 export function guildUpdateSendToPlayer(player: IPlayer) {
   const guild = guildForPlayerGet(player);
@@ -167,7 +173,7 @@ export function guildUpdateSendToPlayer(player: IPlayer) {
 // update all guild members guild info
 function guildUpdateSendToGuild(guild: Guild) {
   guildMembersGet(guild).forEach((member) => {
-    const onlinePlayer = worldPlayerGet(member.playerUsername);
+    const onlinePlayer = guildMemberOnlineGet(member);
     if (!onlinePlayer) return;
 
     guildUpdateSendToPlayer(onlinePlayer);
@@ -209,13 +215,6 @@ function guildEmptyForPlayer(player: IPlayer) {
     action: GameAction.UpdateGuild,
     guild: null,
   });
-}
-
-function guildEmptyForPlayerByUsername(username: string) {
-  const onlinePlayer = worldPlayerGet(username);
-  if (!onlinePlayer) return;
-
-  guildEmptyForPlayer(onlinePlayer);
 }
 
 // check if a member is the same as a player
@@ -267,7 +266,7 @@ export async function guildDelete(guild: Guild) {
   if (guildIsAuto(guild)) return;
 
   guildMembersGet(guild).forEach((member) => {
-    const onlinePlayer = worldPlayerGet(member.playerUsername);
+    const onlinePlayer = guildMemberOnlineGet(member);
     if (!onlinePlayer) return;
 
     onlinePlayer.guildId = '';
@@ -514,7 +513,8 @@ export async function guildMemberKick(actor: IPlayer, target: string) {
   guildMemberActionLog(actor, `Removed ${member.playerName} from guild.`);
   guildSave(guild);
 
-  guildEmptyForPlayerByUsername(member.playerUsername);
+  const kicked = guildMemberOnlineGet(member);
+  if (kicked) guildEmptyForPlayer(kicked);
 
   messageSendSimple(actor, `You kicked ${member.playerName}!`);
 }
@@ -697,7 +697,7 @@ export async function guildAuditLogSend(actor: IPlayer) {
 
 export function guildMessageSend(guild: Guild, message: string) {
   guildMembersGet(guild).forEach((member) => {
-    const onlinePlayer = worldPlayerGet(member.playerUsername);
+    const onlinePlayer = guildMemberOnlineGet(member);
     if (!onlinePlayer) return;
 
     messageSendSimple(onlinePlayer, message);

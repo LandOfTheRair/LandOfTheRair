@@ -401,6 +401,30 @@ describe('guilds', () => {
     expect(guild.motd).toBe('x'.repeat(250));
   });
 
+  it('leaves an account alone while it plays another character', async () => {
+    const owner = makePlayer('Owner');
+    const guild = await createOwned(owner);
+    const a = makePlayer('A');
+    const b = makePlayer('B');
+    await join(owner, a);
+    await join(owner, b);
+
+    const alt = makePlayer('Alt');
+    alt.username = a.username;
+    alt.guildId = 'other';
+    alt.affiliation = 'Other [OTH]';
+    state.online[a.username] = alt;
+
+    await g.guildMemberKick(owner, a.uuid);
+    expect(g.guildMemberForPlayerByIdGet(guild, a.uuid)).toBeUndefined();
+    expect(alt.guildId).toBe('other');
+
+    state.online[b.username] = alt;
+    await g.guildDisband(owner);
+    expect(alt.guildId).toBe('other');
+    expect(alt.affiliation).toBe('Other [OTH]');
+  });
+
   it('disbands for owners and clears online members', async () => {
     const owner = makePlayer('Owner');
     const guild = await createOwned(owner);
