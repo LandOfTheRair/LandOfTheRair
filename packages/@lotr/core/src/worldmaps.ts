@@ -156,11 +156,7 @@ function worldMapCreate(game: IServerGame, mapName: string, mapJson: any) {
       worldMapScriptSetup(game, mapRef, state);
     }
   } catch (e) {
-    consoleError(
-      'WorldManager',
-      new Error(`Could not create map ${mapName}`),
-      e,
-    );
+    consoleError('WorldManager:CreateMap', e, mapName);
   }
 }
 

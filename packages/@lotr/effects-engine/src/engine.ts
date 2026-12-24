@@ -13,7 +13,7 @@ import type {
   IStatusEffectData,
 } from '@lotr/interfaces';
 import { Allegiance } from '@lotr/interfaces';
-import { consoleError } from '@lotr/logger';
+import { characterLocation, consoleError } from '@lotr/logger';
 import { messageSendLogToPlayer } from '@lotr/messages';
 import { effectRefGet } from './registry';
 
@@ -164,6 +164,7 @@ export function effectRemove(
       new Error(
         `Effect ${JSON.stringify(effect)} cannot be removed as no data could be found.`,
       ),
+      `${character.name} @ ${characterLocation(character)}`,
     );
     return;
   }
@@ -308,6 +309,7 @@ export function effectAdd(
     consoleError(
       'EffectHelper:AddEffect',
       new Error('Attempting to create an undefined effect'),
+      `${character.name} @ ${characterLocation(character)}`,
     );
     return;
   }
@@ -317,6 +319,7 @@ export function effectAdd(
     consoleError(
       'EffectHelper:AddEffect',
       new Error(`Could not find an effect ${effectName}.`),
+      `${character.name} @ ${characterLocation(character)}`,
     );
     return;
   }
@@ -454,6 +457,7 @@ export function effectRemoveByName(
       new Error(
         `Effect ${effectName} cannot be removed as no data could be found.`,
       ),
+      `${character.name} @ ${characterLocation(character)}`,
     );
     return;
   }

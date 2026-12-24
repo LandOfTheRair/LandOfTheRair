@@ -309,7 +309,6 @@ export interface IGameService {
 }
 
 // Core service interfaces
-export interface ILoggerInitializer extends IGameService {}
 
 export interface IModKitManager extends IGameService {
   readonly modNPCs: INPCDefinition[];
@@ -419,7 +418,6 @@ export interface IServerGame {
   addGameEventOnce(event: GameEvent, callback: () => void): void;
 
   // Core services
-  loggerInitializer: ILoggerInitializer;
   modkitManager: IModKitManager;
   contentLoader: IContentLoader;
   // Database services

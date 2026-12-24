@@ -16,7 +16,7 @@ import {
   type INPC,
   type IServerGame,
 } from '@lotr/interfaces';
-import { consoleError } from '@lotr/logger';
+import { consoleDebug, consoleError } from '@lotr/logger';
 import {
   distanceFrom,
   trinketCanLevelUp,
@@ -165,7 +165,9 @@ export class TrinketManagerBehavior implements IAIBehavior {
 
           return message;
         });
-    } catch {}
+    } catch (e) {
+      consoleDebug('TrinketManager', npc.name, e);
+    }
   }
 
   public tick() {}

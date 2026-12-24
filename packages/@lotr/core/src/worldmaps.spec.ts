@@ -205,7 +205,7 @@ describe('worldMapsLoad', () => {
     expect(w.log).toEqual([
       'groundInit:Town:undefined',
       'groundInit:Field:undefined',
-      'error:WorldManager:Could not create map Field',
+      "error:WorldManager:CreateMap:Cannot read properties of undefined (reading 'setup')",
       'error:MapLoading:Map Field references script Missing which does not exist!',
     ]);
   });
@@ -215,7 +215,7 @@ describe('worldMapsLoad', () => {
     m.worldMapsLoad(game, [{ name: 'Town', map: mapJson() }], timer);
     expect(w.log).toEqual([
       'groundInit:Town:undefined',
-      'error:WorldManager:Could not create map Town',
+      'error:WorldManager:CreateMap:bad map',
     ]);
     expect(m.worldMapNamesGet()).toEqual(['Town']);
   });

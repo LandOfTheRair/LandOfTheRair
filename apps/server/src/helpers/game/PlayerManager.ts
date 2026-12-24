@@ -11,7 +11,7 @@ import {
   worldPlayerAdd,
   worldPlayerRemove,
   worldPlayersAll,
-  playerSaveAll,
+  playerSaveAllInBackground,
   worldPlayerStateSet,
   worldPlayerStateRemove,
   playerStatusReset,
@@ -139,7 +139,9 @@ export class PlayerManager extends BaseService {
 
     this.currentSlowTick++;
     if (this.currentSlowTick % this.saveTicks === 0) {
-      tickProfiler.time('slowTick.saveAllPlayers', () => playerSaveAll());
+      tickProfiler.time('slowTick.saveAllPlayers', () =>
+        playerSaveAllInBackground('Autosave'),
+      );
     }
   }
 }

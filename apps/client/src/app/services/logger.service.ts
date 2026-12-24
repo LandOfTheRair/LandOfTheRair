@@ -1,5 +1,6 @@
 import { ErrorHandler, Injectable, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
+import { Store } from '@ngxs/store';
 import { isString, sum } from 'lodash';
 import Rollbar from 'rollbar';
 import { environment } from '../../environments/environment';
@@ -40,6 +41,7 @@ export class LoggerService {
   }
 
   private dialog = inject(MatDialog);
+  private store = inject(Store);
 
   public init() {
     if (environment.rollbar.token) {
@@ -47,8 +49,24 @@ export class LoggerService {
         accessToken: environment.rollbar.token,
         captureUncaught: true,
         captureUnhandledRejections: true,
+        codeVersion: environment.version,
+        payload: {
+          environment: environment.production ? 'production' : 'development',
+        },
       });
+
+      this.watchAccountForRollbar();
     }
+  }
+
+  private watchAccountForRollbar() {
+    this.store
+      .select((state) => state.account?.username)
+      .subscribe((username) => {
+        this.rollbar.configure({
+          payload: { person: username ? { id: username } : null },
+        });
+      });
   }
 
   public showErrorWindow(title: string, content: string) {

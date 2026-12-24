@@ -14,7 +14,7 @@ import {
   lobbyDiscordUserCountSet,
   lobbyGetUsernameByDiscordId,
 } from '@lotr/lobby';
-import { consoleError, consoleLog } from '@lotr/logger';
+import { consoleError, consoleLog, consoleWarn } from '@lotr/logger';
 import { messageChatSend } from '@lotr/messages';
 import { BaseService } from '../../models/BaseService';
 import type { IDiscordCommand } from '../../interfaces';
@@ -164,7 +164,8 @@ export class DiscordHelper extends BaseService {
       const command = this.commands.get(interaction.commandName);
 
       if (!command) {
-        console.error(
+        consoleWarn(
+          'Discord',
           `No command matching ${interaction.commandName} was found.`,
         );
         return;

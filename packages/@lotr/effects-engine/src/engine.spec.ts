@@ -27,6 +27,7 @@ vi.mock('@lotr/messages', () => ({
   ) => state.messages.push(sfx ? { to, message, sfx } : { to, message }),
 }));
 vi.mock('@lotr/logger', () => ({
+  characterLocation: () => 'map:0,0',
   consoleError: (tag: string, err: Error) =>
     state.errors.push(`${tag}: ${err.message}`),
 }));

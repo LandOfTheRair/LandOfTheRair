@@ -3,12 +3,31 @@ import 'reflect-metadata';
 import { parentPort } from 'worker_threads';
 
 import { GameServerResponse } from '@lotr/interfaces';
-import { consoleError, consoleLog, redactSecrets } from '@lotr/logger';
-import { tickProfiler } from '@lotr/core';
+import {
+  characterLocation,
+  consoleError,
+  consoleLog,
+  consoleWarn,
+  redactSecrets,
+  toError,
+} from '@lotr/logger';
+import { tickProfiler, worldPlayerGet } from '@lotr/core';
+import { randomBytes } from 'crypto';
 import { once } from 'events';
 import { performance } from 'perf_hooks';
 import { WebsocketCommandHandler } from '../helpers';
 import { GameEvent } from '../interfaces';
+
+const SLOW_COMMAND_MS = 50;
+
+function commandErrorContext(msg): Record<string, unknown> {
+  const player = msg.username ? worldPlayerGet(msg.username) : undefined;
+  const who = player
+    ? { character: player.name, location: characterLocation(player) }
+    : {};
+
+  return { ...redactSecrets(msg), ...who };
+}
 
 export class GameloopWorker {
   private wsCommands: WebsocketCommandHandler;
@@ -20,9 +39,10 @@ export class GameloopWorker {
       this.handleMessage(message);
     });
 
-    process.on('unhandledRejection', (error: any) => {
+    process.on('unhandledRejection', (reason) => {
+      const error = toError(reason);
       const blacklistedErrors = ['ConnectTimeoutError'];
-      if (blacklistedErrors.some((b) => error.name?.includes(b))) {
+      if (blacklistedErrors.some((b) => error.name.includes(b))) {
         return;
       }
 
@@ -35,14 +55,18 @@ export class GameloopWorker {
 
     consoleLog('GAME:Init', 'Creating WSCMD...');
     this.wsCommands = new WebsocketCommandHandler();
-    this.wsCommands.init((id, data) => this.emit(id, data));
+    const init = this.wsCommands.init((id, data) => this.emit(id, data));
 
     // forward periodic tick profiles to the networking worker for /debug/ticks
     this.wsCommands.game.onTickProfile((summary) => {
       parentPort?.postMessage({ target: 'networking', __tickProfile: summary });
     });
 
-    await once((this.wsCommands.game as any).gameEvents, GameEvent.GameStarted);
+    // waiting on init as well turns a failed startup into a rejection here
+    await Promise.all([
+      init,
+      once((this.wsCommands.game as any).gameEvents, GameEvent.GameStarted),
+    ]);
     parentPort?.postMessage({ target: 'networking', __ready: true });
   }
 
@@ -66,23 +90,38 @@ export class GameloopWorker {
       // only the synchronous portion blocks the game thread, so that's what we time
       const start = performance.now();
       const action = this.wsCommands.doAction(type, args, socketId);
-      tickProfiler.recordMessage(type, performance.now() - start);
+      const elapsed = performance.now() - start;
+      tickProfiler.recordMessage(type, elapsed);
+
+      if (elapsed > SLOW_COMMAND_MS) {
+        consoleWarn(
+          'GAME:SlowCmd',
+          `${type} took ${elapsed.toFixed(1)}ms`,
+          redactSecrets(msg),
+        );
+      }
 
       await action;
     } catch (e) {
-      const blacklistedErrors = ['Not logged in.', 'Not in game.'];
-
-      if (!blacklistedErrors.includes((e as Error).message)) {
-        consoleError('GAME:ERROR:CMD', e as Error, redactSecrets(msg));
-
-        if (process.env.NODE_ENV !== 'production') {
-          this.emit(socketId, {
-            type: GameServerResponse.Error,
-            error: (e as Error).message,
-          });
-        }
-      }
+      this.reportCommandError(msg, toError(e));
     }
+  }
+
+  private reportCommandError(msg, error: Error) {
+    const blacklistedErrors = ['Not logged in.', 'Not in game.'];
+    if (blacklistedErrors.includes(error.message)) return;
+
+    // the player sees the ref, so a bug report can be matched to this log line
+    const ref = randomBytes(4).toString('hex');
+    consoleError('GAME:ERROR:CMD', error, { ref, ...commandErrorContext(msg) });
+
+    const isProduction = process.env.NODE_ENV === 'production';
+    this.emit(msg.socketId, {
+      type: GameServerResponse.Error,
+      error: isProduction
+        ? `Something went wrong (ref ${ref}).`
+        : error.message,
+    });
   }
 
   // send to networking loop

@@ -27,7 +27,12 @@ import {
   movementSettingsLoad,
 } from '@lotr/core';
 import type { IServerGame, IWebsocketCommandHandler } from '@lotr/interfaces';
-import { consoleError, consoleLog, consoleWarn } from '@lotr/logger';
+import {
+  consoleError,
+  consoleLog,
+  consoleWarn,
+  setCrashContextTick,
+} from '@lotr/logger';
 import { darknessCheckAll } from '@lotr/visibility';
 import { EventEmitter, once } from 'events';
 import { GameEvent } from '../../interfaces';
@@ -50,7 +55,6 @@ import {
   RedeemableDB,
   WorldDB,
 } from './db';
-import { LoggerInitializer } from './LoggerInitializer';
 import { worldPlayerCount } from '@lotr/core';
 import {
   dbWorldRunningGet,
@@ -90,8 +94,6 @@ export class Game implements IServerGame {
   > = [];
 
   constructor(
-    public loggerInitializer: LoggerInitializer,
-
     public modkitManager: ModKitManager,
     public contentLoader: ContentLoader,
 
@@ -130,11 +132,7 @@ export class Game implements IServerGame {
 
     const servicesByPriority: Partial<Record<GameEvent, (keyof Game)[]>> = {
       // these must come first, they are too widely-utilized
-      [GameEvent.InitCritical]: [
-        'loggerInitializer',
-        'modkitManager',
-        'contentLoader',
-      ],
+      [GameEvent.InitCritical]: ['modkitManager', 'contentLoader'],
 
       // these come second, and are fairly important. right now, that is relegated to databases
       [GameEvent.InitImportant]: [
@@ -182,7 +180,13 @@ export class Game implements IServerGame {
       timer.stopTimer(`init-${serviceKey}`);
     };
 
-    this.gameEvents.once(GameEvent.InitCritical, async () => {
+    // a rejection inside an event listener would leave startup waiting on GameStarted forever
+    let failInit: (e: unknown) => void = () => {};
+    const initFailed = new Promise<never>((_, reject) => (failInit = reject));
+    const phase = (event: GameEvent, run: () => Promise<void>) =>
+      this.gameEvents.once(event, () => run().catch(failInit));
+
+    phase(GameEvent.InitCritical, async () => {
       const allPromises = (
         servicesByPriority[GameEvent.InitCritical] ?? []
       ).map((service) => initService('Critical', service));
@@ -192,7 +196,7 @@ export class Game implements IServerGame {
       this.emit(GameEvent.InitImportant);
     });
 
-    this.gameEvents.once(GameEvent.InitImportant, async () => {
+    phase(GameEvent.InitImportant, async () => {
       const allPromises = (
         servicesByPriority[GameEvent.InitImportant] ?? []
       ).map((service) => initService('Important', service));
@@ -202,7 +206,7 @@ export class Game implements IServerGame {
       this.emit(GameEvent.InitModerate);
     });
 
-    this.gameEvents.once(GameEvent.InitModerate, async () => {
+    phase(GameEvent.InitModerate, async () => {
       const allPromises = [
         groundLoad().then(groundSettingsLoad),
         ...(servicesByPriority[GameEvent.InitModerate] ?? []).map((service) =>
@@ -217,7 +221,7 @@ export class Game implements IServerGame {
       this.emit(GameEvent.InitNormal);
     });
 
-    this.gameEvents.once(GameEvent.InitNormal, async () => {
+    phase(GameEvent.InitNormal, async () => {
       effectsRegisterAll(this);
       spellsRegisterAll(this);
 
@@ -234,7 +238,7 @@ export class Game implements IServerGame {
       this.emit(GameEvent.InitChill);
     });
 
-    this.gameEvents.once(GameEvent.InitChill, async () => {
+    phase(GameEvent.InitChill, async () => {
       movementSettingsLoad();
 
       const allPromises = (servicesByPriority[GameEvent.InitChill] ?? []).map(
@@ -248,7 +252,11 @@ export class Game implements IServerGame {
 
     this.emit(GameEvent.InitCritical);
 
-    await once(this.gameEvents, GameEvent.GameStarted);
+    // listed first so a GameStarted listener that throws still fails startup
+    await Promise.race([
+      initFailed,
+      once(this.gameEvents, GameEvent.GameStarted),
+    ]);
 
     timer.dumpTimers();
 
@@ -280,8 +288,7 @@ export class Game implements IServerGame {
   private setupEmergencyHandlers() {
     consoleLog('Game:Failsafe', 'Emergency handler registered.');
     process.on('exit', (code) => {
-      consoleLog('Game:Exit', 'Game is dying');
-      console.log(`About to exit with code: ${code}`);
+      consoleLog('Game:Exit', `Game is dying, exit code ${code}`);
     });
   }
 
@@ -324,6 +331,7 @@ export class Game implements IServerGame {
     };
 
     try {
+      setCrashContextTick(this.ticksElapsed);
       tickProfiler.tickStart();
       timer.startTimer(`gameloop-${now}`);
 
@@ -366,7 +374,7 @@ export class Game implements IServerGame {
 
       timer.stopTimer(`gameloop-${now}`);
       timer.dumpTimers((str) => {
-        dbLogEntryAdd(str);
+        dbLogEntryAdd(str).catch((e) => consoleError('Game:TimerDump', e));
       });
 
       tickProfiler.tickEnd();

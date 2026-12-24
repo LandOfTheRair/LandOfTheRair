@@ -4,13 +4,25 @@ require('dotenv').config();
 require('source-map-support').install();
 
 import { GameServerEvent } from '@lotr/interfaces';
-import { consoleError, consoleLog } from '@lotr/logger';
+import { consoleError, consoleLog, errorsFlush } from '@lotr/logger';
 import path from 'path';
 import { isMainThread, Worker } from 'worker_threads';
+import * as meta from '../../content/_output/meta.json';
+import { loggingInit, serverVersion } from './logging';
 
-const kill = () => process.exit(0);
+const kill = async (code = 0) => {
+  await errorsFlush();
+  process.exit(code);
+};
 
 if (isMainThread) {
+  loggingInit();
+
+  consoleLog(
+    'Master:Init',
+    `Starting v${serverVersion()} (${process.env.NODE_ENV ?? 'development'}), content ${meta.hash}, node ${process.version}`,
+  );
+
   const workers: Record<string, Worker | null> = {
     networking: null,
     gameloop: null,
@@ -40,6 +52,7 @@ if (isMainThread) {
           'Killing game... hopefully the server restarts!',
         );
         kill();
+        return;
       }
 
       if (msg.type === GameServerEvent.ForceRebootLocal) {
@@ -74,10 +87,11 @@ if (isMainThread) {
     });
 
     createdWorker.on('exit', (code) => {
-      consoleError(
-        `Worker:${worker}:Exit`,
-        new Error(`Worker exited with code ${code}`),
-      );
+      // a worker replaced by a local reboot is terminated on purpose
+      if (workers[worker] !== createdWorker) return;
+
+      // eslint-disable-next-line @typescript-eslint/no-use-before-define
+      onWorkerExit(worker, code);
     });
 
     workers[worker] = createdWorker;
@@ -89,22 +103,45 @@ if (isMainThread) {
   let isShuttingDown = false;
 
   // a second signal skips the save, so a hung save can still be killed
-  const saveAndExit = (signal: string) => {
+  const saveAndExit = (reason: string, code = 0) => {
     const gameloop = workers.gameloop;
     if (isShuttingDown || !gameloop) {
-      kill();
+      kill(code);
       return;
     }
 
     isShuttingDown = true;
-    consoleLog('Master:Shutdown', `Got ${signal}, saving before exit...`);
+    consoleLog('Master:Shutdown', `Got ${reason}, saving before exit...`);
 
-    gameloop.once('exit', kill);
-    setTimeout(kill, 30_000);
+    gameloop.once('exit', () => kill(code));
+    setTimeout(() => kill(code), 30_000);
     gameloop.postMessage({ __shutdown: true });
+  };
+
+  // the process can't serve players with either worker gone, so it exits for the process manager to restart
+  const onWorkerExit = (worker: string, code: number) => {
+    workers[worker] = null;
+    if (isShuttingDown) return;
+
+    consoleError(
+      `Worker:${worker}:Exit`,
+      new Error(`Worker exited with code ${code}`),
+    );
+    saveAndExit(`${worker} worker exit`, 1);
   };
 
   ['SIGINT', 'SIGTERM', 'SIGHUP'].forEach((signal) => {
     process.on(signal, () => saveAndExit(signal));
+  });
+
+  process.on('unhandledRejection', (error) => {
+    consoleError('Master:UR', error);
+  });
+
+  process.on('uncaughtException', (error) => {
+    consoleError('Master:UE', error);
+
+    // a second call would skip a save that is already running
+    if (!isShuttingDown) saveAndExit('uncaught exception', 1);
   });
 }

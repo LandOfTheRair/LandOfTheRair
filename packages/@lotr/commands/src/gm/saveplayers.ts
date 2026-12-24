@@ -1,5 +1,5 @@
 import { groundAllSave } from '@lotr/ground';
-import { MacroCommand, playerSaveAll } from '@lotr/core';
+import { MacroCommand, playerSaveAllInBackground } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 
 export class GMSavePlayers extends MacroCommand {
@@ -9,7 +9,7 @@ export class GMSavePlayers extends MacroCommand {
   override canBeFast = false;
 
   override execute(player: IPlayer, args: IMacroCommandArgs) {
-    playerSaveAll();
+    playerSaveAllInBackground('GMSavePlayers');
     groundAllSave();
     this.sendMessage(player, 'Saved all players & ground.');
   }

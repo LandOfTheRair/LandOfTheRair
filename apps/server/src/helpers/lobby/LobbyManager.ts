@@ -6,6 +6,7 @@ import { Injectable } from 'injection-js';
 
 import type { IAccount } from '@lotr/interfaces';
 import { GameAction, GameServerResponse } from '@lotr/interfaces';
+import { characterLocation, consoleError, consoleLog } from '@lotr/logger';
 import { BaseService } from '../../models/BaseService';
 
 import {
@@ -75,6 +76,11 @@ export class LobbyManager extends BaseService {
 
     lobbyPlayerJoinGame(account.username);
     discordLobbyChannelUpdate();
+
+    consoleLog(
+      'Game:Join',
+      `${account.username}/${player.name} entered at ${characterLocation(player)}.`,
+    );
   }
 
   public leaveGame(username: string): void {
@@ -87,7 +93,14 @@ export class LobbyManager extends BaseService {
 
     partyLeave(player);
     worldMapLeave(this.game, player as Player, true);
-    playerSave(player as Player);
+    playerSave(player as Player).catch((e) =>
+      consoleError('Game:LeaveSave', e, `${username}/${player.name}`),
+    );
+
+    consoleLog(
+      'Game:Leave',
+      `${username}/${player.name} left at ${characterLocation(player)}.`,
+    );
     this.game.playerManager.removePlayerFromGame(player);
     corpsesHeldDrop(player);
 

@@ -19,7 +19,7 @@ import { FestivalStat, Hostility } from '@lotr/interfaces';
 
 import { characterStatTotalsCalculate, isDead } from '@lotr/characters';
 import { isHoliday, npcGet } from '@lotr/content';
-import { consoleError } from '@lotr/logger';
+import { characterLocation, consoleError } from '@lotr/logger';
 import { rollInOneHundred, rngLootChooseWithReplacement } from '@lotr/rng';
 import { visibilityCalculateFOV } from '@lotr/visibility';
 import { aiBehaviorGet } from './airegistry';
@@ -313,52 +313,57 @@ export class Spawner implements ISpawner {
   // triggers on world slow ticks
   public npcTick(): void {
     this.npcs.forEach((npc) => {
-      if (
-        this.removeDeadNPCs &&
-        isDead(npc) &&
-        !this.replaceNPCDefs[npc.uuid]
-      ) {
-        this.removeNPC(npc);
-        return;
+      // one bad npc shouldn't skip the rest of the map
+      try {
+        this.tickNPC(npc);
+      } catch (e) {
+        consoleError(
+          'Spawner:NPCTick',
+          e,
+          `${npc.name} (${npc.npcId}) @ ${characterLocation(npc)}`,
+        );
       }
-
-      if (
-        !this.removeDeadNPCs &&
-        isDead(npc) &&
-        this.replaceNPCDefs[npc.uuid]
-      ) {
-        if (!this.replaceNPCTicks[npc.uuid]) {
-          this.mapState.removeNPC(npc);
-        }
-
-        let replaceNPCTicks = this.replaceNPCTicks[npc.uuid] ?? 0;
-        replaceNPCTicks += this.tickRate;
-        this.replaceNPCTicks[npc.uuid] = replaceNPCTicks;
-
-        if (replaceNPCTicks > this.respawnRate) {
-          const npcDef = this.replaceNPCDefs[npc.uuid];
-          this.removeNPC(npc);
-          this.createNPC({ npcDef });
-        }
-
-        return;
-      }
-
-      // if the spawner respects player knowledge (generally, monsters do), then we don't trigger unless a player is nearby
-      if (this.isNPCUnseen(npc)) return;
-
-      // expired effects come off before the ai acts on an npc that slept
-      if (this.sleepingNPCs.delete(npc.uuid)) {
-        effectsTick(npc);
-      }
-
-      this.npcAI[npc.uuid]!.tick();
-      this.npcAI[npc.uuid]!.mechanicTick();
     });
 
     if (this.npcs.length === 0 && this.removeWhenNoNPCs) {
       this.removeSelf();
     }
+  }
+
+  private tickNPC(npc: INPC): void {
+    if (this.removeDeadNPCs && isDead(npc) && !this.replaceNPCDefs[npc.uuid]) {
+      this.removeNPC(npc);
+      return;
+    }
+
+    if (!this.removeDeadNPCs && isDead(npc) && this.replaceNPCDefs[npc.uuid]) {
+      if (!this.replaceNPCTicks[npc.uuid]) {
+        this.mapState.removeNPC(npc);
+      }
+
+      let replaceNPCTicks = this.replaceNPCTicks[npc.uuid] ?? 0;
+      replaceNPCTicks += this.tickRate;
+      this.replaceNPCTicks[npc.uuid] = replaceNPCTicks;
+
+      if (replaceNPCTicks > this.respawnRate) {
+        const npcDef = this.replaceNPCDefs[npc.uuid];
+        this.removeNPC(npc);
+        this.createNPC({ npcDef });
+      }
+
+      return;
+    }
+
+    // if the spawner respects player knowledge (generally, monsters do), then we don't trigger unless a player is nearby
+    if (this.isNPCUnseen(npc)) return;
+
+    // expired effects come off before the ai acts on an npc that slept
+    if (this.sleepingNPCs.delete(npc.uuid)) {
+      effectsTick(npc);
+    }
+
+    this.npcAI[npc.uuid]!.tick();
+    this.npcAI[npc.uuid]!.mechanicTick();
   }
 
   public getNPCAI(npcUUID: string): IAI {

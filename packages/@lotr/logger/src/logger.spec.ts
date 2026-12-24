@@ -40,14 +40,10 @@ describe('Logger', () => {
       default: {
         createLogger: vi.fn(() => mockWinston),
         format: {
-          simple: vi.fn(() => 'simple-format'),
           combine: vi.fn(() => 'combined-format'),
           colorize: vi.fn(() => 'colorize-format'),
-        },
-        config: {
-          syslog: {
-            levels: { error: 0, warn: 1, info: 2, debug: 3 },
-          },
+          timestamp: vi.fn(() => 'timestamp-format'),
+          printf: vi.fn(() => 'printf-format'),
         },
         transports: {
           Console: vi.fn(() => ({})),
@@ -124,7 +120,19 @@ describe('Logger', () => {
       expect(Rollbar).toHaveBeenCalledWith({
         accessToken: token,
         captureUncaught: true,
+        codeVersion: undefined,
       });
+    });
+
+    it('should pass the code version to Rollbar', async () => {
+      const Rollbar = (await import('rollbar')).default;
+      const { initializeRollbar } = await import('./logger');
+
+      initializeRollbar('test-token', '1.2.3');
+
+      expect(Rollbar).toHaveBeenCalledWith(
+        expect.objectContaining({ codeVersion: '1.2.3' }),
+      );
     });
 
     it('should throw error if Rollbar is already initialized', async () => {
@@ -147,8 +155,6 @@ describe('Logger', () => {
       initializeWinston();
 
       expect(Winston.createLogger).toHaveBeenCalledWith({
-        format: 'simple-format',
-        levels: { error: 0, warn: 1, info: 2, debug: 3 },
         transports: [expect.any(Object)],
         exitOnError: expect.any(Function),
       });
@@ -208,6 +214,7 @@ describe('Logger', () => {
       consoleError('ERROR', error, 'extra');
 
       expect(mockRollbar.error).toHaveBeenCalledWith(error, {
+        tag: 'ERROR',
         args: ['extra'],
         context: ['test-context-1', 'test-context-2'],
       });
@@ -237,10 +244,88 @@ describe('Logger', () => {
       consoleError('ERROR', error);
 
       expect(mockRollbar.error).toHaveBeenCalledWith(error, {
+        tag: 'ERROR',
         args: [],
         context: ['map1:10,20|action1', 'map2:30,40|action2'],
       });
       expect(currentCrashContext).toHaveBeenCalled();
+    });
+  });
+
+  describe('Non-Error Values', () => {
+    it('should turn a thrown string into an Error', async () => {
+      const { toError } = await import('./logger');
+
+      expect(toError('boom').message).toBe('boom');
+    });
+
+    it('should turn undefined into an Error', async () => {
+      const { toError } = await import('./logger');
+
+      expect(toError(undefined).message).toBe('undefined');
+    });
+
+    it('should keep a real Error as is', async () => {
+      const { toError } = await import('./logger');
+      const error = new Error('real');
+
+      expect(toError(error)).toBe(error);
+    });
+
+    it('should report a rejected non-Error to rollbar', async () => {
+      const { initializeRollbar, consoleError } = await import('./logger');
+
+      initializeRollbar('test-token');
+      consoleError('ERROR', { code: 5 });
+
+      expect(mockRollbar.error.mock.calls[0][0].message).toBe('{ code: 5 }');
+    });
+  });
+
+  describe('Repeated Errors', () => {
+    it('should send a repeated error to rollbar once', async () => {
+      const { initializeRollbar, consoleError } = await import('./logger');
+
+      initializeRollbar('test-token');
+      const error = new Error('again');
+      consoleError('ERROR', error);
+      consoleError('ERROR', error, 'who');
+
+      expect(mockRollbar.error).toHaveBeenCalledTimes(1);
+      expect(consoleSpy.error).toHaveBeenLastCalledWith(
+        'ERROR',
+        'again (repeat 2)',
+        'who',
+      );
+    });
+
+    it('should report the same message from another tag', async () => {
+      const { initializeRollbar, consoleError } = await import('./logger');
+
+      initializeRollbar('test-token');
+      const error = new Error('again');
+      consoleError('ONE', error);
+      consoleError('TWO', error);
+
+      expect(mockRollbar.error).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe('Flushing', () => {
+    it('should resolve right away without rollbar', async () => {
+      const { errorsFlush } = await import('./logger');
+
+      await expect(errorsFlush()).resolves.toBeUndefined();
+    });
+
+    it('should wait for rollbar to finish sending', async () => {
+      const { initializeRollbar, errorsFlush } = await import('./logger');
+      mockRollbar.wait = vi.fn((done: () => void) => done());
+
+      initializeRollbar('test-token');
+      await errorsFlush();
+
+      expect(mockRollbar.wait).toHaveBeenCalled();
     });
   });
 

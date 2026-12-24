@@ -3,7 +3,7 @@ import {
   MacroCommand,
   worldPlayerMapStateRefresh,
   teleport,
-  playerSaveAll,
+  playerSaveAllInBackground,
 } from '@lotr/core';
 import type { IMacroCommandArgs, IPlayer } from '@lotr/interfaces';
 import type { Player } from '@lotr/db';
@@ -39,6 +39,6 @@ export class GMSend extends MacroCommand {
     teleport(this.game, target as Player, { x: +x, y: +y, map });
 
     worldPlayerMapStateRefresh(target as Player);
-    playerSaveAll();
+    playerSaveAllInBackground('GMSend');
   }
 }

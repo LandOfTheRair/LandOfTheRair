@@ -222,6 +222,7 @@ export function spellCastVFX(
     consoleError(
       'SpellManager',
       new Error(`Tried to cast invalid spell ${spell}.`),
+      `caster: ${caster?.name}`,
     );
     return;
   }
@@ -231,6 +232,7 @@ export function spellCastVFX(
     consoleError(
       'SpellManager',
       new Error(`Tried to ref invalid spell ${spell}.`),
+      `caster: ${caster?.name}`,
     );
     return;
   }
@@ -298,6 +300,7 @@ export function spellCast(
     consoleError(
       'SpellManager',
       new Error(`Tried to cast invalid spell ${spell}.`),
+      `caster: ${caster?.name}`,
     );
     return;
   }
@@ -307,6 +310,7 @@ export function spellCast(
     consoleError(
       'SpellManager',
       new Error(`Tried to ref invalid spell ${spell}.`),
+      `caster: ${caster?.name}`,
     );
     return;
   }

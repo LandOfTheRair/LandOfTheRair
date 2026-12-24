@@ -8,6 +8,7 @@ import type {
   IServerGame,
 } from '@lotr/interfaces';
 import { MessageType } from '@lotr/interfaces';
+import { consoleDebug } from '@lotr/logger';
 import { messageSendLogToRadius } from '@lotr/messages';
 
 // eslint-disable-next-line @typescript-eslint/consistent-type-imports
@@ -29,7 +30,9 @@ export class CrierBehavior implements IAIBehavior {
           async () =>
             'Hello, adventurer! I love yelling out helpful things, feel free to stick around!',
         );
-    } catch {}
+    } catch (e) {
+      consoleDebug('Crier', npc.name, e);
+    }
   }
 
   tick(game: IServerGame, npc: INPC) {

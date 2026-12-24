@@ -1,6 +1,7 @@
 import { syncBaseStatistics } from '@lotr/characters';
 import type { Player } from '@lotr/db';
 import { dbPlayerSave, dbPlayerSaveReformat, dbPlayersSave } from '@lotr/db';
+import { consoleError } from '@lotr/logger';
 import { worldPlayersAll } from '@lotr/world';
 
 export async function playerSave(player: Player): Promise<void> {
@@ -20,4 +21,13 @@ export async function playerSaveAll(): Promise<void> {
   });
 
   await dbPlayersSave(players);
+}
+
+// for callers that can't await the save, so a failure names where it came from
+export function playerSaveAllInBackground(source: string): void {
+  const count = worldPlayersAll().length;
+
+  playerSaveAll().catch((e) =>
+    consoleError(`PlayerSave:${source}`, e, `${count} players`),
+  );
 }

@@ -9,6 +9,7 @@ import {
   type INPC,
   type IServerGame,
 } from '@lotr/interfaces';
+import { consoleDebug } from '@lotr/logger';
 import { distanceFrom } from '@lotr/shared';
 import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { dynamicEventFestivalStart } from '@lotr/core';
@@ -81,7 +82,9 @@ export class EventPlannerBehavior implements IAIBehavior {
 
           return message;
         });
-    } catch {}
+    } catch (e) {
+      consoleDebug('EventPlanner', npc.name, e);
+    }
 
     allFestivals.forEach((festivalData) => {
       parser

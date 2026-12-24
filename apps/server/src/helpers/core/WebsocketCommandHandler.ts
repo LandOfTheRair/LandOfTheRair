@@ -1,7 +1,12 @@
 import type { IServerAction, IWebsocketCommandHandler } from '@lotr/interfaces';
 import { GameServerEvent, GameServerResponse } from '@lotr/interfaces';
 import { lobbyGetAccount } from '@lotr/lobby';
-import { consoleError, consoleLog, redactSecrets } from '@lotr/logger';
+import {
+  consoleError,
+  consoleLog,
+  consoleWarn,
+  redactSecrets,
+} from '@lotr/logger';
 import { ReflectiveInjector, resolveDependencies } from 'injection-js';
 import * as Actions from '../../actions';
 import { Game } from './Game';
@@ -84,11 +89,9 @@ export class WebsocketCommandHandler implements IWebsocketCommandHandler {
           GameServerEvent.Logout,
         ];
         if (!blacklistedActionsForLogging.includes(action.type)) {
-          console.error(
+          consoleWarn(
             'WSCmdHandler',
-            new Error(
-              `Not logged in and trying to do ${type} with ${JSON.stringify(data)}.`,
-            ),
+            `Not logged in and trying to do ${type} with ${JSON.stringify(redactSecrets(data))}.`,
           );
         }
         return;

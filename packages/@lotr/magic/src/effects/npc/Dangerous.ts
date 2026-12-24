@@ -6,6 +6,7 @@ import {
 } from '@lotr/core';
 import { dbLogEntryAdd } from '@lotr/db';
 import type { ICharacter, INPC } from '@lotr/interfaces';
+import { consoleError } from '@lotr/logger';
 import { Effect } from '../../effect';
 
 export class Dangerous extends Effect {
@@ -33,6 +34,6 @@ export class Dangerous extends Effect {
     );
     dbLogEntryAdd(`${(char as INPC).npcId} was killed at ${new Date()}.`, {
       anticipatedRespawn: anticipatedRespawn.toString(),
-    });
+    }).catch((e) => consoleError('Dangerous:KillLog', e));
   }
 }

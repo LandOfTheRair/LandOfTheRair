@@ -1,6 +1,7 @@
 import fs from 'fs-extra';
 
 import type { IItemDefinition, INPCDefinition } from '@lotr/interfaces';
+import { consoleWarn } from '@lotr/logger';
 
 export class ModDataRoute {
   static async setup(fastify: any) {
@@ -16,7 +17,7 @@ export class ModDataRoute {
 
     modsToLoad.forEach((modPath) => {
       if (!fs.existsSync(`content/mods/${modPath}.rairmod`)) {
-        console.error(
+        consoleWarn(
           'NET:Mods',
           `Mod "${modPath}" does not exist, skipping load step for HTTP API...`,
         );

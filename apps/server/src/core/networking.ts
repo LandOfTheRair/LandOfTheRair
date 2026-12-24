@@ -18,6 +18,7 @@ import { consoleError, consoleLog } from '@lotr/logger';
 import { rawJSONStringify } from '@lotr/shared';
 import * as WebSocket from 'ws';
 import * as HTTPRoutes from '../http';
+import { workerFatal } from './logging';
 
 // login and register carry the username being claimed, everything else acts as the socket's own account
 function isAuthAttempt(type: GameServerEvent): boolean {
@@ -39,7 +40,7 @@ export class WebsocketWorker {
     parentPort?.on('message', (msg) => {
       if (msg.__ready) {
         consoleLog('NET:Init', 'Starting API server...');
-        this.setup();
+        this.setup().catch((e) => workerFatal('NET:Setup', e));
         return;
       }
 
@@ -66,6 +67,20 @@ export class WebsocketWorker {
     // set up HTTP
     const app = fastify();
 
+    app.setErrorHandler(
+      (error: Error & { statusCode?: number }, req, reply) => {
+        if ((error.statusCode ?? 500) >= 500) {
+          consoleError(
+            'NET:HTTP',
+            error,
+            `${req.method} ${req.url.split('?')[0]}`,
+          );
+        }
+
+        reply.send(error);
+      },
+    );
+
     if (process.env.NODE_ENV === 'production') {
       app.register(rateLimit, {
         max: 10,
@@ -91,20 +106,10 @@ export class WebsocketWorker {
 
     await Promise.all(promises);
 
-    app.listen(
-      {
-        port: process.env.PORT ? +process.env.PORT : 6975,
-        host: process.env.BIND_ADDR || '127.0.0.1',
-      },
-      (err: any) => {
-        if (err) throw err;
-
-        consoleLog(
-          'NET:Ready',
-          `Started HTTP server on port ${process.env.PORT || 6975}.`,
-        );
-      },
-    );
+    const listening = app.listen({
+      port: process.env.PORT ? +process.env.PORT : 6975,
+      host: process.env.BIND_ADDR || '127.0.0.1',
+    });
 
     // set up WS
     const wsServer = new WebSocket.Server({
@@ -183,6 +188,12 @@ export class WebsocketWorker {
     });
 
     this.watchForDeadConnections();
+
+    await listening;
+    consoleLog(
+      'NET:Ready',
+      `Started HTTP server on port ${process.env.PORT || 6975}.`,
+    );
   }
 
   private watchForDeadConnections() {

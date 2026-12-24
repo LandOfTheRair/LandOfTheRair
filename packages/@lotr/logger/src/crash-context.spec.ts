@@ -40,7 +40,7 @@ describe('Crash Context', () => {
 
       expect(mockConsoleDebug).toHaveBeenCalledWith(
         'CrashContext',
-        'TestMap:10,20|test action',
+        '0|TestMap:10,20|test action',
       );
     });
 
@@ -65,7 +65,17 @@ describe('Crash Context', () => {
       logCrashContextEntry(mockCharacter, 'performed action');
 
       const context = currentCrashContext();
-      expect(context).toContain('TestMap:10,20|performed action');
+      expect(context).toContain('0|TestMap:10,20|performed action');
+    });
+
+    it('should prefix entries with the current tick', async () => {
+      const { logCrashContextEntry, currentCrashContext, setCrashContextTick } =
+        await import('./crash-context');
+
+      setCrashContextTick(42);
+      logCrashContextEntry(mockCharacter, 'acted');
+
+      expect(currentCrashContext()).toContain('42|TestMap:10,20|acted');
     });
 
     it('should format entry correctly with character position', async () => {
@@ -83,7 +93,7 @@ describe('Crash Context', () => {
       logCrashContextEntry(character, 'cast spell');
 
       const context = currentCrashContext();
-      expect(context).toContain('DungeonMap:150,200|cast spell');
+      expect(context).toContain('0|DungeonMap:150,200|cast spell');
     });
 
     it('should maintain order of entries', async () => {
@@ -155,9 +165,9 @@ describe('Crash Context', () => {
       });
 
       const context = currentCrashContext();
-      expect(context).toContain('Map1:0,0|action 0');
-      expect(context).toContain('Map2:999,999|action 1');
-      expect(context).toContain('Map3:-10,-20|action 2');
+      expect(context).toContain('0|Map1:0,0|action 0');
+      expect(context).toContain('0|Map2:999,999|action 1');
+      expect(context).toContain('0|Map3:-10,-20|action 2');
     });
 
     it('should handle special characters in action strings', async () => {
@@ -193,7 +203,7 @@ describe('Crash Context', () => {
 
       expect(mockConsoleDebug).toHaveBeenCalledWith(
         'CrashContext',
-        'TestMap:10,20|debug test action',
+        '0|TestMap:10,20|debug test action',
       );
     });
 
@@ -360,7 +370,7 @@ describe('Crash Context', () => {
       logCrashContextEntry(mockCharacter, '');
 
       const context = currentCrashContext();
-      expect(context).toContain('TestMap:10,20|');
+      expect(context).toContain('0|TestMap:10,20|');
     });
   });
 });
