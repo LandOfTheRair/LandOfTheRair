@@ -118,7 +118,7 @@ vi.mock('@lotr/content', () => {
     isShield: (item: any) => item?.itemClass === 'Shield',
     isWeapon: (item: any) => !!item?.isWeapon,
     itemCanGetBenefitsFrom: (_: unknown, item: any) => !item?.noBenefit,
-    itemCreate: (name: string) => ({
+    itemGet: (name: string) => ({
       name,
       encrustGive: { strikeEffect: { name: 'SpellEncrust', potency: 3 } },
     }),

@@ -3,7 +3,6 @@ import type {
   DamageArgs,
   ICharacter,
   IItemEffect,
-  IItemEncrust,
   IPlayer,
   IServerGame,
   ISimpleItem,
@@ -52,7 +51,7 @@ import {
   isShield,
   isWeapon,
   itemCanGetBenefitsFrom,
-  itemCreate,
+  itemGet,
   itemIsBroken,
   itemIsOwnedAndUnbroken,
   itemPropertiesGet,
@@ -1703,11 +1702,7 @@ function damagePhysicalAttackHandle(
 
   // if it has an encrust strike effect, we apply it
   if (encrustItem) {
-    const realEncrustItem = itemCreate(encrustItem);
-    const encrustGive: IItemEncrust | undefined = itemPropertyGet(
-      realEncrustItem,
-      'encrustGive',
-    );
+    const encrustGive = itemGet(encrustItem)?.encrustGive;
 
     if (encrustGive?.strikeEffect) {
       damagePhysicalItemEffectTry(
