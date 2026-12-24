@@ -568,6 +568,22 @@ describe('spellCast', () => {
     expect(me.spellCooldowns.Bolt).toBe(until);
   });
 
+  it('holds only the first target of a cast to the cooldown', () => {
+    s.spells.Bolt = spell({}, { cooldown: 30 });
+    const me = char('me');
+    const cast = (who: string, targetNumber: number) =>
+      spellCast(game, 'Bolt', me, char(who), {}, undefined, { targetNumber });
+
+    cast('one', 0);
+    cast('two', 1);
+    expect(s.log).not.toContain('me:That spell is still cooling down!');
+    expect(s.log.at(-1)).toMatchObject({ cast: 'me', t: 'two' });
+
+    s.log = [];
+    cast('one', 0);
+    expect(s.log).toEqual(['roll:100', 'me:That spell is still cooling down!']);
+  });
+
   it('stops when the chance roll fails', () => {
     s.rolls = [false];
     spellCast(game, 'Bolt', char('me'), char('you'));

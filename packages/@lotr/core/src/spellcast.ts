@@ -385,7 +385,9 @@ export function spellCast(
 
   // a weapon strike always sets a chance, even a guaranteed one, and is not a cast
   if (caster && override.chance === undefined) {
-    if (!spellCanCast(caster, spell)) {
+    // the first target of a cast starts the cooldown, which must not stop the rest
+    const isFirstTarget = !originalArgs?.targetNumber;
+    if (isFirstTarget && !spellCanCast(caster, spell)) {
       messageSendSimple(caster, 'That spell is still cooling down!');
       return;
     }

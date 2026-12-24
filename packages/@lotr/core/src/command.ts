@@ -543,7 +543,8 @@ export class SpellCommand extends SkillCommand {
     }
 
     // checked before the channel and the mp cost, which a cast on cooldown would waste
-    const isCast = args?.overrideEffect?.chance === undefined;
+    const isCast =
+      args?.overrideEffect?.chance === undefined && !args?.targetNumber;
     if (caster && isCast && !spellCanCast(caster, this.spellRef)) {
       messageSendSimple(caster, 'That spell is still cooling down!');
       return false;
