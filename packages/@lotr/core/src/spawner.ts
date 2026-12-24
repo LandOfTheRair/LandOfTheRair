@@ -512,15 +512,17 @@ export class Spawner implements ISpawner {
         foundCoordinates = { x, y };
       }
 
-      if (attempts++ > 100) {
-        consoleError(
-          'Spawner',
-          new Error(
-            `Could not place a creature at ${this.x}, ${this.y} - ${this.mapRef.name}`,
-          ),
-        );
-        break;
-      }
+      if (attempts++ > 100) break;
+    }
+
+    if (!foundCoordinates.x || !foundCoordinates.y) {
+      consoleError(
+        'Spawner',
+        new Error(
+          `Could not place a creature at ${this.x}, ${this.y} - ${this.mapRef.name}`,
+        ),
+      );
+      return null;
     }
 
     npc.x = foundCoordinates.x;
