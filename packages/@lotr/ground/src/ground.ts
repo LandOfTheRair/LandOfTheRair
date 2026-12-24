@@ -36,7 +36,6 @@ const groundEntities: Record<string, Ground> = {};
 
 const groundByMap: Record<string, IGround> = {};
 const saveableGround: Record<string, IGround> = {};
-const loadedSpawners: Record<string, ISerializableSpawner[]> = {};
 
 export function groundSettingsLoad() {
   const { saveTicks: settingSaveTicks, expireTicks: settingExpireTicks } =
@@ -67,7 +66,6 @@ export async function groundsPartyRemove(partyName: string): Promise<void> {
     delete groundEntities[groundName];
     delete saveableGround[groundName];
     delete groundByMap[groundName];
-    delete loadedSpawners[groundName];
 
     // a party member can leave or break the party while standing in its instance
     const state = worldGetMapAndState(groundName)?.state;
@@ -150,7 +148,9 @@ export async function groundLoad() {
     saveableGround[groundEntity.map] = groundStacksShare(
       groundByMap[groundEntity.map],
     );
-    loadedSpawners[groundEntity.map] = cloneDeep(groundEntity.spawners);
+    groundEntities[groundEntity.map].spawners = cloneDeep(
+      groundEntity.spawners,
+    );
   });
 }
 
@@ -165,25 +165,28 @@ async function groundsPersist(grounds: Ground[]): Promise<any> {
 }
 
 // get all serializable spawners for a map for their current state
-function groundSpawnersCollect(mapName: string): ISerializableSpawner[] {
+function groundSpawnersCollect(
+  mapName: string,
+): ISerializableSpawner[] | undefined {
   const state = worldGetMapAndState(mapName)?.state;
-  if (!state) return [];
+  if (!state) return undefined;
 
-  const spawners = sortBy(
+  return sortBy(
     state.getSerializableSpawners() ?? [],
     (s) => !s.areCreaturesDangerous,
   );
-
-  return spawners;
 }
 
 function groundSaveGet(mapName: string): Ground | undefined {
   const entity = groundEntities[mapName];
-  if (!entity) return undefined;
+  const spawners = groundSpawnersCollect(mapName);
+
+  // saving a map that is not running would keep an unused instance from expiring
+  if (!entity || !spawners) return undefined;
 
   entity.map = mapName;
   entity.ground = saveableGround[mapName] || {};
-  entity.spawners = groundSpawnersCollect(mapName) || [];
+  entity.spawners = spawners;
   return entity;
 }
 
@@ -331,7 +334,7 @@ export function groundTick(timer: LoggerTimer, activeMaps: string[]) {
 }
 
 export function groundMapSpawnersGet(mapName: string): ISerializableSpawner[] {
-  return loadedSpawners[mapName] || groundEntities[mapName]?.spawners || [];
+  return groundEntities[mapName]?.spawners ?? [];
 }
 
 export function groundAroundGet(
@@ -529,7 +532,6 @@ export async function groundRemove(mapName: string): Promise<void> {
 
   groundByMap[mapName] = {};
   saveableGround[mapName] = {};
-  loadedSpawners[mapName] = [];
   corpsesMapRemove(mapName);
 
   groundEntities[mapName] = new Ground();

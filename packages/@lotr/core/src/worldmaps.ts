@@ -73,6 +73,9 @@ const isLeavingMap: Record<string, boolean> = {};
 let totalSpawnersFromStart = 0;
 let uninitializedSpawners: ISpawner[] = [];
 
+// read when queued, since a ground save can overwrite the saved ticks before init
+const queuedSpawnerTicks = new Map<ISpawner, number>();
+
 export function worldMapNamesGet(): string[] {
   return mapNames;
 }
@@ -99,8 +102,22 @@ export function worldMapsLoadPercentageGet(): string {
   );
 }
 
+function worldMapSpawnerSavedTickGet(spawner: ISpawner): number | undefined {
+  return groundMapSpawnersGet(spawner.mapName).find(
+    (s) =>
+      spawner.pos.x === s.x &&
+      spawner.pos.y === s.y &&
+      spawner.spawnerName === s.name,
+  )?.currentTick;
+}
+
 function worldMapSpawnersQueue(spawners: ISpawner[]): void {
   totalSpawnersFromStart += spawners.length;
+
+  spawners.forEach((spawner) => {
+    const savedTick = worldMapSpawnerSavedTickGet(spawner);
+    if (savedTick !== undefined) queuedSpawnerTicks.set(spawner, savedTick);
+  });
 
   const isSpawnerImportant = (spawner: ISpawner) =>
     spawner.spawnerName.includes('Green NPC') || spawner.areCreaturesDangerous;
@@ -388,19 +405,14 @@ export function worldMapSpawnerTick(timer: LoggerTimer) {
 
   nextSpawners.forEach((spawner) => {
     try {
-      const oldSpawners = groundMapSpawnersGet(spawner.mapName);
-      const spawnerRef = oldSpawners.find(
-        (s) =>
-          spawner.pos.x === s.x &&
-          spawner.pos.y === s.y &&
-          spawner.spawnerName === s.name,
-      );
+      const savedTick = queuedSpawnerTicks.get(spawner);
+      queuedSpawnerTicks.delete(spawner);
 
-      spawner.setTick(spawnerRef?.currentTick ?? 0);
+      spawner.setTick(savedTick ?? 0);
       spawner.tryInitialSpawn();
 
       // after the initial spawn, which needs tick 0
-      if (!spawnerRef) spawner.desyncRespawnTimer();
+      if (savedTick === undefined) spawner.desyncRespawnTimer();
     } catch (e) {
       // a bad spawner shouldn't stall the rest of the queue
       consoleError(

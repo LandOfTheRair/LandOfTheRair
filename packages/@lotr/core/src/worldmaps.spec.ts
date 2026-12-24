@@ -341,6 +341,17 @@ describe('spawner queue', () => {
     expect(w.log).toEqual([]);
   });
 
+  it('keeps the saved tick it had when queued', () => {
+    m.worldMapsLoad(game, [{ name: 'Town', map: mapJson() }], timer);
+    w.groundSpawners['Town'] = [{ x: 1, y: 1, name: 'a', currentTick: 0 }];
+    w.states['Town'].allSpawners = [spawner('a')];
+    m.worldMapsInitAll();
+    w.groundSpawners['Town'] = [{ x: 1, y: 1, name: 'a', currentTick: 9 }];
+    w.log = [];
+    m.worldMapSpawnerTick(timer);
+    expect(w.log.slice(1)).toEqual(['setTick:a:0', 'spawn:a']);
+  });
+
   it('matches saved spawners on position and name', () => {
     m.worldMapsLoad(game, [{ name: 'Town', map: mapJson() }], timer);
     w.groundSpawners['Town'] = [

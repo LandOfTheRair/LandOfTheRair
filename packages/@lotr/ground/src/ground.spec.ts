@@ -202,6 +202,7 @@ describe('groundItemAdd', () => {
   });
 
   it('hands corpses to the corpse tracker but never saves them', async () => {
+    mapState('town');
     g.groundMapInit('town');
     g.groundItemAdd(
       'town',
@@ -215,6 +216,7 @@ describe('groundItemAdd', () => {
   });
 
   it('saves only owned or forced items, once per stack', async () => {
+    mapState('town');
     g.groundMapInit('town');
     g.groundItemAdd('town', 1, 1, makeItem('a'));
     g.groundItemAdd('town', 2, 2, makeItem('b', { mods: { owner: 'bob' } }));
@@ -231,6 +233,7 @@ describe('groundItemAdd', () => {
   });
 
   it('saves an unsaved stack once a saved item merges into it', async () => {
+    mapState('town');
     g.groundMapInit('town');
     g.groundItemAdd('town', 1, 1, makeItem('a', { name: 'rock' }));
     g.groundItemAdd('town', 1, 1, makeItem('b', { name: 'rock' }), true);
@@ -383,6 +386,7 @@ describe('groundItemRemove', () => {
   });
 
   it('drops a saved stack from the save only once it is empty', async () => {
+    mapState('town');
     g.groundMapInit('town');
     g.groundItemAdd('town', 1, 1, makeItem('a', { name: 'rock' }), true);
     g.groundItemAdd('town', 1, 1, makeItem('b', { name: 'rock' }), true);
@@ -402,6 +406,7 @@ describe('groundItemRemove', () => {
 
 describe('map entities', () => {
   it('creates an entity once, with an optional party', async () => {
+    mapState('dungeon-1');
     g.groundMapInit('dungeon-1', 'party');
     g.groundChestLoot('dungeon-1', 'Chest 1');
     g.groundMapInit('dungeon-1');
@@ -418,12 +423,14 @@ describe('map entities', () => {
   });
 
   it('leaves party unset without one', async () => {
+    mapState('town');
     g.groundMapInit('town');
     await g.groundSingleSave('town');
     expect(state.savedKeys[0]).not.toContain('partyName');
   });
 
   it('removes a map ground and starts it fresh', async () => {
+    mapState('town');
     g.groundMapInit('town');
     g.groundChestLoot('town', 'Chest 1');
     g.groundItemAdd('town', 1, 1, makeItem('a'), true);
@@ -439,6 +446,7 @@ describe('map entities', () => {
 
   it('removes every ground for a party and refreshes its players', async () => {
     mapState('dungeon-1');
+    mapState('dungeon-3');
     g.groundMapInit('dungeon-1', 'p1');
     g.groundMapInit('dungeon-2', 'p1');
     g.groundMapInit('dungeon-3', 'p2');
@@ -464,6 +472,9 @@ describe('saving', () => {
   });
 
   it('skips unclaimed dungeon instances', async () => {
+    mapState('town');
+    mapState('dungeon-1');
+    mapState('dungeon-2');
     g.groundMapInit('town');
     g.groundMapInit('dungeon-1');
     g.groundMapInit('dungeon-2', 'party');
@@ -471,7 +482,7 @@ describe('saving', () => {
     expect(lastSave().map((s) => s.map)).toEqual(['town', 'dungeon-2']);
   });
 
-  it('saves spawners with dangerous ones first', async () => {
+  it('saves running maps, with dangerous spawners first', async () => {
     mapState('town', {
       getSerializableSpawners: () => [
         { name: 'a', areCreaturesDangerous: false },
@@ -492,7 +503,7 @@ describe('saving', () => {
       'c',
     ]);
     expect(lastSave()[1].spawners).toEqual([]);
-    expect(lastSave()[2].spawners).toEqual([]);
+    expect(lastSave().map((s) => s.map)).toEqual(['town', 'cave']);
   });
 });
 
@@ -506,6 +517,7 @@ describe('groundLoad', () => {
   });
 
   it('restores entities, ground and spawners', async () => {
+    mapState('town');
     const spawners = [{ name: 's1' }];
     state.stored = [
       stored({
@@ -533,6 +545,7 @@ describe('groundLoad', () => {
   });
 
   it('fills in a missing party and chests', async () => {
+    mapState('town');
     state.stored = [stored({})];
     await g.groundLoad();
     await g.groundSingleSave('town');
@@ -540,6 +553,9 @@ describe('groundLoad', () => {
   });
 
   it('drops dungeon grounds saved over a day ago', async () => {
+    mapState('dungeon-old');
+    mapState('dungeon-new');
+    mapState('old-town');
     state.stored = [
       stored({
         map: 'dungeon-old',
@@ -599,6 +615,22 @@ describe('groundSpawnersBoost', () => {
 });
 
 describe('groundMapSpawnersGet', () => {
+  it('follows the running map once it saves', async () => {
+    state.stored = [{ map: 'town', spawners: [{ name: 'boot' }] }];
+    await g.groundLoad();
+    mapState('town', { getSerializableSpawners: () => [{ name: 'live' }] });
+    await g.groundSingleSave('town');
+    expect(g.groundMapSpawnersGet('town')).toEqual([{ name: 'live' }]);
+  });
+
+  it('does not save a loaded map that is not running', async () => {
+    state.stored = [{ map: 'town', spawners: [{ name: 'boot' }] }];
+    await g.groundLoad();
+    await g.groundAllSave();
+    expect(lastSave()).toEqual([]);
+    expect(g.groundMapSpawnersGet('town')).toEqual([{ name: 'boot' }]);
+  });
+
   it('falls back to the entity spawners, then nothing', async () => {
     mapState('town', { getSerializableSpawners: () => [{ name: 'live' }] });
     expect(g.groundMapSpawnersGet('town')).toEqual([]);
