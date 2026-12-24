@@ -25,7 +25,7 @@ export class PasswordCheckRoute {
       }
 
       const passwordMatches =
-        bcrypt.compareSync(password, account.password) ||
+        (await bcrypt.compare(password, account.password)) ||
         (account.temporaryPassword && account.temporaryPassword === password);
       if (!passwordMatches) {
         return res.code(400).send({ error: 'Incorrect password.' });

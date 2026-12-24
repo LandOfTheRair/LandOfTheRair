@@ -336,8 +336,11 @@ export interface IAccountDB extends IGameService {
   getAccount(username: string): Promise<IAccount | null>;
   createAccount(accountInfo: IAccount): Promise<IAccount | null>;
   simpleAccount(account: IAccount): Partial<IAccount>;
-  checkPassword(accountInfo: IAccount, account: IAccount): boolean;
-  checkPasswordString(account: IAccount, passwordCheck: string): boolean;
+  checkPassword(accountInfo: IAccount, account: IAccount): Promise<boolean>;
+  checkPasswordString(
+    account: IAccount,
+    passwordCheck: string,
+  ): Promise<boolean>;
   changePassword(account: IAccount, newPassword: string): Promise<void>;
 }
 

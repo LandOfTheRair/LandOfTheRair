@@ -82,7 +82,7 @@ export class AccountDB extends BaseService {
     merge(account, {
       username: accountInfo.username,
       email: accountInfo.email,
-      password: this.bcryptPassword(accountInfo.password as string),
+      password: await this.bcryptPassword(accountInfo.password as string),
     });
 
     await dbAccountSave(account);
@@ -102,29 +102,35 @@ export class AccountDB extends BaseService {
     ]);
   }
 
-  private bcryptPassword(password: string): string {
-    return bcrypt.hashSync(password, 10);
+  // the async bcrypt calls hash on the libuv pool, so the game loop keeps ticking
+  private bcryptPassword(password: string): Promise<string> {
+    return bcrypt.hash(password, 10);
   }
 
-  public checkPassword(accountInfo: IAccount, account: Account): boolean {
+  public async checkPassword(
+    accountInfo: IAccount,
+    account: Account,
+  ): Promise<boolean> {
+    const password = accountInfo.password as string;
+    if (await this.checkPasswordString(account, password)) return true;
+
     return (
-      this.checkPasswordString(account, accountInfo.password as string) ||
-      !!(
-        account.temporaryPassword &&
-        accountInfo.password === account.temporaryPassword
-      )
+      !!account.temporaryPassword && password === account.temporaryPassword
     );
   }
 
-  public checkPasswordString(account: Account, passwordCheck: string): boolean {
-    return bcrypt.compareSync(passwordCheck, account.password);
+  public checkPasswordString(
+    account: Account,
+    passwordCheck: string,
+  ): Promise<boolean> {
+    return bcrypt.compare(passwordCheck, account.password);
   }
 
   public async changePassword(
     account: Account,
     newPassword: string,
   ): Promise<void> {
-    account.password = this.bcryptPassword(newPassword);
+    account.password = await this.bcryptPassword(newPassword);
     await dbAccountSave(account);
   }
 }

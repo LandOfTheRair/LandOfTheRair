@@ -17,6 +17,10 @@ import { dynamicEventsForPlayerGet } from '@lotr/core';
 import { premiumExpirationCheck } from '@lotr/premium';
 import { isString } from 'lodash';
 import { consoleError, consoleLog } from '@lotr/logger';
+import {
+  loginAttemptsClear,
+  loginAttemptTry,
+} from '../../helpers/account/loginattempts';
 import { ServerAction } from '../../models/ServerAction';
 import { LogoutAction } from './logout';
 
@@ -53,9 +57,18 @@ export class LoginAction extends ServerAction {
       return { wasSuccess: false, message: 'Username not registered.' };
     }
 
-    if (!game.accountDB.checkPassword(data, account)) {
+    if (!loginAttemptTry(data.socketIp, data.username)) {
+      return {
+        wasSuccess: false,
+        message: 'Too many login attempts. Try again in a minute.',
+      };
+    }
+
+    if (!(await game.accountDB.checkPassword(data, account))) {
       return { wasSuccess: false, message: 'Incorrect password.' };
     }
+
+    loginAttemptsClear(data.socketIp, data.username);
 
     if (account.isBanned) {
       return { wasSuccess: false, message: 'You are banned.' };
