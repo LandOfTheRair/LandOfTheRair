@@ -48,7 +48,6 @@ import {
   heal,
   healToFull,
   isDead,
-  manaDamage,
   manaToFull,
   npcAttackDamageGet,
   npcTick,
@@ -388,7 +387,6 @@ export class DefaultAIBehavior implements IAI {
         `${npc.name}:B -> ${chosenSkillName} -> ${this.currentTarget.name}`,
       );
       skill.use(npc, this.currentTarget);
-      manaDamage(npc, skill.mpCost(npc));
 
       // move towards target w/ highest agro, or throw at them, or whatever
     } else if (this.highestAgro) {
@@ -408,7 +406,6 @@ export class DefaultAIBehavior implements IAI {
           `${npc.name}:M -> ${chosenSkillName} -> ${this.highestAgro.name}`,
         );
         skill.use(npc, this.highestAgro, opts);
-        manaDamage(npc, skill.mpCost(npc));
 
         // either move towards target
       } else {
