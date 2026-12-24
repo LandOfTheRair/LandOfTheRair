@@ -322,8 +322,9 @@ export function itemUseInSlot(
   }
 
   const totalOunces = ounces ?? 0;
+  // negative ounces never run out
   let shouldRemove =
-    totalOunces <= 0 &&
+    totalOunces === 0 &&
     (itemClass === ItemClass.Bottle ||
       itemClass === ItemClass.Food ||
       isUsableScroll ||

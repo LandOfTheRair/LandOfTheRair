@@ -548,12 +548,14 @@ describe('itemUseInSlot', () => {
     ]);
   });
 
-  it('keeps bottles with negative ounces quiet', () => {
+  it('never uses up a bottle with negative ounces', () => {
     t.defs.Bottle = { itemClass: ItemClass.Bottle, ounces: -1 };
     const player = makePlayer();
-    equip(player, makeItem('Bottle'));
+    const bottle = makeItem('Bottle');
+    equip(player, bottle);
     itemUseInSlot(game, player, slot, false);
-    expect(t.log).toEqual([{ slot, item: null }]);
+    expect(t.log).toEqual([]);
+    expect(bottle.mods.ounces).toBeUndefined();
   });
 
   it('succors after using a succor item', () => {
