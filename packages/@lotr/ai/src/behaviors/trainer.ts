@@ -36,6 +36,7 @@ import { worldPlayerGet } from '@lotr/world';
 import {
   characterPermanentStatGain,
   playerSkillTrain,
+  playerSkillTrainingBuy,
   playerExpGain,
   playerAncientLevelUpTry,
 } from '@lotr/characters';
@@ -282,15 +283,19 @@ export class TrainerBehavior implements IAIBehavior {
           settingGameGet('character', 'trainingCostGoldMultiplier') ?? 1;
         const totalCostWithMult = Math.floor(totalCost * costMult);
 
-        const coinsTaken = Math.floor(
+        const coinsUsable = Math.floor(
           Math.max(0, Math.min(heldValue, totalCostWithMult)),
         );
 
-        const skillTrainingGained = Math.floor(coinsTaken / costMult);
-
-        if (coinsTaken <= 0) return 'I cannot train you any more!';
-        if (isNaN(coinsTaken) || !coinsTaken) {
+        if (coinsUsable <= 0) return 'I cannot train you any more!';
+        if (isNaN(coinsUsable) || !coinsUsable) {
           return 'I cannot train you for some reason!';
+        }
+
+        const { gained: skillTrainingGained, coinsTaken } =
+          playerSkillTrainingBuy(coinsUsable, costMult);
+        if (skillTrainingGained <= 0) {
+          return 'That is not enough gold for me to teach you anything!';
         }
 
         playerSkillTrain(player, skill, skillTrainingGained);
@@ -307,7 +312,7 @@ export class TrainerBehavior implements IAIBehavior {
         playerExpGain(player, expGained);
 
         // if we ran out of gold, banish it
-        rightHand.mods.value -= coinsTaken;
+        rightHand.mods.value = heldValue - coinsTaken;
         if (rightHand.mods.value <= 0) {
           equipmentSlotSet(player, ItemSlot.RightHand, undefined);
         }

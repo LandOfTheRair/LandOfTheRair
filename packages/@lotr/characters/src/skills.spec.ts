@@ -8,6 +8,7 @@ import { achievementsCheckAll } from './achievements';
 import {
   getSkillLevel,
   playerSkillTrain,
+  playerSkillTrainingBuy,
   playerTradeskillGain,
 } from './skills';
 import { isDead } from './status';
@@ -240,5 +241,30 @@ describe('playerTradeskillGain', () => {
     vi.mocked(isDead).mockReturnValue(true);
     playerTradeskillGain(player, 'Alchemy' as Tradeskill, 1);
     expect(player.tradeskills).toEqual({});
+  });
+});
+
+describe('playerSkillTrainingBuy', () => {
+  it('takes only the coins that buy whole points', () => {
+    expect(playerSkillTrainingBuy(12, 5)).toEqual({
+      gained: 2,
+      coinsTaken: 10,
+    });
+    expect(playerSkillTrainingBuy(10, 5)).toEqual({
+      gained: 2,
+      coinsTaken: 10,
+    });
+    expect(playerSkillTrainingBuy(7, 1)).toEqual({ gained: 7, coinsTaken: 7 });
+  });
+
+  it('takes nothing when the coins buy no training', () => {
+    expect(playerSkillTrainingBuy(4, 5)).toEqual({ gained: 0, coinsTaken: 0 });
+  });
+
+  it('rounds the price of a fractional rate up', () => {
+    expect(playerSkillTrainingBuy(4, 1.5)).toEqual({
+      gained: 2,
+      coinsTaken: 3,
+    });
   });
 });

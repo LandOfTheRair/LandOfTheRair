@@ -22,6 +22,15 @@ export function getSkillLevel(character: ICharacter, skill: Skill) {
   );
 }
 
+// coins that would not buy a whole point of training are left with the player
+export function playerSkillTrainingBuy(
+  coins: number,
+  coinsPerPoint: number,
+): { gained: number; coinsTaken: number } {
+  const gained = Math.floor(coins / coinsPerPoint);
+  return { gained, coinsTaken: Math.ceil(gained * coinsPerPoint) };
+}
+
 export function playerSkillTrain(
   player: IPlayer,
   skill: Skill,
