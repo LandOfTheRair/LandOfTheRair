@@ -1,4 +1,4 @@
-import { itemGetMatchingName } from '@lotr/content';
+import { itemExists, itemGet, itemGetMatchingName } from '@lotr/content';
 import { SpellCommand, transmissionSendResponseToAccount } from '@lotr/core';
 import type {
   ICharacter,
@@ -62,6 +62,19 @@ export class ConjureSword extends SpellCommand {
         formattedChat,
       );
 
+      return;
+    }
+
+    // checked here, since the cast takes the MP before the spell can refuse
+    const conjuredName = `Conjured ${args.stringArgs}`;
+    const itemClass = itemExists(conjuredName)
+      ? itemGet(conjuredName)?.itemClass
+      : undefined;
+    const isWeapon = WeaponClasses.includes(itemClass as WeaponClass);
+    if (!isWeapon || itemClass === ItemClass.Shield) {
+      messageSendLogToPlayer(player, {
+        message: 'The ether churns at your request.',
+      });
       return;
     }
 
