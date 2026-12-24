@@ -9,6 +9,7 @@ import { groundItemAdd, groundItemsAtPositionGet } from '@lotr/ground';
 import {
   clamp,
   difference,
+  isString,
   maxBy,
   random,
   sample,
@@ -28,6 +29,7 @@ import type {
   IWorldMap,
   PhysicalAttackArgs,
   SoundEffect,
+  Rollable,
 } from '@lotr/interfaces';
 import {
   Allegiance,
@@ -91,6 +93,7 @@ export class DefaultAIBehavior implements IAI {
 
   private ticksSinceSeen: Record<string, number> = {};
   private chillTicks = 0;
+  private friendlySkills = { count: -1, hasAny: false };
 
   public get dialogParser() {
     return this.npc.dialogParser;
@@ -320,9 +323,11 @@ export class DefaultAIBehavior implements IAI {
 
     let isThrowing = false;
 
-    const rolledSkills = shuffle(
-      uniq(rngLootChooseWithReplacement(npc.usableSkills, 3)),
-    );
+    // with no target, only a skill for allies could be used
+    const canUseSkill = !!this.currentTarget || this.canBuffAllies();
+    const rolledSkills = canUseSkill
+      ? shuffle(uniq(rngLootChooseWithReplacement(npc.usableSkills, 3)))
+      : [];
 
     // pick a skill out of the ones we rolled
     rolledSkills.forEach((skill: string) => {
@@ -605,6 +610,22 @@ export class DefaultAIBehavior implements IAI {
       ],
       'result',
     );
+  }
+
+  // skills can be added to an npc later, so the answer is kept per skill count
+  private canBuffAllies(): boolean {
+    const skills: Array<Rollable | string> = this.npc.usableSkills;
+    if (this.friendlySkills.count === skills.length) {
+      return this.friendlySkills.hasAny;
+    }
+
+    const hasAny = skills.some(
+      (skill) =>
+        !!commandRegistryGet(isString(skill) ? skill : skill.result)
+          ?.targetsFriendly,
+    );
+    this.friendlySkills = { count: skills.length, hasAny };
+    return hasAny;
   }
 
   private findValidAllyInView(skillRef: SkillCommand): ICharacter | undefined {
