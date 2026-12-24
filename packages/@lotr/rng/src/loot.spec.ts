@@ -51,7 +51,7 @@ describe('rng loot', () => {
     expect(rngLootChooseWithReplacement(['a'])).toEqual(['with']);
     expect(rngLootChooseWithReplacement(['a'], 3)).toEqual(['with']);
     expect(rngLootChooseWithoutReplacement(['a'])).toEqual(['without']);
-    expect(rngLootChooseWithoutReplacement(['a'], 2)).toEqual(['without']);
+    expect(rngLootChooseWithoutReplacement(['a', 'b'], 2)).toEqual(['without']);
     expect(rngLootTryEachItem(['a'])).toEqual(['each']);
     expect(state.calls).toEqual([
       ['with', 1],
@@ -59,6 +59,20 @@ describe('rng loot', () => {
       ['without', 1],
       ['without', 2],
       ['each', 0],
+    ]);
+  });
+
+  it('never asks for more picks than the table can give', () => {
+    rngLootChooseWithoutReplacement(['a'], 3);
+    const table = [
+      { result: 'a', chance: 1 },
+      { result: 'b', chance: 1 },
+      { result: 'c', chance: 10 },
+    ];
+    rngLootChooseWithoutReplacement(table, 3, -2);
+    expect(state.calls).toEqual([
+      ['without', 1],
+      ['without', 1],
     ]);
   });
 

@@ -39,8 +39,12 @@ export function rngLootChooseWithoutReplacement(
   bonus = 0,
 ) {
   if (choices.length === 0) return [];
-  const table = new LootTable(rngLootApplyBonus(choices, bonus));
-  return table.chooseWithoutReplacement(number);
+  const withBonus = rngLootApplyBonus(choices, bonus);
+
+  // the table throws when asked for more than it can pick, and bad luck can take a chance to 0
+  const pickable = withBonus.filter((c) => isString(c) || c.chance > 0);
+  const table = new LootTable(withBonus);
+  return table.chooseWithoutReplacement(Math.min(number, pickable.length));
 }
 
 // try to drop each item in the loot table
