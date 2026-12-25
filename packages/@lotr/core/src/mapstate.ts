@@ -42,6 +42,7 @@ import {
   visibilityCanSeeThroughStealthOf,
   visibilityIsVisibleTo,
 } from '@lotr/visibility';
+import { mapScriptHandleEvent } from './mapscripts/run';
 import { playerFOVCalculate } from './playerfov';
 import { Spawner } from './spawner';
 import {
@@ -53,7 +54,6 @@ import {
 import {
   worldCharacterAdd,
   worldCharacterRemove,
-  worldMapScriptGet,
   worldPlayerStateGet,
 } from '@lotr/world';
 
@@ -1107,8 +1107,6 @@ export class MapState implements IMapState {
 
   // handle a map event
   public handleEvent(event: string, trigger: ICharacter): void {
-    worldMapScriptGet(this.map.name)?.handleEvent(this.game, event, {
-      trigger,
-    });
+    mapScriptHandleEvent(this.game, this.map, this, event, trigger);
   }
 }

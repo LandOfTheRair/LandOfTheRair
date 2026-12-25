@@ -12,6 +12,7 @@ import type {
   IItemDefinition,
   IMaterialSlotLayout,
   INPCDefinition,
+  IMapScriptData,
   INPCScript,
   IPremium,
   IQuest,
@@ -35,6 +36,7 @@ export const __AllContentDontUse: {
   items: Record<string, IItemDefinition>;
   npcs: Record<string, INPCDefinition>;
   npcScripts: Record<string, INPCScript>;
+  mapScripts: Record<string, IMapScriptData>;
   tradeskillRecipes: Record<string, IRecipe[]>;
   allRecipes: Record<string, IRecipe>;
   spawners: Record<string, ISpawnerData>;
@@ -82,6 +84,7 @@ export const __AllContentDontUse: {
   items: {},
   npcs: {},
   npcScripts: {},
+  mapScripts: {},
   tradeskillRecipes: {},
   allRecipes: {},
   spawners: {},

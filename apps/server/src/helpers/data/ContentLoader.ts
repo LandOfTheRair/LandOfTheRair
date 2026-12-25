@@ -17,6 +17,7 @@ import type {
   IAchievement,
   IClassTraitTree,
   INPCDefinition,
+  IMapScriptData,
   INPCScript,
   IQuest,
   IRecipe,
@@ -90,6 +91,7 @@ export class ContentLoader extends BaseService {
     this.loadItems();
     this.loadNPCs();
     this.loadNPCScripts();
+    this.loadMapScripts();
     this.loadRecipes();
     this.loadSpawners();
     this.loadQuests();
@@ -389,6 +391,27 @@ export class ContentLoader extends BaseService {
     });
 
     this.stage('npcScripts', npcScriptData);
+  }
+
+  private loadMapScripts() {
+    const mapScriptData: Record<string, IMapScriptData> = {};
+
+    [
+      ...this.loadContentJSON('map-scripts'),
+      ...this.game.modkitManager.modMapScripts,
+    ].forEach((script: IMapScriptData) => {
+      if (mapScriptData[script.name]) {
+        consoleWarn(
+          'ContentManager:LoadMapScripts',
+          `Duplicate Map Script ${script.name}, skipping...`,
+        );
+        return;
+      }
+
+      mapScriptData[script.name] = script;
+    });
+
+    this.stage('mapScripts', mapScriptData);
   }
 
   private loadRecipes() {

@@ -1,6 +1,7 @@
 import type { Rollable } from './building-blocks';
 import type { IDynamicEventMeta } from './dynamicevent';
 import type { IItemDefinition } from './item';
+import type { IMapScriptData } from './map';
 import type { INPCDefinition, INPCScript } from './npc';
 import type { IQuest } from './quest';
 import type { IRecipe } from './recipe';
@@ -23,4 +24,5 @@ export interface IModKit {
   quests: IQuest[];
   dialogs: INPCScript[];
   events: IDynamicEventMeta[];
+  mapScripts?: IMapScriptData[];
 }

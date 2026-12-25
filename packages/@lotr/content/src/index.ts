@@ -14,6 +14,7 @@ export * from './items.properties';
 export * from './items.upgrades';
 export * from './items.usability';
 export * from './npcs';
+export * from './mapscripts';
 export * from './npcscripts';
 export * from './quests';
 export * from './recipe';

@@ -14,11 +14,9 @@ import {
   groundSpawnersBoost,
 } from '@lotr/ground';
 import type {
-  IMapState,
   IPlayer,
   IServerGame,
   ISpawner,
-  IWorldMap,
 } from '@lotr/interfaces';
 import { ObjectType } from '@lotr/interfaces';
 import {
@@ -48,8 +46,8 @@ import {
   worldPlayerMapGet,
   worldPlayerMapRemove,
   worldPlayerMapSet,
-  worldMapScriptGet,
 } from '@lotr/world';
+import { mapScriptExists, mapScriptSetup } from './mapscripts/run';
 import { MapState } from './mapstate';
 import { playerRespawnPointReset } from './playerstatus';
 
@@ -148,17 +146,6 @@ function worldMapStateInit(mapName: string): void {
   worldMapSpawnersQueue(state.allSpawners);
 }
 
-function worldMapScriptSetup(
-  game: IServerGame,
-  map: IWorldMap,
-  mapState: IMapState,
-) {
-  if (!map.properties.script) return;
-
-  worldMapScriptGet(map.properties.script)!.setup(game, map, mapState);
-  worldMapScriptGet(map.properties.script)!.events(game, map, mapState);
-}
-
 function worldMapCreate(game: IServerGame, mapName: string, mapJson: any) {
   consoleDebug('WorldManager', `Creating map ${mapName}`);
 
@@ -170,7 +157,7 @@ function worldMapCreate(game: IServerGame, mapName: string, mapJson: any) {
     if (mapRef) {
       const state = new MapState(game, mapRef);
       worldMapStateSet(mapName, state);
-      worldMapScriptSetup(game, mapRef, state);
+      mapScriptSetup(game, mapRef, state);
     }
   } catch (e) {
     consoleError('WorldManager:CreateMap', e, mapName);
@@ -207,7 +194,7 @@ function worldMapInstanceCreate(
 
   const state = new MapState(game, instanceRef);
   worldMapStateSet(mapName, state);
-  worldMapScriptSetup(game, instanceRef, state);
+  mapScriptSetup(game, instanceRef, state);
   worldMapStateInit(mapName);
 }
 
@@ -495,6 +482,15 @@ export function worldMapsLoad(
   timer: LoggerTimer,
 ): void {
   loadedMaps.forEach(({ name, map }) => {
+    if (map.properties.script && !mapScriptExists(map.properties.script)) {
+      consoleError(
+        'MapLoading',
+        new Error(
+          `Map ${name} references script ${map.properties.script} which does not exist!`,
+        ),
+      );
+    }
+
     if (worldMapIsDungeon(name)) {
       instancedMapPrototypes[name] = map;
       return;
@@ -505,14 +501,5 @@ export function worldMapsLoad(
     worldMapCreate(game, name, map);
     timer.stopTimer('createmap-' + name);
     mapNames.push(name);
-
-    if (map.properties.script && !worldMapScriptGet(map.properties.script)) {
-      consoleError(
-        'MapLoading',
-        new Error(
-          `Map ${name} references script ${map.properties.script} which does not exist!`,
-        ),
-      );
-    }
   });
 }

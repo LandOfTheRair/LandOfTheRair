@@ -3,6 +3,7 @@ import { Injectable } from 'injection-js';
 
 import type {
   IItemDefinition,
+  IMapScriptData,
   IModKit,
   INPCDefinition,
   INPCScript,
@@ -24,6 +25,7 @@ export class ModKitManager extends BaseService {
   private mapDrops: Array<{ mapName: string; drops: Rollable[] }> = [];
   private regionDrops: Array<{ regionName: string; drops: Rollable[] }> = [];
   private npcScripts: INPCScript[] = [];
+  private mapScripts: IMapScriptData[] = [];
   private quests: IQuest[] = [];
   private recipes: IRecipe[] = [];
 
@@ -52,6 +54,10 @@ export class ModKitManager extends BaseService {
 
   public get modNPCScripts(): INPCScript[] {
     return this.npcScripts;
+  }
+
+  public get modMapScripts(): IMapScriptData[] {
+    return this.mapScripts;
   }
 
   public get modQuests(): IQuest[] {
@@ -143,6 +149,7 @@ export class ModKitManager extends BaseService {
       drops: Rollable[];
     }> = [];
     const loadDialogs: INPCScript[] = [];
+    const loadMapScripts: IMapScriptData[] = [];
     const loadQuests: IQuest[] = [];
     const loadRecipes: IRecipe[] = [];
 
@@ -237,6 +244,21 @@ export class ModKitManager extends BaseService {
       loadDialogs.push(dialog);
     });
 
+    (mod.mapScripts ?? []).forEach((script) => {
+      if (this.isLoaded('mapScript', script.name)) {
+        consoleWarn(
+          'ModKit:Loader',
+          `Map Script ${script.name} already exists, skipping...`,
+        );
+        failedLoad = true;
+        return;
+      }
+
+      this.markLoaded('mapScript', script.name);
+
+      loadMapScripts.push(script);
+    });
+
     // items that cannot be deduped
     mod.drops.forEach((drop) => {
       loadDrops.push(drop);
@@ -278,6 +300,7 @@ export class ModKitManager extends BaseService {
     this.spawners.push(...loadSpawners);
     this.items.push(...loadItems);
     this.npcScripts.push(...loadDialogs);
+    this.mapScripts.push(...loadMapScripts);
     this.quests.push(...loadQuests);
     this.recipes.push(...loadRecipes);
   }

@@ -55,6 +55,12 @@ vi.mock('@lotr/characters', () => ({
 vi.mock('@lotr/content', () => ({
   coreRNGDungeonConfig: () => ({ dungeonConfigs: [{ name: 'Ether' }] }),
 }));
+vi.mock('./mapscripts/run', () => ({
+  mapScriptExists: (name: string) => !!w.scripts[name],
+  mapScriptSetup: (_: unknown, map: any) => {
+    if (map.properties.script) w.log.push(`script:${map.name}`);
+  },
+}));
 vi.mock('@lotr/effects', () => ({
   hasEffect: (_: unknown, name: string) => w.effects.has(name),
 }));
@@ -107,7 +113,6 @@ vi.mock('@lotr/world', () => ({
   worldMapRemove: (name: string) => {
     delete w.maps[name];
   },
-  worldMapScriptGet: (name: string) => w.scripts[name],
   worldMapStateAll: () => Object.values(w.states),
   worldMapStateGet: (name: string) => w.states[name],
   worldMapStateRemove: (name: string) => {
@@ -186,27 +191,25 @@ beforeEach(async () => {
 
 describe('worldMapsLoad', () => {
   it('creates normal maps, keeps dungeons as prototypes and runs scripts', () => {
-    const setup = vi.fn();
-    const events = vi.fn();
-    w.scripts['Script'] = { setup, events };
+    w.scripts['Script'] = {};
     m.worldMapsLoad(
       game,
       [
         { name: 'Town', map: mapJson({ script: 'Script' }) },
-        { name: 'Dungeon1', map: mapJson() },
+        { name: 'Dungeon1', map: mapJson({ script: 'Gone' }) },
         { name: 'Field', map: mapJson({ script: 'Missing' }) },
       ],
       timer,
     );
     expect(m.worldMapNamesGet()).toEqual(['Town', 'Field']);
     expect(Object.keys(w.states)).toEqual(['Town', 'Field']);
-    expect(setup).toHaveBeenCalledWith(game, w.maps['Town'], w.states['Town']);
-    expect(events).toHaveBeenCalledWith(game, w.maps['Town'], w.states['Town']);
     expect(w.log).toEqual([
       'groundInit:Town:undefined',
-      'groundInit:Field:undefined',
-      "error:WorldManager:CreateMap:Cannot read properties of undefined (reading 'setup')",
+      'script:Town',
+      'error:MapLoading:Map Dungeon1 references script Gone which does not exist!',
       'error:MapLoading:Map Field references script Missing which does not exist!',
+      'groundInit:Field:undefined',
+      'script:Field',
     ]);
   });
 

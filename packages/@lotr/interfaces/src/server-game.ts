@@ -5,7 +5,12 @@ import type { ICharacter } from './character';
 import type { IGround, IGroundItem } from './ground';
 import type { IItemDefinition, ISimpleItem } from './item';
 import type { ItemClass } from './itemtypes';
-import type { IMapData, IMapProperties, ObjectType } from './map';
+import type {
+  IMapData,
+  IMapProperties,
+  IMapScriptData,
+  ObjectType,
+} from './map';
 import type { INPC, INPCDefinition, INPCScript } from './npc';
 import type { IPlayer } from './player';
 import type { IPosition } from './position';
@@ -320,6 +325,7 @@ export interface IModKitManager extends IGameService {
     drops: Rollable[];
   }>;
   readonly modNPCScripts: INPCScript[];
+  readonly modMapScripts: IMapScriptData[];
   readonly modQuests: IQuest[];
   readonly modRecipes: IRecipe[];
   readonly loadMods: string[];

@@ -18,8 +18,6 @@ export class RisanMinesScript implements IMapScript {
 
   setup() {}
 
-  events() {}
-
   handleEvent(
     game: IServerGame,
     event: string,

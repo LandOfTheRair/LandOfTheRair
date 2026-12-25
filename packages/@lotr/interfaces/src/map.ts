@@ -130,10 +130,38 @@ export interface IMapScript {
   name: string;
 
   setup: (game: any, map: any, mapState: any) => void;
-  events: (game: any, map: any, mapState: any) => void;
   handleEvent: (
     game: any,
     event: string,
     { trigger }: { trigger: ICharacter },
   ) => void;
+}
+
+export enum MapScriptActionType {
+  Message = 'message',
+  OpenDoors = 'openDoors',
+  CloseDoors = 'closeDoors',
+}
+
+export interface IMapScriptAction {
+  type: MapScriptActionType;
+  message?: string;
+
+  // interactable names, for the door actions
+  doors?: string[];
+}
+
+export interface IMapScriptChest {
+  interactable: string;
+  gold?: number;
+  items: string[];
+  randomItems?: { choices: string[]; count: number };
+}
+
+export interface IMapScriptData {
+  // matches the map's script property
+  name: string;
+  chests: IMapScriptChest[];
+  darkness: Array<{ x: number; y: number }>;
+  events: Array<{ event: string; actions: IMapScriptAction[] }>;
 }
