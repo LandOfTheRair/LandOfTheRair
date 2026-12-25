@@ -3,11 +3,10 @@ import type { Parser } from 'muud';
 import type {
   IAIBehavior,
   IBinderBehavior,
-  IDialogChatAction,
   INPC,
   IServerGame,
 } from '@lotr/interfaces';
-import { GameServerResponse, ItemClass, ItemSlot } from '@lotr/interfaces';
+import { ItemClass, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import {
@@ -15,8 +14,8 @@ import {
   itemPropertyGet,
   itemPropertySet,
 } from '@lotr/content';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { achievementEarn } from '@lotr/characters';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class BinderBehavior implements IAIBehavior {
   init(
@@ -36,23 +35,10 @@ export class BinderBehavior implements IAIBehavior {
 
         const message = `Greetings, ${player.name}! I am he who can BIND items to thee.`;
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [
-            { text: 'Bind', action: 'bind' },
-            { text: 'No thanks!', action: 'noop' },
-          ],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          { text: 'Bind', action: 'bind' },
+          { text: 'No thanks!', action: 'noop' },
+        ]);
 
         return 'Hello!';
       });

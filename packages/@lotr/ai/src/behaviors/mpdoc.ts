@@ -2,13 +2,12 @@ import type { Parser } from 'muud';
 
 import type {
   IAIBehavior,
-  IDialogChatAction,
   IMPDocBehavior,
   INPC,
   IPlayer,
   IServerGame,
 } from '@lotr/interfaces';
-import { GameServerResponse, ItemSlot, Stat } from '@lotr/interfaces';
+import { ItemSlot, Stat } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import {
@@ -18,7 +17,7 @@ import {
   characterPermanentStatGain,
 } from '@lotr/characters';
 import { settingClassConfigGet, settingGameGet } from '@lotr/content';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class MPDocBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser, behavior: IMPDocBehavior) {
@@ -52,23 +51,10 @@ export class MPDocBehavior implements IAIBehavior {
         const message = `${player.name}, greet! Am exiled scientist of Rys descent.
         Taught forbidden arts of increase magic force. Interest? Hold gold, ask TEACH.`;
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [
-            { text: 'Teach me', action: 'teach' },
-            { text: 'Leave', action: 'noop' },
-          ],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          { text: 'Teach me', action: 'teach' },
+          { text: 'Leave', action: 'noop' },
+        ]);
 
         return message;
       });

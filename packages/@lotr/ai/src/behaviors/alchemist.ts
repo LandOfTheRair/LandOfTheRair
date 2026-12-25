@@ -3,20 +3,19 @@ import type { Parser } from 'muud';
 import type {
   IAIBehavior,
   IAlchemistBehavior,
-  IDialogChatAction,
   INPC,
   IPlayer,
   IServerGame,
 } from '@lotr/interfaces';
-import { GameServerResponse, ItemSlot, LearnedSpell } from '@lotr/interfaces';
+import { ItemSlot, LearnedSpell } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { forceSpellLearnStatus, hasLearned } from '@lotr/characters';
 import { itemIsOwnedBy, itemPropertiesGet, itemSetOwner } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { premiumMaxAlchemistOz } from '@lotr/premium';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class AlchemistBehavior implements IAIBehavior {
   init(
@@ -54,20 +53,7 @@ export class AlchemistBehavior implements IAIBehavior {
           options.unshift({ text: 'Teach me about Alchemy', action: 'teach' });
         }
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options,
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, options);
 
         return message;
       });

@@ -1,20 +1,14 @@
 import { sample } from 'lodash';
 import type { Parser } from 'muud';
 
-import type {
-  IAIBehavior,
-  IDialogChatAction,
-  INPC,
-  IPlayer,
-  IServerGame,
-} from '@lotr/interfaces';
-import { GameServerResponse, ItemSlot } from '@lotr/interfaces';
+import type { IAIBehavior, INPC, IPlayer, IServerGame } from '@lotr/interfaces';
+import { ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { inventoryRemoveItemsFromSackByUUID } from '@lotr/inventory';
 import { itemCreate } from '@lotr/content';
 import { equipmentSlotSet } from '@lotr/equipment';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class ThanksgivingFoodBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -31,23 +25,10 @@ export class ThanksgivingFoodBehavior implements IAIBehavior {
         I can reward you with a cornucopia of sorts, just bring me four crimson leaves, six apples, and five ears of corn.
         Ask me about a CORNUCOPIA when you're ready!`;
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [
-            { text: 'A cornucopia?', action: 'cornucopia' },
-            { text: 'Nope', action: 'noop' },
-          ],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          { text: 'A cornucopia?', action: 'cornucopia' },
+          { text: 'Nope', action: 'noop' },
+        ]);
 
         return message;
       });

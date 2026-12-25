@@ -2,24 +2,18 @@ import type { Parser } from 'muud';
 
 import type {
   IAIBehavior,
-  IDialogChatAction,
   IMagicianBehavior,
   INPC,
   IPlayer,
   IServerGame,
 } from '@lotr/interfaces';
-import {
-  GameServerResponse,
-  ItemClass,
-  ItemSlot,
-  LearnedSpell,
-} from '@lotr/interfaces';
+import { ItemClass, ItemSlot, LearnedSpell } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { forceSpellLearnStatus, hasLearned } from '@lotr/characters';
 import { itemPropertiesGet } from '@lotr/content';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { equipmentSlotSet } from '@lotr/equipment';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class MagicianBehavior implements IAIBehavior {
   init(
@@ -52,20 +46,7 @@ export class MagicianBehavior implements IAIBehavior {
           });
         }
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options,
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, options);
 
         return message;
       });

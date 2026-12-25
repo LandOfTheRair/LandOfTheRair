@@ -2,17 +2,14 @@ import type { Parser } from 'muud';
 
 import type {
   IAIBehavior,
-  IDialogChatAction,
   INPC,
   IPlayer,
   IServerGame,
   ISpoilerLogger,
 } from '@lotr/interfaces';
 import { rngDungeonSpoilerLogGet } from '@lotr/content';
-import { GameServerResponse } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
-
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class SpoilerLoggerBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser, behavior: ISpoilerLogger) {
@@ -42,20 +39,9 @@ export class SpoilerLoggerBehavior implements IAIBehavior {
 
         messages.push(...visibleLogs.map((x) => `• ${x.message}`));
 
-        const formattedChat: IDialogChatAction = {
-          message: messages.join('<br>'),
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [{ text: 'Thanks', action: 'noop' }],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, messages.join('<br>'), [
+          { text: 'Thanks', action: 'noop' },
+        ]);
 
         return messages;
       });

@@ -2,16 +2,14 @@ import { getStat } from '@lotr/characters';
 import { isHoliday } from '@lotr/content';
 import type {
   IDialogChatAction,
-  IDialogChatActionOption,
   IDialogChatRequirement,
   INPC,
   IPlayer,
   Stat,
 } from '@lotr/interfaces';
-import { GameServerResponse } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { template } from 'lodash';
+import { dialogSendNPCMessageToPlayer } from '../dialog';
 import type { IActionResult } from './result';
 
 // check if the player meets the requirement for the dialog option
@@ -42,34 +40,15 @@ export function dialogActionChatHandle(
     return { messages: ['Please come closer.'], shouldContinue: false };
   }
 
-  const formattedChat: IDialogChatAction = {
-    message: template(action.message)(player),
-    displayTitle: npc.name,
-    displayNPCName: npc.name,
-    displayNPCSprite: npc.sprite,
-    displayNPCUUID: npc.uuid,
-    options: (action.options || [])
-      .map((x) => {
-        if (
-          x.requirement &&
-          !dialogActionRequirementMeets(player, x.requirement)
-        ) {
-          return null;
-        }
+  const message = template(action.message)(player);
+  const options = (action.options || [])
+    .filter(
+      (x) =>
+        !x.requirement || dialogActionRequirementMeets(player, x.requirement),
+    )
+    .map((x) => ({ text: template(x.text)(player), action: x.action }));
 
-        return {
-          text: template(x.text)(player),
-          action: x.action,
-        };
-      })
-      .filter(Boolean) as IDialogChatActionOption[],
-  };
+  dialogSendNPCMessageToPlayer(player, npc, message, options);
 
-  transmissionSendResponseToAccount(
-    player.username,
-    GameServerResponse.DialogChat,
-    formattedChat,
-  );
-
-  return { messages: [formattedChat.message], shouldContinue: true };
+  return { messages: [message], shouldContinue: true };
 }

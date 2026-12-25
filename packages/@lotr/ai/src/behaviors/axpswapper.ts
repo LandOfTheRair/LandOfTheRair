@@ -3,16 +3,14 @@ import type { Parser } from 'muud';
 import type {
   IAIBehavior,
   IAXPSwapper,
-  IDialogChatAction,
   INPC,
   IPlayer,
   IServerGame,
 } from '@lotr/interfaces';
-import { GameServerResponse } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { settingGameGet } from '@lotr/content';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class AXPSwapperBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser, behavior: IAXPSwapper) {
@@ -34,26 +32,13 @@ export class AXPSwapperBehavior implements IAIBehavior {
         I can provide you with a way to become more powerful, at the cost of killing more powerful creatures.
         Just tell me if you want to SWAP.`;
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [
-            {
-              text: `Swap to ${player.gainingAXP ? 'normal experience' : 'ancient experience'}`,
-              action: 'swap',
-            },
-            { text: 'Leave', action: 'noop' },
-          ],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          {
+            text: `Swap to ${player.gainingAXP ? 'normal experience' : 'ancient experience'}`,
+            action: 'swap',
+          },
+          { text: 'Leave', action: 'noop' },
+        ]);
 
         return message;
       });

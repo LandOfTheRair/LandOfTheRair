@@ -1,4 +1,4 @@
-import { playerRestore } from '@lotr/core';
+import { dialogSendNPCMessageToPlayer, playerRestore } from '@lotr/core';
 import { teleport } from '@lotr/core';
 import { groundItemsGet } from '@lotr/ground';
 import {
@@ -8,7 +8,6 @@ import {
 } from '@lotr/exp';
 import type {
   IAIBehavior,
-  IDialogChatAction,
   INPC,
   IPlayer,
   IServerGame,
@@ -29,7 +28,6 @@ import { settingClassConfigGet, settingGameGet } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { consoleError } from '@lotr/logger';
 import { distanceFrom } from '@lotr/shared';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { worldGetMapAndState } from '@lotr/world';
 import { messageSendSimple } from '@lotr/messages';
 import { worldPlayerGet } from '@lotr/world';
@@ -138,19 +136,11 @@ export class TrainerBehavior implements IAIBehavior {
             options.unshift({ text: 'Can you recall me?', action: 'recall' });
           }
 
-          const formattedChat: IDialogChatAction = {
-            message: `I cannot train you, ${player.name}.`,
-            displayTitle: npc.name,
-            displayNPCName: npc.name,
-            displayNPCSprite: npc.sprite,
-            displayNPCUUID: npc.uuid,
+          dialogSendNPCMessageToPlayer(
+            player,
+            npc,
+            `I cannot train you, ${player.name}.`,
             options,
-          };
-
-          transmissionSendResponseToAccount(
-            player.username,
-            GameServerResponse.DialogChat,
-            formattedChat,
           );
 
           return `I cannot train you, ${player.name}.`;

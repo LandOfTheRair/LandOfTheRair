@@ -2,7 +2,6 @@ import type { Parser } from 'muud';
 
 import type {
   IAIBehavior,
-  IDialogChatAction,
   IEncrusterBehavior,
   INPC,
   IPlayer,
@@ -31,8 +30,8 @@ import {
   itemRequirementsMerge,
 } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { equipmentSlotSet } from '@lotr/equipment';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class EncrusterBehavior implements IAIBehavior {
   init(
@@ -70,20 +69,7 @@ export class EncrusterBehavior implements IAIBehavior {
           });
         }
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options,
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, options);
 
         return message;
       });

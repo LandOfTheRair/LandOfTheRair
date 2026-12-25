@@ -2,17 +2,16 @@ import type { Parser } from 'muud';
 
 import type {
   IAIBehavior,
-  IDialogChatAction,
   IItemModderBehavior,
   INPC,
   IServerGame,
 } from '@lotr/interfaces';
-import { GameServerResponse, ItemSlot } from '@lotr/interfaces';
+import { ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { itemIsOwnedBy, itemPropertyGet } from '@lotr/content';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { equipmentSlotSet } from '@lotr/equipment';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class ItemModderBehavior implements IAIBehavior {
   init(
@@ -33,23 +32,10 @@ export class ItemModderBehavior implements IAIBehavior {
         const message = `Greetings, ${player.name}! I am he who can tweak your items.
         Just tell me one of these things and I can tell you more: PRONE.`;
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [
-            { text: 'Prone?', action: 'prone' },
-            { text: 'Leave', action: 'noop' },
-          ],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          { text: 'Prone?', action: 'prone' },
+          { text: 'Leave', action: 'noop' },
+        ]);
 
         return message;
       });
@@ -87,20 +73,9 @@ export class ItemModderBehavior implements IAIBehavior {
         const message = `Yes! I can remove proning from your item. Bring me two of the same weapon;
         I'll take the one in your left hand, and remove proning from the right.`;
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [{ text: 'Got it', action: 'noop' }],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          { text: 'Got it', action: 'noop' },
+        ]);
 
         return message;
       });

@@ -2,20 +2,19 @@ import type { Parser } from 'muud';
 
 import type {
   IAIBehavior,
-  IDialogChatAction,
   INPC,
   IPlayer,
   IServerGame,
   ISmithBehavior,
 } from '@lotr/interfaces';
-import { GameServerResponse, ItemSlot, LearnedSpell } from '@lotr/interfaces';
+import { ItemSlot, LearnedSpell } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { forceSpellLearnStatus, hasLearned } from '@lotr/characters';
 import { settingGameGet } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import { premiumSmithMaxRepair } from '@lotr/premium';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export function smithRepairCost(
   baseCost: number,
@@ -60,20 +59,7 @@ export class SmithBehavior implements IAIBehavior {
           });
         }
 
-        const formattedChat: IDialogChatAction = {
-          message: text,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options,
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, text, options);
 
         return text;
       });

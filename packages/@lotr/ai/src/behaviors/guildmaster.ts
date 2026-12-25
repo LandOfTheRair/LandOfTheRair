@@ -2,7 +2,6 @@ import type { Parser } from 'muud';
 
 import type {
   IAIBehavior,
-  IDialogChatAction,
   INPC,
   IPlayer,
   IServerGame,
@@ -14,8 +13,8 @@ import { distanceFrom } from '@lotr/shared';
 import { coreSettings } from '@lotr/content';
 import { gainCurrency, hasCurrency, loseCurrency } from '@lotr/currency';
 import { consoleError } from '@lotr/logger';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { guildCreate } from '@lotr/guilds';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class GuildmasterBehavior implements IAIBehavior {
   init(
@@ -50,20 +49,7 @@ export class GuildmasterBehavior implements IAIBehavior {
           { text: 'Leave', action: 'noop' },
         ];
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options,
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, options);
 
         return message;
       });
@@ -90,20 +76,7 @@ export class GuildmasterBehavior implements IAIBehavior {
           { text: 'Leave', action: 'noop' },
         ];
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options,
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, options);
 
         return message;
       });
@@ -201,20 +174,7 @@ export class GuildmasterBehavior implements IAIBehavior {
 
         const options = [{ text: 'Leave', action: 'noop' }];
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options,
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, options);
 
         return message;
       });

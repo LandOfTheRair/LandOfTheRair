@@ -3,17 +3,11 @@ import type { Parser } from 'muud';
 import type {
   ArmorClass,
   IAIBehavior,
-  IDialogChatAction,
   INPC,
   IPlayer,
   IServerGame,
 } from '@lotr/interfaces';
-import {
-  ArmorClasses,
-  GameServerResponse,
-  ItemClass,
-  ItemSlot,
-} from '@lotr/interfaces';
+import { ArmorClasses, ItemClass, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import {
@@ -26,8 +20,8 @@ import {
   itemUpgrade,
   itemRequirementsMerge,
 } from '@lotr/content';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { equipmentSlotSet } from '@lotr/equipment';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class FurUpgraderBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -44,23 +38,10 @@ export class FurUpgraderBehavior implements IAIBehavior {
         Oh, don't mind me, I just look like a yeti because I took one of their furs and got a bit too much.
         Anyway, I can pad your armor with FUR and make it easier for you to survive in the cold too!`;
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [
-            { text: 'Any fur?', action: 'fur' },
-            { text: 'Leave', action: 'noop' },
-          ],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          { text: 'Any fur?', action: 'fur' },
+          { text: 'Leave', action: 'noop' },
+        ]);
 
         return message;
       });
@@ -79,23 +60,10 @@ export class FurUpgraderBehavior implements IAIBehavior {
         You should know what that means, 'cause I sure don't. Want to DO IT?
         Hold your fur in your left hand and your armor in your right.`;
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [
-            { text: 'Do it', action: 'do it' },
-            { text: 'Leave', action: 'noop' },
-          ],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          { text: 'Do it', action: 'do it' },
+          { text: 'Leave', action: 'noop' },
+        ]);
 
         return message;
       });

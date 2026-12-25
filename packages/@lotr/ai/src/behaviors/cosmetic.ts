@@ -4,23 +4,17 @@ import type { Parser } from 'muud';
 import type {
   IAIBehavior,
   ICosmeticsBehavior,
-  IDialogChatAction,
   INPC,
   IServerGame,
 } from '@lotr/interfaces';
-import {
-  GameServerResponse,
-  ItemClass,
-  ItemSlot,
-  SilverPurchase,
-} from '@lotr/interfaces';
+import { ItemClass, ItemSlot, SilverPurchase } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { itemPropertyGet, itemPropertySet, itemCreate } from '@lotr/content';
 import { lobbyGetAccount } from '@lotr/lobby';
 import { getSilverCosmetics, premiumCosmeticTake } from '@lotr/premium';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { equipmentSlotSet } from '@lotr/equipment';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class CosmeticBehavior implements IAIBehavior {
   init(
@@ -44,25 +38,12 @@ export class CosmeticBehavior implements IAIBehavior {
         Alternatively, leave your left hand empty and I can EXTRACT a cosmetic - but not all cosmetics are extractable!
         Finally, I can take from your SILVER cosmetics and give those to you.`;
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [
-            { text: 'Imbue', action: 'imbue' },
-            { text: 'Extract', action: 'extract' },
-            { text: 'Silver', action: 'silver' },
-            { text: 'Leave', action: 'noop' },
-          ],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          { text: 'Imbue', action: 'imbue' },
+          { text: 'Extract', action: 'extract' },
+          { text: 'Silver', action: 'silver' },
+          { text: 'Leave', action: 'noop' },
+        ]);
 
         return message;
       });
@@ -164,20 +145,10 @@ export class CosmeticBehavior implements IAIBehavior {
           });
         });
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [...options, { text: 'Leave', action: 'noop' }],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          ...options,
+          { text: 'Leave', action: 'noop' },
+        ]);
 
         return message;
       });

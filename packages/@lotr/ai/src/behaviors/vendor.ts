@@ -2,7 +2,6 @@ import { uniq } from 'lodash';
 
 import type {
   IAIBehavior,
-  IDialogChatAction,
   INPC,
   IPlayer,
   IServerGame,
@@ -21,13 +20,13 @@ import type { Parser } from 'muud';
 
 import { itemGet, itemPropertyGet } from '@lotr/content';
 import { consoleError } from '@lotr/logger';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import {
   inventoryCanSellItem,
   inventoryItemValue,
   inventoryRemoveItemsFromSackByUUID,
   inventorySellItem,
 } from '@lotr/inventory';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class VendorBehavior implements IAIBehavior {
   private formattedVendorItems: ISimpleItem[] = [];
@@ -153,23 +152,10 @@ export class VendorBehavior implements IAIBehavior {
             player.items.sack.items.map((x) => itemPropertyGet(x, 'itemClass')),
           ).sort() as string[];
 
-          const formattedChat: IDialogChatAction = {
-            message,
-            displayTitle: npc.name,
-            displayNPCName: npc.name,
-            displayNPCSprite: npc.sprite,
-            displayNPCUUID: npc.uuid,
-            options: [
-              ...options.map((x) => ({ text: x, action: `sellall ${x}` })),
-              { text: 'Nothing', action: 'noop' },
-            ],
-          };
-
-          transmissionSendResponseToAccount(
-            player.username,
-            GameServerResponse.DialogChat,
-            formattedChat,
-          );
+          dialogSendNPCMessageToPlayer(player, npc, message, [
+            ...options.map((x) => ({ text: x, action: `sellall ${x}` })),
+            { text: 'Nothing', action: 'noop' },
+          ]);
 
           return message;
         }

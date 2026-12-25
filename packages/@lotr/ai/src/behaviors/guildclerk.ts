@@ -2,7 +2,6 @@ import type { Parser } from 'muud';
 
 import type {
   IAIBehavior,
-  IDialogChatAction,
   INPC,
   IServerGame,
   IUpgraderBehavior,
@@ -11,12 +10,12 @@ import { Currency, GameServerResponse } from '@lotr/interfaces';
 import { cleanNumber, distanceFrom } from '@lotr/shared';
 
 import { getCurrency } from '@lotr/currency';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import {
   guildByIdGet,
   guildTreasuryAdd,
   guildTreasuryRemove,
 } from '@lotr/guilds';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class GuildClerkBehavior implements IAIBehavior {
   init(
@@ -46,20 +45,7 @@ export class GuildClerkBehavior implements IAIBehavior {
           { text: 'Leave', action: 'noop' },
         ];
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options,
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, options);
 
         return message;
       });
@@ -86,20 +72,7 @@ export class GuildClerkBehavior implements IAIBehavior {
           { text: 'Leave', action: 'noop' },
         ];
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options,
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, options);
 
         return message;
       });

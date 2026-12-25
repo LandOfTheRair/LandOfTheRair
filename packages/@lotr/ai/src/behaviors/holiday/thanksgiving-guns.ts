@@ -4,22 +4,20 @@ import type { Parser } from 'muud';
 import type {
   IAIBehavior,
   ICharacter,
-  IDialogChatAction,
   INPC,
   IPlayer,
   IServerGame,
 } from '@lotr/interfaces';
-import { Currency, GameServerResponse, ItemSlot } from '@lotr/interfaces';
+import { Currency, ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { gainCurrency } from '@lotr/currency';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { worldGetMapAndState } from '@lotr/world';
 import { messageSendLogToPlayer, messageSendPrivate } from '@lotr/messages';
 import { worldPlayerGet } from '@lotr/world';
 import { itemCreate } from '@lotr/content';
 import { equipmentSlotSet } from '@lotr/equipment';
-import { npcDieFake } from '@lotr/core';
+import { dialogSendNPCMessageToPlayer, npcDieFake } from '@lotr/core';
 
 export class ThanksgivingGunsBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -174,23 +172,10 @@ export class ThanksgivingGunsBehavior implements IAIBehavior {
         const message = `Want a chance to upgrade your weak Mark-I Blunderbuss?
         Want a BlunderBOSS? Participate in my TARGET PRACTICE and I'll reward you with a better gun!`;
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [
-            { text: 'I can be a blunder boss?', action: 'target practice' },
-            { text: 'Nope', action: 'noop' },
-          ],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          { text: 'I can be a blunder boss?', action: 'target practice' },
+          { text: 'Nope', action: 'noop' },
+        ]);
 
         return message;
       });
@@ -207,23 +192,10 @@ export class ThanksgivingGunsBehavior implements IAIBehavior {
         Hit all 10 correct targets, and talk to me afterwards, holding your old blunderbuss, to get a new one!
         You still get tokens if you don't, though! Just tell me when you want to START!`;
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [
-            { text: 'Start!', action: 'start' },
-            { text: 'Nope', action: 'noop' },
-          ],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          { text: 'Start!', action: 'start' },
+          { text: 'Nope', action: 'noop' },
+        ]);
 
         return message;
       });

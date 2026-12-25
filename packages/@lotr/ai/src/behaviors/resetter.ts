@@ -2,17 +2,16 @@ import type { Parser } from 'muud';
 
 import type {
   IAIBehavior,
-  IDialogChatAction,
   INPC,
   IResetterBehavior,
   IServerGame,
 } from '@lotr/interfaces';
-import { GameServerResponse, ItemSlot } from '@lotr/interfaces';
+import { ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { itemIsOwnedBy } from '@lotr/content';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { characterRecalculateEverything } from '@lotr/equipment';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class ResetterBehavior implements IAIBehavior {
   init(
@@ -33,23 +32,10 @@ export class ResetterBehavior implements IAIBehavior {
         const message = `Greetings, ${player.name}! Can RESET items! Back to brand new.
         Irreversible. All upgrades gone.`;
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [
-            { text: 'Reset my item', action: 'reset' },
-            { text: 'Leave', action: 'noop' },
-          ],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          { text: 'Reset my item', action: 'reset' },
+          { text: 'Leave', action: 'noop' },
+        ]);
 
         return message;
       });
@@ -65,23 +51,10 @@ export class ResetterBehavior implements IAIBehavior {
 
         const message = 'Are you sure? YES?';
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [
-            { text: 'Yes, reset my item', action: 'yes' },
-            { text: 'Leave', action: 'noop' },
-          ],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          { text: 'Yes, reset my item', action: 'yes' },
+          { text: 'Leave', action: 'noop' },
+        ]);
 
         return message;
       });

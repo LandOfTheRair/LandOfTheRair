@@ -3,16 +3,14 @@ import type { Parser } from 'muud';
 import type {
   IAIBehavior,
   IBufferBehavior,
-  IDialogChatAction,
   INPC,
   IServerGame,
 } from '@lotr/interfaces';
-import { GameServerResponse } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
 
 import { settingGameGet } from '@lotr/content';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { effectAdd } from '@lotr/effects-engine';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class BufferBehavior implements IAIBehavior {
   init(
@@ -43,26 +41,13 @@ export class BufferBehavior implements IAIBehavior {
         const message = `Greetings, ${player.name}! It is I who can grant unto thee some temporary relief.
         Just tell me one of these spells, and I'll fix you right up: ${allBuffs}.`;
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [
-            ...buffs.map((buff: string) => ({
-              text: buff,
-              action: buff.toLowerCase(),
-            })),
-            { text: 'Leave', action: 'noop' },
-          ],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          ...buffs.map((buff: string) => ({
+            text: buff,
+            action: buff.toLowerCase(),
+          })),
+          { text: 'Leave', action: 'noop' },
+        ]);
 
         return message;
       });

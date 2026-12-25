@@ -1,10 +1,9 @@
 import type { Player } from '@lotr/db';
-import { teleport } from '@lotr/core';
+import { dialogSendNPCMessageToPlayer, teleport } from '@lotr/core';
 import type { Parser } from 'muud';
 
 import type {
   IAIBehavior,
-  IDialogChatAction,
   INPC,
   IPlayer,
   IServerGame,
@@ -17,9 +16,8 @@ import {
   itemCreate,
   rngDungeonRandomItemGet,
 } from '@lotr/content';
-import { GameServerResponse, ItemSlot } from '@lotr/interfaces';
+import { ItemSlot } from '@lotr/interfaces';
 import { distanceFrom } from '@lotr/shared';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { achievementEarn } from '@lotr/characters';
 import { equipmentSlotSet } from '@lotr/equipment';
 
@@ -53,29 +51,16 @@ export class TreasureClaimerBehavior implements IAIBehavior {
         const message =
           '[The pylon urges you to grasp at your desired treasure.]';
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options: [
-            {
-              text: 'The breastplate -- I want new armor',
-              action: 'take armor',
-            },
-            { text: 'The sword -- I want a new weapon', action: 'take weapon' },
-            { text: 'The ring -- I want new jewelry', action: 'take jewelry' },
-            { text: 'The gem -- I want an encrustable', action: 'take gem' },
-            { text: 'Take nothing', action: 'noop' },
-          ],
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, [
+          {
+            text: 'The breastplate -- I want new armor',
+            action: 'take armor',
+          },
+          { text: 'The sword -- I want a new weapon', action: 'take weapon' },
+          { text: 'The ring -- I want new jewelry', action: 'take jewelry' },
+          { text: 'The gem -- I want an encrustable', action: 'take gem' },
+          { text: 'Take nothing', action: 'noop' },
+        ]);
 
         return '[The pylon urges you to grasp at your desired treasure - TAKE a WEAPON, ARMOR, JEWELRY, or GEM.]';
       });

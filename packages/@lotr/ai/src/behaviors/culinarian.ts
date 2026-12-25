@@ -3,7 +3,6 @@ import type { Parser } from 'muud';
 import type {
   IAIBehavior,
   ICulinarianBehavior,
-  IDialogChatAction,
   INPC,
   IPlayer,
   IServerGame,
@@ -20,8 +19,8 @@ import { distanceFrom, foodTextFor } from '@lotr/shared';
 import { forceSpellLearnStatus, hasLearned } from '@lotr/characters';
 import { itemGet, itemPropertiesGet, itemPropertyGet } from '@lotr/content';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
 import { messageSendSimple } from '@lotr/messages';
+import { dialogSendNPCMessageToPlayer } from '@lotr/core';
 
 export class CulinarianBehavior implements IAIBehavior {
   init(
@@ -59,20 +58,7 @@ export class CulinarianBehavior implements IAIBehavior {
           });
         }
 
-        const formattedChat: IDialogChatAction = {
-          message,
-          displayTitle: npc.name,
-          displayNPCName: npc.name,
-          displayNPCSprite: npc.sprite,
-          displayNPCUUID: npc.uuid,
-          options,
-        };
-
-        transmissionSendResponseToAccount(
-          player.username,
-          GameServerResponse.DialogChat,
-          formattedChat,
-        );
+        dialogSendNPCMessageToPlayer(player, npc, message, options);
 
         return message;
       });

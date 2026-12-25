@@ -13,10 +13,6 @@ export function dialogSendNPCMessageToPlayer(
   message: string,
   options: IDialogChatActionOption[] = [{ text: 'Leave', action: 'noop' }],
 ): void {
-  if (options.length === 0) {
-    options = [{ text: 'Leave', action: 'noop' }];
-  }
-
   const formattedChat: IDialogChatAction = {
     message,
     displayTitle: npc.name,

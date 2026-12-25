@@ -3,16 +3,16 @@ import type { Parser } from 'muud';
 import { hasCurrency, loseCurrency } from '@lotr/currency';
 import {
   Currency,
-  GameServerResponse,
   type IAIBehavior,
-  type IDialogChatAction,
   type INPC,
   type IServerGame,
 } from '@lotr/interfaces';
 import { consoleDebug } from '@lotr/logger';
 import { distanceFrom } from '@lotr/shared';
-import { transmissionSendResponseToAccount } from '@lotr/transmission';
-import { dynamicEventFestivalStart } from '@lotr/core';
+import {
+  dialogSendNPCMessageToPlayer,
+  dynamicEventFestivalStart,
+} from '@lotr/core';
 
 export class EventPlannerBehavior implements IAIBehavior {
   init(game: IServerGame, npc: INPC, parser: Parser) {
@@ -59,26 +59,13 @@ export class EventPlannerBehavior implements IAIBehavior {
           const message = `Glub glub (That's snailese for 'hello, adventurer')!
           Glub glub (That's snailese for 'can I help you with your finances')?`;
 
-          const formattedChat: IDialogChatAction = {
-            message,
-            displayTitle: npc.name,
-            displayNPCName: npc.name,
-            displayNPCSprite: npc.sprite,
-            displayNPCUUID: npc.uuid,
-            options: [
-              ...allFestivals.map((festivalData) => ({
-                text: `${festivalData.name} (${festivalData.cost.toLocaleString()}g)`,
-                action: festivalData.action,
-              })),
-              { text: 'Leave', action: 'noop' },
-            ],
-          };
-
-          transmissionSendResponseToAccount(
-            player.username,
-            GameServerResponse.DialogChat,
-            formattedChat,
-          );
+          dialogSendNPCMessageToPlayer(player, npc, message, [
+            ...allFestivals.map((festivalData) => ({
+              text: `${festivalData.name} (${festivalData.cost.toLocaleString()}g)`,
+              action: festivalData.action,
+            })),
+            { text: 'Leave', action: 'noop' },
+          ]);
 
           return message;
         });
