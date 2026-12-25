@@ -1,3 +1,71 @@
+## [2.11.2](https://github.com/landoftherair/lotr2/compare/v2.11.1...v2.11.2) (2026-12-25)
+
+
+### Bug Fixes
+
+* **agro:** reset agro in many more cases ([b956c54](https://github.com/landoftherair/lotr2/commit/b956c54a65db5c91552c9439f805624c42539a5f))
+* **combat:** dead defenders need not have effects applied to them ([bbaabb2](https://github.com/landoftherair/lotr2/commit/bbaabb26a142553c6f272f3e40224e481a890437))
+* **combat:** healing should not contribute to npc violence ([3f46af1](https://github.com/landoftherair/lotr2/commit/3f46af105088b5396e8e4eac95a2306b8aa0e3a8))
+* **combat:** lower number of item creations per combat substantially ([ff12457](https://github.com/landoftherair/lotr2/commit/ff12457bdaa556a3306dcaf56e7d4a17994c1d6b))
+* **combat:** weapons that cast spells should not give skill for it ([655fbac](https://github.com/landoftherair/lotr2/commit/655fbac1322df0747a43ecdc2c284ba36c2f8ae3))
+* **core:** fix tick speed of game / delays causing things to slow down ([b96b67a](https://github.com/landoftherair/lotr2/commit/b96b67af4902a5a6420e9d2b05842b5299eba8ac))
+* **core:** make it so item stat order doesn't matter for sums ([bf33f13](https://github.com/landoftherair/lotr2/commit/bf33f1368d12abb71746695b32783337367f9efa))
+* **core:** make luck bonus matter agian... whoops! ([c65686d](https://github.com/landoftherair/lotr2/commit/c65686d6fa24a7039e6dd5338b3b89e7e8f1e8f2))
+* **core:** npcs killing npcs and giving rep should not cause system errors ([eca520b](https://github.com/landoftherair/lotr2/commit/eca520bd11ca2c8be5e747a2f89edbdbdb507ecf))
+* **core:** password logins are async rather than sync ([f2938de](https://github.com/landoftherair/lotr2/commit/f2938de77d2b754fda690d21ee595a4a8f060f7f))
+* **core:** prevent char list corruption with better busy tracking ([e17f56f](https://github.com/landoftherair/lotr2/commit/e17f56f577142b260010b08b27021839406e6c30))
+* **core:** rolls that are 100% now always succeed ([6a695ac](https://github.com/landoftherair/lotr2/commit/6a695aca6739700595190bfe3c66b164055517ba))
+* **db:** more database indexes ([4690d6a](https://github.com/landoftherair/lotr2/commit/4690d6a11a72722308d94c5af9d738a01cfb6e02))
+* **event:** fix thanksgiving turkey shoot event ([14ea471](https://github.com/landoftherair/lotr2/commit/14ea471b34eb1f551fb3a48c71b9f3b9629fe4f5))
+* **events:** always set cooldowns on events ([5b541f6](https://github.com/landoftherair/lotr2/commit/5b541f6db508dcd464bfa42805166e7e3e128cf7))
+* **gm:** blocking game should be a permanent thing, only fixed by a restart ([a725c8d](https://github.com/landoftherair/lotr2/commit/a725c8d4bee8ea39a9082a9a54e611306bd31f9c))
+* **ground:** only do a deep clone for items that are uniquely landing on the ground ([e4aca78](https://github.com/landoftherair/lotr2/commit/e4aca78d2c01558bca04ca9649e0a8b7815caf32))
+* **ground:** save treasure chests and party names for maps that need them ([fa4200a](https://github.com/landoftherair/lotr2/commit/fa4200a8970d1f053659dec577e215919e079440))
+* **guild:** guild kick/disband works correctly for accounts with multiple guilds, whoops ([0e7cb0f](https://github.com/landoftherair/lotr2/commit/0e7cb0f038231b5afd2e2b3dab617b22093b398a))
+* **guild:** guilds refund cost if they fail to create ([b23080f](https://github.com/landoftherair/lotr2/commit/b23080f53fcb66dc09924800a237d286d8c6dca6))
+* **item:** empty boxes should disappear when used ([8322f83](https://github.com/landoftherair/lotr2/commit/8322f8324fee233e5e7497e3876731fee6aaf73c))
+* **item:** fix endless vials being filled with other things ([1fe8ea6](https://github.com/landoftherair/lotr2/commit/1fe8ea6d1f0eca53e860cab0375c0959aa96f591))
+* **item:** negative ounces actually do not run out ([2051847](https://github.com/landoftherair/lotr2/commit/20518473e17d8a8b2bcf0936a9b23ecc604313da))
+* **items:** can't write or apply with items that can't be used ([e67494f](https://github.com/landoftherair/lotr2/commit/e67494f3f27f35c67d83c6ec796743dffd632eca))
+* **loot:** drop pool should do replacement correctly ([4a8b760](https://github.com/landoftherair/lotr2/commit/4a8b760ab39b649bb2492033bfcd43df8d859b28))
+* **loot:** without replacement should work correctly for loot picking ([7971d64](https://github.com/landoftherair/lotr2/commit/7971d6426bc362da2b3afab8b66c51d50dbfcf15))
+* **mug:** cannot be done from a distance ([efad590](https://github.com/landoftherair/lotr2/commit/efad5906cc560d8de9444bb37045c9556b26ddb9))
+* **net:** actually have ban work as expected ([7da7845](https://github.com/landoftherair/lotr2/commit/7da78455778c85320adccd30d08fbe836abb1d75))
+* **net:** actually use rate limiter ([fdd1116](https://github.com/landoftherair/lotr2/commit/fdd1116d5495e4979f8edf65c97eba505670d64b))
+* **net:** allow connections to have better tracking on concurrency ([4187a6b](https://github.com/landoftherair/lotr2/commit/4187a6b4ee579b3c3d042e087b854f3e7eb83361))
+* **net:** disallow reserved names as usernames + clean up some web work ([3a4452b](https://github.com/landoftherair/lotr2/commit/3a4452bbfca9d7fb8ade90f4cb27fc6889e2ddbb))
+* **net:** max payload size for clients to prevent flooded buffers ([39c9e79](https://github.com/landoftherair/lotr2/commit/39c9e79eaac09decde9a44b88ac6798c3c788ff9))
+* **net:** random clients cannot send gm commands over socket ([d866784](https://github.com/landoftherair/lotr2/commit/d866784c482cc5342e4f810de2a19446803637af))
+* **net:** store ips correctly on login ([de97b33](https://github.com/landoftherair/lotr2/commit/de97b339fb85c2b1db436c5f8e6249ab2740b87b))
+* **npc:** clean up extra cycles spent on target checking ([a251564](https://github.com/landoftherair/lotr2/commit/a251564cc5bb2251c604838639a141709cc47f01))
+* **npc:** clear old agro when it's gone for long enough ([808b6f7](https://github.com/landoftherair/lotr2/commit/808b6f7a524eab0f07785b6e13580416c89bd025))
+* **npc:** npcs no longer double-lose MP ([ba3f29b](https://github.com/landoftherair/lotr2/commit/ba3f29bbaec94f272f65db3b539dd801288e1ea8))
+* **npc:** npcs that die fakely also reset agro ([330f662](https://github.com/landoftherair/lotr2/commit/330f662285f9a92feac51dae20e07609cbf68262))
+* **npc:** npcs will no longer drink a potion if they're dead ([6bfb4db](https://github.com/landoftherair/lotr2/commit/6bfb4dbe9bfa4d71d198d3b20943fc86b1670aeb))
+* **npc:** npcs will now reject coin if you can't pay them enough to get training ([516dc2a](https://github.com/landoftherair/lotr2/commit/516dc2a89d1fcd706fe6c7523e788502806e994c))
+* **npc:** re-path NPCs that go off the path for whatever reason ([bf9e518](https://github.com/landoftherair/lotr2/commit/bf9e518d095e4c26dce5d0bd08578bca28186c80))
+* **npc:** reset sedgwick/ranata triggers if they get to 100% hp ([c08202b](https://github.com/landoftherair/lotr2/commit/c08202bed4097dfc404b0fe586f5aa3ce0c470d3))
+* **npc:** sedgwick/ranata will not fire multiple ai ticks of things at once if they're phased multiple times at once ([34cb90f](https://github.com/landoftherair/lotr2/commit/34cb90f75c6b6d037df55007bdd58c32ae8180e4))
+* **npc:** smith should always charge at least 100 gold ([fa9b517](https://github.com/landoftherair/lotr2/commit/fa9b5170dcf9bb990610105f70922d154fe3e02c))
+* **player:** if no skill cast, don't unflag skills/flag other skills ([f6b4330](https://github.com/landoftherair/lotr2/commit/f6b4330822770173425537f7f81a30a5758b72aa))
+* **skill:** skills should not give 0 gains, in a lot of cases ([5924eda](https://github.com/landoftherair/lotr2/commit/5924eda03dbee306e32511b3e2e532014fb9cfcd))
+* **spawner:** fix elite spawning so they spawn more frequently ([25219f9](https://github.com/landoftherair/lotr2/commit/25219f96bcf43c60baa56609f3fadff703664a32))
+* **spawner:** fix npc leashing ([f8ecbb8](https://github.com/landoftherair/lotr2/commit/f8ecbb8b0ce2c9ac4083489fca828a2a617f2b53))
+* **spell:** chain heal picks lowest health next, rather than random ([6233759](https://github.com/landoftherair/lotr2/commit/62337594e9d09a1d7cf7b13d1929cb3b2d394cf9))
+* **spell:** conjure sword will churn before consuming mp ([04a7e2d](https://github.com/landoftherair/lotr2/commit/04a7e2d600a30f9494e79d9cfbb2b57141550286))
+* **spell:** multi-target cooldown spells now hit all targets correctly ([dcaed61](https://github.com/landoftherair/lotr2/commit/dcaed610651f202dee491c8acf1b24c7a3c448f4))
+* **spell:** spellcast fixes for multi-target spells ([31acde7](https://github.com/landoftherair/lotr2/commit/31acde7ee3c4c476fc307620330c603b2aba0f76))
+* **spell:** spells cooling down will not consume items ([6934367](https://github.com/landoftherair/lotr2/commit/6934367a696c89671001b3574e2aa539967d74cf))
+* **spell:** teleport refund will give the correct amount of mp back ([88b0aad](https://github.com/landoftherair/lotr2/commit/88b0aad6a7270a2444fd1f377bb280e8f48ec56f))
+* **trait:** big belt no longer gives an extra belt slot ([43beabf](https://github.com/landoftherair/lotr2/commit/43beabf64db4cdbea3b60649b6d2e4a545f7cd01))
+
+
+### Features
+
+* **core:** improved logging ([75de233](https://github.com/landoftherair/lotr2/commit/75de2332b0a66eb8c25c38919720244e35ff6257))
+
+
+
 ## [2.11.1](https://github.com/landoftherair/lotr2/compare/v2.11.0...v2.11.1) (2026-12-23)
 
 
