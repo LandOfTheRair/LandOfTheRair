@@ -231,6 +231,12 @@ describe('visibilityIsVisibleTo and visibilityIsTargetInViewRange', () => {
     expect(visibilityIsVisibleTo(at(0, 0), at(0, 0), false)).toBe(true);
   });
 
+  it('sees nobody on another map', () => {
+    const elsewhere = { ...at(6, 4), map: 'Other' } as ICharacter;
+    expect(visibilityIsVisibleTo(looker, elsewhere)).toBe(false);
+    expect(visibilityIsVisibleTo(looker, elsewhere, false)).toBe(false);
+  });
+
   it('sees nothing without a fov', () => {
     expect(visibilityIsVisibleTo(at(0, 0), at(0, 0))).toBe(false);
     expect(visibilityIsTargetInViewRange(at(0, 0), at(0, 0))).toBe(false);

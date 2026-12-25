@@ -116,6 +116,7 @@ export function visibilityIsVisibleTo(
   target: ICharacter,
   useSight = true,
 ): boolean {
+  if (ref.map !== target.map) return false;
   if (!ref.fov && useSight) return false;
 
   if (ref.fov && useSight) {
