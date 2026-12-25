@@ -3,7 +3,7 @@
   "description": "Backend of Land of the Rair",
   "main": "index.js",
   "scripts": {
-    "setup": "npm i && npm run setup:content",
+    "setup": "npm run setup:content",
     "setup:content": "node scripts/setup",
     "start": "node dist/src/core/index",
     "start:dev": "concurrently --prefix none \"npm run tsc:dev\" \"npm run content:dev\"",

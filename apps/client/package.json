@@ -11,7 +11,7 @@
     "build": "npm run build:app",
     "build:app": "ng build --configuration production",
     "lint": "eslint -c .eslintrc.json --ext .ts,.html src",
-    "setup": "npm i && npm run prebuild",
+    "setup": "npm run prebuild",
     "prebuild": "npm run prebuild:assets:all && npm run prebuild:assets:hashes && npm run prebuild:macicon:json && npm run prebuild:assets:hashes:all && npm run prebuild:modkit",
     "prebuild:assets:all": "ts-node scripts/prebuild-assets-all",
     "prebuild:assets:hashes": "ts-node scripts/prebuild-assets-hashes",
