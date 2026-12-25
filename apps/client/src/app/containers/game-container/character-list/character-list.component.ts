@@ -114,8 +114,7 @@ export class CharacterListComponent implements OnInit, OnDestroy {
         new SetCurrentCommand(`#${(char as IPlayer).name}, `),
       );
     } else if (cmd) {
-      this.gameService.sendCommandString(cmd, char.uuid);
-      this.store.dispatch(new SetCurrentCommand(''));
+      this.gameService.completePendingCommand(cmd, char.uuid);
     } else if (macro) {
       this.gameService.sendCommandString(macro.macro, char.uuid);
     }

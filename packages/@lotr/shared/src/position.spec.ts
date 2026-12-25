@@ -51,3 +51,19 @@ describe('positionSurroundingDirections', () => {
     ).toBe(Direction.Center);
   });
 });
+
+describe('positionFromText', () => {
+  it('reads what positionText writes', () => {
+    const position = { x: -3, y: 2 };
+    expect(PosFunc.positionFromText(PosFunc.positionText(position))).toEqual(
+      position,
+    );
+    expect(PosFunc.positionFromText(' 0 0 ')).toEqual({ x: 0, y: 0 });
+  });
+
+  it('rejects anything that is not two integers', () => {
+    for (const text of ['', 'w w', '1', '1 2 3', '1.5 2', 'a 1', '1  2']) {
+      expect(PosFunc.positionFromText(text)).toBe(undefined);
+    }
+  });
+});

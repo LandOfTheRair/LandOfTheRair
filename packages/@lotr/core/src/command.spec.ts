@@ -11,6 +11,9 @@ const s = vi.hoisted(() => ({
   aoe: true,
   targets: [] as ICharacter[],
   vfx: [] as unknown[],
+  steps: 0,
+  found: undefined as ICharacter | undefined,
+  messages: [] as string[],
 }));
 
 vi.mock('./spellcast', async (orig) => ({
@@ -28,10 +31,23 @@ vi.mock('@lotr/content', async (orig) => ({
 vi.mock('@lotr/characters', async (orig) => ({
   ...(await orig<object>()),
   isPlayer: () => true,
+  playerActionQueueClear: () => undefined,
 }));
 vi.mock('@lotr/visibility', async (orig) => ({
   ...(await orig<object>()),
   targetGetPossibleAOE: () => s.targets,
+  targetGetFirstPossibleInViewRange: () => s.found,
+}));
+vi.mock('@lotr/world', async (orig) => ({
+  ...(await orig<object>()),
+  worldNumStepsTo: () => s.steps,
+  worldGetMapAndState: () => ({ map: { checkIfActualWallAt: () => false } }),
+}));
+vi.mock('@lotr/messages', async (orig) => ({
+  ...(await orig<object>()),
+  messageSendSimple: (_: unknown, message: string) => s.messages.push(message),
+  messageSendLogToPlayer: (_: unknown, { message }: { message: string }) =>
+    s.messages.push(message),
 }));
 
 class TestSpellCommand extends SpellCommand {
@@ -48,8 +64,8 @@ class TestSpellCommand extends SpellCommand {
     return true;
   }
 
-  run(char: ICharacter) {
-    return this.castSpell(char, { stringArgs: '' });
+  run(char: ICharacter, stringArgs = '') {
+    return this.castSpell(char, { stringArgs });
   }
 }
 
@@ -88,7 +104,17 @@ describe('SpellCommand.castSpell', () => {
     s.aoe = true;
     s.targets = [];
     s.vfx = [];
+    s.found = undefined;
+    s.messages = [];
     cmd = new TestSpellCommand({} as IServerGame);
+  });
+
+  it('does not cast when the target is not found', () => {
+    s.castsAtGround = true;
+
+    expect(cmd.run(caster, 'nobody')).toBe(false);
+    expect(cmd.calls).toEqual([]);
+    expect(s.vfx).toEqual([]);
   });
 
   it('casts at the ground for ground spells', () => {
@@ -143,5 +169,67 @@ describe('SpellCommand.castSpell', () => {
     cmd.run(caster);
     expect(cmd.calls).toEqual([]);
     expect(s.vfx).toEqual([]);
+  });
+});
+
+describe('MacroCommand.getTarget', () => {
+  let cmd: TestSpellCommand;
+
+  beforeEach(() => {
+    s.steps = 0;
+    s.found = undefined;
+    s.messages = [];
+    cmd = new TestSpellCommand({} as IServerGame);
+  });
+
+  it('resolves an offset to a tile', () => {
+    s.steps = 2;
+
+    expect(cmd.getTarget(caster, '2 -1', false, true)).toEqual({
+      x: 7,
+      y: 5,
+      map: 'Town',
+    });
+  });
+
+  it('resolves a zero offset to the caster tile', () => {
+    expect(cmd.getTarget(caster, '0 0', false, true)).toEqual({
+      x: 5,
+      y: 6,
+      map: 'Town',
+    });
+  });
+
+  it('rejects an offset past the directional cap', () => {
+    s.steps = 5;
+
+    expect(cmd.getTarget(caster, '5 0', false, true)).toBe(null);
+    expect(s.messages).toEqual(['That target is too far away!']);
+  });
+
+  it('rejects an offset with something in the way', () => {
+    s.steps = 4;
+
+    expect(cmd.getTarget(caster, '2 0', false, true)).toBe(null);
+    expect(s.messages).toEqual(["You can't reach that spot."]);
+  });
+
+  it('still walks direction words', () => {
+    expect(cmd.getTarget(caster, 'w w', false, true)).toEqual({
+      x: 3,
+      y: 6,
+      map: 'Town',
+    });
+  });
+
+  it('still searches for a named target', () => {
+    s.found = { name: 'other', x: 6, y: 6, map: 'Town' } as ICharacter;
+
+    expect(cmd.getTarget(caster, 'other', false, true)).toBe(s.found);
+  });
+
+  it('treats an offset as a name when directions are not allowed', () => {
+    expect(cmd.getTarget(caster, '2 0')).toBe(null);
+    expect(s.messages).toEqual(["You don't see that person."]);
   });
 });

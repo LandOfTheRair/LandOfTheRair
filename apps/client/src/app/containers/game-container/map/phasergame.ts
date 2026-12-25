@@ -9,6 +9,7 @@ import {
   IPlayer,
   VisualEffect,
 } from '@lotr/interfaces';
+import { ITileTarget } from '../../../_shared/helpers';
 import { AssetService } from '../../../services/asset.service';
 import { GameService } from '../../../services/game.service';
 import { SocketService } from '../../../services/socket.service';
@@ -30,6 +31,7 @@ export class MapRenderGame extends Phaser.Game {
       openDoors: Observable<Record<number, boolean>>;
       ground: Observable<IGround>;
       windowChange: Observable<any>;
+      tileTarget: Observable<ITileTarget | undefined>;
       vfx: Observable<{
         vfx: VisualEffect;
         vfxTiles: { x: number; y: number }[];

@@ -54,7 +54,7 @@ describe('familiarOptionsFor', () => {
 describe('familiarsShow', () => {
   it('tells the player when no familiars are known', () => {
     familiarsShow(makePlayer({ teleport: LearnedSpell.FromTraits }));
-    expect(f.log).toEqual(['log:You do not know how to find any familiars.']);
+    expect(f.log).toEqual(['log:You do not know how to summon any familiars.']);
   });
 
   it('sends a dialog with the known familiars', () => {
@@ -64,7 +64,7 @@ describe('familiarsShow', () => {
         username: 'bob',
         type: GameServerResponse.DialogChat,
         data: {
-          message: 'Find which familiar?',
+          message: 'Summon which familiar?',
           displayTitle: 'Find Familiar',
           options: [
             { text: 'None', action: 'noop' },

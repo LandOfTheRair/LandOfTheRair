@@ -152,3 +152,13 @@ export function positionStepsTaken(
 
   return steps.length;
 }
+
+/**
+ * Position from the format of `x y`, the inverse of positionText
+ */
+export function positionFromText(text: string): IPosition | undefined {
+  const match = /^(-?\d+) (-?\d+)$/.exec(text.trim());
+  if (!match) return undefined;
+
+  return { x: +match[1]!, y: +match[2]! };
+}

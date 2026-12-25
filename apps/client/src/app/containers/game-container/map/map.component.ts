@@ -12,8 +12,9 @@ import {
 import { select, Store } from '@ngxs/store';
 import * as Phaser from 'phaser';
 import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 import { GameState, SettingsState } from '../../../../stores';
+import { tileTargetFor } from '../../../_shared/helpers';
 import GrayPostFXPipeline from '../../../pipelines/GrayPostFXPipeline';
 import OutlinePipeline from '../../../pipelines/OutlinePipeline';
 import { AssetService } from '../../../services/asset.service';
@@ -270,6 +271,15 @@ export class MapComponent {
         windowChange: this.store
           .select(SettingsState.window)
           .pipe(map((x) => x('map'))),
+        tileTarget: combineLatest([
+          this.store.select(SettingsState.currentCommand),
+          this.currentPlayer,
+        ]).pipe(
+          map(([command, player]) => tileTargetFor(command, player)),
+          distinctUntilChanged(
+            (a, b) => a?.command === b?.command && a?.radius === b?.radius,
+          ),
+        ),
       },
     );
 

@@ -179,6 +179,7 @@ export class SettingsState implements NgxsOnInit {
       wasKicked: false,
       assetHash: '',
       serverTimestampDelta: 0,
+      currentCommand: '',
     });
   }
 

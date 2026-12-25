@@ -39,6 +39,7 @@ import {
   spriteTerrainForVFX,
   spriteTerrainSetNumber,
 } from '@lotr/shared';
+import { ITileTarget } from '../../../../_shared/helpers';
 import { MapRenderGame } from '../phasergame';
 
 import decorAnimations from '../../../../../assets/content/_output/decoranims.json';
@@ -100,6 +101,10 @@ export class MapScene extends Phaser.Scene {
   private groundUpdate$: Subscription;
   private windowUpdate$: Subscription;
   private vfxUpdate$: Subscription;
+  private tileTarget$: Subscription;
+  private tileTarget?: ITileTarget;
+  private tileTargetGraphics: Phaser.GameObjects.Graphics;
+  private tileTargetHover = '';
   private player: IPlayer;
   private targetUUID: string;
 
@@ -157,6 +162,38 @@ export class MapScene extends Phaser.Scene {
         this.fovContainer.add(dark);
       }
     }
+  }
+
+  private createTileTargetOverlay() {
+    this.tileTargetGraphics = this.add.graphics();
+    this.tileTargetGraphics.setScrollFactor(0);
+    this.tileTargetGraphics.setDepth(101);
+    this.tileTargetHover = '';
+  }
+
+  private updateTileTargetOverlay() {
+    const radius = this.tileTarget?.radius;
+    const isHovering = radius !== undefined && this.input.isOver;
+    const screenTile = positionWorldToTile(this.input.activePointer);
+
+    const hover = isHovering ? `${positionText(screenTile)} ${radius}` : '';
+    if (hover === this.tileTargetHover) return;
+
+    this.tileTargetHover = hover;
+    this.tileTargetGraphics.clear();
+    if (!isHovering) return;
+
+    const size = (radius * 2 + 1) * 64;
+    this.tileTargetGraphics
+      .fillStyle(0xffffff, 0.35)
+      .fillRect(screenTile.x * 64, screenTile.y * 64, 64, 64)
+      .lineStyle(2, 0xffffff, 0.9)
+      .strokeRect(
+        (screenTile.x - radius) * 64,
+        (screenTile.y - radius) * 64,
+        size,
+        size,
+      );
   }
 
   // npc sprite stuff
@@ -806,13 +843,25 @@ export class MapScene extends Phaser.Scene {
     this.input.mouse.disableContextMenu();
 
     this.input.on('pointerup', (pointer: Phaser.Input.Pointer) => {
-      if (!this.player || pointer.rightButtonReleased()) return;
+      if (!this.player) return;
+
+      if (pointer.rightButtonReleased()) {
+        if (this.tileTarget) this.game.gameService.cancelPendingCommand();
+        return;
+      }
 
       const clickedTilePostion = positionWorldXYToTile(pointer);
       const playerToClickedOffset = positionSubtract(
         clickedTilePostion,
         this.player,
       );
+
+      if (this.tileTarget) {
+        return this.game.gameService.completePendingCommand(
+          this.tileTarget.command,
+          positionText(playerToClickedOffset),
+        );
+      }
 
       const doCommand = (command: string) => {
         this.game.socketService.sendAction({
@@ -889,6 +938,7 @@ export class MapScene extends Phaser.Scene {
     // create some phaser data
     this.createLayers();
     this.createFOV();
+    this.createTileTargetOverlay();
     this.setupMapInteractions();
 
     spriteData.doorStates.forEach((doorState) => {
@@ -983,6 +1033,11 @@ export class MapScene extends Phaser.Scene {
       this.drawVFX(vfx);
     });
 
+    this.tileTarget$ = this.game.observables.tileTarget.subscribe((target) => {
+      this.tileTarget = target;
+      this.input.setDefaultCursor(target ? 'crosshair' : 'default');
+    });
+
     this.currentTarget$ = this.game.observables.target.subscribe(
       (updTarget) => {
         this.updateTarget(updTarget);
@@ -1052,6 +1107,7 @@ export class MapScene extends Phaser.Scene {
     this.updateFOV();
     this.updateDoors();
     this.hideOffscreenSprites();
+    this.updateTileTargetOverlay();
   }
 
   private destroy() {
@@ -1063,6 +1119,7 @@ export class MapScene extends Phaser.Scene {
     if (this.groundUpdate$) this.groundUpdate$.unsubscribe();
     if (this.windowUpdate$) this.windowUpdate$.unsubscribe();
     if (this.vfxUpdate$) this.vfxUpdate$.unsubscribe();
+    if (this.tileTarget$) this.tileTarget$.unsubscribe();
   }
 
   private getLayer(layer: MapLayer) {

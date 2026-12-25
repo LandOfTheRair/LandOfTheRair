@@ -1,9 +1,9 @@
 import { effect, inject, Injectable } from '@angular/core';
-import { select } from '@ngxs/store';
+import { select, Store } from '@ngxs/store';
 import { sample, sortBy, startCase } from 'lodash';
 import { Subject } from 'rxjs';
 
-import { GameState } from '../../stores';
+import { GameState, SetCurrentCommand } from '../../stores';
 
 import {
   GameServerEvent,
@@ -48,6 +48,7 @@ export class GameService {
 
   private player = select(GameState.player);
 
+  private store = inject(Store);
   private socketService = inject(SocketService);
   private optionsService = inject(OptionsService);
   private modalService = inject(ModalService);
@@ -119,6 +120,17 @@ export class GameService {
 
       this.checkCommandForSpecialReplacementsAndSend(command, args);
     });
+  }
+
+  public completePendingCommand(command: string, target: string) {
+    this.sendCommandString(command, target);
+    this.store.dispatch(new SetCurrentCommand(''));
+  }
+
+  // right click send already uses the right click, so it can't also cancel
+  public cancelPendingCommand() {
+    if (this.optionsService.rightClickSend) return;
+    this.store.dispatch(new SetCurrentCommand(''));
   }
 
   private checkCommandForSpecialReplacementsAndSend(

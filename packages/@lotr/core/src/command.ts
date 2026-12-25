@@ -12,6 +12,7 @@ import type {
   IMacroCommand,
   IMacroCommandArgs,
   IPlayer,
+  IPosition,
   IServerGame,
   SoundEffect,
 } from '@lotr/interfaces';
@@ -26,6 +27,7 @@ import {
   directionFromText,
   directionToOffset,
   distanceFrom,
+  positionFromText,
 } from '@lotr/shared';
 
 import {
@@ -50,7 +52,7 @@ import {
 import { getEffect, hasEffect } from '@lotr/effects';
 import { consoleWarn } from '@lotr/logger';
 import { rollInOneHundred } from '@lotr/rng';
-import { worldGetMapAndState } from '@lotr/world';
+import { worldGetMapAndState, worldNumStepsTo } from '@lotr/world';
 import {
   messageSendLogToPlayer,
   messageSendLogToRadius,
@@ -62,6 +64,8 @@ import {
   targetGetFirstPossibleInViewRange,
   targetGetPossibleAOE,
 } from '@lotr/visibility';
+
+const MAX_DIRECTIONAL_STEPS = 4;
 
 export function spellAoECenterGet(
   caster: ICharacter | undefined,
@@ -147,15 +151,15 @@ export abstract class MacroCommand implements IMacroCommand {
       return { map: user.map, x: user.x, y: user.y };
     }
 
+    const tileOffset = allowDirection ? positionFromText(args) : undefined;
+    if (tileOffset) return this.getTargetTile(user, tileOffset, range);
+
     if (allowDirection && (splitArgs.length > 0 || args.length <= 2)) {
       let curX = user.x;
       let curY = user.y;
 
-      // can only go as many steps as range
-      for (let i = 0; i < Math.min(range, splitArgs.length); i++) {
-        // you can specify a max of 4 directions
-        if (i >= 4) continue;
-
+      const steps = Math.min(range, splitArgs.length, MAX_DIRECTIONAL_STEPS);
+      for (let i = 0; i < steps; i++) {
         const direction =
           directionFromText(splitArgs[i] ?? '') ?? Direction.Center;
         if (direction === Direction.Center) break;
@@ -195,6 +199,28 @@ export abstract class MacroCommand implements IMacroCommand {
     }
 
     return target;
+  }
+
+  private getTargetTile(
+    user: ICharacter,
+    offset: IPosition,
+    range: number,
+  ): { x: number; y: number; map: string } | null {
+    const tile = { map: user.map, x: user.x + offset.x, y: user.y + offset.y };
+    const distance = distanceFrom(user, tile);
+
+    if (distance > Math.min(range, MAX_DIRECTIONAL_STEPS)) {
+      this.sendMessage(user, 'That target is too far away!');
+      return null;
+    }
+
+    // a straight path as long as the distance means nothing is in the way
+    if (worldNumStepsTo(user, tile) !== distance) {
+      this.sendMessage(user, "You can't reach that spot.");
+      return null;
+    }
+
+    return tile;
   }
 }
 
@@ -407,6 +433,8 @@ export class SpellCommand extends SkillCommand {
         this.canTargetSelf,
         spellData.spellMeta.allowDirectional,
       );
+      if (!primaryTarget) return false;
+
       if ((primaryTarget as ICharacter)?.name) {
         targets = [primaryTarget as ICharacter];
       }
