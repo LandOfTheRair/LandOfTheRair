@@ -76,6 +76,45 @@ describe('rng loot', () => {
     ]);
   });
 
+  it('keeps always-drop entries out of the luck bonus', () => {
+    const table = [
+      { result: 'always', chance: -1 },
+      { result: 'a', chance: 5 },
+    ];
+    rngLootTryEachItem(table, 1);
+    rngLootChooseWithReplacement(table, 1, 1);
+    rngLootChooseWithoutReplacement(table, 1, 1);
+
+    const expected = [
+      { result: 'always', chance: -1 },
+      { result: 'a', chance: 6 },
+    ];
+    expect(state.tables).toEqual([expected, expected, expected]);
+  });
+
+  it('removes entries that bad luck leaves without a chance', () => {
+    const table = [
+      { result: 'a', chance: 1 },
+      { result: 'b', chance: 2 },
+      { result: 'c', chance: 10 },
+      { result: 'd', chance: 1, noLuckBonus: true },
+    ];
+    rngLootTryEachItem(table, -2);
+    expect(state.tables).toEqual([
+      [
+        { result: 'c', chance: 8 },
+        { result: 'd', chance: 1, noLuckBonus: true },
+      ],
+    ]);
+
+    expect(rngLootTryEachItem(table.slice(0, 2), -2)).toEqual([]);
+    expect(rngLootChooseWithReplacement(table.slice(0, 2), 1, -2)).toEqual([]);
+    expect(rngLootChooseWithoutReplacement(table.slice(0, 2), 1, -2)).toEqual(
+      [],
+    );
+    expect(state.tables).toHaveLength(1);
+  });
+
   it('applies the luck bonus to each table', () => {
     const table = [
       'plain',

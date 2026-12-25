@@ -3,22 +3,24 @@ import { LootTable } from 'lootastic';
 
 import type { Rollable } from '@lotr/interfaces';
 
-function rngLootApplyBonus(dropTable: any[], bonus = 0): Rollable[] | string[] {
-  return dropTable.map((dt) => {
-    if (isString(dt)) return dt;
+// undefined when bad luck leaves no chance at all
+function rngLootChoiceWithBonus(dt: Rollable, bonus: number) {
+  // 0 or less always drops, and adding luck would make it a roll
+  if (dt.noLuckBonus || dt.chance <= 0) return dt;
 
-    if (dt.noLuckBonus) return dt;
+  const chance = dt.chance + bonus;
+  if (chance <= 0) return undefined;
 
-    const ref = { ...dt };
+  return {
+    ...dt,
+    chance: dt.maxChance ? Math.min(dt.maxChance, chance) : chance,
+  };
+}
 
-    if (ref.maxChance) {
-      ref.chance = Math.min(dt.maxChance, dt.chance + bonus);
-    } else {
-      ref.chance += bonus;
-    }
-
-    return ref;
-  });
+function rngLootApplyBonus(dropTable: Array<Rollable | string>, bonus = 0) {
+  return dropTable
+    .map((dt) => (isString(dt) ? dt : rngLootChoiceWithBonus(dt, bonus)))
+    .filter((dt) => dt !== undefined) as Rollable[] | string[];
 }
 
 // choose items to drop with replacing, aka, pick from the same pool each time (no removals)
@@ -27,9 +29,9 @@ export function rngLootChooseWithReplacement(
   number = 1,
   bonus = 0,
 ) {
-  if (choices.length === 0) return [];
-  const table = new LootTable(rngLootApplyBonus(choices, bonus));
-  return table.chooseWithReplacement(number);
+  const withBonus = rngLootApplyBonus(choices, bonus);
+  if (withBonus.length === 0) return [];
+  return new LootTable(withBonus).chooseWithReplacement(number);
 }
 
 // choose items to drop without replacing, aka, keep taking from the pool
@@ -38,10 +40,10 @@ export function rngLootChooseWithoutReplacement(
   number = 1,
   bonus = 0,
 ) {
-  if (choices.length === 0) return [];
   const withBonus = rngLootApplyBonus(choices, bonus);
+  if (withBonus.length === 0) return [];
 
-  // the table throws when asked for more than it can pick, and bad luck can take a chance to 0
+  // the table throws when asked for more than it can pick
   const pickable = withBonus.filter((c) => isString(c) || c.chance > 0);
   const table = new LootTable(withBonus);
   return table.chooseWithoutReplacement(Math.min(number, pickable.length));
@@ -49,7 +51,7 @@ export function rngLootChooseWithoutReplacement(
 
 // try to drop each item in the loot table
 export function rngLootTryEachItem(choices: Rollable[] | string[], bonus = 0) {
-  if (choices.length === 0) return [];
-  const table = new LootTable(rngLootApplyBonus(choices, bonus));
-  return table.tryToDropEachItem(0);
+  const withBonus = rngLootApplyBonus(choices, bonus);
+  if (withBonus.length === 0) return [];
+  return new LootTable(withBonus).tryToDropEachItem(0);
 }
