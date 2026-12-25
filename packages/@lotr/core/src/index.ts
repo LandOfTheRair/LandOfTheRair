@@ -48,6 +48,7 @@ export * from './playerstatus';
 export * from './rngdungeon';
 export * from './worldmaps';
 export * from './teleport';
+export * from './familiar';
 export * from './playerrestore';
 export * from './movement';
 export * from './trap';

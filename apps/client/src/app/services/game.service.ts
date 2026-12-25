@@ -333,7 +333,7 @@ export class GameService {
 
     let command = arr[0];
 
-    if (multiPrefixes.includes(command)) {
+    if (multiPrefixes.includes(command) && arr.length > 1) {
       command = `${arr[0]} ${arr[1]}`;
       argsIndex = 2;
     }
