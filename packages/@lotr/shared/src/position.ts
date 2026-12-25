@@ -1,3 +1,5 @@
+/* eslint-disable no-bitwise */
+
 import type { IPosition } from '@lotr/interfaces';
 import { Direction } from '@lotr/interfaces';
 
@@ -93,12 +95,21 @@ const surrounding: readonly (IPosition & { direction: Direction })[] = [
 ];
 
 /**
- * Returns an array of each surrounding position
+ * Combines the direction of every surrounding tile that passes the check
  */
-export function positionSurrounding(): readonly (IPosition & {
-  direction: Direction;
-})[] {
-  return surrounding;
+export function positionSurroundingDirections(
+  center: IPosition,
+  isMatch: (x: number, y: number) => boolean,
+): Direction {
+  let directions = Direction.Center;
+
+  for (const offset of surrounding) {
+    if (isMatch(center.x + offset.x, center.y + offset.y)) {
+      directions |= offset.direction;
+    }
+  }
+
+  return directions;
 }
 
 /**

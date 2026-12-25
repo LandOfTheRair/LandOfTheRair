@@ -1,7 +1,7 @@
 /* eslint-disable no-bitwise */
 
 import type { IPlayer } from '@lotr/interfaces';
-import { Allegiance, Direction } from '@lotr/interfaces';
+import { Allegiance, Direction, VisualEffect } from '@lotr/interfaces';
 import { directionHasAll } from './direction';
 
 export const basePlayerSprite = (
@@ -321,4 +321,24 @@ export const spriteTerrainForDirection = (
     default:
       throw new Error(`Invalid direction ${direction}`);
   }
+};
+
+const terrainTilesPerSet = 48;
+
+const vfxTerrainSets: Partial<Record<VisualEffect, number>> = {
+  [VisualEffect.IceMist]: 6,
+  [VisualEffect.FireMist]: 10,
+};
+
+/**
+ * Finds the terrain sprite that tiles a visual effect with its neighbors, if it has a tiling set
+ */
+export const spriteTerrainForVFX = (
+  vfx: VisualEffect,
+  direction: Direction,
+): number | undefined => {
+  const set = vfxTerrainSets[vfx];
+  if (set === undefined) return undefined;
+
+  return spriteTerrainForDirection(set * terrainTilesPerSet, direction);
 };

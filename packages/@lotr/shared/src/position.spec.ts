@@ -1,4 +1,7 @@
+/* eslint-disable no-bitwise */
+
 import type { IPosition } from '@lotr/interfaces';
+import { Direction } from '@lotr/interfaces';
 import { describe, expect, it } from 'vitest';
 import * as PosFunc from './position';
 
@@ -26,5 +29,25 @@ describe('positionStepsTaken', () => {
     const steps = [east, south];
     expect(PosFunc.positionStepsTaken(start, steps, { x: 6, y: 6 })).toBe(2);
     expect(PosFunc.positionStepsTaken(start, steps, { x: 40, y: 2 })).toBe(2);
+  });
+});
+
+describe('positionSurroundingDirections', () => {
+  it('combines the directions of the matching neighbors', () => {
+    const tiles = new Set(['5,4', '6,5', '6,6', '9,9']);
+    const directions = PosFunc.positionSurroundingDirections(
+      { x: 5, y: 5 },
+      (x, y) => tiles.has(`${x},${y}`),
+    );
+
+    expect(directions).toBe(
+      Direction.North | Direction.East | Direction.Southeast,
+    );
+  });
+
+  it('is Center when nothing matches', () => {
+    expect(
+      PosFunc.positionSurroundingDirections({ x: 0, y: 0 }, () => false),
+    ).toBe(Direction.Center);
   });
 });

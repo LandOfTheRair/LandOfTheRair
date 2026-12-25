@@ -28,7 +28,7 @@ import {
   positionInRange,
   positionIsZero,
   positionSubtract,
-  positionSurrounding,
+  positionSurroundingDirections,
   positionText,
   positionTileToWorld,
   positionWorldToTile,
@@ -36,6 +36,7 @@ import {
   spriteDirectionForWall,
   spriteForCreatureDirection,
   spriteTerrainForDirection,
+  spriteTerrainForVFX,
   spriteTerrainSetNumber,
 } from '@lotr/shared';
 import { MapRenderGame } from '../phasergame';
@@ -348,17 +349,9 @@ export class MapScene extends Phaser.Scene {
       const isWallHere = this.isFovBlocker(position.x, position.y);
       if (!isWallHere) return;
 
-      const fovDirections = positionSurrounding().reduce(
-        (combinedDirections, tileOffset) =>
-          !(
-            get(this.player.fov, [
-              position.x + tileOffset.x,
-              position.y + tileOffset.y,
-            ]) ?? FOVVisibility.CantSee
-          )
-            ? combinedDirections | tileOffset.direction
-            : combinedDirections,
-        Direction.Center,
+      const fovDirections = positionSurroundingDirections(
+        position,
+        (x, y) => !(get(this.player.fov, [x, y]) ?? FOVVisibility.CantSee),
       );
       if (fovDirections === Direction.Center) {
         return;
@@ -1321,13 +1314,21 @@ export class MapScene extends Phaser.Scene {
   private drawVFX(vfxData): void {
     const { vfx, vfxTiles, vfxTimeout } = vfxData;
 
+    const tileKeys = new Set(vfxTiles.map((tile) => `${tile.x},${tile.y}`));
+    const isVFXTile = (x: number, y: number) => tileKeys.has(`${x},${y}`);
+
     vfxTiles.forEach((tile) => {
       try {
+        const terrainFrame = spriteTerrainForVFX(
+          vfx,
+          positionSurroundingDirections(tile, isVFXTile),
+        );
+
         const sprite = this.add.sprite(
           32 + tile.x * 64,
           32 + tile.y * 64,
-          'Effects',
-          vfx,
+          terrainFrame === undefined ? 'Effects' : 'Terrain',
+          terrainFrame ?? vfx,
         );
 
         sprite.depth = 0;
@@ -1346,13 +1347,7 @@ export class MapScene extends Phaser.Scene {
 
     if (!checkTile(x, y)) return 0;
 
-    const goldDirections = positionSurrounding().reduce(
-      (combinedDirections, tileOffset) =>
-        checkTile(x + tileOffset.x, y + tileOffset.y)
-          ? combinedDirections | tileOffset.direction
-          : combinedDirections,
-      Direction.Center,
-    );
+    const goldDirections = positionSurroundingDirections({ x, y }, checkTile);
 
     return spriteTerrainForDirection(336, goldDirections);
   }
