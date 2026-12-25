@@ -8,7 +8,12 @@ import { select, Store } from '@ngxs/store';
 import { clamp } from 'lodash';
 
 import { IPlayer, IStatusEffect, SilverPurchase } from '@lotr/interfaces';
-import { AccountState, GameState, ToggleWindow } from '../../../../stores';
+import {
+  AccountState,
+  GameState,
+  SettingsState,
+  ToggleWindow,
+} from '../../../../stores';
 
 import { GameService } from '../../../services/game.service';
 
@@ -24,6 +29,7 @@ import { UIService } from '../../../services/ui.service';
 export class PlayerStatusComponent {
   public account = select(AccountState.account);
   public player = select(GameState.player);
+  private serverOffset = select(SettingsState.serverTimestampDelta);
 
   public effects = computed(() => this.getEffects(this.player()));
   public showPouch = computed(
@@ -46,7 +52,9 @@ export class PlayerStatusComponent {
         uuid: 'channel',
         effectName: 'Channeling',
         sourceName: '',
-        endsAt: Date.now() + player.spellChannel.ticks * 1000,
+        // effect icons read endsAt as a server time
+        endsAt:
+          Date.now() + this.serverOffset() + player.spellChannel.ticks * 1000,
         effectInfo: { potency: 1 },
       });
     }

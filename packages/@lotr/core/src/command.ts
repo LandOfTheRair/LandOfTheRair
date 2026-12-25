@@ -618,10 +618,12 @@ export class SpellCommand extends SkillCommand {
       messageSendLogToRadius(caster, 4, {
         message: `**${caster.name}** begins channeling ${spellData.spellName || 'a spell'}...`,
       });
-      caster.spellChannel = {
-        ticks: spellData.castTime,
-        callback: doSpellCast,
-      };
+      // a function can't be patched to the client, so the callback is kept out of the diff
+      caster.spellChannel = Object.defineProperty(
+        { ticks: spellData.castTime },
+        'callback',
+        { value: doSpellCast },
+      ) as ICharacter['spellChannel'];
       return true;
     }
 

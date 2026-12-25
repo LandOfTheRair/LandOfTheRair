@@ -73,6 +73,10 @@ export class Player extends BaseEntity implements IPlayer {
   @Property(PROP_UNSAVED_SHARED()) spellCooldowns: Record<string, number>;
   @Property(PROP_UNSAVED_SHARED()) allTraits: Record<string, number>;
   @Property(PROP_UNSAVED_SHARED()) dailyItems: Record<string, number>;
+  @Property(PROP_UNSAVED_SHARED()) spellChannel: {
+    ticks: number;
+    callback: () => void;
+  };
 
   // temporary props
   @Property(PROP_TEMPORARY()) lastTargetUUID = ''; // currently only maintained by berserk; a general solution is not needed at this time
@@ -88,10 +92,6 @@ export class Player extends BaseEntity implements IPlayer {
   @Property(PROP_TEMPORARY()) skillTicks = 0;
   @Property(PROP_TEMPORARY()) lastDeathLocation;
   @Property(PROP_TEMPORARY()) isBeingForciblyRespawned: boolean;
-  @Property(PROP_TEMPORARY()) spellChannel: {
-    ticks: number;
-    callback: () => void;
-  };
   @Property(PROP_TEMPORARY()) pets: INPC[];
   @Property(PROP_TEMPORARY()) sessionStatistics: ISessionStatistics;
   @Property(PROP_TEMPORARY()) takingOver: ICharacter;

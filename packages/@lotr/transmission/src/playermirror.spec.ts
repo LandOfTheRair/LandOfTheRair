@@ -242,4 +242,27 @@ describe('playerMirrorDiff', () => {
       expect(sent(ops)).toEqual([]);
     },
   );
+
+  it('diffs a spell channel without its non-enumerable callback', () => {
+    const player = makePlayer();
+    delete player.joinedAt;
+    const mirror = playerMirrorCreate(player as IPlayer);
+
+    player.spellChannel = Object.defineProperty({ ticks: 2 }, 'callback', {
+      value: () => undefined,
+    });
+    expect(playerMirrorDiff(mirror)).toEqual([
+      { op: 'add', path: '/spellChannel', value: { ticks: 2 } },
+    ]);
+
+    player.spellChannel.ticks--;
+    expect(playerMirrorDiff(mirror)).toEqual([
+      { op: 'replace', path: '/spellChannel/ticks', value: 1 },
+    ]);
+
+    delete player.spellChannel;
+    expect(playerMirrorDiff(mirror)).toEqual([
+      { op: 'remove', path: '/spellChannel' },
+    ]);
+  });
 });
